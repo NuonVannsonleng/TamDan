@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 2_
+_Last updated: 2026-12-22, coordinator session 2 (milestone 4)_
 
 ## Milestones (phase 1)
 
@@ -9,7 +9,7 @@ _Last updated: 2026-12-22, coordinator session 2_
 | 1 | Workspace foundation | **Done.** The first demo was checked end to end in the browser (see below) |
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
-| 4 | Release verification | **In progress.** Docs written, Khmer drafted; mobile, accessibility and install checks still to do |
+| 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
 Phases 2–5 (fees, grades, learning content, mobile apps and so on) are not started and stay out of the first-release navigation.
 
@@ -74,6 +74,18 @@ Bugs found during integration and fixed:
 - The invited email was placed in the sign-up URL.
 - The invite role picker defaulted to "Institution owner".
 
+## Milestone 4: release verification (2026-12-22)
+
+| Check | How | Result |
+|---|---|---|
+| Clean install and production build | Fresh `git worktree` of `main` → `npm ci` → `npm run build` | Pass. All 50 routes build. A Turbopack warning about tracing the whole project was fixed with `turbopackIgnore` on the runtime database path |
+| Production behaviour | `next start` on port 3001 with an empty database and dev tools off | Pass. `/dev/demo`, `/dev/inbox` and `/platform` return 404. Workspace pages send `Cache-Control: private, no-store`, `X-Frame-Options: DENY`, `nosniff` and `Referrer-Policy` |
+| Web app install | Production server in Chrome | Pass. Manifest (standalone; 192, 512 and maskable icons), service worker registered and activated. The cache holds only `/icons/*` and `/_next/static/*`. Local storage is empty |
+| Phone layout (360×780, touch) | Headless Chrome over the DevTools protocol (`scripts/mobile-check.mjs`) as teacher, owner and director | Pass on 21 pages. No horizontal overflow after fixing the members page; bottom tab bar; register usable with sticky totals and submit |
+| Accessibility (automated) | Same script: `lang`, exactly one `h1`, no skipped heading levels, labelled form controls, named buttons and links, image `alt`, duplicate ids, `<main>` | Pass on 21 pages in English and Khmer. Two untranslated strings fixed ("(you)" on members, "Loading…" for screen readers) |
+| Khmer | Validation script on all 6 catalogues, plus Khmer screenshots | Pass. Keys and placeholders match English, Noto Sans Khmer renders, `lang="km"` set. **Machine-drafted: needs native review** |
+| Desktop layout (1536 px) | Claude in Chrome | Pass for the dashboard, setup wizard, classes, invitations and the register |
+
 ## Simulated services (labelled in the app)
 
 - **Identity**: local sign-in adapter (scrypt, database sessions). No MFA yet.
@@ -82,12 +94,12 @@ Bugs found during integration and fixed:
 
 ## Not verified / skipped
 
-- Phone layout (360 px) in a real browser: the automation browser window cannot be made narrower than about 1500 px. Responsive classes are in place but unseen.
-- Screen-reader testing (NVDA, VoiceOver). Only label and role inspection has been done.
-- Web app installation on a real phone.
-- Clean-environment install (`docs/DEPLOYMENT.md` §2) on a fresh machine.
+- Real phones (iOS Safari, Android Chrome). Phone layout was checked with Chrome device emulation only, and web app install on desktop Chrome only.
+- Screen-reader testing (NVDA, VoiceOver, a Khmer screen reader). Only automated label, role and heading checks were done.
+- Colour contrast was not measured automatically. Brand accent colours are contrast-checked in settings.
+- Clean install was done in a fresh worktree on this machine, not on a separate machine or container.
 - A director limited to one campus (the demo has one campus per institution). Service tests cover the scope rules.
-- Khmer: machine-drafted, needs review by a native speaker. `academics.json` is still being translated.
+- Khmer: all catalogues drafted and validated, but **machine-drafted: needs review by a native speaker** before release.
 - Backup and restore drill.
 
 ## Known limitations / follow-ups
@@ -100,6 +112,7 @@ Bugs found during integration and fixed:
 
 ## Next steps
 
-1. Milestone 4: check phone layout with device emulation, accessibility, web app install, clean install, and finish the Khmer translation.
-2. Native-speaker review of `messages/km/*`.
-3. Then a separate request for phase 2.
+1. Native-speaker review of `messages/km/*`.
+2. Screen-reader and real-device passes (iOS and Android), and a contrast audit.
+3. Decide on an identity service and an email provider (each needs approval) before any real users. See `docs/DEPLOYMENT.md`.
+4. Phase 2 and later: a separate request.

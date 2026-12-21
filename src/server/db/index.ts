@@ -141,7 +141,8 @@ export function getDb(): Promise<Database> {
           : await createPglite(
               process.env.TAMDAN_DB === "memory"
                 ? undefined
-                : path.resolve(process.env.PGLITE_DIR || "./.data/pglite"),
+                : // Runtime data directory, not a build input: keep Turbopack from tracing the project.
+                  path.resolve(/*turbopackIgnore: true*/ process.env.PGLITE_DIR || "./.data/pglite"),
             );
       const { migrate } = await import("./migrate");
       await migrate(db);

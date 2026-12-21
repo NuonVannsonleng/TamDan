@@ -26,10 +26,10 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
       <div className="space-y-3">
         {members.map((m) => (
           <Card key={m.membership_id}>
-            <div className="flex flex-wrap items-start gap-3 p-4">
+            <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">
-                  {m.display_name} {m.membership_id === ctx.membershipId && <span className="text-xs text-ink-muted">(you)</span>}
+                  {m.display_name} {m.membership_id === ctx.membershipId && <span className="text-xs text-ink-muted">{t("members.you")}</span>}
                 </p>
                 <p className="break-all text-sm text-ink-muted">{m.email}</p>
                 {m.status !== "active" && <Badge tone="danger">{m.status}</Badge>}

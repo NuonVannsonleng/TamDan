@@ -351,7 +351,8 @@
     "keepMine": "Keep my owner role too",
     "transferDone": "Ownership transferred.",
     "granted": "Role granted.",
-    "noMembers": "No members yet."
+    "noMembers": "No members yet.",
+    "you": "(you)"
   },
   "invitations": {
     "title": "Invitations",
