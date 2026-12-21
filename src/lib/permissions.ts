@@ -1,0 +1,145 @@
+// Named permissions and role presets (spec section 4). Shared by server and client:
+// the client uses it only to decide what navigation to show; the server re-checks every operation.
+
+export const PERMISSIONS = [
+  "institution.manage", // settings, labels, modules, campuses
+  "ownership.manage", // owner grants and ownership transfer
+  "members.view",
+  "members.manage", // grant / revoke roles
+  "invitations.manage",
+  "audit.view",
+  "dashboard.view",
+  "students.view",
+  "students.create",
+  "students.edit",
+  "students.archive", // withdraw, graduate, archive, restore
+  "students.enroll", // enroll, transfer
+  "students.import",
+  "students.sensitive", // birth date, emergency contacts
+  "guardians.manage", // verify / revoke guardian links
+  "employees.view",
+  "employees.create",
+  "employees.edit",
+  "employees.offboard",
+  "employees.import",
+  "employees.hr", // private HR fields
+  "academics.view",
+  "academics.manage", // periods, programs, courses, sections, rooms, schedules, teaching assignments
+  "attendance.take", // assigned sections only
+  "attendance.view", // registers within scope
+  "attendance.correct",
+  "announcements.publish",
+  "reports.view",
+  "reports.export",
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
+
+export const ROLES = [
+  "owner",
+  "director",
+  "registrar",
+  "hr_officer",
+  "teacher",
+  "staff",
+  "student",
+  "guardian",
+  "finance_officer",
+] as const;
+export type Role = (typeof ROLES)[number];
+
+const ALL = [...PERMISSIONS];
+
+export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
+  owner: ALL,
+  director: [
+    "members.view",
+    "members.manage",
+    "invitations.manage",
+    "audit.view",
+    "dashboard.view",
+    "students.view",
+    "students.create",
+    "students.edit",
+    "students.archive",
+    "students.enroll",
+    "students.import",
+    "students.sensitive",
+    "guardians.manage",
+    "employees.view",
+    "employees.create",
+    "employees.edit",
+    "employees.offboard",
+    "employees.import",
+    "academics.view",
+    "academics.manage",
+    "attendance.take",
+    "attendance.view",
+    "attendance.correct",
+    "announcements.publish",
+    "reports.view",
+    "reports.export",
+  ],
+  registrar: [
+    "members.view",
+    "dashboard.view",
+    "students.view",
+    "students.create",
+    "students.edit",
+    "students.archive",
+    "students.enroll",
+    "students.import",
+    "students.sensitive",
+    "guardians.manage",
+    "academics.view",
+    "attendance.view",
+    "reports.view",
+    "reports.export",
+  ],
+  hr_officer: [
+    "members.view",
+    "employees.view",
+    "employees.create",
+    "employees.edit",
+    "employees.offboard",
+    "employees.import",
+    "employees.hr",
+    "reports.view",
+  ],
+  // Teachers' student and attendance access is further limited to assigned sections.
+  teacher: ["attendance.take", "academics.view"],
+  staff: [],
+  student: [],
+  guardian: [],
+  // Finance module is a later phase; the preset exists but grants nothing yet.
+  finance_officer: [],
+};
+
+/** Roles whose holders get the self-service portal (own schedule, attendance, inbox). */
+export const SELF_SERVICE_ROLES: Role[] = ["student", "guardian", "staff"];
+
+/** Roles that come from an employment relationship and end at offboarding. */
+export const EMPLOYMENT_ROLES: Role[] = ["director", "registrar", "hr_officer", "teacher", "staff", "finance_officer"];
+
+export function permissionsForRoles(roles: Iterable<Role>): Set<Permission> {
+  const s = new Set<Permission>();
+  for (const r of roles) for (const p of ROLE_PERMISSIONS[r]) s.add(p);
+  return s;
+}
+
+/**
+ * A user may grant a role only when they hold every permission of that role, in a scope at
+ * least as wide as the grant. Only owners may grant the owner role.
+ */
+export function canGrantRole(
+  granter: { roles: { role: Role; campusId: string | null }[] },
+  role: Role,
+  campusId: string | null,
+): boolean {
+  const isOwner = granter.roles.some((r) => r.role === "owner");
+  if (role === "owner") return isOwner;
+  if (isOwner) return true;
+  const covering = granter.roles.filter((r) => r.campusId === null || (campusId !== null && r.campusId === campusId));
+  const held = permissionsForRoles(covering.map((r) => r.role));
+  if (!held.has("members.manage") && !held.has("invitations.manage")) return false;
+  return ROLE_PERMISSIONS[role].every((p) => held.has(p));
+}

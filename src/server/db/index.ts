@@ -1,0 +1,203 @@
+// Database access. Two engines behind one small interface:
+//  - PGlite (embedded PostgreSQL 17, default for local development and tests)
+//  - node-postgres when DATABASE_URL is set
+// All workspace data access goes through tenantTx(), which switches to the non-privileged
+// role tamdan_app and sets app.institution_id so row-level security filters every statement.
+import fs from "node:fs";
+import path from "node:path";
+
+export type Row = Record<string, unknown>;
+export interface Queryable {
+  query<T = Row>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
+}
+export interface Database extends Queryable {
+  transaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>;
+  exec(sql: string): Promise<void>;
+  close(): Promise<void>;
+  engine: "pglite" | "postgres";
+}
+
+// Return DATE and TIME columns as plain strings ("2026-12-21", "09:00:00") so calendar dates
+// never shift with the server time zone.
+const DATE_OID = 1082;
+const TIME_OID = 1083;
+
+async function createPglite(dataDir: string | undefined): Promise<Database> {
+  const { PGlite, types } = await import("@electric-sql/pglite");
+  if (dataDir) {
+    fs.mkdirSync(dataDir, { recursive: true });
+    acquireLock(dataDir);
+  }
+  const pg = new PGlite(dataDir, {
+    parsers: { [DATE_OID]: (v: string) => v, [TIME_OID]: (v: string) => v },
+    serializers: {},
+  });
+  void types;
+  await pg.waitReady;
+  const wrap = (q: { query: (s: string, p?: unknown[]) => Promise<{ rows: unknown[] }> }): Queryable => ({
+    async query<T>(sql: string, params?: unknown[]) {
+      const r = await q.query(sql, params as unknown[]);
+      return { rows: r.rows as T[] };
+    },
+  });
+  return {
+    engine: "pglite",
+    ...wrap(pg),
+    transaction: (fn) => pg.transaction((tx) => fn(wrap(tx))),
+    exec: async (sql) => {
+      await pg.exec(sql);
+    },
+    close: async () => {
+      await pg.close();
+      if (dataDir) releaseLock(dataDir);
+    },
+  };
+}
+
+async function createPostgres(url: string): Promise<Database> {
+  const pgmod = await import("pg");
+  const pgLib = (pgmod as unknown as { default: typeof import("pg") }).default ?? pgmod;
+  pgLib.types.setTypeParser(DATE_OID, (v: string) => v);
+  pgLib.types.setTypeParser(TIME_OID, (v: string) => v);
+  const pool = new pgLib.Pool({ connectionString: url, max: 10 });
+  return {
+    engine: "postgres",
+    async query<T>(sql: string, params?: unknown[]) {
+      const r = await pool.query(sql, params as unknown[]);
+      return { rows: r.rows as T[] };
+    },
+    async transaction<T>(fn: (tx: Queryable) => Promise<T>) {
+      const client = await pool.connect();
+      try {
+        await client.query("begin");
+        const result = await fn({
+          async query<R>(sql: string, params?: unknown[]) {
+            const r = await client.query(sql, params as unknown[]);
+            return { rows: r.rows as R[] };
+          },
+        });
+        await client.query("commit");
+        return result;
+      } catch (e) {
+        await client.query("rollback").catch(() => {});
+        throw e;
+      } finally {
+        client.release();
+      }
+    },
+    exec: async (sql) => {
+      await pool.query(sql);
+    },
+    close: () => pool.end(),
+  };
+}
+
+// A second process opening the same PGlite directory would corrupt it. Refuse loudly instead.
+function lockPath(dir: string) {
+  return path.join(dir, "..", path.basename(dir) + ".lock");
+}
+function acquireLock(dir: string) {
+  const lp = lockPath(dir);
+  if (fs.existsSync(lp)) {
+    const pid = Number(fs.readFileSync(lp, "utf8"));
+    let alive = false;
+    try {
+      if (pid && pid !== process.pid) {
+        process.kill(pid, 0);
+        alive = true;
+      }
+    } catch {
+      alive = false;
+    }
+    if (alive) {
+      throw new Error(
+        `The local database (${dir}) is in use by process ${pid}. Stop the dev server before running database scripts, or set DATABASE_URL to use a PostgreSQL server.`,
+      );
+    }
+  }
+  fs.writeFileSync(lp, String(process.pid));
+  const release = () => releaseLock(dir);
+  process.once("exit", release);
+}
+function releaseLock(dir: string) {
+  try {
+    const lp = lockPath(dir);
+    if (fs.existsSync(lp) && fs.readFileSync(lp, "utf8") === String(process.pid)) fs.unlinkSync(lp);
+  } catch {
+    /* ignore */
+  }
+}
+
+type GlobalDb = { __tamdanDb?: Promise<Database> };
+const g = globalThis as unknown as GlobalDb;
+
+export function getDb(): Promise<Database> {
+  if (!g.__tamdanDb) {
+    g.__tamdanDb = (async () => {
+      const url = process.env.DATABASE_URL;
+      const db =
+        url && url.length > 0
+          ? await createPostgres(url)
+          : await createPglite(
+              process.env.TAMDAN_DB === "memory"
+                ? undefined
+                : path.resolve(process.env.PGLITE_DIR || "./.data/pglite"),
+            );
+      const { migrate } = await import("./migrate");
+      await migrate(db);
+      return db;
+    })();
+    g.__tamdanDb.catch(() => {
+      g.__tamdanDb = undefined;
+    });
+  }
+  return g.__tamdanDb;
+}
+
+/** Replace the shared database (tests only). */
+export async function resetDbForTests(): Promise<Database> {
+  if (g.__tamdanDb) {
+    const old = await g.__tamdanDb.catch(() => null);
+    await old?.close().catch(() => {});
+  }
+  g.__tamdanDb = undefined;
+  return getDb();
+}
+
+/** Privileged access: authentication, invitations by token, platform console. Server-only. */
+export async function systemQuery<T = Row>(sql: string, params?: unknown[]): Promise<T[]> {
+  const db = await getDb();
+  return (await db.query<T>(sql, params)).rows;
+}
+
+export async function systemTx<T>(fn: (tx: Queryable) => Promise<T>): Promise<T> {
+  const db = await getDb();
+  return db.transaction(fn);
+}
+
+/**
+ * Run fn inside a transaction restricted to one institution by row-level security.
+ * Every workspace read and write must go through here.
+ */
+export async function tenantTx<T>(
+  scope: { institutionId: string; userId: string | null },
+  fn: (tx: Queryable) => Promise<T>,
+): Promise<T> {
+  const db = await getDb();
+  return db.transaction(async (tx) => {
+    await tx.query(
+      "select set_config('app.institution_id', $1, true), set_config('app.user_id', $2, true)",
+      [scope.institutionId, scope.userId ?? ""],
+    );
+    await tx.query("set local role tamdan_app");
+    return fn(tx);
+  });
+}
+
+export async function one<T>(q: Queryable, sql: string, params?: unknown[]): Promise<T | null> {
+  const r = await q.query<T>(sql, params);
+  return r.rows[0] ?? null;
+}
+export async function many<T>(q: Queryable, sql: string, params?: unknown[]): Promise<T[]> {
+  return (await q.query<T>(sql, params)).rows;
+}

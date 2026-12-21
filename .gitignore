@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.data/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.local
+coverage/
+test-results/
+# Source specification documents are kept locally (large binaries).
+TamDan.pdf
+TamDan.docx

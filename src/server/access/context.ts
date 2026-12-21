@@ -1,0 +1,205 @@
+// Access decision (spec section 7): membership → permission → scope → permitted fields.
+// The context is rebuilt from the database on every request; nothing is cached across requests,
+// so revoked memberships, grants and guardian links take effect on the next request.
+import { systemQuery, tenantTx, many, one } from "../db";
+import { AppError, forbidden } from "../errors";
+import { permissionsForRoles, type Permission, type Role } from "@/lib/permissions";
+import { todayInTz, ageOn } from "@/lib/dates";
+import type { InstitutionType, LabelKey, ModuleKey } from "@/lib/templates";
+
+export interface InstitutionRow {
+  id: string;
+  slug: string;
+  name: string;
+  type: InstitutionType;
+  country: string;
+  language: string;
+  timezone: string;
+  currency: string;
+  accent_color: string | null;
+  logo_url: string | null;
+  status: "active" | "suspended";
+  labels: Partial<Record<LabelKey, string>>;
+  modules: Partial<Record<ModuleKey, boolean>>;
+  working_days: number[];
+  setup: Record<string, unknown>;
+  setup_completed_at: Date | null;
+  is_demo: boolean;
+}
+
+export interface Grant {
+  id: string;
+  role: Role;
+  campusId: string | null;
+  source: string;
+}
+
+export interface GuardianScope {
+  linkId: string;
+  studentPersonId: string;
+  canViewAttendance: boolean;
+  canViewSchedule: boolean;
+  canViewAnnouncements: boolean;
+}
+
+export interface WorkspaceCtx {
+  user: { id: string; email: string; displayName: string; verified: boolean };
+  institution: InstitutionRow;
+  membershipId: string;
+  personId: string;
+  grants: Grant[];
+  roles: Set<Role>;
+  perms: Set<Permission>;
+  /** Per permission: null = whole institution, array = campus ids. Missing = not held. */
+  scope: Map<Permission, string[] | null>;
+  /** Sections this person teaches as of today (active employment only). */
+  teachingSectionIds: string[];
+  guardianOf: GuardianScope[];
+  isStudent: boolean;
+  today: string;
+}
+
+export const INSTITUTION_COLUMNS =
+  "id, slug, name, type, country, language, timezone, currency, accent_color, logo_url, status, labels, modules, working_days, setup, setup_completed_at, is_demo";
+
+export async function findInstitutionBySlug(slug: string): Promise<InstitutionRow | null> {
+  const rows = await systemQuery<InstitutionRow>(`select ${INSTITUTION_COLUMNS} from institutions where slug=$1`, [
+    slug.toLowerCase(),
+  ]);
+  return rows[0] ?? null;
+}
+
+/** Build the workspace context, or null when the user has no active membership there. */
+export async function loadWorkspaceCtx(
+  user: { id: string; email: string; display_name: string; email_verified_at: Date | null },
+  slug: string,
+  opts: { today?: string } = {},
+): Promise<WorkspaceCtx | null> {
+  const inst = await findInstitutionBySlug(slug);
+  if (!inst || inst.status !== "active") return null;
+  const today = opts.today ?? todayInTz(inst.timezone);
+  return tenantTx({ institutionId: inst.id, userId: user.id }, async (tx) => {
+    const m = await one<{ id: string; person_id: string }>(
+      tx,
+      "select id, person_id from memberships where user_id=$1 and status='active'",
+      [user.id],
+    );
+    if (!m) return null;
+    const grants = (
+      await many<{ id: string; role: Role; campus_id: string | null; source: string }>(
+        tx,
+        "select id, role, campus_id, source from role_grants where membership_id=$1 and revoked_at is null",
+        [m.id],
+      )
+    ).map((g) => ({ id: g.id, role: g.role, campusId: g.campus_id, source: g.source }));
+    const roles = new Set(grants.map((g) => g.role));
+    const perms = permissionsForRoles(roles);
+    const scope = new Map<Permission, string[] | null>();
+    for (const g of grants) {
+      for (const p of permissionsForRoles([g.role])) {
+        const cur = scope.get(p);
+        if (g.campusId === null || cur === null) scope.set(p, null);
+        else scope.set(p, [...(cur ?? []), g.campusId]);
+      }
+    }
+    const teaching = roles.has("teacher")
+      ? (
+          await many<{ section_id: string }>(
+            tx,
+            `select distinct ta.section_id from teaching_assignments ta
+               join employee_profiles ep on ep.person_id = ta.person_id and ep.institution_id = ta.institution_id
+              where ta.person_id=$1 and ta.start_date <= $2 and (ta.end_date is null or ta.end_date >= $2)
+                and ep.status='active'`,
+            [m.person_id, today],
+          )
+        ).map((r) => r.section_id)
+      : [];
+    const guardianOf: GuardianScope[] = roles.has("guardian")
+      ? (
+          await many<{
+            id: string;
+            student_person_id: string;
+            can_view_attendance: boolean;
+            can_view_schedule: boolean;
+            can_view_announcements: boolean;
+            student_authorized_at: Date | null;
+            birth_date: string | null;
+          }>(
+            tx,
+            `select gl.id, gl.student_person_id, gl.can_view_attendance, gl.can_view_schedule, gl.can_view_announcements,
+                    gl.student_authorized_at, p.birth_date
+               from guardian_links gl join people p on p.id = gl.student_person_id
+              where gl.guardian_person_id=$1 and gl.revoked_at is null and gl.verified_at is not null
+                and (gl.expires_at is null or gl.expires_at > now())`,
+            [m.person_id],
+          )
+        )
+          // Adult learners must explicitly authorise guardian access.
+          .filter((g) => {
+            const age = ageOn(g.birth_date, today);
+            return age === null || age < 18 || g.student_authorized_at !== null;
+          })
+          .map((g) => ({
+            linkId: g.id,
+            studentPersonId: g.student_person_id,
+            canViewAttendance: g.can_view_attendance,
+            canViewSchedule: g.can_view_schedule,
+            canViewAnnouncements: g.can_view_announcements,
+          }))
+      : [];
+    const isStudent =
+      roles.has("student") &&
+      !!(await one(tx, "select 1 from student_profiles where person_id=$1 and status='active'", [m.person_id]));
+    return {
+      user: { id: user.id, email: user.email, displayName: user.display_name, verified: !!user.email_verified_at },
+      institution: inst,
+      membershipId: m.id,
+      personId: m.person_id,
+      grants,
+      roles,
+      perms,
+      scope,
+      teachingSectionIds: teaching,
+      guardianOf,
+      isStudent,
+      today,
+    };
+  });
+}
+
+export function can(ctx: WorkspaceCtx, p: Permission): boolean {
+  return ctx.perms.has(p);
+}
+
+export function assertCan(ctx: WorkspaceCtx, p: Permission) {
+  if (!ctx.perms.has(p)) throw forbidden();
+}
+
+/** Campus filter for a permission: null = all campuses; throws when the permission is not held. */
+export function campusScope(ctx: WorkspaceCtx, p: Permission): string[] | null {
+  if (!ctx.scope.has(p)) throw forbidden();
+  return ctx.scope.get(p) ?? null;
+}
+
+export function inCampusScope(ctx: WorkspaceCtx, p: Permission, campusId: string): boolean {
+  if (!ctx.scope.has(p)) return false;
+  const s = ctx.scope.get(p);
+  return s === null || (s ?? []).includes(campusId);
+}
+
+export function assertCampus(ctx: WorkspaceCtx, p: Permission, campusId: string) {
+  if (!inCampusScope(ctx, p, campusId)) throw forbidden();
+}
+
+export function moduleEnabled(ctx: WorkspaceCtx, m: ModuleKey): boolean {
+  return ctx.institution.modules[m] !== false;
+}
+
+export function assertModule(ctx: WorkspaceCtx, m: ModuleKey) {
+  if (!moduleEnabled(ctx, m)) throw new AppError("forbidden", "error.moduleDisabled");
+}
+
+/** Shorthand for running tenant-scoped SQL for a context. */
+export function ctxTx<T>(ctx: WorkspaceCtx, fn: Parameters<typeof tenantTx<T>>[1]) {
+  return tenantTx({ institutionId: ctx.institution.id, userId: ctx.user.id }, fn);
+}
