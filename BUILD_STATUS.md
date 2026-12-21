@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 3 (phase 2 started)_
+_Last updated: 2026-12-22, coordinator session 3 (phase 2 complete)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-22, coordinator session 3 (phase 2 started)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Phase 2: learning and academic progress (started 2026-12-22)
+## Phase 2: learning and academic progress (built 2026-12-22)
 
 The spec (section 8) lists phase 2's modules and outcome but no milestones, so the coordinator split it into six:
 
@@ -23,7 +23,7 @@ The spec (section 8) lists phase 2's modules and outcome but no milestones, so t
 | P2-3 | Final course results, report cards, GPA and credits, transcripts, cohort promotion | **Done.** 12 tests; the full registrar flow checked in the browser |
 | P2-4 | Course registration (prerequisites, add/drop windows, credit limits) and vocational competencies | **Done.** 20 tests; add, drop and recording an outcome checked in the browser |
 | P2-5 | Admissions: cycles, applications, decisions, enrolling accepted applicants | **Done.** 12 tests; checked in the browser from application to enrollment |
-| P2-6 | Phase 2 verification: acceptance tests for the spec outcomes, Khmer, phone layout, module switches | Not started |
+| P2-6 | Phase 2 verification: acceptance tests for the spec outcomes, Khmer, phone layout, module switches | **Done, with skipped checks listed below** |
 
 Spec outcomes to prove: "A teacher enters results, a reviewer approves them and the learner sees only published results. A registrar advances a cohort without losing history."
 
@@ -62,6 +62,22 @@ Spec outcomes to prove: "A teacher enters results, a reviewer approves them and 
 - Review: submitted → under review → accepted, waitlisted or rejected (a note is required for the last two). Accepting beyond capacity needs a recorded override. Enrolling creates the student record, program enrollment and optional class placement in one transaction.
 - Browser check (2026-12-22): validation, submit, review, accept, enroll with invitation; an applicant opening the staff page by direct link gets "Page not found". Phone width (360 px) and automated accessibility passed on 8 pages in English and Khmer.
 - Limitation: registrars can enroll but cannot send the student invitation, because the registrar role does not hold `invitations.manage`; a director or owner sends it.
+
+### P2-6 Phase 2 verification (2026-12-22)
+
+| Check | How | Result |
+|---|---|---|
+| Spec outcome 1: teacher enters, reviewer approves, learner sees only published results | Automated tests and the real screens | Pass |
+| Spec outcome 2: registrar advances a cohort without losing history | Automated tests and the real screens | Pass |
+| Modules work together | Published result → finalized → unlocks a course with a prerequisite → appears on the transcript (`tests/acceptance/phase2.test.ts`) | Pass |
+| Institution isolation | Every table with institution data has row-level security; unfiltered reads return only the current institution | Pass |
+| Module switches | Each phase 2 module switched off alone refuses everyone, including the owner; only dependent modules go off with it | Pass |
+| Every page as every role | 41 pages as 12 demo users, plus the same pages of an institution they don't belong to | Pass. No error screens, no dead menu links, no access to another institution. Fixed: four Settings pages showed "Something went wrong" instead of a no-access message |
+| Production build | Clean checkout, `next start` with dev tools off | Pass. Developer pages 404, private pages `no-store`, signed-out visitors redirected or 404 |
+| Upgrade of existing data | Migration 0004 applied to the phase 1 development database | Pass |
+| Khmer | Every English key has a Khmer text with the same placeholders | Pass. **Machine-drafted: needs native review** |
+
+Not verified for phase 2: a real PostgreSQL server (row locks under real concurrency), real phones, screen readers, printing on paper.
 
 Sub-agent rules for phase 2 are in `docs/PHASE2_BRIEF.md`. Phases 3–5 (workforce and finance, campus services, platform growth) are not started.
 
@@ -103,7 +119,7 @@ Sub-agent rules for phase 2 are in `docs/PHASE2_BRIEF.md`. Phases 3–5 (workfor
 | Command | Result (2026-12-22) |
 |---|---|
 | `npx tsc --noEmit` | Clean |
-| `npm test` | **17 files, 81 tests passed**, including 39 acceptance tests in `tests/acceptance/` covering every section 9 scenario |
+| `npm test` | **25 files, 151 tests passed**, including acceptance tests for every section 9 scenario and the phase 2 outcomes |
 
 **Browser check on localhost:3000 (2026-12-22), first demo**
 
@@ -167,4 +183,5 @@ Bugs found during integration and fixed:
 1. Native-speaker review of `messages/km/*`.
 2. Screen-reader and real-device passes (iOS and Android), and a contrast audit.
 3. Decide on an identity service and an email provider (each needs approval) before any real users. See `docs/DEPLOYMENT.md`.
-4. Phase 2 and later: a separate request.
+4. Run the test suite and a concurrency check against a real PostgreSQL server.
+5. Phase 3 (workforce and finance) and later: a separate request.
