@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 2 (milestone 4)_
+_Last updated: 2026-12-22, coordinator session 3 (phase 2 started)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,23 @@ _Last updated: 2026-12-22, coordinator session 2 (milestone 4)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-Phases 2–5 (fees, grades, learning content, mobile apps and so on) are not started and stay out of the first-release navigation.
+## Phase 2: learning and academic progress (started 2026-12-22)
+
+The spec (section 8) lists phase 2's modules and outcome but no milestones, so the coordinator split it into six:
+
+| # | Milestone | State |
+|---|---|---|
+| P2-0 | Foundation: migration 0004, permissions, module switches, shared grading arithmetic | **Done** (`12cd931`, `6f09d4b`) |
+| P2-1 | Gradebook: grading scales, assessments, result entry, review → approve → publish, amendments | In progress |
+| P2-2 | Assignments and submissions | In progress (after P2-1) |
+| P2-3 | Final course results, report cards, GPA and credits, transcripts, cohort promotion | In progress |
+| P2-4 | Course registration (prerequisites, add/drop windows, credit limits) and vocational competencies | In progress |
+| P2-5 | Admissions: cycles, applications, decisions, enrolling accepted applicants | In progress |
+| P2-6 | Phase 2 verification: acceptance tests for the spec outcomes, Khmer, phone layout, module switches | Not started |
+
+Spec outcomes to prove: "A teacher enters results, a reviewer approves them and the learner sees only published results. A registrar advances a cohort without losing history."
+
+Sub-agent rules for phase 2 are in `docs/PHASE2_BRIEF.md`. Phases 3–5 (workforce and finance, campus services, platform growth) are not started.
 
 ## Working workflows
 
