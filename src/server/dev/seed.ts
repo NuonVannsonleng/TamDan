@@ -19,6 +19,7 @@ import { createInvitation, acceptInvitation } from "../services/invitations";
 import { addDays, todayInTz } from "@/lib/dates";
 import { SETUP_STEPS, type SetupStep } from "@/lib/templates";
 import { seedAdmissions } from "./seed-admissions";
+import { seedRegistration } from "./seed-registration";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
 export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
@@ -310,6 +311,7 @@ async function seedMekong(today: string) {
   const link = await addGuardianLink(o, { studentPersonId: ids[0], name: "Dara Demo", email: dara.email, relationship: "sibling", studentAuthorized: true });
   await inviteAndAccept(o, dara, "guardian", link.guardianPersonId);
 
+  await systemTx((tx) => seedRegistration(tx, { today, mekongInstitutionId: o.institution.id }));
   await finishSetup(await ctxAs(owner, "mekong-demo", today));
 }
 
@@ -347,6 +349,7 @@ async function seedRiverside(today: string) {
   await enroll(o, { personId: lj.personId, sectionId: cohort!.id, startDate: late });
 
   await inviteAndAccept(o, await ensureUser("Kosal Demo", email("riverside.trainer")), "teacher", trainerP);
+  await systemTx((tx) => seedRegistration(tx, { today, riversideInstitutionId: o.institution.id }));
   await finishSetup(await ctxAs(owner, "riverside-demo", today));
 }
 

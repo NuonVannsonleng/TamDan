@@ -1,1 +1,255 @@
-{}
+{
+  "registration": {
+    "title": "Registration",
+    "intro": "Add and drop course sections while the registration window is open. Each section shows why it can or can't be added.",
+    "moduleOff": "Registration is turned off for this institution",
+    "moduleOffBody": "A director can turn on the Registration module in Settings.",
+    "noAccess": "Registration is for learners and registration staff",
+    "noAccessBody": "Ask a registrar if you need to change a learner's sections.",
+    "manageLink": "Manage registration",
+    "studentView": "Learner registration",
+    "phase": {
+      "upcoming": "Not open yet",
+      "open": "Open for add and drop",
+      "drop_only": "Drop only",
+      "closed": "Closed"
+    },
+    "window": {
+      "title": "Registration window",
+      "opens": "Opens {date}",
+      "addCloses": "Adding closes {date}",
+      "dropCloses": "Dropping closes {date}",
+      "choose": "Registration period",
+      "none": "No registration window yet",
+      "noneBody": "Your institution has not opened registration for a term. Check back later or ask the registrar."
+    },
+    "credits": {
+      "label": "My credits",
+      "total": "{total} credits",
+      "limits": "Allowed: {min}–{max} credits",
+      "max": "Maximum {max} credits",
+      "min": "Minimum {min} credits",
+      "none": "No credit limit",
+      "count": "{n} credits"
+    },
+    "mine": {
+      "title": "My registrations",
+      "empty": "You have not registered for any section in this period.",
+      "since": "Since {date}"
+    },
+    "available": {
+      "title": "Sections offered",
+      "description": "Sections at your campus in {period}.",
+      "empty": "No course sections are offered in this period yet.",
+      "registered": "Registered",
+      "canAdd": "Can be added",
+      "cannotAdd": "Can't be added",
+      "seatsLeft": "{n} seats left",
+      "noSeatLimit": "No seat limit",
+      "full": "Full",
+      "teachers": "Taught by {names}",
+      "noTeacher": "Teacher not assigned yet",
+      "noMeetings": "No weekly meetings scheduled",
+      "meetings": "Meeting times"
+    },
+    "action": {
+      "add": "Add",
+      "drop": "Drop",
+      "confirmAdd": "Add {name} ({credits} credits)?",
+      "confirmDrop": "Drop {name}? Your seat is released and may be taken by another learner.",
+      "added": "Added. The section is now in your timetable.",
+      "dropped": "Dropped. The section was removed from your timetable.",
+      "why": "Why can't I add this?"
+    },
+    "reason": {
+      "inactive": "Your learner record is not active",
+      "archived": "This section is archived",
+      "noCourse": "This section has no course to register for",
+      "notInPeriod": "This section is not part of a registration period",
+      "addNotOpen": "Adding has not opened yet",
+      "addClosed": "The add deadline has passed",
+      "dropNotOpen": "Dropping has not opened yet",
+      "dropClosed": "The drop deadline has passed",
+      "alreadyRegistered": "Already registered in this section",
+      "full": "Full ({capacity} seats taken)",
+      "prerequisite": "Requires {course}",
+      "prerequisiteMin": "Requires {course} with at least {min}%",
+      "clash": "Clashes with {section} {day} {time}",
+      "duplicateCourse": "Already registered for this course in {section}",
+      "overMax": "Over the {max}-credit limit ({total} credits)",
+      "underMin": "Below the {min}-credit minimum ({total} credits after dropping)"
+    },
+    "error": {
+      "cannotAdd": "This section can't be added. See the reasons listed.",
+      "cannotDrop": "This section can't be dropped. See the reasons listed.",
+      "keyReused": "This request was already used. Reload the page and try again.",
+      "notRegistered": "This registration has already ended.",
+      "prereqCycle": "That would create a prerequisite loop (a course would end up requiring itself).",
+      "prereqExists": "This prerequisite already exists.",
+      "prereqSelf": "A course can't require itself."
+    },
+    "v": {
+      "addAfterOpen": "The add deadline must be after the opening time.",
+      "dropAfterOpen": "The drop deadline can't be before the opening time.",
+      "maxAboveMin": "The maximum must be at least the minimum."
+    },
+    "manage": {
+      "title": "Manage registration",
+      "intro": "Set add/drop windows and credit limits, define prerequisites, view registrations and make recorded exceptions.",
+      "noAccess": "You don't have permission to manage registration",
+      "tzHint": "Times are in the institution's time zone ({tz}).",
+      "windows": "Add/drop windows",
+      "windowsIntro": "One window per term or semester. Learners can add until the add deadline and drop until the drop deadline.",
+      "noPeriods": "Create a term or semester in Calendar & periods first.",
+      "noWindow": "No window",
+      "edit": "Edit window",
+      "create": "Set window",
+      "period": "Period",
+      "opensAt": "Opens",
+      "addClosesAt": "Add deadline",
+      "dropClosesAt": "Drop deadline",
+      "minCredits": "Minimum credits",
+      "maxCredits": "Maximum credits",
+      "save": "Save window",
+      "saved": "Window saved.",
+      "viewRegistrations": "View registrations"
+    },
+    "prereq": {
+      "title": "Prerequisites",
+      "intro": "A learner can add a course only after passing each required course (with the minimum percentage, when set). Results come from final course results.",
+      "course": "Course",
+      "requires": "Requires",
+      "minPercent": "Minimum %",
+      "anyPass": "Any pass",
+      "add": "Add prerequisite",
+      "added": "Prerequisite added.",
+      "remove": "Remove",
+      "removeConfirm": "Remove this prerequisite?",
+      "empty": "No prerequisites defined.",
+      "noCourses": "Add courses first (Classes & sections)."
+    },
+    "roster": {
+      "title": "Registrations",
+      "chooseWindow": "Window",
+      "description": "{period} · {phase}",
+      "count": "{n} registered",
+      "ofCapacity": "{n} of {cap} seats",
+      "empty": "No course sections in this period.",
+      "noStudents": "No learners registered.",
+      "dropOverride": "Drop (exception)",
+      "events": "Recent add/drop activity",
+      "noEvents": "No activity yet.",
+      "by": "by {name}",
+      "eventAction": {
+        "add": "Added",
+        "drop": "Dropped",
+        "override_add": "Added (exception)",
+        "override_drop": "Dropped (exception)"
+      }
+    },
+    "override": {
+      "title": "Exception: add a learner",
+      "intro": "Add a learner outside the window or past a failed check. The reason and the checks you overrode are recorded in the audit log.",
+      "student": "Learner",
+      "section": "Section",
+      "reason": "Reason",
+      "reasonHint": "Required. Shown in the registration history.",
+      "preview": "Check first",
+      "checks": "Checks this exception will override:",
+      "allPass": "All checks pass. The learner could add this section themselves while the window is open.",
+      "add": "Add with exception",
+      "added": "Learner added. The exception was recorded.",
+      "dropped": "Registration ended. The exception was recorded.",
+      "confirm": "Add this learner with an exception?",
+      "dropConfirm": "End this registration as an exception?"
+    }
+  },
+  "competencies": {
+    "title": "Competencies",
+    "intro": "Competency-based records: trainers judge each learner competent or not yet competent, with evidence. Every judgement is kept.",
+    "moduleOff": "Competencies are turned off for this institution",
+    "moduleOffBody": "A director can turn on the Competencies module in Settings.",
+    "noAccess": "Nothing to show here",
+    "noAccessBody": "Competency records are visible to trainers, learners, guardians with results access and academic staff.",
+    "framework": {
+      "title": "Competency framework",
+      "intro": "Competencies belong to a module (course) or a trade (program). Archived competencies keep their recorded judgements.",
+      "scope": "Belongs to",
+      "course": "Module: {name}",
+      "program": "Trade: {name}",
+      "code": "Code",
+      "name": "Competency",
+      "description": "Description",
+      "sort": "Order",
+      "add": "Add competency",
+      "added": "Competency added.",
+      "save": "Save",
+      "saved": "Saved.",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "archived": "Archived",
+      "archiveConfirm": "Archive this competency? Recorded judgements are kept.",
+      "empty": "No competencies yet. Add the first one for a module or trade.",
+      "noScope": "Add a course or program first (Classes & sections)."
+    },
+    "sections": {
+      "title": "Groups with competencies",
+      "mine": "My groups",
+      "empty": "No group has a competency framework yet.",
+      "learners": "{n} learners",
+      "count": "{n} competencies",
+      "open": "Open record sheet"
+    },
+    "progress": {
+      "my": "My progress",
+      "open": "View my competencies",
+      "guardian": "My learners",
+      "view": "View progress",
+      "title": "Competency progress",
+      "of": "{done} of {total} competent",
+      "empty": "No competency records for this learner yet.",
+      "past": "Past enrollment",
+      "history": "History ({n})",
+      "noHistory": "Not assessed yet"
+    },
+    "outcome": {
+      "competent": "Competent",
+      "not_yet_competent": "Not yet competent",
+      "none": "Not assessed"
+    },
+    "grid": {
+      "title": "Record sheet",
+      "caption": "Learners and their current outcome for each competency",
+      "learner": "Learner",
+      "summary": "Competent",
+      "noLearners": "No learners are enrolled in this group today.",
+      "noCompetencies": "This group's module and trade have no competencies yet.",
+      "readOnly": "You can view this record sheet but not record outcomes.",
+      "record": "Record",
+      "progress": "Progress"
+    },
+    "record": {
+      "title": "Record an outcome",
+      "intro": "Each judgement is saved as a new entry. To correct one, record a new judgement; the earlier one stays in the history.",
+      "learner": "Learner",
+      "competency": "Competency",
+      "outcome": "Outcome",
+      "evidence": "Evidence",
+      "evidenceHint": "What you observed or checked (for example the practical task).",
+      "assessedOn": "Assessed on",
+      "save": "Save judgement",
+      "saved": "Judgement recorded.",
+      "by": "by {name}"
+    },
+    "v": {
+      "courseOrProgram": "Choose a module or a trade.",
+      "notFuture": "The date can't be in the future.",
+      "notInSection": "This competency is not part of this group's module or trade.",
+      "notEnrolled": "This learner was not enrolled in the group on that date."
+    },
+    "error": {
+      "sectionArchived": "This group is archived."
+    }
+  }
+}

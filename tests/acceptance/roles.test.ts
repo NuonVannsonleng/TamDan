@@ -37,8 +37,8 @@ describe("acceptance · roles", () => {
     const engA = await sectionByName("mekong-demo", "ENG101 Section A");
     const engB = await sectionByName("mekong-demo", "ENG101 Section B");
     const math = await sectionByName("mekong-demo", "MATH101 Section A");
-    expect((await listSections(piseth)).map((s) => s.name).sort()).toEqual(["ENG101 Section A", "MATH101 Section A"]);
-    expect((await listSections(leakena)).map((s) => s.name)).toEqual(["ENG101 Section B"]);
+    expect((await listSections(piseth)).map((s) => s.name).sort()).toEqual(["ENG101 Section A", "ENG201 Section A", "MATH101 Section A"]);
+    expect((await listSections(leakena)).map((s) => s.name).sort()).toEqual(["ENG101 Section B", "IT101 Section A", "KH101 Section A"]);
     expect((await sectionRoster(piseth, engA)).map((r) => r.student_number).sort()).toEqual(["S-001", "S-002", "S-003", "S-004", "S-005"]);
     expect((await sectionRoster(piseth, math)).length).toBe(4);
     expect((await sectionRoster(leakena, engB)).length).toBe(5);

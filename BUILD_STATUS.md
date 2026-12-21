@@ -21,11 +21,19 @@ The spec (section 8) lists phase 2's modules and outcome but no milestones, so t
 | P2-1 | Gradebook: grading scales, assessments, result entry, review → approve → publish, amendments | In progress |
 | P2-2 | Assignments and submissions | In progress (after P2-1) |
 | P2-3 | Final course results, report cards, GPA and credits, transcripts, cohort promotion | In progress |
-| P2-4 | Course registration (prerequisites, add/drop windows, credit limits) and vocational competencies | In progress |
+| P2-4 | Course registration (prerequisites, add/drop windows, credit limits) and vocational competencies | **Done.** 20 tests; add, drop and recording an outcome checked in the browser |
 | P2-5 | Admissions: cycles, applications, decisions, enrolling accepted applicants | **Done.** 12 tests; checked in the browser from application to enrollment |
 | P2-6 | Phase 2 verification: acceptance tests for the spec outcomes, Khmer, phone layout, module switches | Not started |
 
 Spec outcomes to prove: "A teacher enters results, a reviewer approves them and the learner sees only published results. A registrar advances a cohort without losing history."
+
+### P2-4 Registration and competencies
+- Registrars set one add/drop window per period (in the institution's time zone) with optional credit limits, and course prerequisites with an optional minimum percentage; circular prerequisites are refused.
+- Students add and drop sections at their own campus. Every section shows why it can or can't be added: window, seats, prerequisites, clash, same course twice, credit limit. Repeated taps never create two registrations.
+- Staff can override a failed check with a required reason; the audit record lists what was overridden.
+- Competencies belong to a course or trade. Trainers record "competent" or "not yet competent" with evidence for their own groups; every judgement is kept and the latest counts.
+- Checked 2026-12-22 in the browser and at 360 px in English and Khmer (6 pages).
+- Not verified: two students racing for the last seat on a real PostgreSQL server. The embedded test database runs transactions one at a time, so the row locks have not been exercised under real concurrency.
 
 ### P2-5 Admissions
 - Directors and registrars create cycles, open or close them and share `/apply/<slug>`. Only open cycles are public; an unknown institution, admissions turned off or nothing open all give the same 404.

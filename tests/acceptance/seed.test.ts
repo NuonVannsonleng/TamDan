@@ -58,12 +58,17 @@ describe("demo seed (spec 9: prepare the demo institutions)", () => {
     expect(sec).toEqual([
       { name: "ENG101 Section A", teacher: "Piseth Demo" },
       { name: "ENG101 Section B", teacher: "Leakena Demo" },
+      // Phase 2 registration demo: extra sections learners can add.
+      { name: "ENG201 Section A", teacher: "Piseth Demo" },
+      { name: "IT101 Section A", teacher: "Leakena Demo" },
+      { name: "KH101 Section A", teacher: "Leakena Demo" },
       { name: "MATH101 Section A", teacher: "Piseth Demo" },
     ]);
     const student = await demoCtx("mekong.student", "mekong-demo");
     expect(student.isStudent).toBe(true);
     const mine = await sessionsOn(reg, TODAY);
-    expect(mine).toHaveLength(3);
+    // The three core sections meet daily; the extra ones only on some weekdays.
+    expect(mine.map((x) => x.section_name)).toEqual(expect.arrayContaining(["ENG101 Section A", "ENG101 Section B", "MATH101 Section A"]));
   });
 
   it("Mekong: Dara is the authorised guardian of adult learner S-001", async () => {
