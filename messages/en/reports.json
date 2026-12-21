@@ -1,1 +1,129 @@
-{}
+{
+  "reports": {
+    "title": "Reports",
+    "intro": "Printable A4 reports and CSV exports. Every report shows its filters, date range, time zone and generation time.",
+    "hub": {
+      "attendanceTitle": "Attendance summary",
+      "attendanceDesc": "Submitted registers per class for a date range, with present, late, absent and excused counts and the attendance rate.",
+      "attendanceOpen": "Open attendance summary",
+      "attendanceUnavailable": "Your role cannot view attendance, so this report is not available.",
+      "classListsTitle": "Class lists",
+      "classListsDesc": "Print or export the roster of a class for a date. Sensitive fields are left out unless you choose to include them.",
+      "teacherIntro": "Print the class list for the classes you teach.",
+      "searchLabel": "Search classes",
+      "searchPlaceholder": "Class or course name",
+      "search": "Search",
+      "learners": "{count} learners",
+      "openClassList": "Class list for {name}",
+      "noSections": "No classes found",
+      "noSectionsBody": "Try another search, or create classes under Classes & sections.",
+      "noSectionsTeacher": "You are not assigned to any class yet. An institution owner, director or registrar can assign you.",
+      "classListsUnavailable": "Your role cannot see class rosters."
+    },
+    "filters": {
+      "title": "Filters",
+      "from": "From",
+      "to": "To",
+      "campus": "Campus",
+      "allCampuses": "All campuses",
+      "section": "Class",
+      "allSections": "All classes",
+      "date": "Date",
+      "apply": "Apply filters",
+      "reset": "Reset"
+    },
+    "meta": {
+      "generated": "Generated {time}",
+      "timezone": "Time zone: {tz}",
+      "range": "{from} to {to}",
+      "dateRange": "Date range",
+      "campus": "Campus",
+      "section": "Class",
+      "date": "Date",
+      "sensitive": "Sensitive fields",
+      "included": "Included",
+      "excluded": "Excluded"
+    },
+    "actions": {
+      "print": "Print (A4)",
+      "exportCsv": "Export CSV",
+      "exportHint": "The CSV uses exactly the filters shown. Text that could run as a spreadsheet formula is neutralised.",
+      "noExport": "Your role can view this report but not export it."
+    },
+    "attendance": {
+      "title": "Attendance summary",
+      "intro": "Submitted registers only. Drafts and unsubmitted classes are never counted as absent.",
+      "formula": "Rate = (present + late) ÷ (present + late + absent). Late counts as attended. Excused marks, cancelled sessions, drafts and unmarked learners are excluded.",
+      "tableCaption": "Attendance by class",
+      "campus": "Campus",
+      "section": "Class",
+      "kind": "Type",
+      "registers": "Registers",
+      "present": "Present",
+      "late": "Late",
+      "absent": "Absent",
+      "excused": "Excused",
+      "attended": "Attended",
+      "eligible": "Eligible",
+      "rate": "Rate",
+      "totalAll": "All classes",
+      "totalDaily": "Daily registers",
+      "totalSessions": "Course sessions",
+      "separateNote": "Daily (homeroom) registers and course-session registers are also totalled separately.",
+      "noRecords": "No submitted records",
+      "noRecordsBody": "No registers were submitted for these filters. Try a wider date range or another class.",
+      "noEligible": "No eligible attendance marks",
+      "noEligibleBody": "Every submitted mark in this range is excused, so there is no rate to show.",
+      "noAccess": "You cannot view attendance reports",
+      "noAccessBody": "Attendance summaries need permission to view attendance. Ask an institution owner or director."
+    },
+    "kind": {
+      "homeroom": "Homeroom",
+      "section": "Section",
+      "cohort": "Cohort",
+      "group": "Group"
+    },
+    "classList": {
+      "title": "Class list",
+      "intro": "Learners enrolled on the selected date.",
+      "learners": "{count} learners",
+      "learnersLabel": "Learners",
+      "campus": "Campus",
+      "course": "Course",
+      "period": "Period",
+      "includeSensitive": "Include sensitive fields",
+      "includeSensitiveHint": "Adds birth date, phone, email and emergency contacts. Include them only when needed.",
+      "sensitiveWarning": "This list contains sensitive personal information. Store, share and dispose of printouts securely.",
+      "tableCaption": "Learners in this class",
+      "empty": "No learners are enrolled on this date",
+      "emptyBody": "Choose another date, or enroll learners in this class.",
+      "back": "Reports",
+      "backTeacher": "Today",
+      "signature": "Notes",
+      "col": {
+        "num": "#",
+        "student_number": "Student ID",
+        "display_name": "Name",
+        "local_name": "Local-script name",
+        "latin_name": "Latin-script name",
+        "status": "Status",
+        "birth_date": "Birth date",
+        "phone": "Phone",
+        "email": "Email",
+        "emergency_contact_name": "Emergency contact",
+        "emergency_contact_phone": "Emergency phone"
+      }
+    },
+    "status": {
+      "active": "Active",
+      "withdrawn": "Withdrawn",
+      "graduated": "Graduated",
+      "archived": "Archived"
+    },
+    "error": {
+      "noReports": "You do not have access to reports",
+      "noReportsBody": "Reports are available to owners, directors, registrars and HR officers. Teachers can print their own class lists from this page.",
+      "badFilters": "Some filters are not valid. Check the dates and try again."
+    }
+  }
+}

@@ -198,7 +198,7 @@ export function WorkspaceShell(p: ShellProps) {
         {t("app.skip")}
       </a>
       {/* Desktop sidebar */}
-      <aside className={cx("sticky top-0 hidden h-dvh shrink-0 flex-col bg-navy-900 text-white lg:flex", collapsed ? "w-[72px]" : "w-64")}>
+      <aside className={cx("no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-navy-900 text-white lg:flex", collapsed ? "w-[72px]" : "w-64")}>
         <div className={cx("flex items-center px-3 pt-4", collapsed ? "justify-center" : "justify-between")}>
           {!collapsed && (
             <Link href="/home" aria-label="TamDan">

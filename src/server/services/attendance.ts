@@ -490,3 +490,62 @@ export async function attendanceSummary(ctx: WorkspaceCtx, f: { from: string; to
     };
   });
 }
+
+// ───────────── Portals (Today page) ─────────────
+
+export interface PendingRegister {
+  id: string;
+  section_id: string;
+  section_name: string;
+  course_name: string | null;
+  campus_name: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  register_status: "draft" | "submitted" | null;
+}
+
+/**
+ * The caller's own scheduled sessions in a date range whose register is not submitted yet
+ * (only sections they teach on that date and still teach today; never future dates).
+ */
+export async function myPendingRegisters(ctx: WorkspaceCtx, from: string, to: string): Promise<PendingRegister[]> {
+  assertModule(ctx, "attendance");
+  if (!can(ctx, "attendance.take")) return [];
+  const until = to > ctx.today ? ctx.today : to;
+  if (from > until) return [];
+  return ctxTx(ctx, async (tx) => {
+    await ensureSessions(tx, ctx.institution.id, from, until);
+    return many<PendingRegister>(
+      tx,
+      `select cs.id, cs.section_id, s.name as section_name, co.name as course_name, c.name as campus_name,
+              cs.date, cs.start_time, cs.end_time, ar.status as register_status
+         from class_sessions cs join sections s on s.id=cs.section_id and s.archived_at is null join campuses c on c.id=s.campus_id
+         left join courses co on co.id=s.course_id left join attendance_registers ar on ar.session_id=cs.id
+        where cs.date between $1 and $2 and cs.status='scheduled' and (ar.status is null or ar.status <> 'submitted')
+          and exists (select 1 from teaching_assignments ta join employee_profiles ep on ep.person_id=ta.person_id
+                       where ta.section_id=s.id and ta.person_id=$3 and ep.status='active'
+                         and ta.start_date <= cs.date and (ta.end_date is null or ta.end_date >= cs.date)
+                         and ta.start_date <= $4 and (ta.end_date is null or ta.end_date >= $4))
+        order by cs.date, cs.start_time, s.name`,
+      [from, until, ctx.personId, ctx.today],
+    );
+  });
+}
+
+/**
+ * Who can assign classes (shown to a teacher without classes): active owners and directors.
+ * Names and roles only; no contact details.
+ */
+export async function classAssigners(ctx: WorkspaceCtx): Promise<{ name: string; roles: string[] }[]> {
+  return ctxTx(ctx, (tx) =>
+    many<{ name: string; roles: string[] }>(
+      tx,
+      `select p.display_name as name, array_agg(distinct rg.role order by rg.role) as roles
+         from role_grants rg join memberships m on m.id=rg.membership_id and m.status='active' join people p on p.id=m.person_id
+        where rg.revoked_at is null and rg.role in ('owner','director')
+          and (rg.role='owner' or not exists (select 1 from employee_profiles ep where ep.person_id=m.person_id and ep.status='offboarded'))
+        group by p.id, p.display_name order by min(case rg.role when 'owner' then 0 else 1 end), p.display_name limit 6`,
+    ),
+  );
+}

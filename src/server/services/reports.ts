@@ -2,12 +2,38 @@
 // Access is checked at the time of export; sensitive columns are excluded unless requested
 // and permitted; spreadsheet formulas are neutralised (see lib/csv).
 import { many, one } from "../db";
-import { forbidden, notFound } from "../errors";
+import { forbidden, invalid, notFound } from "../errors";
 import { can, assertCan, campusScope, ctxTx, inCampusScope, type WorkspaceCtx } from "../access/context";
 import { toCsv } from "@/lib/csv";
 import { computeRate, formatRate, type Mark } from "./attendance";
 import { rosterOn } from "./students";
 import { audit } from "./audit";
+import { isIsoDate } from "@/lib/dates";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Report filters arrive from query strings: reject anything malformed before it reaches SQL or a file name. */
+function checkDate(field: string, v: string | undefined) {
+  if (v !== undefined && !isIsoDate(v)) throw invalid({ [field]: "v.date" });
+}
+function checkId(field: string, v: string | undefined) {
+  if (v !== undefined && !UUID.test(v)) throw invalid({ [field]: "v.invalid" });
+}
+
+export interface AttendanceReportFilters {
+  from: string;
+  to: string;
+  campusId?: string;
+  sectionId?: string;
+}
+
+export function validateAttendanceFilters(f: AttendanceReportFilters) {
+  checkDate("from", f.from);
+  checkDate("to", f.to);
+  if (f.from > f.to) throw invalid({ to: "v.dateOrder" });
+  checkId("campusId", f.campusId);
+  checkId("sectionId", f.sectionId);
+}
 
 export interface ReportMeta {
   institution: string;
@@ -28,6 +54,8 @@ export const SENSITIVE_COLUMNS = ["birth_date", "phone", "email", "emergency_con
 /** Class list for one section on a date. Teachers may list their own sections (non-sensitive only). */
 export async function classList(ctx: WorkspaceCtx, sectionId: string, opts: { date?: string; includeSensitive?: boolean } = {}) {
   const date = opts.date ?? ctx.today;
+  checkId("sectionId", sectionId);
+  checkDate("date", date);
   return ctxTx(ctx, async (tx) => {
     const s = await one<{ id: string; name: string; campus_id: string; campus_name: string; course_name: string | null; period_name: string | null }>(
       tx,
@@ -39,7 +67,7 @@ export async function classList(ctx: WorkspaceCtx, sectionId: string, opts: { da
     const staff = can(ctx, "students.view") && inCampusScope(ctx, "students.view", s.campus_id);
     const teacher = ctx.teachingSectionIds.includes(sectionId);
     if (!staff && !teacher) throw notFound();
-    const sensitive = !!opts.includeSensitive && staff && can(ctx, "students.sensitive");
+    const sensitive = !!opts.includeSensitive && staff && inCampusScope(ctx, "students.sensitive", s.campus_id);
     const roster = await rosterOn(tx, sectionId, date);
     const ids = roster.map((r) => r.person_id);
     const details = await many<Record<string, string | null> & { person_id: string }>(
@@ -58,6 +86,8 @@ export async function classList(ctx: WorkspaceCtx, sectionId: string, opts: { da
 export async function classListCsv(ctx: WorkspaceCtx, sectionId: string, opts: { date?: string; includeSensitive?: boolean } = {}) {
   assertCan(ctx, "reports.export");
   const r = await classList(ctx, sectionId, opts);
+  // Checked at the time of export, against the class's campus.
+  if (!inCampusScope(ctx, "reports.export", r.section.campus_id)) throw forbidden();
   await audit(null, ctx.institution.id, "export.class_list", "section", sectionId, { rows: r.rows.length, sensitive: r.columns.length > CLASS_LIST_COLUMNS.length }, ctx.user.id);
   const head = metaLines(r.meta);
   return { filename: `class-list-${slugName(r.section.name)}-${r.date}.csv`, csv: head + toCsv(r.columns, r.rows).replace(/^\uFEFF/, "") };
@@ -78,9 +108,10 @@ export interface AttendanceReportRow {
   rate: string;
 }
 
-export async function attendanceReport(ctx: WorkspaceCtx, f: { from: string; to: string; campusId?: string; sectionId?: string }) {
+export async function attendanceReport(ctx: WorkspaceCtx, f: AttendanceReportFilters) {
   assertCan(ctx, "reports.view");
   if (!can(ctx, "attendance.view")) throw forbidden();
+  validateAttendanceFilters(f);
   const scope = campusScope(ctx, "attendance.view");
   return ctxTx(ctx, async (tx) => {
     const raw = await many<{ section_id: string; section_name: string; kind: string; campus_name: string; status: Mark; register_id: string }>(
@@ -113,13 +144,17 @@ export async function attendanceReport(ctx: WorkspaceCtx, f: { from: string; to:
         };
       })
       .sort((a, b) => a.campus_name.localeCompare(b.campus_name) || a.section_name.localeCompare(b.section_name));
-    const total = computeRate(raw.map((x) => x.status), new Set(raw.map((x) => x.register_id)).size);
+    const rate = (list: typeof raw) => computeRate(list.map((x) => x.status), new Set(list.map((x) => x.register_id)).size);
+    const total = rate(raw);
+    // Daily (homeroom) registers and course-session registers are also totalled separately.
+    const totals = { daily: rate(raw.filter((x) => x.kind === "homeroom")), sessions: rate(raw.filter((x) => x.kind !== "homeroom")) };
     const campusName = f.campusId ? (await one<{ name: string }>(tx, "select name from campuses where id=$1", [f.campusId]))?.name ?? "" : "all";
-    return { rows, total, meta: meta(ctx, { from: f.from, to: f.to, campus: campusName, ...(f.sectionId ? { section: rows[0]?.section_name ?? f.sectionId } : {}) }) };
+    const sectionName = f.sectionId ? (await one<{ name: string }>(tx, "select name from sections where id=$1", [f.sectionId]))?.name ?? "" : null;
+    return { rows, total, totals, meta: meta(ctx, { from: f.from, to: f.to, campus: campusName, ...(sectionName !== null ? { section: sectionName } : {}) }) };
   });
 }
 
-export async function attendanceReportCsv(ctx: WorkspaceCtx, f: { from: string; to: string; campusId?: string; sectionId?: string }) {
+export async function attendanceReportCsv(ctx: WorkspaceCtx, f: AttendanceReportFilters) {
   assertCan(ctx, "reports.export");
   const r = await attendanceReport(ctx, f);
   await audit(null, ctx.institution.id, "export.attendance", null, null, { from: f.from, to: f.to, rows: r.rows.length }, ctx.user.id);
