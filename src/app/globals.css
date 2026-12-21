@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/* TamDan design tokens: deep navy navigation, teal primary actions, warm white surfaces. */
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Khmer Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-navy-950: #0a1b2e;
+  --color-navy-900: #0f2740;
+  --color-navy-800: #17365a;
+  --color-navy-700: #234a75;
+  --color-navy-100: #e6edf5;
+  --color-navy-50: #f2f6fa;
+
+  --color-teal-800: #0b5d56;
+  --color-teal-700: #0f766e; /* primary: 5.4:1 on white */
+  --color-teal-600: #12857c;
+  --color-teal-100: #d7efec;
+  --color-teal-50: #ecf7f5;
+
+  --color-surface: #fbfaf7; /* warm white */
+  --color-surface-2: #f4f2ec;
+  --color-ink: #1c2430;
+  --color-ink-muted: #4b5563; /* 7.5:1 on surface */
+  --color-line: #e2ded5;
+
+  --color-danger: #b42318;
+  --color-danger-50: #fdecea;
+  --color-warn: #93590a;
+  --color-warn-50: #fdf4e3;
+  --color-ok: #0f6b3a;
+  --color-ok-50: #e6f4ec;
+  --color-info-50: #e8f0fb;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+/* Khmer script needs more line height to avoid clipping stacked vowels and subscripts. */
+:lang(km) body,
+:lang(km) {
+  line-height: 1.75;
+}
+
+/* Visible focus for keyboard users everywhere. */
+:focus-visible {
+  outline: 3px solid var(--color-teal-600);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  background: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printable A4 reports. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+    font-size: 11pt;
+  }
+  .print-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  table {
+    page-break-inside: auto;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
+}

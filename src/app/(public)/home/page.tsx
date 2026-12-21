@@ -1,0 +1,81 @@
+import Link from "next/link";
+import { Building2, Plus } from "lucide-react";
+import { PublicShell } from "@/components/brand";
+import { Alert, Badge, Card, EmptyState, LinkButton } from "@/components/ui";
+import { getT } from "@/server/i18n";
+import { requireUser } from "@/server/auth/session";
+import { listMyWorkspaces } from "@/server/services/institutions";
+import { signOutAction } from "../actions";
+
+export const metadata = { title: "Your workspaces" };
+
+export default async function Home() {
+  const user = await requireUser("/home");
+  const t = await getT();
+  const ws = await listMyWorkspaces(user.id);
+  return (
+    <PublicShell wide>
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold text-navy-900">{t("workspaces.title")}</h1>
+          <div className="flex items-center gap-3 text-sm">
+            <Link href="/account" className="text-teal-700 underline">
+              {user.display_name}
+            </Link>
+            <form action={signOutAction}>
+              <button className="text-ink-muted underline">{t("common.signOut")}</button>
+            </form>
+          </div>
+        </div>
+        {!user.email_verified_at && (
+          <Alert tone="warning" className="mb-4">
+            {t("auth.verifyRequired")} <Link href="/verify-pending" className="underline">{t("auth.verifyResend")}</Link>
+          </Alert>
+        )}
+        <Card>
+          {ws.length === 0 ? (
+            <EmptyState
+              icon={Building2}
+              title={t("workspaces.empty")}
+              body={t("workspaces.emptyBody")}
+              actions={<LinkButton href="/create">{t("landing.create")}</LinkButton>}
+            />
+          ) : (
+            <ul className="divide-y divide-line">
+              {ws.map((w) => (
+                <li key={w.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <span
+                    aria-hidden
+                    className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-navy-900 text-sm font-semibold text-white"
+                    style={w.accent_color ? { background: w.accent_color } : undefined}
+                  >
+                    {w.logo_url ? <img src={w.logo_url} alt="" className="h-full w-full object-cover" /> : w.name.slice(0, 1)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{w.name}</p>
+                    <p className="flex flex-wrap gap-1 text-xs text-ink-muted">
+                      {w.roles.map((r) => (
+                        <Badge key={r} tone="navy">
+                          {t(`role.${r}`)}
+                        </Badge>
+                      ))}
+                      {!w.setup_completed_at && w.is_owner && <Badge tone="warn">{t("workspaces.setupIncomplete")}</Badge>}
+                    </p>
+                  </div>
+                  <LinkButton href={!w.setup_completed_at && w.is_owner ? `/w/${w.slug}/setup` : `/w/${w.slug}`} size="sm">
+                    {!w.setup_completed_at && w.is_owner ? t("workspaces.resumeSetup") : t("workspaces.open")}
+                  </LinkButton>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        {ws.length > 0 && (
+          <LinkButton href="/create" variant="ghost" className="mt-4">
+            <Plus aria-hidden className="h-4 w-4" /> {t("workspaces.createAnother")}
+          </LinkButton>
+        )}
+      </div>
+    </PublicShell>
+  );
+}

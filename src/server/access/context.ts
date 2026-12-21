@@ -3,7 +3,7 @@
 // so revoked memberships, grants and guardian links take effect on the next request.
 import { systemQuery, tenantTx, many, one } from "../db";
 import { AppError, forbidden } from "../errors";
-import { permissionsForRoles, type Permission, type Role } from "@/lib/permissions";
+import { permissionsForRoles, EMPLOYMENT_ROLES, type Permission, type Role } from "@/lib/permissions";
 import { todayInTz, ageOn } from "@/lib/dates";
 import type { InstitutionType, LabelKey, ModuleKey } from "@/lib/templates";
 
@@ -85,13 +85,18 @@ export async function loadWorkspaceCtx(
       [user.id],
     );
     if (!m) return null;
+    const emp = await one<{ status: string; end_date: string | null }>(tx, "select status, end_date from employee_profiles where person_id=$1", [m.person_id]);
+    const offboarded = !!emp && emp.status === "offboarded" && (emp.end_date === null || emp.end_date < today);
     const grants = (
       await many<{ id: string; role: Role; campus_id: string | null; source: string }>(
         tx,
         "select id, role, campus_id, source from role_grants where membership_id=$1 and revoked_at is null",
         [m.id],
       )
-    ).map((g) => ({ id: g.id, role: g.role, campusId: g.campus_id, source: g.source }));
+    )
+      .map((g) => ({ id: g.id, role: g.role, campusId: g.campus_id, source: g.source }))
+      // Employment-related access ends at the offboarding effective date even if scheduled ahead.
+      .filter((g) => !(EMPLOYMENT_ROLES.includes(g.role) && offboarded));
     const roles = new Set(grants.map((g) => g.role));
     const perms = permissionsForRoles(roles);
     const scope = new Map<Permission, string[] | null>();

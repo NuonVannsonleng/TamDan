@@ -1,0 +1,7 @@
+{
+  "_meta": {
+    "status": "Machine-drafted Khmer. Every string requires review by a native Khmer speaker before release.",
+    "fallback": "Missing keys fall back to English."
+  },
+  "lang": { "en": "English", "km": "ខ្មែរ (Khmer)" }
+}

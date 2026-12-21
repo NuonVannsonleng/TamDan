@@ -1,0 +1,63 @@
+import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
+import { getWorkspace } from "@/server/workspace";
+import { getT } from "@/server/i18n";
+import { assertCan } from "@/server/access/context";
+import { listCampuses } from "@/server/services/campuses";
+import { TEMPLATES } from "@/lib/templates";
+import { GeneralSettingsForm, BrandingForm, LabelsModulesForm, CampusRow, AddCampusForm } from "./institution-forms";
+
+export const metadata = { title: "Settings" };
+
+export default async function SettingsPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const ctx = await getWorkspace(slug);
+  assertCan(ctx, "institution.manage");
+  const t = await getT();
+  const campuses = await listCampuses(ctx);
+  const inst = ctx.institution;
+  return (
+    <>
+      <PageHeader title={t("settings.title")} />
+      <div className="space-y-5">
+        <Card>
+          <CardHeader title={t("settings.general")} />
+          <div className="p-4 sm:p-5">
+            <GeneralSettingsForm slug={slug} inst={inst} />
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title={t("settings.branding")} />
+          <div className="p-4 sm:p-5">
+            <BrandingForm slug={slug} accent={inst.accent_color} logoUrl={inst.logo_url} />
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title={t("setup.s2")} description={t(`type.${inst.type}`)} />
+          <div className="p-4 sm:p-5">
+            <LabelsModulesForm
+              slug={slug}
+              labels={inst.labels as Record<string, string>}
+              defaults={TEMPLATES[inst.type].labels}
+              modules={inst.modules as Record<string, boolean>}
+              workingDays={inst.working_days}
+            />
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title={t("settings.campuses")} />
+          <ul className="space-y-3 p-4 sm:p-5">
+            {campuses.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center gap-2">
+                <CampusRow slug={slug} id={c.id} name={c.name} />
+                {c.is_default && <Badge tone="teal">{t("settings.defaultCampus")}</Badge>}
+              </li>
+            ))}
+          </ul>
+          <div className="border-t border-line p-4 sm:p-5">
+            <AddCampusForm slug={slug} />
+          </div>
+        </Card>
+      </div>
+    </>
+  );
+}

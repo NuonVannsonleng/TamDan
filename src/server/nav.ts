@@ -1,0 +1,96 @@
+import "server-only";
+import type { WorkspaceCtx } from "./access/context";
+import { can, moduleEnabled } from "./access/context";
+
+export type IconName =
+  | "home"
+  | "dashboard"
+  | "checklist"
+  | "students"
+  | "employees"
+  | "guardians"
+  | "classes"
+  | "calendar"
+  | "timetable"
+  | "attendance"
+  | "registers"
+  | "inbox"
+  | "megaphone"
+  | "reports"
+  | "settings"
+  | "members"
+  | "mail"
+  | "audit"
+  | "learners";
+
+export interface NavItem {
+  href: string;
+  labelKey: string;
+  icon: IconName;
+}
+export interface NavGroup {
+  key: string;
+  labelKey: string;
+  items: NavItem[];
+}
+
+/** Only permitted, enabled destinations appear. The server still checks every page and action. */
+export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavItem[] } {
+  const base = `/w/${ctx.institution.slug}`;
+  const m = (k: Parameters<typeof moduleEnabled>[1]) => moduleEnabled(ctx, k);
+  const isTeacher = ctx.roles.has("teacher") && m("attendance");
+  const isGuardian = ctx.guardianOf.length > 0;
+  const groups: NavGroup[] = [];
+
+  const overview: NavItem[] = [];
+  if (can(ctx, "dashboard.view")) overview.push({ href: `${base}/dashboard`, labelKey: "nav.dashboard", icon: "dashboard" });
+  overview.push({ href: base, labelKey: "nav.today", icon: "home" });
+  if (can(ctx, "institution.manage") && !ctx.institution.setup_completed_at)
+    overview.push({ href: `${base}/setup`, labelKey: "nav.setup", icon: "checklist" });
+  groups.push({ key: "overview", labelKey: "nav.overview", items: overview });
+
+  const people: NavItem[] = [];
+  if (m("students") && can(ctx, "students.view")) people.push({ href: `${base}/students`, labelKey: "nav.students", icon: "students" });
+  if (m("employees") && can(ctx, "employees.view")) people.push({ href: `${base}/employees`, labelKey: "nav.employees", icon: "employees" });
+  if (isGuardian) people.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
+  if (people.length) groups.push({ key: "people", labelKey: "nav.people", items: people });
+
+  const academics: NavItem[] = [];
+  if (m("academics") && (can(ctx, "academics.view") || ctx.isStudent))
+    academics.push({ href: `${base}/timetable`, labelKey: "nav.timetable", icon: "timetable" });
+  if (m("academics") && can(ctx, "academics.view")) academics.push({ href: `${base}/classes`, labelKey: "nav.classes", icon: "classes" });
+  if (m("academics") && can(ctx, "academics.manage")) academics.push({ href: `${base}/calendar`, labelKey: "nav.calendar", icon: "calendar" });
+  if (academics.length) groups.push({ key: "academics", labelKey: "nav.academics", items: academics });
+
+  const attendance: NavItem[] = [];
+  if (m("attendance") && (isTeacher || can(ctx, "attendance.view")))
+    attendance.push({ href: `${base}/attendance`, labelKey: "nav.registers", icon: "registers" });
+  if (m("attendance") && ctx.isStudent) attendance.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
+  if (attendance.length) groups.push({ key: "attendance", labelKey: "nav.attendance", items: attendance });
+
+  const comm: NavItem[] = [{ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" }];
+  if (m("announcements") && can(ctx, "announcements.publish"))
+    comm.push({ href: `${base}/announcements`, labelKey: "nav.announcements", icon: "megaphone" });
+  groups.push({ key: "communication", labelKey: "nav.communication", items: comm });
+
+  if (m("reports") && can(ctx, "reports.view"))
+    groups.push({ key: "reports", labelKey: "nav.reports", items: [{ href: `${base}/reports`, labelKey: "nav.reports", icon: "reports" }] });
+
+  const settings: NavItem[] = [];
+  if (can(ctx, "institution.manage")) settings.push({ href: `${base}/settings`, labelKey: "nav.institution", icon: "settings" });
+  if (can(ctx, "members.view")) settings.push({ href: `${base}/settings/members`, labelKey: "nav.members", icon: "members" });
+  if (can(ctx, "invitations.manage")) settings.push({ href: `${base}/settings/invitations`, labelKey: "nav.invitations", icon: "mail" });
+  if (can(ctx, "audit.view")) settings.push({ href: `${base}/settings/audit`, labelKey: "nav.audit", icon: "audit" });
+  if (settings.length) groups.push({ key: "settings", labelKey: "nav.settings", items: settings });
+
+  // Mobile: Today, Schedule, the role's main action, Inbox, More.
+  const mobile: NavItem[] = [{ href: base, labelKey: "nav.today", icon: "home" }];
+  if (m("academics") && (can(ctx, "academics.view") || ctx.isStudent))
+    mobile.push({ href: `${base}/timetable`, labelKey: "nav.schedule", icon: "timetable" });
+  if (isTeacher) mobile.push({ href: `${base}/attendance`, labelKey: "nav.takeAttendance", icon: "attendance" });
+  else if (m("students") && can(ctx, "students.view")) mobile.push({ href: `${base}/students`, labelKey: "nav.students", icon: "students" });
+  else if (isGuardian) mobile.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
+  else if (ctx.isStudent && m("attendance")) mobile.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
+  mobile.push({ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" });
+  return { groups, mobile };
+}

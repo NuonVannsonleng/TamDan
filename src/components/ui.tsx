@@ -1,0 +1,206 @@
+// Presentational building blocks (server-safe: no hooks). Statuses always pair text with an icon.
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
+import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideIcon } from "lucide-react";
+
+export function cx(...c: (string | false | null | undefined)[]) {
+  return c.filter(Boolean).join(" ");
+}
+
+const btnBase =
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed min-h-11 select-none";
+const btnVariants = {
+  primary: "bg-teal-700 text-white hover:bg-teal-800 shadow-sm",
+  secondary: "bg-white text-ink border border-line hover:bg-surface-2",
+  ghost: "text-ink hover:bg-surface-2",
+  danger: "bg-danger text-white hover:brightness-95",
+  navy: "bg-navy-900 text-white hover:bg-navy-800",
+} as const;
+const btnSizes = { sm: "px-3 text-sm min-h-9", md: "px-4 text-sm", lg: "px-5 text-base" } as const;
+
+export type ButtonVariant = keyof typeof btnVariants;
+
+export function buttonClass(variant: ButtonVariant = "primary", size: keyof typeof btnSizes = "md", extra?: string) {
+  return cx(btnBase, btnVariants[variant], btnSizes[size], extra);
+}
+
+export function Button({
+  variant = "primary",
+  size = "md",
+  className,
+  ...p
+}: ComponentProps<"button"> & { variant?: ButtonVariant; size?: keyof typeof btnSizes }) {
+  return <button type="button" {...p} className={buttonClass(variant, size, className)} />;
+}
+
+export function LinkButton({
+  variant = "primary",
+  size = "md",
+  className,
+  ...p
+}: ComponentProps<typeof Link> & { variant?: ButtonVariant; size?: keyof typeof btnSizes }) {
+  return <Link {...p} className={buttonClass(variant, size, className)} />;
+}
+
+export function Card({ className, ...p }: ComponentProps<"section">) {
+  return <section {...p} className={cx("rounded-xl border border-line bg-white", className)} />;
+}
+
+export function CardHeader({ title, description, actions, id }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; id?: string }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+      <div className="min-w-0">
+        <h2 id={id} className="text-base font-semibold text-ink">
+          {title}
+        </h2>
+        {description && <p className="mt-0.5 text-sm text-ink-muted">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+  back,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  back?: { href: string; label: string };
+}) {
+  return (
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        {back && (
+          <Link href={back.href} className="mb-1 inline-block text-sm text-teal-700 hover:underline">
+            ← {back.label}
+          </Link>
+        )}
+        <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">{title}</h1>
+        {description && <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </header>
+  );
+}
+
+export function EmptyState({
+  icon: Icon,
+  title,
+  body,
+  actions,
+}: {
+  icon?: LucideIcon;
+  title: ReactNode;
+  body?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+      {Icon && <Icon aria-hidden className="mb-3 h-8 w-8 text-ink-muted" />}
+      <p className="font-medium text-ink">{title}</p>
+      {body && <p className="mt-1 max-w-md text-sm text-ink-muted">{body}</p>}
+      {actions && <div className="mt-4 flex flex-wrap justify-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+const alertStyles = {
+  info: { cls: "bg-info-50 border-navy-100 text-navy-900", Icon: Info },
+  success: { cls: "bg-ok-50 border-ok/20 text-ok", Icon: CheckCircle2 },
+  warning: { cls: "bg-warn-50 border-warn/20 text-warn", Icon: AlertTriangle },
+  error: { cls: "bg-danger-50 border-danger/20 text-danger", Icon: XCircle },
+} as const;
+
+export function Alert({
+  tone = "info",
+  title,
+  children,
+  className,
+  role,
+}: {
+  tone?: keyof typeof alertStyles;
+  title?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+  role?: "alert" | "status";
+}) {
+  const { cls, Icon } = alertStyles[tone];
+  return (
+    <div role={role ?? (tone === "error" ? "alert" : "status")} className={cx("flex gap-3 rounded-lg border px-4 py-3 text-sm", cls, className)}>
+      <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+      <div className="min-w-0">
+        {title && <p className="font-semibold">{title}</p>}
+        {children && <div className={title ? "mt-0.5" : ""}>{children}</div>}
+      </div>
+    </div>
+  );
+}
+
+const badgeTones = {
+  neutral: "bg-surface-2 text-ink-muted border-line",
+  teal: "bg-teal-50 text-teal-800 border-teal-100",
+  navy: "bg-navy-50 text-navy-800 border-navy-100",
+  ok: "bg-ok-50 text-ok border-ok/20",
+  warn: "bg-warn-50 text-warn border-warn/20",
+  danger: "bg-danger-50 text-danger border-danger/20",
+} as const;
+export type BadgeTone = keyof typeof badgeTones;
+
+export function Badge({ tone = "neutral", icon: Icon, children }: { tone?: BadgeTone; icon?: LucideIcon; children: ReactNode }) {
+  return (
+    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium", badgeTones[tone])}>
+      {Icon && <Icon aria-hidden className="h-3.5 w-3.5" />}
+      {children}
+    </span>
+  );
+}
+
+export function Table({ children, caption }: { children: ReactNode; caption?: string }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+        {caption && <caption className="sr-only">{caption}</caption>}
+        {children}
+      </table>
+    </div>
+  );
+}
+export const Th = ({ className, ...p }: ComponentProps<"th">) => (
+  <th scope="col" {...p} className={cx("border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-muted", className)} />
+);
+export const Td = ({ className, ...p }: ComponentProps<"td">) => <td {...p} className={cx("border-b border-line px-4 py-3 align-top", className)} />;
+
+export function Stat({ label, value, href, hint, tone }: { label: ReactNode; value: ReactNode; href?: string; hint?: ReactNode; tone?: "warn" | "ok" }) {
+  const inner = (
+    <>
+      <p className="text-sm text-ink-muted">{label}</p>
+      <p className={cx("mt-1 text-2xl font-semibold tabular-nums", tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : "text-ink")}>{value}</p>
+      {hint && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
+    </>
+  );
+  const cls = "block rounded-xl border border-line bg-white p-4";
+  return href ? (
+    <Link href={href} className={cx(cls, "hover:border-teal-600 hover:shadow-sm")}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls}>{inner}</div>
+  );
+}
+
+export function DefList({ items }: { items: [ReactNode, ReactNode][] }) {
+  return (
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+      {items.map(([k, v], i) => (
+        <div key={i} className="min-w-0">
+          <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{k}</dt>
+          <dd className="mt-0.5 break-words text-sm text-ink">{v || "—"}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
