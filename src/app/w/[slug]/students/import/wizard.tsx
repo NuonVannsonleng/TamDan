@@ -16,7 +16,7 @@ type Row = { row: number; values: Record<string, string>; status: "valid" | "rev
 type Inspect = { headers: string[]; mapping: Record<string, string>; rowCount: number; sample: Record<string, string>[] };
 type Results = { created?: number; skipped?: { row: number; reason: string }[]; committedRows?: number[] };
 
-const MAX_BYTES = 2_000_000; // matches previewImport; next.config.ts allows 3 MB server-action bodies
+const MAX_BYTES = 2_000_000; // matches previewImport
 const PAGE = 100;
 
 export function ImportWizard({

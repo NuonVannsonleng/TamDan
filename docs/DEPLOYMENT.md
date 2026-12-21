@@ -84,4 +84,6 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | Embedded database is single-process | Not suitable for more than one server | Use PostgreSQL (`DATABASE_URL`) for any shared environment |
 | No legal or compliance review | Privacy obligations unknown per country | Get legal review before storing real student data |
 | Accessibility checked by automated rules and manual keyboard passes only | Some screen-reader issues may remain | Test with NVDA or VoiceOver and with a Khmer screen reader |
-| Phases 2–5 (fees, grades, LMS, mobile apps) not built | Institutions may expect them | They are absent from first-release navigation; keep them out of the launch announcement |
+| Uploaded files are not virus-scanned | A learner could upload a harmful file that a teacher opens | Files are type-checked and always download as attachments, but add malware scanning before real use |
+| Uploads are stored in the database; requests may be up to 16 MB | Database and backups grow quickly; large requests use server memory | Watch database size, set the same limit on the reverse proxy, and move files to object storage before large-scale use |
+| Phases 3–5 (fees, HR, library, billing, mobile apps) not built | Institutions may expect them | They are absent from navigation; keep them out of the launch announcement |

@@ -102,6 +102,14 @@ export default async function LearnersPage({ params, searchParams }: { params: P
           </div>
           <StudentStatusBadge status={selected.status} t={t} />
         </div>
+        {/* Phase 2: published results (gradebook module, link must allow results). */}
+        {scope.canViewResults && moduleEnabled(ctx, "gradebook") && (
+          <div className="border-t border-line px-4 py-3 sm:px-5">
+            <Link href={`${base}/${selected.person_id}/results`} className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:underline">
+              {t("gradebook.guardian.open")} →
+            </Link>
+          </div>
+        )}
       </Card>
 
       {!scope.canViewSchedule && !scope.canViewAttendance && (

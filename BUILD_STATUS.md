@@ -18,14 +18,27 @@ The spec (section 8) lists phase 2's modules and outcome but no milestones, so t
 | # | Milestone | State |
 |---|---|---|
 | P2-0 | Foundation: migration 0004, permissions, module switches, shared grading arithmetic | **Done** (`12cd931`, `6f09d4b`) |
-| P2-1 | Gradebook: grading scales, assessments, result entry, review → approve → publish, amendments | In progress |
-| P2-2 | Assignments and submissions | In progress (after P2-1) |
+| P2-1 | Gradebook: grading scales, assessments, result entry, review → approve → publish, amendments | **Done.** 10 tests; the full spec outcome checked in the browser |
+| P2-2 | Assignments and submissions | **Done.** 7 tests; upload, refusal and download permissions checked in the browser |
 | P2-3 | Final course results, report cards, GPA and credits, transcripts, cohort promotion | In progress |
 | P2-4 | Course registration (prerequisites, add/drop windows, credit limits) and vocational competencies | **Done.** 20 tests; add, drop and recording an outcome checked in the browser |
 | P2-5 | Admissions: cycles, applications, decisions, enrolling accepted applicants | **Done.** 12 tests; checked in the browser from application to enrollment |
 | P2-6 | Phase 2 verification: acceptance tests for the spec outcomes, Khmer, phone layout, module switches | Not started |
 
 Spec outcomes to prove: "A teacher enters results, a reviewer approves them and the learner sees only published results. A registrar advances a cohort without losing history."
+
+### P2-1 Gradebook
+- Each institution configures its own grading scales. An optional example scale is labelled as an example; TamDan never presents a scale as official.
+- Workflow: draft → in review → returned or approved → published. A reviewer can't approve results they submitted themselves. Results can't be submitted until every learner has a score or a mark (absent, excused, missing).
+- Learners and guardians see only published results; there is no sign of drafts, reviews or averages before that. After publishing, a change is an amendment with a required reason, and the original value is kept.
+- Browser check (2026-12-22) as teacher, registrar, learner and guardian: incomplete and over-maximum scores refused, submit, return with comment, resubmit, approve, publish, inbox notice, amend. The learner's screen was checked before each step became public.
+- Publishing results creates an in-app notice that also appears in the announcements list for people who can publish announcements.
+
+### P2-2 Assignments
+- Learners submit text and up to 3 files (5 MB each: PDF, PNG, JPG, DOCX, TXT, checked by content). Every attempt is kept, late work is flagged, and an account can submit at most 30 times an hour.
+- Files are stored in the database and downloaded only by the learner, their teachers and staff with `grades.view`; everyone else gets 404. Guardians see the status only.
+- Not included: virus scanning of uploaded files. Add it before real use (see `docs/DEPLOYMENT.md`).
+- Phone width (360 px) and automated accessibility passed on 12 page views in English and in Khmer for P2-1 and P2-2.
 
 ### P2-4 Registration and competencies
 - Registrars set one add/drop window per period (in the institution's time zone) with optional credit limits, and course prerequisites with an optional minimum percentage; circular prerequisites are refused.

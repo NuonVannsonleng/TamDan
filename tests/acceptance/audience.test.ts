@@ -27,7 +27,8 @@ describe("acceptance · audience and reports", () => {
     // Retrying the publish does not duplicate.
     expect((await publishAnnouncement(d, { title: "7A field trip", body: "Bring a hat.", audience, publishKey: "aud-7a-trip-1" })).id).toBe(pub.id);
     for (const who of IN_7A) {
-      const inbox = await listInbox(await demoCtx(who, "sunrise-demo"));
+      // The demo seed also sends a "Results published" notice to one learner and guardian.
+      const inbox = (await listInbox(await demoCtx(who, "sunrise-demo"))).filter((i) => !i.title.startsWith("Results published"));
       expect(inbox.map((i) => i.title), who).toEqual(["7A field trip"]);
       expect(Object.keys(inbox[0]).sort()).toEqual(["announcement_id", "author", "body", "id", "published_at", "read_at", "title"]); // no recipient list
     }

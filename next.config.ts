@@ -10,7 +10,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   // CSV imports accept files up to 2 MB (see previewImport); allow room for form encoding.
-  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+  experimental: { serverActions: { bodySizeLimit: "16mb" } },
   poweredByHeader: false,
   async headers() {
     return [

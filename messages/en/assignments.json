@@ -1,1 +1,64 @@
-{}
+{
+  "assignments": {
+    "title": "Assignments",
+    "introStudent": "Work your teachers set online. Submit before the due date; you can submit again and every attempt is kept.",
+    "introStaff": "Assignments in your sections and the work learners have submitted. Mark them in the gradebook.",
+    "mine": "My assignments",
+    "teaching": "Assignments in my sections",
+    "teachingHint": "Create an assignment in the gradebook by ticking “Learners submit work online”.",
+    "emptyStudent": "No assignments right now",
+    "emptyStaff": "No assignments yet",
+    "emptyStaffBody": "Assignments appear here when an assessment accepts online submissions.",
+    "due": "Due {time}",
+    "noDue": "No due date",
+    "lateAllowed": "late work accepted (marked late)",
+    "lateNotAllowed": "late work not accepted",
+    "counts": "{submitted} of {enrolled} submitted · {late} late",
+    "result": "Result: {score}",
+    "resultTitle": "Published result",
+    "status": {
+      "submitted": "Submitted",
+      "late": "Late",
+      "missing": "Missing",
+      "open": "Not submitted"
+    },
+    "attempt": "Attempt {n}",
+    "history": "My attempts",
+    "noAttempts": "Nothing submitted yet",
+    "earlier": "Earlier attempts ({count})",
+    "submit": {
+      "title": "Submit your work",
+      "titleAgain": "Submit again",
+      "body": "Your answer",
+      "bodyHint": "Type your work here, attach files, or both.",
+      "files": "Files",
+      "filesHint": "Up to {n} files, {mb} MB each: PDF, PNG, JPG, DOCX or TXT.",
+      "submit": "Submit",
+      "resubmit": "Submit a new attempt",
+      "done": "Submitted. Your attempt is saved.",
+      "lateWarning": "The due date has passed. This submission will be marked late."
+    },
+    "staffSummary": "{submitted} of {total} learners have submitted.",
+    "markInGradebook": "Mark in the gradebook",
+    "openGradebook": "Open in the gradebook",
+    "marked": "Score {score}",
+    "notMarked": "Not marked",
+    "nothingYet": "No submission yet.",
+    "noLearners": "No learners in this section.",
+    "guardianTitle": "Assignments",
+    "guardianHint": "Submission status only. The work itself is visible to the learner and their teachers.",
+    "error": {
+      "closed": "Submissions are closed: the due date has passed and late work is not accepted.",
+      "graded": "Submissions are closed: results for this assignment have been approved.",
+      "archived": "This assignment is no longer available.",
+      "empty": "Write an answer or attach at least one file.",
+      "bodyTooLong": "Your answer is too long (20,000 characters at most).",
+      "tooManyFiles": "Attach at most 3 files.",
+      "fileTooLarge": "Each file must be 5 MB or smaller.",
+      "fileTooLargeNamed": "{name} is larger than 5 MB.",
+      "fileType": "Only PDF, PNG, JPG, DOCX and TXT files are accepted, and the file content must match its type.",
+      "requestTooLarge": "These files are too large to send together (about {mb} MB at most at the moment). Send fewer or smaller files.",
+      "keyReused": "This submission could not be matched. Reload the page and submit again."
+    }
+  }
+}

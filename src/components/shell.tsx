@@ -82,9 +82,10 @@ export interface ShellProps {
   children: ReactNode;
 }
 
-function isActive(pathname: string, href: string, base: string) {
-  if (href === base) return pathname === base;
-  return pathname === href || pathname.startsWith(href + "/");
+/** The most specific menu item that contains the current page, so only one item is highlighted. */
+function activeHref(pathname: string, items: { href: string }[], base: string): string | null {
+  const hits = items.map((i) => i.href).filter((h) => (h === base ? pathname === base : pathname === h || pathname.startsWith(h + "/")));
+  return hits.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
 function InstitutionBadge({ name, logoUrl, accent }: { name: string; logoUrl: string | null; accent: string | null }) {
@@ -158,6 +159,7 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
 function NavList({ groups, base, collapsed, onNavigate }: { groups: NavGroup[]; base: string; collapsed: boolean; onNavigate?: () => void }) {
   const t = useT();
   const pathname = usePathname();
+  const current = activeHref(pathname, groups.flatMap((g) => g.items), base);
   return (
     <nav aria-label={t("nav.mainNav")} className="space-y-4">
       {groups.map((g) => (
@@ -166,7 +168,7 @@ function NavList({ groups, base, collapsed, onNavigate }: { groups: NavGroup[]; 
           <ul className="space-y-0.5">
             {g.items.map((it) => {
               const Icon = ICONS[it.icon];
-              const active = isActive(pathname, it.href, base);
+              const active = it.href === current;
               return (
                 <li key={it.href}>
                   <Link
@@ -355,7 +357,7 @@ export function WorkspaceShell(p: ShellProps) {
           <ul className="flex">
             {p.mobile.map((it) => {
               const Icon = ICONS[it.icon];
-              const active = isActive(pathname, it.href, base);
+              const active = it.href === activeHref(pathname, p.mobile, base);
               return (
                 <li key={it.href} className="flex-1">
                   <Link

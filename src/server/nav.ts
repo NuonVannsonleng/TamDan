@@ -73,6 +73,14 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
 
   const seesResults = ctx.isStudent || ctx.guardianOf.some((g) => g.canViewResults);
   const learning: NavItem[] = [];
+  const gradebookStaff = can(ctx, "grades.enter") || can(ctx, "grades.view") || can(ctx, "grades.review") || can(ctx, "academics.manage");
+  if (m("gradebook")) {
+    if (ctx.isStudent) learning.push({ href: `${base}/my-results`, labelKey: "nav.myResults", icon: "gradebook" });
+    if (gradebookStaff) learning.push({ href: `${base}/gradebook`, labelKey: "nav.gradebook", icon: "gradebook" });
+    if (can(ctx, "grades.review")) learning.push({ href: `${base}/gradebook/review`, labelKey: "nav.reviewQueue", icon: "checklist" });
+    if (can(ctx, "grading.manage")) learning.push({ href: `${base}/gradebook/schemes`, labelKey: "nav.gradingSchemes", icon: "settings" });
+  }
+  if (m("assignments") && (ctx.isStudent || gradebookStaff)) learning.push({ href: `${base}/assignments`, labelKey: "nav.assignments", icon: "assignments" });
   if (m("competencies") && (seesResults || can(ctx, "academics.manage") || can(ctx, "grades.view") || (can(ctx, "grades.enter") && ctx.teachingSectionIds.length > 0)))
     learning.push({ href: `${base}/competencies`, labelKey: "nav.competencies", icon: "competencies" });
   if (learning.length) groups.push({ key: "learning", labelKey: "nav.learning", items: learning });

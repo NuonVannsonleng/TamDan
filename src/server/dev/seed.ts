@@ -20,6 +20,7 @@ import { addDays, todayInTz } from "@/lib/dates";
 import { SETUP_STEPS, type SetupStep } from "@/lib/templates";
 import { seedAdmissions } from "./seed-admissions";
 import { seedRegistration } from "./seed-registration";
+import { seedGradebook } from "./seed-gradebook";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
 export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
@@ -179,9 +180,10 @@ async function doSeed(opts: { today?: string }): Promise<SeedSummary> {
   }
   if (state.length) await resetDemo();
 
-  await seedSunrise(today);
-  await seedMekong(today);
-  await seedRiverside(today);
+  const sunrise = await seedSunrise(today);
+  const mekong = await seedMekong(today);
+  const riverside = await seedRiverside(today);
+  await systemTx((tx) => seedGradebook(tx, { today, institutionIds: [sunrise.institutionId, mekong.institutionId, riverside.institutionId], sunrise }));
   // The seed's verification and invitation mails are noise in the local test inbox.
   await systemQuery("delete from dev_outbox where to_email like $1", [`%@${DEMO_EMAIL_DOMAIN}`]);
   return { created: true, today, accounts: await listDemoAccounts() };
@@ -236,14 +238,16 @@ async function seedSunrise(today: string) {
 
   // Accounts. Staff accounts link to their employee records.
   await inviteAndAccept(o, await ensureUser("Vichea Demo", email("sunrise.director")), "director", directorP);
-  await inviteAndAccept(o, await ensureUser("Bopha Demo", email("sunrise.registrar")), "registrar", registrarP);
+  const bopha = await ensureUser("Bopha Demo", email("sunrise.registrar"));
+  await inviteAndAccept(o, bopha, "registrar", registrarP);
   await inviteAndAccept(o, await ensureUser("Rithy Demo", email("sunrise.hr")), "hr_officer", hrP);
   const dara = await ensureUser("Dara Demo", email("dara"));
   await inviteAndAccept(o, dara, "teacher", daraP);
   const mealea = await ensureUser("Mealea Demo", email("sunrise.teacher2"));
   await inviteAndAccept(o, mealea, "teacher", mealeaP);
   // Learner S-001 has their own account.
-  await inviteAndAccept(o, await ensureUser("Chanthy Demo", email("sunrise.student")), "student", learners[0]);
+  const chanthy = await ensureUser("Chanthy Demo", email("sunrise.student"));
+  await inviteAndAccept(o, chanthy, "student", learners[0]);
   // A parent with a verified link to S-001 only.
   const sophea = await ensureUser("Sophea Demo", email("sunrise.guardian"));
   const link = await addGuardianLink(o, { studentPersonId: learners[0], name: "Sophea Demo", email: sophea.email, relationship: "mother" });
@@ -255,6 +259,15 @@ async function seedSunrise(today: string) {
   await systemTx((tx) => seedAdmissions(tx, { institutionId: o.institution.id, campusId: campus.id, programId: grade7!.id, staffUserId: owner.id, today }));
 
   await finishSetup(await ctxAs(owner, "sunrise-demo", today));
+  return {
+    institutionId: o.institution.id,
+    sectionId: g7a!.id,
+    teacherUserId: dara.id,
+    reviewerUserId: bopha.id,
+    learnerPersonIds: learners,
+    studentUserId: chanthy.id,
+    guardianUserId: sophea.id,
+  };
 }
 
 async function seedMekong(today: string) {
@@ -313,6 +326,7 @@ async function seedMekong(today: string) {
 
   await systemTx((tx) => seedRegistration(tx, { today, mekongInstitutionId: o.institution.id }));
   await finishSetup(await ctxAs(owner, "mekong-demo", today));
+  return { institutionId: o.institution.id };
 }
 
 async function seedRiverside(today: string) {
@@ -351,6 +365,7 @@ async function seedRiverside(today: string) {
   await inviteAndAccept(o, await ensureUser("Kosal Demo", email("riverside.trainer")), "teacher", trainerP);
   await systemTx((tx) => seedRegistration(tx, { today, riversideInstitutionId: o.institution.id }));
   await finishSetup(await ctxAs(owner, "riverside-demo", today));
+  return { institutionId: o.institution.id };
 }
 
 // ───────────── Listing and reset ─────────────
