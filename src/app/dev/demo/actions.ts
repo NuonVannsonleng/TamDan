@@ -1,0 +1,32 @@
+"use server";
+// LOCAL DEVELOPMENT ONLY. Every action refuses unless devToolsEnabled() (TAMDAN_DEV_TOOLS=1 and
+// NODE_ENV !== production). Only synthetic demo accounts (@demo.tamdan.test with a membership in
+// an is_demo institution) can be switched to; no credentials are involved or stored.
+import { notFound, redirect } from "next/navigation";
+import { devToolsEnabled } from "@/server/auth/mail";
+import { getSessionToken, setSessionCookie } from "@/server/auth/session";
+import { createSession, revokeSessionToken } from "@/server/services/accounts";
+import { listDemoAccounts, seedDemo } from "@/server/dev/seed";
+import { run } from "@/server/action";
+import { AppError } from "@/server/errors";
+
+export async function signInAsDemo(fd: FormData): Promise<void> {
+  if (!devToolsEnabled()) notFound();
+  const userId = String(fd.get("userId") ?? "");
+  const slug = String(fd.get("slug") ?? "");
+  // Re-check on the server: the account must be a demo account with access to that demo workspace.
+  const account = (await listDemoAccounts()).find((a) => a.userId === userId && a.slug === slug);
+  if (!account) notFound();
+  const old = await getSessionToken();
+  if (old) await revokeSessionToken(old);
+  await setSessionCookie(await createSession(account.userId, "demo-role-switcher"));
+  redirect(`/w/${account.slug}`);
+}
+
+export async function loadDemoData() {
+  return run(async () => {
+    if (!devToolsEnabled()) throw new AppError("forbidden", "dev.disabled");
+    const r = await seedDemo();
+    return { created: r.created, accounts: r.accounts.length };
+  });
+}

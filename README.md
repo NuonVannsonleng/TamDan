@@ -43,7 +43,7 @@ After `npm run db:seed`, open http://localhost:3000/dev/demo to sign in as a syn
 | `npm run lint` | TypeScript type check |
 | `npm run db:migrate` | Apply database migrations |
 | `npm run db:seed` | Load synthetic demo data (idempotent) |
-| `npm run db:reset` | Delete the local embedded database and start empty |
+| `npm run db:reset` | Delete the local embedded database and start empty. Add `-- --demo-only` to remove only the demo institutions and accounts. |
 
 ## Configuration
 
