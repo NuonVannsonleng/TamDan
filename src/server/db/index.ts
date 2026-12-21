@@ -28,15 +28,15 @@ async function createPglite(dataDir: string | undefined): Promise<Database> {
     fs.mkdirSync(dataDir, { recursive: true });
     acquireLock(dataDir);
   }
-  const pg = new PGlite(dataDir, {
-    parsers: { [DATE_OID]: (v: string) => v, [TIME_OID]: (v: string) => v },
-    serializers: {},
-  });
+  // PGlite 0.6.3 ignores constructor-level parsers, so they are passed with every query.
+  const parsers = { [DATE_OID]: (v: string) => v, [TIME_OID]: (v: string) => v };
+  const pg = new PGlite(dataDir, { parsers });
   void types;
   await pg.waitReady;
-  const wrap = (q: { query: (s: string, p?: unknown[]) => Promise<{ rows: unknown[] }> }): Queryable => ({
+  type PgQ = { query: (s: string, p?: unknown[], o?: { parsers?: typeof parsers }) => Promise<{ rows: unknown[] }> };
+  const wrap = (q: PgQ): Queryable => ({
     async query<T>(sql: string, params?: unknown[]) {
-      const r = await q.query(sql, params as unknown[]);
+      const r = await q.query(sql, params as unknown[], { parsers });
       return { rows: r.rows as T[] };
     },
   });
