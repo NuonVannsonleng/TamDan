@@ -19,7 +19,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
   const ctx = await getWorkspace(slug);
   const nav = buildNav(ctx);
   const [workspaces, unread] = await Promise.all([listMyWorkspaces(ctx.user.id), unreadCount(ctx)]);
-  const canSearch = can(ctx, "students.view") || can(ctx, "employees.view") || ctx.teachingSectionIds.length > 0;
+  const canSearch = can(ctx, "students.view") || can(ctx, "employees.view") || can(ctx, "academics.view") || ctx.teachingSectionIds.length > 0;
   return (
     <WorkspaceShell
       institution={{ name: ctx.institution.name, slug: ctx.institution.slug, logoUrl: ctx.institution.logo_url, accent: safeAccent(ctx.institution.accent_color), isDemo: ctx.institution.is_demo }}

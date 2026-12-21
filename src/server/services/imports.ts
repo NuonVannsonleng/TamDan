@@ -101,6 +101,16 @@ function permFor(kind: ImportKind) {
   return kind === "students" ? ("students.import" as const) : ("employees.import" as const);
 }
 
+/** First step of the wizard: read the file's columns and suggest a mapping. Saves nothing. */
+export async function inspectImport(ctx: WorkspaceCtx, kind: ImportKind, csvText: string) {
+  assertCan(ctx, permFor(kind));
+  if (csvText.length > 2_000_000) throw invalid({ file: "people.import.tooLarge" });
+  const { headers, rows } = parseCsv(csvText);
+  if (!headers.length || !rows.length) throw invalid({ file: "people.import.empty" });
+  if (rows.length > MAX_ROWS) throw invalid({ file: "people.import.tooMany" });
+  return { headers, mapping: guessMapping(kind, headers), rowCount: rows.length, sample: rows.slice(0, 3) };
+}
+
 /** Parse, map and validate. Saves a preview job; writes no people. */
 export async function previewImport(ctx: WorkspaceCtx, kind: ImportKind, csvText: string, mappingInput?: Record<string, string>): Promise<ImportJob> {
   assertCan(ctx, permFor(kind));

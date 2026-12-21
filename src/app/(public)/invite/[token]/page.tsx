@@ -42,10 +42,10 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             <p className="text-sm">{t("invite.boundTo", { email: p.email })}</p>
             {!user && (
               <div className="flex flex-col gap-2">
-                <LinkButton href={`/signin?next=${encodeURIComponent(here)}&email=${encodeURIComponent(p.email)}`}>
+                <LinkButton href={`/signin?next=${encodeURIComponent(here)}`}>
                   {t("invite.signinToAccept", { email: p.email })}
                 </LinkButton>
-                <LinkButton variant="secondary" href={`/signup?next=${encodeURIComponent(here)}&email=${encodeURIComponent(p.email)}`}>
+                <LinkButton variant="secondary" href={`/signup?next=${encodeURIComponent(here)}`}>
                   {t("invite.signupToAccept", { email: p.email })}
                 </LinkButton>
               </div>

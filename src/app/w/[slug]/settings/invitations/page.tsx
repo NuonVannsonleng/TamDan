@@ -31,7 +31,7 @@ export default async function InvitationsPage({ params }: { params: Promise<{ sl
       <Card className="mb-5">
         <CardHeader title={t("invitations.new")} />
         <div className="p-4 sm:p-5">
-          <InviteForm slug={slug} roles={grantable} campuses={campuses} />
+          <InviteForm slug={slug} roles={grantable} campuses={campuses} defaultRole={grantable.includes("teacher") ? "teacher" : grantable[0]} />
         </div>
       </Card>
       <Card>

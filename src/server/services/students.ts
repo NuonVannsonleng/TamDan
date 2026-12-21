@@ -33,6 +33,9 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 
 export const nfc = (s: string) => s.normalize("NFC").trim();
 
+/** A LIKE pattern that matches the term anywhere, with %, _ and \\ in the term taken literally. */
+export const likeTerm = (s: string) => `%${nfc(s).toLowerCase().replace(/[\\%_]/g, "\\$&")}%`;
+
 // ───────────── Access ─────────────
 
 export type StudentAccess = "full" | "limited" | "guardian" | "self";
@@ -106,7 +109,7 @@ export async function listStudents(ctx: WorkspaceCtx, f: StudentFilters = {}): P
   if (f.status) add("sp.status = $?", f.status);
   else where.push("sp.status <> 'archived'");
   if (f.q) {
-    const q = `%${nfc(f.q).toLowerCase()}%`;
+    const q = likeTerm(f.q);
     add("(lower(p.display_name) like $? or lower(coalesce(p.local_name,'')) like $? or lower(coalesce(p.latin_name,'')) like $? or lower(sp.student_number) like $?)", q);
   }
   if (f.sectionId) add("exists (select 1 from enrollments e where e.person_id=sp.person_id and e.section_id=$? and e.start_date <= $1 and (e.end_date is null or e.end_date >= $1))", f.sectionId);
@@ -131,7 +134,7 @@ export async function listStudents(ctx: WorkspaceCtx, f: StudentFilters = {}): P
     }[f.sort ?? "name"] ?? "p.display_name asc";
   const w = where.length ? `where ${where.join(" and ")}` : "";
   return ctxTx(ctx, async (tx) => {
-    const total = (await one<{ n: number }>(tx, `select count(*)::int as n from student_profiles sp join people p on p.id=sp.person_id ${w}`, params))!.n;
+    const total = (await one<{ n: number }>(tx, `select count(*)::int as n from student_profiles sp join people p on p.id=sp.person_id where $1::date is not null ${where.length ? "and " + where.join(" and ") : ""}`, params))!.n;
     const rows = await many<StudentListRow>(
       tx,
       `select sp.person_id, sp.student_number, p.display_name, p.local_name, p.latin_name, sp.status, sp.campus_id, c.name as campus_name,
@@ -712,6 +715,76 @@ export async function personHistory(ctx: WorkspaceCtx, personId: string) {
       `select a.id, a.action, a.details, u.display_name as actor_name, a.created_at from audit_events a left join users u on u.id=a.actor_user_id
         where a.target_id=$1 order by a.created_at desc limit 100`,
       [personId],
+    );
+  });
+}
+
+// ───────────── Search helpers ─────────────
+
+export interface StudentSearchRow {
+  person_id: string;
+  student_number: string;
+  display_name: string;
+  local_name: string | null;
+  status: string;
+}
+
+/**
+ * Scoped student search: staff with students.view search their campuses; teachers search only
+ * learners currently enrolled in the sections they teach. Everyone else gets nothing.
+ */
+export async function searchStudents(ctx: WorkspaceCtx, q: string, limit = 10): Promise<{ rows: StudentSearchRow[]; total: number }> {
+  const term = nfc(q ?? "");
+  if (!term) return { rows: [], total: 0 };
+  if (can(ctx, "students.view")) {
+    const r = await listStudents(ctx, { q: term, pageSize: Math.max(limit, 5) });
+    return { rows: r.rows.slice(0, limit).map(({ person_id, student_number, display_name, local_name, status }) => ({ person_id, student_number, display_name, local_name, status })), total: r.total };
+  }
+  if (!ctx.teachingSectionIds.length) return { rows: [], total: 0 };
+  return ctxTx(ctx, async (tx) => {
+    const rows = await many<StudentSearchRow>(
+      tx,
+      `select distinct sp.person_id, sp.student_number, p.display_name, p.local_name, sp.status
+         from enrollments e join student_profiles sp on sp.person_id=e.person_id join people p on p.id=e.person_id
+        where e.section_id = any($1::uuid[]) and e.start_date <= $2 and (e.end_date is null or e.end_date >= $2)
+          and (lower(p.display_name) like $3 or lower(coalesce(p.local_name,'')) like $3 or lower(coalesce(p.latin_name,'')) like $3 or lower(sp.student_number) like $3)
+        order by p.display_name limit 200`,
+      [ctx.teachingSectionIds, ctx.today, likeTerm(term)],
+    );
+    return { rows: rows.slice(0, limit), total: rows.length };
+  });
+}
+
+export interface GuardianCandidate {
+  person_id: string;
+  display_name: string;
+  local_name: string | null;
+  employee_number: string | null;
+  student_number: string | null;
+  is_guardian: boolean;
+}
+
+/**
+ * Existing person records a staff member may choose when linking a guardian (for example a teacher
+ * who is also a parent). Matching is shown for a human decision; records are never merged.
+ */
+export async function guardianCandidates(ctx: WorkspaceCtx, studentPersonId: string, q: string): Promise<GuardianCandidate[]> {
+  assertCan(ctx, "guardians.manage");
+  const term = nfc(q ?? "");
+  if (term.length < 2) return [];
+  return ctxTx(ctx, async (tx) => {
+    const sp = await one<{ campus_id: string }>(tx, "select campus_id from student_profiles where person_id=$1", [studentPersonId]);
+    if (!sp) throw notFound();
+    assertCampus(ctx, "guardians.manage", sp.campus_id);
+    return many<GuardianCandidate>(
+      tx,
+      `select p.id as person_id, p.display_name, p.local_name, ep.employee_number, sp.student_number,
+              exists (select 1 from guardian_links gl where gl.guardian_person_id=p.id and gl.revoked_at is null) as is_guardian
+         from people p left join employee_profiles ep on ep.person_id=p.id left join student_profiles sp on sp.person_id=p.id
+        where p.id <> $1
+          and (lower(p.display_name) like $2 or lower(coalesce(p.local_name,'')) like $2 or lower(coalesce(ep.employee_number,'')) = $3)
+        order by p.display_name limit 10`,
+      [studentPersonId, likeTerm(term), term.toLowerCase()],
     );
   });
 }

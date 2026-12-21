@@ -411,7 +411,11 @@
     "demoIntro": "Local only. Sign in as a synthetic demo account to try each role. Disabled when TAMDAN_DEV_TOOLS is off.",
     "signInAs": "Sign in as {name}",
     "disabled": "Development tools are disabled in this environment.",
-    "seedMissing": "Demo data has not been seeded. Run npm run db:seed while the dev server is stopped."
+    "seedMissing": "Demo data has not been loaded yet. Use Load demo data below, or run npm run db:seed while the dev server is stopped.",
+    "loadDemo": "Load demo data",
+    "loadDemoHint": "Safe to repeat: existing demo data is left unchanged.",
+    "seedDone": "Demo data is ready.",
+    "noDemoAccounts": "No demo accounts yet"
   },
   "mail": {
     "verify": {

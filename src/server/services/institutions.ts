@@ -166,8 +166,8 @@ const settingsSchema = z.object({
     .refine((s) => s === "" || /^data:image\/(png|jpeg|webp);base64,/.test(s) || /^https:\/\//.test(s), "v.logo")
     .nullable()
     .optional(),
-  labels: z.record(z.enum(LABEL_KEYS), z.string().trim().max(40)).optional(),
-  modules: z.record(z.enum(MODULES), z.boolean()).optional(),
+  labels: z.partialRecord(z.enum(LABEL_KEYS), z.string().trim().max(40)).optional(),
+  modules: z.partialRecord(z.enum(MODULES), z.boolean()).optional(),
   workingDays: z.array(z.number().int().min(1).max(7)).min(1, "v.workingDays").optional(),
 });
 

@@ -2,12 +2,12 @@
 // grants no system access. Private HR fields live in employee_hr_records (employees.hr only).
 import { z } from "zod";
 import { many, one } from "../db";
-import { conflict, invalid, isUniqueViolation, notFound, zodFields } from "../errors";
+import { conflict, forbidden, invalid, isUniqueViolation, notFound, zodFields } from "../errors";
 import { assertCan, campusScope, can, ctxTx, type WorkspaceCtx } from "../access/context";
 import { EMPLOYMENT_ROLES } from "@/lib/permissions";
 import { addDays, isIsoDate } from "@/lib/dates";
 import { audit } from "./audit";
-import { nfc } from "./students";
+import { likeTerm, nfc } from "./students";
 
 const uuid = z.string().uuid();
 const isoDate = z.string().refine(isIsoDate, "v.date");
@@ -65,10 +65,10 @@ export async function listEmployees(
   if (f.departmentId) add("ep.department_id=$?", f.departmentId);
   if (f.status) add("ep.status=$?", f.status);
   if (f.educators) where.push("ep.is_educator");
-  if (f.q) add("(lower(p.display_name) like $? or lower(coalesce(p.local_name,'')) like $? or lower(ep.employee_number) like $? or lower(ep.job_title) like $?)", `%${nfc(f.q).toLowerCase()}%`);
+  if (f.q) add("(lower(p.display_name) like $? or lower(coalesce(p.local_name,'')) like $? or lower(ep.employee_number) like $? or lower(ep.job_title) like $?)", likeTerm(f.q));
   const w = where.length ? `where ${where.join(" and ")}` : "";
   return ctxTx(ctx, async (tx) => {
-    const total = (await one<{ n: number }>(tx, `select count(*)::int as n from employee_profiles ep join people p on p.id=ep.person_id ${w}`, params))!.n;
+    const total = (await one<{ n: number }>(tx, `select count(*)::int as n from employee_profiles ep join people p on p.id=ep.person_id where $1::date is not null ${where.length ? "and " + where.join(" and ") : ""}`, params))!.n;
     const rows = await many<EmployeeListRow>(
       tx,
       `select ep.person_id, ep.employee_number, p.display_name, p.local_name, ep.job_title, ep.is_educator, d.name as department_name,
@@ -197,6 +197,19 @@ export async function insertEmployee(tx: import("../db").Queryable, ctx: Workspa
   return p!.id;
 }
 
+/**
+ * Campus scope for employee changes: a campus-scoped administrator may only touch employees
+ * assigned to their campuses (or not yet assigned) and only assign campuses they hold.
+ */
+async function assertEmployeeScope(tx: import("../db").Queryable, ctx: WorkspaceCtx, perm: "employees.create" | "employees.edit" | "employees.offboard" | "employees.hr", personId: string | null, newCampusIds: string[] = []) {
+  const scope = campusScope(ctx, perm);
+  if (scope === null) return;
+  if (newCampusIds.some((c) => !scope.includes(c))) throw forbidden();
+  if (!personId) return;
+  const cur = await many<{ campus_id: string }>(tx, "select campus_id from employee_campuses where person_id=$1", [personId]);
+  if (cur.length && !cur.some((c) => scope.includes(c.campus_id))) throw forbidden();
+}
+
 export async function createEmployee(ctx: WorkspaceCtx, input: unknown): Promise<{ personId: string }> {
   assertCan(ctx, "employees.create");
   const d = parse(employeeSchema, input);
@@ -205,7 +218,10 @@ export async function createEmployee(ctx: WorkspaceCtx, input: unknown): Promise
     if (def) d.campusIds = [def.id];
   }
   try {
-    return await ctxTx(ctx, async (tx) => ({ personId: await insertEmployee(tx, ctx, d, "manual") }));
+    return await ctxTx(ctx, async (tx) => {
+      await assertEmployeeScope(tx, ctx, "employees.create", null, d.campusIds);
+      return { personId: await insertEmployee(tx, ctx, d, "manual") };
+    });
   } catch (e) {
     if (isUniqueViolation(e, "employee_profiles_institution_id_employee_number_key")) throw invalid({ employeeNumber: "people.error.employeeIdTaken" });
     throw e;
@@ -223,6 +239,7 @@ export async function updateEmployee(ctx: WorkspaceCtx, personId: string, input:
         [personId],
       );
       if (!cur) throw notFound();
+      await assertEmployeeScope(tx, ctx, "employees.edit", personId, d.campusIds);
       await tx.query("update people set display_name=$2, local_name=$3, latin_name=$4, email=$5, phone=$6, updated_at=now() where id=$1", [
         personId,
         nfc(d.displayName),
@@ -253,6 +270,7 @@ export async function updateHrRecord(ctx: WorkspaceCtx, personId: string, input:
   const d = parse(z.object({ contractReference: optText(80), contractEnd: z.union([z.literal(""), isoDate]).optional().transform((v) => v || null), privateNotes: optText(2000) }), input);
   await ctxTx(ctx, async (tx) => {
     if (!(await one(tx, "select 1 from employee_profiles where person_id=$1", [personId]))) throw notFound();
+    await assertEmployeeScope(tx, ctx, "employees.hr", personId);
     await tx.query(
       `insert into employee_hr_records (institution_id, person_id, contract_reference, contract_end, private_notes) values ($1,$2,$3,$4,$5)
        on conflict (institution_id, person_id) do update set contract_reference=excluded.contract_reference, contract_end=excluded.contract_end, private_notes=excluded.private_notes, updated_at=now()`,
@@ -312,6 +330,7 @@ export async function offboardEmployee(ctx: WorkspaceCtx, personId: string, inpu
     const e = await one<{ status: string }>(tx, "select status from employee_profiles where person_id=$1 for update", [personId]);
     if (!e) throw notFound();
     if (e.status === "offboarded") throw conflict("people.error.alreadyOffboarded");
+    await assertEmployeeScope(tx, ctx, "employees.offboard", personId);
     if (personId === ctx.personId) throw invalid({ _: "v.notYourself" });
     // Last day of work is the day before the effective date.
     await tx.query("update teaching_assignments set end_date = greatest(start_date - 1, $2::date - 1), ended_reason='offboarded' where person_id=$1 and (end_date is null or end_date >= $2)", [
@@ -338,4 +357,29 @@ export async function offboardEmployee(ctx: WorkspaceCtx, personId: string, inpu
     await tx.query("update employee_profiles set status='offboarded', end_date=$2, offboarded_at=now() where person_id=$1", [personId, addDays(eff, -1)]);
     await audit(tx, ctx.institution.id, "employee.offboarded", "person", personId, { effectiveDate: eff, reason: d.reason });
   });
+}
+
+export interface EmployeeInvitationRow {
+  id: string;
+  email: string;
+  role: string;
+  expires_at: Date;
+  created_at: Date;
+  status: "pending" | "accepted" | "revoked" | "expired";
+}
+
+/** Invitations sent for this employee record (invitation status on the profile). */
+export async function employeeInvitations(ctx: WorkspaceCtx, personId: string): Promise<EmployeeInvitationRow[]> {
+  if (personId !== ctx.personId) assertCan(ctx, "employees.view");
+  return ctxTx(ctx, (tx) =>
+    many<EmployeeInvitationRow>(
+      tx,
+      `select i.id, i.email, i.role, i.expires_at, i.created_at,
+              case when i.accepted_at is not null then 'accepted'
+                   when i.revoked_at is not null then 'revoked'
+                   when i.expires_at <= now() then 'expired' else 'pending' end as status
+         from invitations i where i.person_id=$1 order by i.created_at desc limit 20`,
+      [personId],
+    ),
+  );
 }

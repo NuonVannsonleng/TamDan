@@ -34,7 +34,9 @@ export function zodFields(issues: { path: PropertyKey[]; message: string }[]): R
   const out: Record<string, string> = {};
   for (const i of issues) {
     const k = i.path.map(String).join(".") || "_";
-    if (!out[k]) out[k] = i.message.startsWith("v.") ? i.message : "v.invalid";
+    // Keep our own message keys ("v.required", "attendance.error.reasonRequired"); Zod's built-in
+    // English messages contain spaces and are replaced by the generic key.
+    if (!out[k]) out[k] = /^[a-z]+(\.[A-Za-z0-9_]+)+$/.test(i.message) ? i.message : "v.invalid";
   }
   return out;
 }
