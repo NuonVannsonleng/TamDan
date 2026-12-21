@@ -1,0 +1,87 @@
+# Deployment, backup and launch checklist
+
+This build is **not deployed**. Production deployment, real email or SMS delivery and live payments stay off until the project owner explicitly approves them. This document is what a release specialist works through before asking for that approval.
+
+## 1. Environments
+
+| Environment | Database | Email | Dev tools | Data |
+| --- | --- | --- | --- | --- |
+| Local development | Embedded PGlite in `./.data/pglite` | Local test inbox (`/dev/inbox`) | On (`TAMDAN_DEV_TOOLS=1`) | Synthetic only |
+| Staging (to be created) | Managed PostgreSQL 15+ | Provider sandbox, or still the test inbox | Off | Synthetic only |
+| Production (not approved) | Managed PostgreSQL with point-in-time recovery | Real provider, after approval | **Off** | Real |
+
+## 2. Clean-environment install check
+
+Run this on a machine or container that has never had the project:
+
+```bash
+git clone https://github.com/NuonVannsonleng/TamDan.git && cd TamDan
+npm ci
+cp .env.example .env.local
+npm run lint          # type check
+npm test              # automated tests, in-memory database
+npm run db:migrate
+npm run db:seed
+npm run build && npm start   # production server on port 3000
+```
+
+Expected results: the type check finishes clean, every test passes, the migrations report "Database ready", the seed reports its three demo institutions, and `npm start` serves http://localhost:3000. In production mode `/dev/inbox` and `/dev/demo` must return 404.
+
+## 3. Pre-deployment checklist
+
+**Configuration**
+- [ ] `DATABASE_URL` points to a managed PostgreSQL that has TLS, automated backups and point-in-time recovery.
+- [ ] `APP_URL` is the public HTTPS address.
+- [ ] `TAMDAN_DEV_TOOLS` is unset or `0`. `NODE_ENV=production`.
+- [ ] Secrets live in the host's secret store, not in the repository or the image.
+- [ ] The database login owns the schema. Migration `0002_rls.sql` creates role `tamdan_app`. Verify that row-level security is enabled: `select relname from pg_class where relrowsecurity` lists every tenant table.
+
+**Identity and email**
+- [ ] The built-in sign-in is a local adapter. Before real users arrive, choose and approve an identity service (or keep the local adapter after a security review). Configure password reset, verification and lockout policy.
+- [ ] Replace the dev outbox with a real email provider **only after approval**. Check the sender domain (SPF, DKIM, DMARC).
+
+**Security**
+- [ ] HTTPS only, with HSTS on the domain.
+- [ ] Response headers checked: X-Frame-Options and Referrer-Policy are set in `next.config.ts`. A Content-Security-Policy header is **not set yet**: add one and test it before launch.
+- [ ] Workspace pages and APIs answer with `Cache-Control: private, no-store`.
+- [ ] A cross-institution access test passes against the deployed database (`tests/acceptance`).
+- [ ] An operator account has been created with `scripts/make-operator.ts`, and the operator console is reachable only by that account.
+
+**Data**
+- [ ] No demo data in production (`institutions.is_demo` is false for every row).
+- [ ] A data retention and deletion policy has been agreed with the institutions. TamDan does not claim to comply with any law by default.
+
+## 4. Backup and restore
+
+**PostgreSQL server**
+
+```bash
+# Backup (daily, plus before every migration)
+pg_dump --format=custom --no-owner "$DATABASE_URL" > tamdan-$(date +%F).dump
+
+# Restore into an empty database
+createdb tamdan_restore
+pg_restore --no-owner --dbname=tamdan_restore tamdan-YYYY-MM-DD.dump
+```
+
+`pg_dump` does not copy roles. Recreate `tamdan_app` first by running migration 0002 against the empty database, or create the role by hand.
+
+**Embedded database (local only)**: stop the dev server, then copy the `.data/pglite` folder. To restore, put the copied folder back while the server is stopped.
+
+**Restore drill.** Before launch, restore last night's backup into a scratch database, point a staging build at it, sign in as a synthetic account and check that the attendance totals match the original.
+
+## 5. Migrations
+
+Migrations in `db/migrations` run in filename order and are recorded in `schema_migrations`. Never edit a migration that has been applied; add a new numbered file instead. Take a backup before each production migration.
+
+## 6. Launch risks and open items
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Khmer text is machine-drafted | Misleading or wrong wording for Khmer users | Have a native speaker review `messages/km/*` before release |
+| Local identity adapter | No MFA, no social sign-in, simple lockout | Approve an identity service, or do a security review of the adapter |
+| Email is simulated | Invitations and verification links must be copied by hand | Connect an approved provider; until then use "Copy invitation link" |
+| Embedded database is single-process | Not suitable for more than one server | Use PostgreSQL (`DATABASE_URL`) for any shared environment |
+| No legal or compliance review | Privacy obligations unknown per country | Get legal review before storing real student data |
+| Accessibility checked by automated rules and manual keyboard passes only | Some screen-reader issues may remain | Test with NVDA or VoiceOver and with a Khmer screen reader |
+| Phases 2–5 (fees, grades, LMS, mobile apps) not built | Institutions may expect them | They are absent from first-release navigation; keep them out of the launch announcement |
