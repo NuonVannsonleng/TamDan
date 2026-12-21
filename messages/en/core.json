@@ -485,5 +485,22 @@
     "title": "Search",
     "noResults": "No results for “{q}”.",
     "hint": "Search by name or ID. Results include only records you are allowed to see."
+  },
+  "platform": {
+    "title": "TamDan platform console",
+    "intro": "Institution status, plan settings and service health. Operators have no routine access to student or employee records.",
+    "health": "Service health",
+    "engine": "Database engine",
+    "dbLatency": "Database round trip",
+    "migrations": "Migrations applied",
+    "institutions": "Institutions",
+    "members": "Active members",
+    "suspend": "Suspend",
+    "activate": "Reactivate",
+    "suspendConfirm": "Suspend this institution? Its members lose access until it is reactivated.",
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended"
+    }
   }
 }

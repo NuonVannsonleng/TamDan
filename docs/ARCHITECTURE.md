@@ -1,0 +1,114 @@
+# TamDan architecture and conventions
+
+TamDan is a multi-tenant education management platform. This page explains the data model,
+the tenant boundary, and the conventions every contributor (human or agent) follows.
+
+## Stack
+
+| Layer | Choice | Notes |
+|---|---|---|
+| Web app | Next.js 16 (App Router), React 19, TypeScript | Server components for pages, server actions for writes |
+| Styling | Tailwind CSS 4, tokens in `src/app/globals.css` | Deep navy navigation, teal primary, warm white surfaces |
+| Database | PostgreSQL 17 | Embedded **PGlite** by default (`.data/pglite`); set `DATABASE_URL` for a Postgres server |
+| Validation | Zod 4 | Error messages are i18n keys (`v.*`, `<area>.error.*`) |
+| Auth | Local adapter (`src/server/services/accounts.ts`) | **Simulated identity service**: replace with a managed provider before production |
+| Mail | Local test inbox (`dev_outbox`, `/dev/inbox`) | **Simulated delivery**: nothing leaves the machine |
+| Tests | Vitest, in-memory PGlite per test file | `npm test` |
+
+## Tenant boundary
+
+1. **Every institution-owned row has `institution_id`.** Child rows reference parents with
+   composite foreign keys `(institution_id, x_id) → parent(institution_id, id)`, so a record can
+   never point at another institution's record (enforced by PostgreSQL).
+2. **Row-level security.** Workspace queries run through `tenantTx()` / `ctxTx()`, which open a
+   transaction, `SET LOCAL ROLE tamdan_app` (no BYPASSRLS) and set `app.institution_id`. Every
+   policy is `institution_id = app_institution_id()`. A query that forgets a `where` still cannot
+   see another institution.
+3. **Access decision on every request** (`src/server/access/context.ts`): active membership →
+   role grants → permission → scope (campus, assigned section, verified guardian link, self) →
+   permitted fields. Nothing is cached across requests, so revocations apply on the next request.
+4. Privileged access (`systemQuery`/`systemTx`) is used only for authentication, invitation
+   tokens, institution creation and listing the caller's own memberships. Never for workspace data.
+5. Membership is never inferred from email domains, names, phone numbers or school codes.
+
+## Data model (phase 1)
+
+- **Identity & access**: `users`, `auth_sessions`, `auth_tokens`, `institutions`, `campuses`,
+  `memberships` (user ↔ institution), `role_grants` (role + optional campus scope + source),
+  `invitations` (bound to email, role, scope; single use; expiring; revocable), `audit_events`.
+- **People**: `people` (institution-local person, optional `user_id`), `student_profiles`
+  (scoped unique `student_number`), `employee_profiles` (scoped unique `employee_number`),
+  `employee_campuses`, `employee_hr_records` (private HR fields), `departments`,
+  `guardian_links` (verified, per-link visibility, student authorisation, expiry, revocation).
+  One person can be student, employee and guardian without duplicate profiles.
+- **Academics**: `academic_periods` (year/term/semester/intake), `programs`, `courses`, `rooms`,
+  `sections` (homeroom/section/cohort/group), `teaching_assignments` (dated), `program_enrollments`,
+  `enrollments` (dated; closed, never deleted), `meeting_rules` (weekly), `holidays`,
+  `class_sessions` (dated meetings, materialised from rules or one-off).
+- **Operations**: `attendance_registers` (one per session; `version` for concurrency; `submit_key`
+  for idempotent submission), `attendance_entries` (one per register and learner; `original_status`
+  preserved), `attendance_corrections` (old, new, reason, editor, time), `announcements`,
+  `inbox_items`, `import_jobs`.
+
+A session's eligible roster = learners whose enrollment covers the session date
+(`rosterOn()` in `students.ts`). Transfers close the old enrollment the day before the effective
+date and open a new one, so earlier marks stay on the original section's register.
+
+Attendance rate (first release): `(present + late) / (present + late + absent)`. Excused,
+cancelled sessions, drafts and unmarked records are excluded. See `computeRate()`.
+
+## Code layout
+
+```
+db/migrations/            SQL migrations (applied automatically on first DB use)
+messages/en|km/<area>.json  UI text per product area (English source, Khmer with English fallback)
+src/lib/                  Shared pure code: permissions, templates, dates, csv, i18n
+src/server/db/            Database engines, tenantTx/systemTx
+src/server/access/        Workspace context and permission checks
+src/server/services/      Business logic. Every exported function takes a WorkspaceCtx and checks permissions itself
+src/server/action.ts      run(): converts AppError to { ok:false, error } with translated messages
+src/server/workspace.ts   getWorkspace(slug) for pages (404 when no access), actionWorkspace(slug) for actions
+src/components/           ui.tsx (Card, Button, Badge, Table, EmptyState, Alert, Stat…), form.tsx (ActionForm, fields), shell.tsx
+src/app/(public)/         Sign-in, sign-up, invitation, create institution, workspaces list
+src/app/w/[slug]/         The private workspace. One folder per area
+tests/                    Vitest suites (service level, in-memory database)
+```
+
+## Page and action conventions
+
+- **Pages** are async server components:
+  ```tsx
+  export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+    const { slug } = await params;
+    const ctx = await getWorkspace(slug);      // 404 if no membership
+    const t = await getT();                    // translations
+    const data = await someService(ctx, ...);  // permission-checked
+    ...
+  }
+  ```
+  Throwing `AppError("forbidden")` from a service inside a page renders the error boundary;
+  prefer checking `can(ctx, perm)` first and showing a helpful empty state.
+- **Writes** go through server actions in an `actions.ts` next to the page (`"use server"`):
+  ```ts
+  export async function doThing(fd: FormData) {
+    return run(async () => someService(await actionWorkspace(String(fd.get("slug"))), formObject(fd)));
+  }
+  ```
+  Client forms use `<ActionForm action={doThing}>` with `TextField`, `SelectField`, … from
+  `@/components/form`. Field errors map by input `name`. Connection loss is handled by ActionForm.
+- **Never** trust ids from the client for authorisation; services re-check scope.
+- **Every screen has a clear next action** and handles empty, loading (`loading.tsx` exists at
+  workspace level), permission and error states.
+- **Text**: no hard-coded UI strings. Add keys to your area's `messages/en/<area>.json` (nested
+  objects; key = `<area>.<...>`). Khmer is added later by the UX/translation agent.
+- **Statuses** always combine text with an icon or badge, never colour alone.
+- **Mobile first**: test at 360 px; touch targets ≥ 44 px (`min-h-11`); keep primary actions reachable.
+- **Dates**: ISO strings `YYYY-MM-DD` in the institution time zone (`ctx.today`). Use `src/lib/dates.ts`.
+- **Privacy**: no personal data in URLs (ids are fine), logs or audit details beyond ids/field names.
+
+## Verifying your work
+
+- Type-check: `npx tsc --noEmit` (filter output to your files when others are mid-edit).
+- Tests: `npm test` (always via npm; it fixes a Windows drive-letter issue).
+- A dev server normally runs on http://localhost:3000. Do not start a second one against the same
+  PGlite directory (the database refuses a second process).
