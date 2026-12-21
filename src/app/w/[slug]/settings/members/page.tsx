@@ -2,7 +2,8 @@ import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
 import { ActionButton } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
-import { assertCan, can } from "@/server/access/context";
+import { can } from "@/server/access/context";
+import { SettingsNoAccess } from "../no-access";
 import { listMembers } from "@/server/services/members";
 import { listCampuses } from "@/server/services/campuses";
 import { ROLES, canGrantRole } from "@/lib/permissions";
@@ -14,7 +15,7 @@ export const metadata = { title: "Members" };
 export default async function MembersPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ctx = await getWorkspace(slug);
-  assertCan(ctx, "members.view");
+  if (!can(ctx, "members.view")) return <SettingsNoAccess titleKey="members.title" />;
   const t = await getT();
   const [members, campuses] = await Promise.all([listMembers(ctx), listCampuses(ctx)]);
   const manage = can(ctx, "members.manage");

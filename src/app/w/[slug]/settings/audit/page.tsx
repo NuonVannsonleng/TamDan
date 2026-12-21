@@ -2,7 +2,8 @@ import { ScrollText } from "lucide-react";
 import { Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getT, getLocale } from "@/server/i18n";
-import { assertCan } from "@/server/access/context";
+import { can } from "@/server/access/context";
+import { SettingsNoAccess } from "../no-access";
 import { listAudit } from "@/server/services/members";
 import { intlLocale } from "@/lib/i18n";
 
@@ -12,7 +13,7 @@ export default async function AuditPage({ params, searchParams }: { params: Prom
   const { slug } = await params;
   const page = Math.max(1, Number((await searchParams).page) || 1);
   const ctx = await getWorkspace(slug);
-  assertCan(ctx, "audit.view");
+  if (!can(ctx, "audit.view")) return <SettingsNoAccess titleKey="audit.title" />;
   const t = await getT();
   const fmt = new Intl.DateTimeFormat(intlLocale(await getLocale()), { dateStyle: "medium", timeStyle: "short", timeZone: ctx.institution.timezone });
   const rows = await listAudit(ctx, { limit: 50, offset: (page - 1) * 50 });

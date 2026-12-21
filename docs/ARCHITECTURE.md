@@ -57,6 +57,19 @@ date and open a new one, so earlier marks stay on the original section's registe
 Attendance rate (first release): `(present + late) / (present + late + absent)`. Excused,
 cancelled sessions, drafts and unmarked records are excluded. See `computeRate()`.
 
+## Data model (phase 2)
+
+Migration `0004_phase2_learning.sql`. Every table follows the same tenant rules as phase 1.
+
+- **Results:** `grading_schemes`, `grade_bands`, `assessments` (with the review status), `assessment_results`, `result_amendments`. Grade arithmetic lives only in `src/lib/grading.ts`.
+- **Assignments:** `submissions` (one row per attempt), `submission_files` (file bytes in the database).
+- **Final records:** `course_results` (superseded or withdrawn, never edited), `report_cards` (JSON snapshot), `promotion_runs`, `promotion_decisions`.
+- **Registration:** `course_prerequisites`, `registration_windows`, `registration_events` next to the dated `enrollments`.
+- **Competencies:** `competencies`, `competency_assessments` (append-only; the latest row counts).
+- **Admissions:** `admission_cycles`, `applications`, `application_events`. Applicants have no membership; their queries run in the institution's tenant transaction and also filter by account.
+
+Flow between modules: published `assessment_results` → finalized `course_results` → report cards, transcripts, prerequisites and promotion suggestions.
+
 ## Code layout
 
 ```

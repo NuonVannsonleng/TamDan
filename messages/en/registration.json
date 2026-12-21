@@ -3,7 +3,7 @@
     "title": "Registration",
     "intro": "Add and drop course sections while the registration window is open. Each section shows why it can or can't be added.",
     "moduleOff": "Registration is turned off for this institution",
-    "moduleOffBody": "A director can turn on the Registration module in Settings.",
+    "moduleOffBody": "The institution owner can turn on the Registration module in Settings.",
     "noAccess": "Registration is for learners and registration staff",
     "noAccessBody": "Ask a registrar if you need to change a learner's sections.",
     "manageLink": "Manage registration",
@@ -168,7 +168,7 @@
     "title": "Competencies",
     "intro": "Competency-based records: trainers judge each learner competent or not yet competent, with evidence. Every judgement is kept.",
     "moduleOff": "Competencies are turned off for this institution",
-    "moduleOffBody": "A director can turn on the Competencies module in Settings.",
+    "moduleOffBody": "The institution owner can turn on the Competencies module in Settings.",
     "noAccess": "Nothing to show here",
     "noAccessBody": "Competency records are visible to trainers, learners, guardians with results access and academic staff.",
     "framework": {

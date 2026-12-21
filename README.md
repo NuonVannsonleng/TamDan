@@ -1,6 +1,6 @@
 # TamDan
 
-A multi-tenant education management platform for schools, universities, vocational centers and language centers. Phase 1 covers the workspace foundation, people and academics, and daily operations (attendance, dashboards, portals, announcements, exports), in English and Khmer.
+A multi-tenant education management platform for schools, universities, vocational centers and language centers. Phase 1 covers the workspace foundation, people and academics, and daily operations (attendance, dashboards, portals, announcements, exports). Phase 2 adds learning and academic progress: gradebook with reviewed and published results, assignments, report cards, transcripts, promotion, course registration, competency records and admissions. The interface is in English and Khmer.
 
 > **Status:** development build. It runs on synthetic data, and external delivery (email, SMS), payments and production deployment are switched off. A successful demo does not mean the app is ready for production or meets any legal requirement. See [BUILD_STATUS.md](BUILD_STATUS.md).
 
@@ -32,6 +32,8 @@ Only one process can open the embedded database at a time. Stop `npm run dev` be
 ### Demo accounts
 
 After `npm run db:seed`, open http://localhost:3000/dev/demo to sign in as a synthetic owner, director, registrar, HR officer, teacher, student or guardian in one of three demo institutions. All demo accounts use the password set in `TAMDAN_DEMO_PASSWORD` in `.env.local`. The demo tools appear only when `TAMDAN_DEV_TOOLS=1` and the app is not running in production mode.
+
+If you loaded the demo data before phase 2, load it again to get the phase 2 examples: stop the dev server, run `npm run db:reset -- --demo-only`, start it again and use **Load demo data** at `/dev/demo`. This deletes and recreates the three demo institutions only.
 
 ## Commands
 

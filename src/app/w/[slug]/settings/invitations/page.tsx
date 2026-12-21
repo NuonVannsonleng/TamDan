@@ -3,7 +3,8 @@ import { Badge, Card, CardHeader, EmptyState, PageHeader, Table, Td, Th, type Ba
 import { ActionButton } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getT, getLocale } from "@/server/i18n";
-import { assertCan } from "@/server/access/context";
+import { can } from "@/server/access/context";
+import { SettingsNoAccess } from "../no-access";
 import { listInvitations } from "@/server/services/invitations";
 import { listCampuses } from "@/server/services/campuses";
 import { ROLES, canGrantRole } from "@/lib/permissions";
@@ -18,7 +19,7 @@ const tone: Record<string, BadgeTone> = { pending: "teal", accepted: "ok", revok
 export default async function InvitationsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ctx = await getWorkspace(slug);
-  assertCan(ctx, "invitations.manage");
+  if (!can(ctx, "invitations.manage")) return <SettingsNoAccess titleKey="invitations.title" />;
   const t = await getT();
   const fmt = new Intl.DateTimeFormat(intlLocale(await getLocale()), { dateStyle: "medium", timeZone: ctx.institution.timezone });
   const [invites, campuses] = await Promise.all([listInvitations(ctx), listCampuses(ctx)]);

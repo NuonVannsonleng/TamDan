@@ -6,7 +6,7 @@
       "title": "You do not have access to admissions",
       "body": "Admissions are handled by directors and registrars. Ask a director if you need access.",
       "moduleOff": "Admissions are turned off",
-      "moduleOffBody": "A director can turn on the Admissions module in the institution settings."
+      "moduleOffBody": "The institution owner can turn on the Admissions module in the institution settings."
     },
     "status": {
       "draft": "Draft",

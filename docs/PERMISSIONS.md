@@ -59,6 +59,14 @@ Records belonging to another institution, or outside the caller's scope, are rep
 | `announcements.publish` | ✔ | ✔ |  |  |  |  |  |  |  |
 | `reports.view` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
 | `reports.export` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
+| `grading.manage` | ✔ | ✔ |  |  |  |  |  |  |  |
+| `grades.enter` | ✔ | ✔ |  |  | ✔ |  |  |  |  |
+| `grades.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
+| `grades.review` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
+| `progression.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
+| `registration.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
+| `admissions.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
+| `admissions.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
 
 Notes:
 - **Platform operator** (`users.is_platform_operator`) is not an institution role and has no
@@ -82,6 +90,15 @@ Notes:
 - **Offboarding** ends employment-related grants and outstanding staff invitations at the
   effective time and ends teaching assignments the day before. Owner, guardian and student
   access are left intact.
+
+## Phase 2 rules on top of the matrix
+
+- `grades.enter` works only for sections the person currently teaches. Staff with `academics.manage` can also enter results in their campus scope.
+- A reviewer (`grades.review`) can't approve results they submitted themselves.
+- Learners see only their own published results, published report cards, transcript, submissions and registrations. Guardians need a verified link that allows results; they see submission status but never the submitted work.
+- `registration.manage` is needed to override a failed registration check, with a reason.
+- Applicants (`/apply`, `/applications`) have no workspace access. They see only applications made with their own account.
+- `institution.manage` (owner) is needed to switch modules on or off. A switched-off module refuses everyone, including the owner.
 
 ## Scope summary
 

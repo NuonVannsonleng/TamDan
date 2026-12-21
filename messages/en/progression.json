@@ -2,7 +2,7 @@
   "progression": {
     "title": "Progression",
     "intro": "Finalize course results from published assessments, issue report cards, read transcripts and advance cohorts. Issued records are never overwritten.",
-    "moduleOff": "Progression is switched off for this institution. A director can turn it on in Settings (it needs the gradebook).",
+    "moduleOff": "Progression is switched off for this institution. The institution owner can turn it on in Settings (it needs the gradebook).",
     "filters": {
       "period": "Period",
       "allPeriods": "All periods",

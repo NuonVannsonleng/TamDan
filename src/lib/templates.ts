@@ -150,7 +150,7 @@ export const TEMPLATES: Record<InstitutionType, Template> = {
   },
 };
 
-/** Modules a new institution starts with. Directors can switch any module on or off later. */
+/** Modules a new institution starts with. The owner can switch any module on or off later. */
 export function defaultModules(type?: InstitutionType): Record<ModuleKey, boolean> {
   const mods = Object.fromEntries(MODULES.map((m) => [m, true])) as Record<ModuleKey, boolean>;
   mods.registration = type === "university";

@@ -1,7 +1,8 @@
 import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
-import { assertCan } from "@/server/access/context";
+import { can } from "@/server/access/context";
+import { SettingsNoAccess } from "./no-access";
 import { listCampuses } from "@/server/services/campuses";
 import { TEMPLATES } from "@/lib/templates";
 import { GeneralSettingsForm, BrandingForm, LabelsModulesForm, CampusRow, AddCampusForm } from "./institution-forms";
@@ -11,7 +12,7 @@ export const metadata = { title: "Settings" };
 export default async function SettingsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ctx = await getWorkspace(slug);
-  assertCan(ctx, "institution.manage");
+  if (!can(ctx, "institution.manage")) return <SettingsNoAccess titleKey="settings.title" />;
   const t = await getT();
   const campuses = await listCampuses(ctx);
   const inst = ctx.institution;
