@@ -263,7 +263,18 @@
     "expand": "Expand sidebar",
     "menu": "Menu",
     "mainNav": "Main navigation",
-    "mobileNav": "Primary"
+    "mobileNav": "Primary",
+    "learning": "Learning",
+    "gradebook": "Gradebook",
+    "reviewQueue": "Results review",
+    "gradingSchemes": "Grading scales",
+    "assignments": "Assignments",
+    "myResults": "My results",
+    "competencies": "Competencies",
+    "registration": "Registration",
+    "progression": "Report cards & promotion",
+    "admissions": "Admissions",
+    "myApplications": "My applications"
   },
   "setup": {
     "title": "Set up {institution}",
@@ -316,7 +327,13 @@
     "academics": "Academics & timetable",
     "attendance": "Attendance",
     "announcements": "Announcements",
-    "reports": "Reports & exports"
+    "reports": "Reports & exports",
+    "gradebook": "Gradebook & results",
+    "assignments": "Assignments & submissions",
+    "progression": "Report cards, transcripts & promotion",
+    "registration": "Course registration (add/drop)",
+    "competencies": "Competency records",
+    "admissions": "Admissions & applications"
   },
   "weekday": {
     "1": "Monday",
@@ -465,7 +482,8 @@
     "pageNotFoundBody": "The page does not exist, or you do not have access to it.",
     "goHome": "Go to your workspaces",
     "boundaryTitle": "Something went wrong",
-    "boundaryBody": "The page could not be loaded. Nothing was changed."
+    "boundaryBody": "The page could not be loaded. Nothing was changed.",
+    "moduleNeeds": "Turn on {deps} first."
   },
   "v": {
     "required": "This field is required.",

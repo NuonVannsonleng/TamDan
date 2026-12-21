@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ActionForm, SelectField, SubmitButton, TextField, CheckboxField, inputClass } from "@/components/form";
 import { useT } from "@/components/i18n";
-import { LABEL_KEYS, MODULES } from "@/lib/templates";
+import { LABEL_KEYS, MODULES, MODULE_REQUIRES } from "@/lib/templates";
 import { updateSettingsAction, addCampusAction, renameCampusAction } from "./actions";
 
 export function GeneralSettingsForm({ slug, inst }: { slug: string; inst: { name: string; timezone: string; language: string; country: string; currency: string } }) {
@@ -117,7 +117,17 @@ export function LabelsModulesForm({
         <p className="mb-3 text-sm text-ink-muted">{t("setup.modulesHint")}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {MODULES.map((m) => (
-            <CheckboxField key={m} name={`module.${m}`} label={t(`module.${m}`)} defaultChecked={modules[m] !== false} />
+            <CheckboxField
+              key={m}
+              name={`module.${m}`}
+              label={t(`module.${m}`)}
+              defaultChecked={modules[m] !== false}
+              hint={
+                (MODULE_REQUIRES[m] ?? []).some((d) => modules[d] === false)
+                  ? t("error.moduleNeeds", { deps: (MODULE_REQUIRES[m] ?? []).filter((d) => modules[d] === false).map((d) => t(`module.${d}`)).join(", ") })
+                  : undefined
+              }
+            />
           ))}
         </div>
       </fieldset>

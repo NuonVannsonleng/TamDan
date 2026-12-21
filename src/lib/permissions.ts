@@ -31,6 +31,15 @@ export const PERMISSIONS = [
   "announcements.publish",
   "reports.view",
   "reports.export",
+  // Phase 2: learning and academic progress
+  "grading.manage", // grading schemes and bands
+  "grades.enter", // assessments and results for assigned sections only
+  "grades.view", // all results within campus scope
+  "grades.review", // approve, return, publish and amend results
+  "progression.manage", // finalize course results, report cards, transcripts, promotion
+  "registration.manage", // registration windows, prerequisites, add/drop overrides
+  "admissions.view",
+  "admissions.manage", // cycles, decisions, enrolling accepted applicants
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -78,6 +87,14 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "announcements.publish",
     "reports.view",
     "reports.export",
+    "grading.manage",
+    "grades.enter",
+    "grades.view",
+    "grades.review",
+    "progression.manage",
+    "registration.manage",
+    "admissions.view",
+    "admissions.manage",
   ],
   registrar: [
     "members.view",
@@ -94,6 +111,12 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "attendance.view",
     "reports.view",
     "reports.export",
+    "grades.view",
+    "grades.review",
+    "progression.manage",
+    "registration.manage",
+    "admissions.view",
+    "admissions.manage",
   ],
   hr_officer: [
     "members.view",
@@ -106,7 +129,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "reports.view",
   ],
   // Teachers' student and attendance access is further limited to assigned sections.
-  teacher: ["attendance.take", "academics.view"],
+  teacher: ["attendance.take", "academics.view", "grades.enter"],
   staff: [],
   student: [],
   guardian: [],

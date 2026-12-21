@@ -5,7 +5,7 @@ import { systemQuery, tenantTx, many, one } from "../db";
 import { AppError, forbidden } from "../errors";
 import { permissionsForRoles, EMPLOYMENT_ROLES, type Permission, type Role } from "@/lib/permissions";
 import { todayInTz, ageOn } from "@/lib/dates";
-import type { InstitutionType, LabelKey, ModuleKey } from "@/lib/templates";
+import { MODULE_REQUIRES, type InstitutionType, type LabelKey, type ModuleKey } from "@/lib/templates";
 
 export interface InstitutionRow {
   id: string;
@@ -40,6 +40,7 @@ export interface GuardianScope {
   canViewAttendance: boolean;
   canViewSchedule: boolean;
   canViewAnnouncements: boolean;
+  canViewResults: boolean;
 }
 
 export interface WorkspaceCtx {
@@ -127,12 +128,13 @@ export async function loadWorkspaceCtx(
             can_view_attendance: boolean;
             can_view_schedule: boolean;
             can_view_announcements: boolean;
+            can_view_results: boolean;
             student_authorized_at: Date | null;
             birth_date: string | null;
           }>(
             tx,
             `select gl.id, gl.student_person_id, gl.can_view_attendance, gl.can_view_schedule, gl.can_view_announcements,
-                    gl.student_authorized_at, p.birth_date
+                    gl.can_view_results, gl.student_authorized_at, p.birth_date
                from guardian_links gl join people p on p.id = gl.student_person_id
               where gl.guardian_person_id=$1 and gl.revoked_at is null and gl.verified_at is not null
                 and (gl.expires_at is null or gl.expires_at > now())`,
@@ -150,6 +152,7 @@ export async function loadWorkspaceCtx(
             canViewAttendance: g.can_view_attendance,
             canViewSchedule: g.can_view_schedule,
             canViewAnnouncements: g.can_view_announcements,
+            canViewResults: g.can_view_results,
           }))
       : [];
     const isStudent =
@@ -197,7 +200,9 @@ export function assertCampus(ctx: WorkspaceCtx, p: Permission, campusId: string)
 }
 
 export function moduleEnabled(ctx: WorkspaceCtx, m: ModuleKey): boolean {
-  return ctx.institution.modules[m] !== false;
+  if (ctx.institution.modules[m] === false) return false;
+  // A module that depends on a switched-off module is off too.
+  return (MODULE_REQUIRES[m] ?? []).every((dep) => ctx.institution.modules[dep] !== false);
 }
 
 export function assertModule(ctx: WorkspaceCtx, m: ModuleKey) {

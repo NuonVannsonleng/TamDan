@@ -73,7 +73,7 @@ export async function createInstitution(user: UserRow, input: unknown): Promise<
           d.language,
           d.timezone,
           d.currency,
-          JSON.stringify(defaultModules()),
+          JSON.stringify(defaultModules(d.type)),
           user.id,
           d.creationKey,
           JSON.stringify({ details: true }),

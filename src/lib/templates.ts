@@ -7,7 +7,21 @@ export type InstitutionType = (typeof INSTITUTION_TYPES)[number];
 export const LABEL_KEYS = ["year", "term", "program", "course", "section", "homeroom", "student", "educator", "session"] as const;
 export type LabelKey = (typeof LABEL_KEYS)[number];
 
-export const MODULES = ["students", "employees", "academics", "attendance", "announcements", "reports"] as const;
+export const MODULES = [
+  "students",
+  "employees",
+  "academics",
+  "attendance",
+  "announcements",
+  "reports",
+  // Phase 2: learning and academic progress
+  "gradebook", // grading schemes, assessments, results review and publishing
+  "assignments", // learner submissions (needs gradebook)
+  "progression", // final results, report cards, transcripts, promotion (needs gradebook)
+  "registration", // prerequisites, add/drop windows, credit limits
+  "competencies", // vocational competency records
+  "admissions", // admission cycles and applications
+] as const;
 export type ModuleKey = (typeof MODULES)[number];
 
 export type SectionKind = "homeroom" | "section" | "cohort" | "group";
@@ -136,9 +150,24 @@ export const TEMPLATES: Record<InstitutionType, Template> = {
   },
 };
 
-export function defaultModules(): Record<ModuleKey, boolean> {
-  return Object.fromEntries(MODULES.map((m) => [m, true])) as Record<ModuleKey, boolean>;
+/** Modules a new institution starts with. Directors can switch any module on or off later. */
+export function defaultModules(type?: InstitutionType): Record<ModuleKey, boolean> {
+  const mods = Object.fromEntries(MODULES.map((m) => [m, true])) as Record<ModuleKey, boolean>;
+  mods.registration = type === "university";
+  mods.competencies = type === "vocational";
+  mods.admissions = false;
+  return mods;
 }
+
+/** Modules that only make sense when another module is on. */
+export const MODULE_REQUIRES: Partial<Record<ModuleKey, ModuleKey[]>> = {
+  assignments: ["gradebook", "academics"],
+  progression: ["gradebook", "academics"],
+  gradebook: ["academics", "students"],
+  registration: ["academics", "students"],
+  competencies: ["academics", "students"],
+  admissions: ["students"],
+};
 
 export const SETUP_STEPS = ["details", "structure", "calendar", "classes", "people", "checklist"] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
