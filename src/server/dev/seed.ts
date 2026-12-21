@@ -21,6 +21,7 @@ import { SETUP_STEPS, type SetupStep } from "@/lib/templates";
 import { seedAdmissions } from "./seed-admissions";
 import { seedRegistration } from "./seed-registration";
 import { seedGradebook } from "./seed-gradebook";
+import { seedProgression } from "./seed-progression";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
 export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
@@ -184,6 +185,12 @@ async function doSeed(opts: { today?: string }): Promise<SeedSummary> {
   const mekong = await seedMekong(today);
   const riverside = await seedRiverside(today);
   await systemTx((tx) => seedGradebook(tx, { today, institutionIds: [sunrise.institutionId, mekong.institutionId, riverside.institutionId], sunrise }));
+  await systemTx((tx) =>
+    seedProgression(tx, {
+      university: mekong,
+      school: { institutionId: sunrise.institutionId, campusId: sunrise.campusId, yearEndDate: schoolYearFor(today).endDate },
+    }),
+  );
   // The seed's verification and invitation mails are noise in the local test inbox.
   await systemQuery("delete from dev_outbox where to_email like $1", [`%@${DEMO_EMAIL_DOMAIN}`]);
   return { created: true, today, accounts: await listDemoAccounts() };
@@ -261,6 +268,7 @@ async function seedSunrise(today: string) {
   await finishSetup(await ctxAs(owner, "sunrise-demo", today));
   return {
     institutionId: o.institution.id,
+    campusId: campus.id,
     sectionId: g7a!.id,
     teacherUserId: dara.id,
     reviewerUserId: bopha.id,
@@ -313,7 +321,8 @@ async function seedMekong(today: string) {
   }
   for (const i of [0, 1, 5, 6]) await enroll(o, { personId: ids[i], sectionId: mathA!.id, startDate: sem.startDate });
 
-  await inviteAndAccept(o, await ensureUser("Sovann Demo", email("mekong.registrar")), "registrar", registrarP);
+  const sovann = await ensureUser("Sovann Demo", email("mekong.registrar"));
+  await inviteAndAccept(o, sovann, "registrar", registrarP);
   await inviteAndAccept(o, await ensureUser("Piseth Demo", email("mekong.lecturer1")), "teacher", pisethP);
   await inviteAndAccept(o, await ensureUser("Leakena Demo", email("mekong.lecturer2")), "teacher", leakenaP);
   // S-001 Rotha: adult learner with an account, taking two courses.
@@ -326,7 +335,7 @@ async function seedMekong(today: string) {
 
   await systemTx((tx) => seedRegistration(tx, { today, mekongInstitutionId: o.institution.id }));
   await finishSetup(await ctxAs(owner, "mekong-demo", today));
-  return { institutionId: o.institution.id };
+  return { institutionId: o.institution.id, campusId: campus.id, studentIds: ids, programId: ba!.id, currentSemesterStart: sem.startDate, registrarUserId: sovann.id };
 }
 
 async function seedRiverside(today: string) {

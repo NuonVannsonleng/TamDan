@@ -20,7 +20,7 @@ The spec (section 8) lists phase 2's modules and outcome but no milestones, so t
 | P2-0 | Foundation: migration 0004, permissions, module switches, shared grading arithmetic | **Done** (`12cd931`, `6f09d4b`) |
 | P2-1 | Gradebook: grading scales, assessments, result entry, review → approve → publish, amendments | **Done.** 10 tests; the full spec outcome checked in the browser |
 | P2-2 | Assignments and submissions | **Done.** 7 tests; upload, refusal and download permissions checked in the browser |
-| P2-3 | Final course results, report cards, GPA and credits, transcripts, cohort promotion | In progress |
+| P2-3 | Final course results, report cards, GPA and credits, transcripts, cohort promotion | **Done.** 12 tests; the full registrar flow checked in the browser |
 | P2-4 | Course registration (prerequisites, add/drop windows, credit limits) and vocational competencies | **Done.** 20 tests; add, drop and recording an outcome checked in the browser |
 | P2-5 | Admissions: cycles, applications, decisions, enrolling accepted applicants | **Done.** 12 tests; checked in the browser from application to enrollment |
 | P2-6 | Phase 2 verification: acceptance tests for the spec outcomes, Khmer, phone layout, module switches | Not started |
@@ -39,6 +39,14 @@ Spec outcomes to prove: "A teacher enters results, a reviewer approves them and 
 - Files are stored in the database and downloaded only by the learner, their teachers and staff with `grades.view`; everyone else gets 404. Guardians see the status only.
 - Not included: virus scanning of uploaded files. Add it before real use (see `docs/DEPLOYMENT.md`).
 - Phone width (360 px) and automated accessibility passed on 12 page views in English and in Khmer for P2-1 and P2-2.
+
+### P2-3 Report cards, transcripts and promotion
+- Finalizing a class computes final results from published assessments only. Changed results create a new record and keep the old one as superseded. A registrar's manual or transfer entry is never replaced by recalculation.
+- Report cards are snapshots: drafts are staff-only, published cards never change, and a withdrawn card stays on record. Transcripts show GPA and credits per period and overall, and are labelled unofficial.
+- Promotion: passed learners are suggested for promotion, those who did not pass repeat, and those without a final result stay on hold until the registrar decides. Applying runs once, closes old enrollments and opens new ones; nothing is deleted.
+- Browser check (2026-12-22): finalized Grade 7A, generated 20 draft cards, published one (hidden from the learner before, visible after), then promoted 19 learners to Grade 8A with 1 repeating. The old class stayed in the learner's history.
+- Phone width and automated accessibility passed on 14 pages in English and Khmer.
+- Limitations: graduating or withdrawing learners in a promotion ends their student access as soon as it is applied, even with a later date (the screen says so). A withdrawn result keeps its reason in the note field.
 
 ### P2-4 Registration and competencies
 - Registrars set one add/drop window per period (in the institution's time zone) with optional credit limits, and course prerequisites with an optional minimum percentage; circular prerequisites are refused.

@@ -90,12 +90,19 @@ export default async function StudentProfilePage({ params, searchParams }: { par
         }
         back={can(ctx, "students.view") ? { href: `/w/${slug}/students`, label: t("people.students.title") } : undefined}
         actions={
-          canEdit ? (
-            <LinkButton href={`${base}/edit`} variant="secondary">
-              <Pencil aria-hidden className="h-4 w-4" />
-              {t("common.edit")}
-            </LinkButton>
-          ) : undefined
+          <>
+            {full && moduleEnabled(ctx, "progression") && can(ctx, "progression.manage") && inCampusScope(ctx, "progression.manage", s.campus_id) && (
+              <LinkButton href={`/w/${slug}/progression/transcripts/${personId}`} variant="secondary">
+                {t("progression.transcript.title")}
+              </LinkButton>
+            )}
+            {canEdit && (
+              <LinkButton href={`${base}/edit`} variant="secondary">
+                <Pencil aria-hidden className="h-4 w-4" />
+                {t("common.edit")}
+              </LinkButton>
+            )}
+          </>
         }
       />
       <Tabs tabs={tabs} current={tab} label={t("people.tabs.label")} />

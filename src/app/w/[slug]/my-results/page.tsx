@@ -1,7 +1,7 @@
 // A learner's own published results, grouped by section with the weighted percentage and band.
 // Unpublished results never reach this page.
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/ui";
+import { LinkButton, PageHeader } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { moduleEnabled } from "@/server/access/context";
@@ -29,7 +29,11 @@ export default async function MyResultsPage({ params }: { params: Promise<{ slug
   }
   return (
     <>
-      <PageHeader title={t("gradebook.my.title")} description={t("gradebook.my.intro")} />
+      <PageHeader
+        title={t("gradebook.my.title")}
+        description={t("gradebook.my.intro")}
+        actions={moduleEnabled(ctx, "progression") ? <LinkButton href={`/w/${slug}/my-results/transcript`} variant="secondary">{t("progression.myLink")}</LinkButton> : undefined}
+      />
       <PublishedResults sections={sections} t={t} locale={locale} />
     </>
   );

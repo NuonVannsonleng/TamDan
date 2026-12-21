@@ -104,10 +104,15 @@ export default async function LearnersPage({ params, searchParams }: { params: P
         </div>
         {/* Phase 2: published results (gradebook module, link must allow results). */}
         {scope.canViewResults && moduleEnabled(ctx, "gradebook") && (
-          <div className="border-t border-line px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap gap-x-6 border-t border-line px-4 py-3 sm:px-5">
             <Link href={`${base}/${selected.person_id}/results`} className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:underline">
               {t("gradebook.guardian.open")} →
             </Link>
+            {moduleEnabled(ctx, "progression") && (
+              <Link href={`${base}/${selected.person_id}/transcript`} className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:underline">
+                {t("progression.myLink")} →
+              </Link>
+            )}
           </div>
         )}
       </Card>

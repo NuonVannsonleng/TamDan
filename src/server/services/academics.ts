@@ -41,7 +41,13 @@ export interface PeriodRow {
 
 export async function listPeriods(ctx: WorkspaceCtx): Promise<PeriodRow[]> {
   return ctxTx(ctx, (tx) =>
-    many<PeriodRow>(tx, "select id, parent_id, name, kind, start_date, end_date, status from academic_periods order by start_date desc, parent_id nulls first, start_date"),
+    many<PeriodRow>(
+      tx,
+      // Newest year first, each followed by its own terms in calendar order.
+      `select p.id, p.parent_id, p.name, p.kind, p.start_date, p.end_date, p.status
+         from academic_periods p left join academic_periods parent on parent.id = p.parent_id
+        order by coalesce(parent.start_date, p.start_date) desc, coalesce(p.parent_id, p.id), p.parent_id nulls first, p.start_date`,
+    ),
   );
 }
 
