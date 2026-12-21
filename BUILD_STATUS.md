@@ -22,10 +22,17 @@ The spec (section 8) lists phase 2's modules and outcome but no milestones, so t
 | P2-2 | Assignments and submissions | In progress (after P2-1) |
 | P2-3 | Final course results, report cards, GPA and credits, transcripts, cohort promotion | In progress |
 | P2-4 | Course registration (prerequisites, add/drop windows, credit limits) and vocational competencies | In progress |
-| P2-5 | Admissions: cycles, applications, decisions, enrolling accepted applicants | In progress |
+| P2-5 | Admissions: cycles, applications, decisions, enrolling accepted applicants | **Done.** 12 tests; checked in the browser from application to enrollment |
 | P2-6 | Phase 2 verification: acceptance tests for the spec outcomes, Khmer, phone layout, module switches | Not started |
 
 Spec outcomes to prove: "A teacher enters results, a reviewer approves them and the learner sees only published results. A registrar advances a cohort without losing history."
+
+### P2-5 Admissions
+- Directors and registrars create cycles, open or close them and share `/apply/<slug>`. Only open cycles are public; an unknown institution, admissions turned off or nothing open all give the same 404.
+- Applicants use their own verified TamDan account and see only their own applications. There is no lookup by name, student ID or birth date. Applying never gives workspace access.
+- Review: submitted → under review → accepted, waitlisted or rejected (a note is required for the last two). Accepting beyond capacity needs a recorded override. Enrolling creates the student record, program enrollment and optional class placement in one transaction.
+- Browser check (2026-12-22): validation, submit, review, accept, enroll with invitation; an applicant opening the staff page by direct link gets "Page not found". Phone width (360 px) and automated accessibility passed on 8 pages in English and Khmer.
+- Limitation: registrars can enroll but cannot send the student invitation, because the registrar role does not hold `invitations.manage`; a director or owner sends it.
 
 Sub-agent rules for phase 2 are in `docs/PHASE2_BRIEF.md`. Phases 3–5 (workforce and finance, campus services, platform growth) are not started.
 

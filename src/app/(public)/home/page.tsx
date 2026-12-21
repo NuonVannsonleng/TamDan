@@ -19,6 +19,9 @@ export default async function Home() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold text-navy-900">{t("workspaces.title")}</h1>
           <div className="flex items-center gap-3 text-sm">
+            <Link href="/applications" className="text-teal-700 underline">
+              {t("nav.myApplications")}
+            </Link>
             <Link href="/account" className="text-teal-700 underline">
               {user.display_name}
             </Link>

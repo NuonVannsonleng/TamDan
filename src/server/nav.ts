@@ -21,7 +21,13 @@ export type IconName =
   | "members"
   | "mail"
   | "audit"
-  | "learners";
+  | "learners"
+  | "gradebook"
+  | "assignments"
+  | "progression"
+  | "registration"
+  | "competencies"
+  | "admissions";
 
 export interface NavItem {
   href: string;
@@ -53,6 +59,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   if (m("students") && can(ctx, "students.view")) people.push({ href: `${base}/students`, labelKey: "nav.students", icon: "students" });
   if (m("employees") && can(ctx, "employees.view")) people.push({ href: `${base}/employees`, labelKey: "nav.employees", icon: "employees" });
   if (isGuardian) people.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
+  if (m("admissions") && can(ctx, "admissions.view")) people.push({ href: `${base}/admissions`, labelKey: "nav.admissions", icon: "admissions" });
   if (people.length) groups.push({ key: "people", labelKey: "nav.people", items: people });
 
   const academics: NavItem[] = [];

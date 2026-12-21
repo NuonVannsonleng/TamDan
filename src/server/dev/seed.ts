@@ -6,7 +6,7 @@
 // Every identity is synthetic: people are called "… Demo", every login uses @demo.tamdan.test and
 // every institution has is_demo = true. Passwords come from TAMDAN_DEMO_PASSWORD (local only).
 import { randomUUID } from "node:crypto";
-import { systemQuery } from "../db";
+import { systemQuery, systemTx } from "../db";
 import { loadWorkspaceCtx, type WorkspaceCtx } from "../access/context";
 import { getUser, signUp, type UserRow } from "../services/accounts";
 import { hashPassword } from "../auth/password";
@@ -18,6 +18,7 @@ import { createStudent, enroll, addGuardianLink } from "../services/students";
 import { createInvitation, acceptInvitation } from "../services/invitations";
 import { addDays, todayInTz } from "@/lib/dates";
 import { SETUP_STEPS, type SetupStep } from "@/lib/templates";
+import { seedAdmissions } from "./seed-admissions";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
 export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
@@ -248,6 +249,9 @@ async function seedSunrise(today: string) {
   await inviteAndAccept(o, sophea, "guardian", link.guardianPersonId);
   // Mealea teaches 7B and is also the verified guardian of S-002 (offboarding scenario).
   await addGuardianLink(o, { studentPersonId: learners[1], guardianPersonId: mealeaP, relationship: "aunt" });
+
+  // Phase 2 demo data.
+  await systemTx((tx) => seedAdmissions(tx, { institutionId: o.institution.id, campusId: campus.id, programId: grade7!.id, staffUserId: owner.id, today }));
 
   await finishSetup(await ctxAs(owner, "sunrise-demo", today));
 }
