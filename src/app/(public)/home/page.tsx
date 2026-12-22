@@ -6,6 +6,8 @@ import { getT } from "@/server/i18n";
 import { requireUser } from "@/server/auth/session";
 import { listMyWorkspaces } from "@/server/services/institutions";
 import { signOutAction } from "../actions";
+import { SignOutForm } from "@/components/offline/sign-out";
+import { OfflineGuard } from "@/components/offline/guard";
 
 export const metadata = { title: "Your workspaces" };
 
@@ -25,11 +27,12 @@ export default async function Home() {
             <Link href="/account" className="text-teal-700 underline">
               {user.display_name}
             </Link>
-            <form action={signOutAction}>
+            <SignOutForm action={signOutAction}>
               <button className="text-ink-muted underline">{t("common.signOut")}</button>
-            </form>
+            </SignOutForm>
           </div>
         </div>
+        <OfflineGuard userId={user.id} memberOf={ws.map((w) => w.id)} />
         {!user.email_verified_at && (
           <Alert tone="warning" className="mb-4">
             {t("auth.verifyRequired")} <Link href="/verify-pending" className="underline">{t("auth.verifyResend")}</Link>

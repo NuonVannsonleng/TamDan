@@ -15,11 +15,12 @@ import {
   resendVerificationAction,
 } from "./actions";
 import { INSTITUTION_TYPES } from "@/lib/templates";
+import { clearingOtherAccounts } from "@/components/offline/sign-in";
 
 export function SignInForm({ next, email }: { next?: string; email?: string }) {
   const t = useT();
   return (
-    <ActionForm action={signInAction} redirectTo={(d) => (d as { next: string }).next} className="space-y-4">
+    <ActionForm action={clearingOtherAccounts(signInAction)} redirectTo={(d) => (d as { next: string }).next} className="space-y-4">
       <input type="hidden" name="next" value={next ?? ""} />
       <TextField name="email" type="email" autoComplete="email" label={t("auth.email")} required defaultValue={email} />
       <TextField name="password" type="password" autoComplete="current-password" label={t("auth.password")} required />
@@ -32,7 +33,7 @@ export function SignUpForm({ next, email }: { next?: string; email?: string }) {
   const t = useT();
   return (
     <ActionForm
-      action={signUpAction}
+      action={clearingOtherAccounts(signUpAction)}
       redirectTo={(d) => {
         const r = d as { next: string; created: boolean };
         return r.created ? `/verify-pending?next=${encodeURIComponent(r.next)}` : "/verify-pending?sent=1";

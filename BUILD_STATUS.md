@@ -21,7 +21,7 @@ The spec (section 8) lists phase 5's modules and outcome but no milestones, so t
 | P5-1 | Trials, plans, limits and the read-only state | **Done.** Checked on the real screens |
 | P5-2 | TamDan invoices, recorded payments and the platform console | **Done.** 29 tests together with P5-1; checked on the real screens |
 | P5-3 | Integrations: read-only API, private calendar address, webhooks | **Done.** 58 tests; checked on the real screens |
-| P5-4 | Offline attendance in the web app | In progress |
+| P5-4 | Offline attendance in the web app | **Done.** 32 tests; checked in a real browser with the server stopped |
 | P5-5 | Phase 5 verification | Not started |
 
 Spec outcome to prove: "A school manages its TamDan subscription independently from student tuition. A plan change preserves authorized data access and export."
@@ -59,6 +59,14 @@ Decisions made by the product owner (2026-12-22):
 - Browser check on a production build (2026-12-22): made a key, read students, was refused employees, a wrong key and a key in the address; revoked it and it stopped at once; a new student produced one event with only an id; a calendar address returned 151 lessons at the right time.
 - Phone width and automated accessibility passed on 9 pages in English and Khmer.
 - Limitations: a key covers the whole institution, not one campus. A lost signing secret needs a new endpoint. No real calendar app and no real receiver was tested. When the plan leaves integrations out, keys and calendar addresses stop.
+
+### P5-4 Offline attendance
+- Off until the owner turns it on, and only on a device where the teacher presses "Prepare for offline use". Only today's own or covered registers.
+- This is the single exception to "no personal records in the browser" (`docs/OFFLINE.md`). Class lists and marks are kept in IndexedDB, encrypted with a key that can't be read out. The service worker still keeps public files only. The encryption doesn't protect against someone using the unlocked device; the screen says so.
+- Names disappear at the end of the institution's day. Unsent marks stay for at most 7 days, clearly labelled. Signing out deletes everything and asks first when marks are unsent. Another account signing in deletes the first person's data.
+- The server decides everything when marks arrive: class assignment, class list, date and version. The same register is never submitted twice, and a register changed by a colleague is shown side by side, never overwritten.
+- Browser check on a production build (2026-12-22): prepared, **stopped the server**, opened TamDan, marked 20 learners, closed the page, reopened it and the marks were there; started the server again and the register was submitted once. Also: sign-out question, second account, conflict, keep the server's version. The offline screens fit 360 px.
+- Limitations: a device that was never prepared shows the browser's normal error. Expiry needs TamDan to be opened on that device and trusts its clock. Not tested on real phones or in Safari.
 
 ## Phase 4: campus services and communication (built 2026-12-22)
 

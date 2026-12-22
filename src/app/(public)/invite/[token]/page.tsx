@@ -6,6 +6,7 @@ import { previewInvitation } from "@/server/services/invitations";
 import { devToolsEnabled } from "@/server/auth/mail";
 import { AcceptInviteForm, ResendVerification, DevInboxHint } from "../../forms";
 import { signOutAction } from "../../actions";
+import { SignOutForm } from "@/components/offline/sign-out";
 
 export const metadata = { title: "Invitation" };
 
@@ -53,9 +54,9 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
             {user && user.email.toLowerCase() !== p.email.toLowerCase() && (
               <>
                 <Alert tone="warning">{t("invite.wrongAccount", { current: user.email, email: p.email })}</Alert>
-                <form action={signOutAction}>
+                <SignOutForm action={signOutAction}>
                   <button className="text-sm text-teal-700 underline">{t("common.signOut")}</button>
-                </form>
+                </SignOutForm>
               </>
             )}
             {user && user.email.toLowerCase() === p.email.toLowerCase() && !user.email_verified_at && (

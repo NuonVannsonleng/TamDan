@@ -4,6 +4,7 @@ import { buildNav } from "@/server/nav";
 import { listMyWorkspaces } from "@/server/services/institutions";
 import { unreadCount } from "@/server/services/announcements";
 import { signOutAction } from "@/app/(public)/actions";
+import { OfflineGuard } from "@/components/offline/guard";
 import { can, type WorkspaceCtx } from "@/server/access/context";
 import { getLocale } from "@/server/i18n";
 import { intlLocale } from "@/lib/i18n";
@@ -36,6 +37,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
       signOut={signOutAction}
       plan={await planLock(ctx)}
     >
+      <OfflineGuard userId={ctx.user.id} institutionId={ctx.institution.id} memberOf={workspaces.map((w) => w.id)} />
       {/* Keyed by workspace: switching remounts everything below, clearing prior client state. */}
       <div key={ctx.institution.id}>{children}</div>
     </WorkspaceShell>

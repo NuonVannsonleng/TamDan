@@ -64,6 +64,7 @@ import {
 } from "lucide-react";
 import { Wordmark } from "./brand-client";
 import { LanguageSwitcher } from "./language-switcher";
+import { SignOutForm } from "./offline/sign-out";
 import { useT } from "./i18n";
 import { PlanBanner, PlanLock, type PlanLockState } from "./plan-lock";
 import { cx } from "./ui";
@@ -387,11 +388,11 @@ export function WorkspaceShell(p: ShellProps) {
                     <a role="menuitem" href="/home" className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2">
                       {t("workspaces.title")}
                     </a>
-                    <form action={p.signOut}>
+                    <SignOutForm action={p.signOut}>
                       <button role="menuitem" className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-2">
                         {t("common.signOut")}
                       </button>
-                    </form>
+                    </SignOutForm>
                   </div>
                 )}
               </div>

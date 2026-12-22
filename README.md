@@ -85,7 +85,7 @@ The phase 4 modules are off by default too, and on in the demo for Sunrise Demo 
 - Workspace queries run in a transaction under the `tamdan_app` role, with row-level security filtering on `app.institution_id`.
 - Permissions are rebuilt from the database on every request and checked on the server for every page, action and export. A hidden button is never the only protection.
 - Passwords are hashed with scrypt. Sessions are random tokens, stored only as SHA-256 hashes, in httpOnly cookies.
-- The service worker caches only public static assets. Personal records are never stored in browser caches or local storage.
+- The service worker caches only public files. Personal records are never stored in browser caches or local storage. The one exception is offline attendance: when the owner allows it and a teacher prepares a device, today's class lists are kept there, encrypted, until the end of the day. See [docs/OFFLINE.md](docs/OFFLINE.md).
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 

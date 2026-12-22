@@ -11,6 +11,7 @@ import { addDays, isIsoDate } from "@/lib/dates";
 import { fmtDate } from "./format";
 import { isUuid } from "./format";
 import { SessionCard } from "./session-card";
+import { OfflineCard } from "./offline-card";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -145,6 +146,17 @@ export default async function RegistersPage({ params, searchParams }: { params: 
           {t("attendance.list.show")}
         </button>
       </form>
+
+      {isTeacher && date === ctx.today && (
+        <OfflineCard
+          slug={slug}
+          userId={ctx.user.id}
+          institutionId={ctx.institution.id}
+          timezone={ctx.institution.timezone}
+          enabled={moduleEnabled(ctx, "offlineAttendance")}
+          teaches={ctx.teachingSectionIds.length > 0 || all.some((s) => s.can_take)}
+        />
+      )}
 
       {date > ctx.today && isTeacher && !viewAll && (
         <Alert tone="info" className="mb-4">

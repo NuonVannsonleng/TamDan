@@ -346,7 +346,7 @@ async function seedSunrise(today: string) {
 async function seedServices(d: { owner: UserRow; student: UserRow; guardian: UserRow; today: string; campusId: string; learnerPersonIds: string[]; driverPersonId: string }) {
   const { owner, today, campusId, learnerPersonIds, driverPersonId } = d;
   const slug = "sunrise-demo";
-  await systemQuery(`update institutions set modules = modules || '{"library": true, "inventory": true, "transport": true, "dormitories": true, "events": true, "certificates": true, "help": true, "messaging": true, "integrations": true}'::jsonb where slug=$1`, [slug]);
+  await systemQuery(`update institutions set modules = modules || '{"library": true, "inventory": true, "transport": true, "dormitories": true, "events": true, "certificates": true, "help": true, "messaging": true, "integrations": true, "offlineAttendance": true}'::jsonb where slug=$1`, [slug]);
   const as = async (local: string) => ctxAs((await getUser((await systemQuery<{ id: string }>("select id from users where lower(email)=$1", [email(local)]))[0].id))!, slug, today);
   const ctx = {
     owner: await ctxAs(owner, slug, today),
