@@ -20,7 +20,7 @@ The spec (section 8) lists phase 4's modules and outcome but no milestones, so t
 | P4-0 | Foundation: migration 0006, permissions, two service roles, module switches, notices, delivery engine with retries | **Done.** 19 tests |
 | P4-1 | Library (catalogue, loans, holds) and inventory (stock, equipment) | **Done.** 46 tests; checked on the real screens |
 | P4-2 | Transport (routes, riders, trips) and dormitories (rooms, stays) | **Done.** 54 tests; checked on the real screens |
-| P4-3 | Events (registration, attendance) and certificates (issue, revoke, public check) | In progress |
+| P4-3 | Events (registration, attendance) and certificates (issue, revoke, public check) | **Done.** 40 tests; checked on the real screens |
 | P4-4 | Help requests, email and opt-in messages with delivery results | **Done.** 48 tests; checked on the real screens |
 | P4-5 | Phase 4 verification | Not started |
 
@@ -57,6 +57,16 @@ Decisions made for phase 4:
 - Browser check (2026-12-22): a driver opened the list, marked 8 riders, everyone got off, completed the trip; the guardian saw "Got off at 17:42"; the last free bed in a room was given and the room was no longer offered.
 - Phone width and automated accessibility passed on 19 pages in English and Khmer.
 - Limitations: no live vehicle position. Dormitory changes send no notice. The boarding list needs a connection.
+
+### P4-3 Events and certificates
+- Events: draft, publish to an audience, cancel with a reason. Registration can have a limit; then people wait in line, and the first in line gets a freed place and is told.
+- Guardians can register a linked learner. Nobody sees who else registered. Managers record who came and download a CSV.
+- Certificates: templates with checked placeholders, a preview of the exact list and wording, then issue. An issued certificate never changes, also when the template or the institution's name changes later. A mistake is revoked and replaced by a new, linked certificate.
+- Nobody can issue a certificate to themselves or to a learner they are guardian of.
+- Public check: anyone with the 20-character code sees the institution, title, name, number, date and Valid or Revoked. Codes are random (100 bits) and checks are limited per address. The page says that it doesn't mean official recognition.
+- Browser check (2026-12-22): guardian joined a waiting list and registered for another event, a freed place went to the next in line, CSV, issue preview left out 8 people who already had one, public check signed out, unknown code.
+- Phone width and automated accessibility passed on 15 pages in English and Khmer, including the public page.
+- Limitations: paper certificates can't be checked while the module is off. The limit per address relies on the proxy setting `x-forwarded-for` correctly. No calendar export.
 
 ### P4-4 Help requests and messaging
 - Help: topics with named agents, a conversation, internal staff notes, assignment and status. A reply to a waiting or resolved request reopens it.

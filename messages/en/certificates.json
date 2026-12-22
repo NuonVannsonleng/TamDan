@@ -1,3 +1,209 @@
 {
-  "certificates": {}
+  "certificates": {
+    "title": "Certificates",
+    "one": "Certificate",
+    "intro": "Issue certificates with a number and a public check address, and see what was issued.",
+    "notOfficial": "These certificates are written and issued by your institution. They are not government-recognised qualifications, so the wording should not say that they are.",
+    "print": "Print",
+    "openCheck": "Open the public check",
+    "off": {
+      "title": "Certificates are turned off",
+      "body": "The institution owner can turn this service on in Settings."
+    },
+    "tabs": {
+      "issued": "Issued",
+      "templates": "Templates"
+    },
+    "state": {
+      "valid": "Valid",
+      "revoked": "Revoked"
+    },
+    "field": {
+      "template": "Template",
+      "event": "Event",
+      "programme": "Programme"
+    },
+    "list": {
+      "search": "Search by name or number",
+      "pages": "Pages of certificates",
+      "pageOf": "Page {page} of {pages} · {count} in total",
+      "noMatch": "Nothing matches",
+      "noMatchBody": "Check the spelling, or clear the filters to see every certificate.",
+      "empty": "No certificates issued yet",
+      "emptyBody": "Choose a template and the people. You see the exact list and wording before anything is issued.",
+      "templateFirst": "Create a template first. It holds the heading, the wording and who signs.",
+      "askTemplate": "Ask someone who manages certificates for the whole institution to create a template."
+    },
+    "mine": {
+      "title": "My certificates",
+      "intro": "Certificates this institution issued to you. Open one to print it.",
+      "empty": "You have no certificates yet",
+      "emptyBody": "When the institution issues one to you, it appears here."
+    },
+    "template": {
+      "new": "New template",
+      "edit": "Edit template",
+      "intro": "The heading, wording and signatory used for new certificates.",
+      "empty": "No templates yet",
+      "emptyBody": "Create the first one. You can start from an example text and change it.",
+      "name": "Template name",
+      "nameHint": "Only managers see this name.",
+      "language": "Language of the certificate",
+      "heading": "Heading",
+      "body": "Text",
+      "bodyHint": "If the text doesn't contain {name}, the name is printed on its own line above it.",
+      "insert": "Insert something that differs per person",
+      "signatoryName": "Signed by",
+      "signatoryTitle": "Their title",
+      "frozen": "Changes apply to new certificates only. Certificates already issued keep their wording.",
+      "archive": "Archive",
+      "archiveConfirm": "Archive this template? Certificates already issued stay as they are.",
+      "restore": "Restore",
+      "archived": "Archived templates"
+    },
+    "placeholder": {
+      "name": "Name",
+      "number": "Certificate number",
+      "event": "Event",
+      "programme": "Programme",
+      "date": "Date of issue"
+    },
+    "example": {
+      "hint": "Start from an example text and change it to what your institution wants to say.",
+      "use": "Use the example",
+      "title": "Certificate of participation",
+      "body": "took part in {event}.\n\nIssued on {date}."
+    },
+    "sample": {
+      "name": "Sample Learner",
+      "event": "Sample Event",
+      "programme": "Sample Programme"
+    },
+    "preview": {
+      "title": "Preview",
+      "sample": "This preview uses sample data.",
+      "numberLater": "This is exactly what is printed. The number and the check address are added when it is issued."
+    },
+    "issue": {
+      "title": "Issue certificates",
+      "intro": "Choose a template and who receives it, check the preview, then issue.",
+      "to": "Who receives it",
+      "target": {
+        "person": "One person",
+        "section": "A class",
+        "event": "People who came to an event"
+      },
+      "person": "Learner or employee",
+      "section": "Class",
+      "sectionHint": "Learners in this class today. You can leave people out in the next step.",
+      "choose": "Choose…",
+      "came": "{n} came",
+      "eventHint": "Only people recorded as “came” are included.",
+      "eventNamed": "This template names an event.",
+      "eventsOff": "This template names an event, but the Events service is turned off. Choose another template.",
+      "noEvents": "There is no published event that has started yet.",
+      "programmeHint": "This template names a programme.",
+      "programmeClass": "Leave as it is to use the programme of the class.",
+      "programmeOfClass": "Programme of the class",
+      "preview": "Show preview",
+      "list": "Can receive it: {n}",
+      "listHint": "Untick anyone who should not get one.",
+      "hasOther": "Already has a valid certificate from this template.",
+      "wording": "Show wording",
+      "leftOut": "Left out: {n}",
+      "nobody": "There is no one on this list",
+      "nobodyEvent": "Nobody is recorded as “came” for this event. Record attendance on the event first.",
+      "nobodyClass": "No learners are in this class today.",
+      "issueOne": "Issue 1 certificate",
+      "issueMany": "Issue {n} certificates",
+      "final": "An issued certificate can't be changed. If something is wrong, revoke it and issue a replacement.",
+      "offline": "Connection lost. The certificates may already have been issued. Try again: nobody gets a second one."
+    },
+    "skip": {
+      "duplicate": "already has a valid one for this event",
+      "self": "you can't issue a certificate to yourself",
+      "guardian": "you are this learner's guardian"
+    },
+    "done": {
+      "one": "1 certificate issued",
+      "many": "{n} certificates issued",
+      "none": "No certificates issued",
+      "body": "Open each one to print it. Learners and employees with an account also see their own.",
+      "issued": "Issued",
+      "skipped": "Skipped",
+      "again": "Issue more",
+      "all": "See all certificates"
+    },
+    "manage": {
+      "title": "Manage this certificate",
+      "intro": "Only people who manage certificates see this part. It is not printed.",
+      "replaces": "Replaces",
+      "replacedBy": "Replaced by",
+      "revokedOn": "Revoked on",
+      "reason": "Reason (internal)"
+    },
+    "revoked": {
+      "title": "This certificate was revoked",
+      "body": "It is no longer valid, and the public check says so."
+    },
+    "revoke": {
+      "action": "Revoke",
+      "intro": "The public check shows it as revoked at once. This can't be undone, but you can issue a replacement.",
+      "reason": "Reason",
+      "reasonHint": "Only managers see this. The holder and the public see that it is revoked, not why.",
+      "confirm": "Revoke {number}?"
+    },
+    "reissue": {
+      "title": "Issue a replacement",
+      "intro": "A new certificate for the same person, instead of {number}.",
+      "how": "The replacement uses the template and the person's name as they are now. It gets a new number and a new check address.",
+      "action": "Issue replacement"
+    },
+    "sheet": {
+      "awardedTo": "This is to confirm that",
+      "number": "Number",
+      "issuedOn": "Date of issue",
+      "checkAt": "Check this certificate at",
+      "revoked": "Revoked",
+      "revokedNote": "This certificate is no longer valid."
+    },
+    "check": {
+      "title": "Check a certificate",
+      "intro": "Type the code at the end of the address printed on the certificate.",
+      "code": "Code",
+      "codeHint": "20 letters and numbers. Spaces and hyphens don't matter.",
+      "action": "Check",
+      "another": "Check another code",
+      "institution": "Issued by",
+      "heading": "Certificate",
+      "recipient": "Name",
+      "validBody": "The institution below issued this certificate and has not revoked it.",
+      "revokedBody": "The institution below issued this certificate and later revoked it.",
+      "unknown": "We can't confirm a certificate with this code",
+      "unknownBody": "Check each character and try again. If it still doesn't work, ask the institution named on the certificate.",
+      "busy": "Too many checks from this connection",
+      "notOfficial": "This check shows only what the institution recorded in TamDan. It does not mean that a government or accreditation body recognises the certificate."
+    },
+    "error": {
+      "unknownPlaceholder": "Only {name}, {number}, {event}, {programme} and {date} can be used between braces.",
+      "headingPlaceholder": "The heading is the same for everyone. Put {name} and the others in the text.",
+      "nameTaken": "Another template already has this name.",
+      "templateArchived": "This template is archived. Restore it first.",
+      "templatesWhole": "Templates are shared by every campus. Only someone who manages certificates for the whole institution can change them.",
+      "keyReused": "This form was already used for something else. Open it again.",
+      "eventMissing": "The wording names an event. Choose the event.",
+      "programmeMissing": "The wording names a programme. Choose the programme.",
+      "eventCancelled": "This event was cancelled.",
+      "eventNotYet": "This event has not started yet.",
+      "nobodyChosen": "Choose at least one person.",
+      "previewChanged": "The list, the wording or the date has changed since the preview. Go back and preview again.",
+      "self": "You can't issue a certificate to yourself. Ask a colleague.",
+      "guardian": "You are this learner's guardian. Ask a colleague to issue the certificate.",
+      "ownRecord": "This is your own certificate. Ask a colleague to revoke it.",
+      "alreadyRevoked": "This certificate was already revoked.",
+      "revokeFirst": "Revoke the certificate before you issue a replacement.",
+      "alreadyReplaced": "A replacement was already issued.",
+      "alreadyValid": "This person already has a valid certificate from this template for this event."
+    }
+  }
 }

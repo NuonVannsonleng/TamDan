@@ -1,3 +1,218 @@
 {
-  "events": {}
+  "events": {
+    "title": "Events",
+    "one": "Event",
+    "new": "New event",
+    "edit": "Edit event",
+    "intro": "Events you are invited to. Open one to see the details or to register.",
+    "introManager": "Plan events, invite people, take registrations and record who came.",
+    "when": "Date and time",
+    "where": "Place",
+    "timeZone": "Local time ({zone})",
+    "backToEvent": "Back to the event",
+    "off": {
+      "title": "Events are turned off",
+      "body": "The institution owner can turn this service on in Settings."
+    },
+    "view": {
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "drafts": "Drafts",
+      "cancelled": "Cancelled"
+    },
+    "list": {
+      "search": "Search by title or place",
+      "views": "Choose which events to show",
+      "pages": "Pages of events",
+      "pageOf": "Page {page} of {pages} · {count} in total",
+      "noMatch": "Nothing matches your search",
+      "noMatchBody": "Check the spelling, or clear the search to see every event."
+    },
+    "empty": {
+      "upcoming": "No upcoming events",
+      "past": "No past events",
+      "drafts": "No drafts",
+      "cancelled": "No cancelled events",
+      "body": "When you are invited to an event, it appears here and you get a notice in your inbox.",
+      "managerBody": "Create an event as a draft, check who it reaches, then publish it."
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "over": "Over",
+      "cancelled": "Cancelled"
+    },
+    "places": {
+      "open": "Registration open",
+      "free": "{n} places free",
+      "one": "1 place free",
+      "full": "Full, waiting list"
+    },
+    "cancelled": {
+      "title": "This event was cancelled"
+    },
+    "form": {
+      "newIntro": "Save a draft first. Nobody is told until you publish it.",
+      "title": "Title",
+      "description": "Description",
+      "descriptionHint": "What people need to know or bring. Avoid personal details about anyone.",
+      "whenHint": "Times are local time ({zone}). Leave the times empty for an all-day event.",
+      "startDate": "Date",
+      "startTime": "Starts at",
+      "endDate": "Last day",
+      "endDateHint": "Only when it lasts more than one day.",
+      "endTime": "Ends at",
+      "location": "Room or address",
+      "campusHint": "Choose a campus when the event belongs to one.",
+      "campusHintScoped": "You can create events for the campuses you manage.",
+      "chooseCampus": "Choose a campus",
+      "regNone": "No registration",
+      "regNoneHint": "People see the event and just come. Attendance is not recorded.",
+      "regOpen": "People register",
+      "regOpenHint": "Learners and employees register themselves, and guardians register their learner. You can record who came.",
+      "capacity": "Places",
+      "capacityHint": "Leave empty for no limit. When it is full, people join a waiting list.",
+      "capacityRegistered": "{n} people are registered, so it can't be lower than that. Raising it gives places to the waiting list.",
+      "closesOn": "Last day to register",
+      "closesOnHint": "Leave empty to keep registration open until the event starts.",
+      "saveDraft": "Save draft",
+      "draftHint": "You publish it in the next step.",
+      "noticeAudience": "This event is published. If you change the date, time or place, everyone invited gets one notice.",
+      "noticeRegistered": "This event is published. If you change the date, time or place, everyone registered or waiting gets one notice."
+    },
+    "audience": {
+      "title": "Who is invited",
+      "count": "{count} people with an account",
+      "nobody": "No one with an account matches. Change the selection, or register people yourself after publishing.",
+      "endedClass": "Class that has ended"
+    },
+    "publish": {
+      "action": "Publish",
+      "hint": "Everyone invited sees the event and gets one notice.",
+      "confirm": "Publish and tell {count} people?",
+      "nobody": "No one with an account is invited yet. You can still publish and register people yourself."
+    },
+    "cancel": {
+      "action": "Cancel event",
+      "draft": "Put draft away",
+      "reason": "Reason",
+      "hint": "Everyone invited gets a notice and can read this reason. This can't be undone.",
+      "hintRegistered": "Everyone registered or waiting gets a notice. Everyone invited can read this reason. This can't be undone.",
+      "draftHint": "Only managers see this. Nobody is told, because the draft was never published. This can't be undone."
+    },
+    "manage": {
+      "title": "Manage this event",
+      "intro": "Only people who manage events see this part.",
+      "audience": "Invited",
+      "reach": "Reaches today",
+      "ofCapacity": "{n} of {capacity}"
+    },
+    "reg": {
+      "title": "Registration",
+      "registered": "Registered",
+      "waitlisted": "Waiting list",
+      "cancelled": "Cancelled",
+      "you": "You",
+      "none": "Not registered",
+      "register": "Register",
+      "joinWaiting": "Join the waiting list",
+      "cancel": "Cancel registration",
+      "cancelConfirm": "Give up this place? It goes to the next person waiting.",
+      "leave": "Leave the waiting list",
+      "leaveConfirm": "Leave the waiting list? Joining again puts you at the end.",
+      "position": "Number {n} in line",
+      "closes": "Register by {date}.",
+      "untilStart": "Register before the event starts.",
+      "noOne": "There is nobody you can register for this event. Learners and employees register themselves, and guardians register a linked learner who is invited.",
+      "privacy": "Other people can't see who registered, only how many places are free.",
+      "state": {
+        "cancelled": "The event was cancelled.",
+        "over": "The event is over.",
+        "started": "The event has started, so registration is closed.",
+        "closed": "Registration has closed."
+      }
+    },
+    "participants": {
+      "title": "Participants",
+      "titleAttendance": "Participants and attendance",
+      "list": "People",
+      "privacy": "Only managers of this event see this list.",
+      "search": "Search by name or number",
+      "export": "Download CSV",
+      "person": "Learner or employee",
+      "add": "Register someone",
+      "addHint": "Works after the closing date too. When the event is full, the person joins the waiting list.",
+      "addDoor": "The event has started. You can add people while there are free places.",
+      "added": {
+        "registered": "Registered.",
+        "waitlisted": "The event is full. The person is on the waiting list."
+      },
+      "already": {
+        "registered": "This person was already registered.",
+        "waitlisted": "This person was already on the waiting list."
+      },
+      "cancelConfirm": "Cancel the registration of {name}? A free place goes to the next person waiting.",
+      "noMatch": "No one matches your search",
+      "emptyBody": "People appear here when they register, or when you add them.",
+      "empty": {
+        "registered": "No one has registered yet",
+        "unrecorded": "Everyone is recorded",
+        "waitlisted": "No one is waiting",
+        "cancelled": "No cancelled registrations"
+      }
+    },
+    "attendance": {
+      "came": "Came",
+      "absent": "Did not come",
+      "unrecorded": "Not recorded",
+      "markRest": "Mark the other {n} as came",
+      "save": "Save attendance",
+      "unsaved": "{n} changes not saved yet",
+      "allSaved": "Everything is saved",
+      "notYet": "You can record who came from the first day of the event."
+    },
+    "notice": {
+      "published": {
+        "title": "Event: {title}",
+        "body": "You are invited to {title} on {when}. Open it for the details."
+      },
+      "changed": {
+        "title": "Event changed: {title}",
+        "body": "The date, time or place of {title} has changed. It is now on {when}. Open it for the details."
+      },
+      "cancelled": {
+        "title": "Event cancelled: {title}",
+        "body": "{title}, planned for {when}, was cancelled."
+      },
+      "place": {
+        "title": "A place is free: {title}",
+        "body": "A registration on the waiting list for {title} on {when} now has a place."
+      }
+    },
+    "error": {
+      "startTimeFirst": "Enter a start time as well.",
+      "closesAfterStart": "Registration must close on or before the day the event starts.",
+      "campusRequired": "Choose one of the campuses you manage.",
+      "keyReused": "This form was already saved with other details. Open the event to change it.",
+      "changedElsewhere": "Someone else changed this event. Reload the page to see the latest version.",
+      "cancelled": "This event was cancelled, so it can't be changed.",
+      "over": "This event is over, so it can't be changed. You can still record who came.",
+      "inThePast": "Choose today or a later date.",
+      "publishPast": "The date has passed. Change the date before you publish.",
+      "hasRegistrations": "People are registered or waiting, so registration can't be turned off.",
+      "capacityBelow": "More people are registered than that. Cancel registrations first, or choose a higher number.",
+      "attendanceRecorded": "Attendance is already recorded, so the event can't move to a later date.",
+      "notPublished": "Publish the event first.",
+      "noRegistration": "This event has no registration.",
+      "started": "The event has started, so registration is closed.",
+      "registrationClosed": "Registration has closed.",
+      "startedCancel": "The event has started, so registrations can't be cancelled.",
+      "full": "All places are taken.",
+      "noRecord": "Only learners and employees can register themselves. Guardians register a linked learner.",
+      "notInvited": "You are no longer invited to this event.",
+      "learnerNotInvited": "This learner is not invited to this event.",
+      "notStarted": "You can record who came from the first day of the event.",
+      "notRegistered": "Someone on this list is no longer registered. Reload the page and try again."
+    }
+  }
 }
