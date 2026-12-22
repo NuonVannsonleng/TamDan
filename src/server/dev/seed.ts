@@ -34,6 +34,7 @@ import { seedEvents } from "./seed-events";
 import { seedCertificates } from "./seed-certificates";
 import { seedHelp } from "./seed-help";
 import { seedMessaging } from "./seed-messaging";
+import { seedIntegrations } from "./seed-integrations";
 import { seedSubscriptions } from "./seed-subscriptions";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
@@ -341,11 +342,11 @@ async function seedSunrise(today: string) {
   };
 }
 
-/** Phase 4 demo data: only Sunrise uses the campus services. */
+/** Phase 4 and 5 demo data: only Sunrise uses the campus services and integrations. */
 async function seedServices(d: { owner: UserRow; student: UserRow; guardian: UserRow; today: string; campusId: string; learnerPersonIds: string[]; driverPersonId: string }) {
   const { owner, today, campusId, learnerPersonIds, driverPersonId } = d;
   const slug = "sunrise-demo";
-  await systemQuery(`update institutions set modules = modules || '{"library": true, "inventory": true, "transport": true, "dormitories": true, "events": true, "certificates": true, "help": true, "messaging": true}'::jsonb where slug=$1`, [slug]);
+  await systemQuery(`update institutions set modules = modules || '{"library": true, "inventory": true, "transport": true, "dormitories": true, "events": true, "certificates": true, "help": true, "messaging": true, "integrations": true}'::jsonb where slug=$1`, [slug]);
   const as = async (local: string) => ctxAs((await getUser((await systemQuery<{ id: string }>("select id from users where lower(email)=$1", [email(local)]))[0].id))!, slug, today);
   const ctx = {
     owner: await ctxAs(owner, slug, today),
@@ -363,7 +364,8 @@ async function seedServices(d: { owner: UserRow; student: UserRow; guardian: Use
   const { pastEventId } = await seedEvents({ today, manager: ctx.services, campusId, learnerIds: learnerPersonIds });
   await seedCertificates({ registrar: ctx.registrar, pastEventId, learnerIds: learnerPersonIds });
   await seedHelp(ctx);
-  await seedMessaging(ctx); // last: it also sends what the other seeds queued
+  await seedMessaging(ctx); // last of phase 4: it also sends what the other seeds queued
+  await seedIntegrations({ owner: ctx.owner, teacher: await as("dara") });
 }
 
 async function seedMekong(today: string) {

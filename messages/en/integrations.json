@@ -1,1 +1,285 @@
-{}
+{
+  "integrations": {
+    "title": "Integrations",
+    "intro": "Let other programs read selected records, or tell them when something changes. Other programs can't change anything in TamDan.",
+    "moduleOff": "Integrations are switched off for this institution",
+    "moduleOffBody": "The owner can switch on the integrations module in the institution settings.",
+    "back": "Integrations",
+    "simulated": {
+      "title": "Webhooks are simulated",
+      "body": "Nothing is sent outside TamDan. Events are recorded and marked as delivered so you can see what would be sent, but no other program receives them.",
+      "badge": "Simulated, not sent"
+    },
+    "live": {
+      "title": "Webhooks are sent for real",
+      "body": "Events go to the addresses below."
+    },
+    "once": {
+      "keyTitle": "Your new API key",
+      "secretTitle": "Your new signing secret",
+      "urlTitle": "Your private calendar address",
+      "warning": "Copy it now. TamDan keeps no readable copy and can't show it again.",
+      "keyLost": "If you lose it, revoke this key and create a new one.",
+      "secretLost": "If you lose it, remove this endpoint and create a new one.",
+      "urlLost": "If you lose it, replace the address.",
+      "copy": "Copy",
+      "copyFailed": "Copying didn't work. Select the text and copy it yourself.",
+      "done": "I have copied it"
+    },
+    "keys": {
+      "title": "API keys",
+      "intro": "A key lets one program read the records you choose, for the whole institution. Give each program its own key.",
+      "new": "New API key",
+      "newIntro": "The key can only read. It never gives birth dates, contact details, guardians, HR records or notes.",
+      "empty": "No API keys yet",
+      "emptyBody": "Create one when another program needs to read your records.",
+      "docs": "How to use the API",
+      "name": "Name",
+      "nameHint": "Which program uses it, for example \"Website\".",
+      "scopes": "What it may read",
+      "expiresOn": "Works until",
+      "expiresHint": "At most one year. The key works through this day.",
+      "create": "Create key",
+      "revoke": "Revoke",
+      "revokeConfirm": "The program using this key stops working at once. This can't be undone.",
+      "expires": "Until {date}",
+      "createdBy": "Created {date} by {name}",
+      "lastUsed": "Last used {time}",
+      "neverUsed": "Never used",
+      "usage": "Use in the last 30 days",
+      "noUsage": "Not used in the last 30 days.",
+      "day": "Day",
+      "resource": "Records",
+      "requests": "Requests",
+      "records": "Records read",
+      "state": {
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      }
+    },
+    "scope": {
+      "students": "Students",
+      "employees": "Employees",
+      "classes": "Classes",
+      "enrollments": "Enrollments",
+      "attendance": "Attendance"
+    },
+    "scopeHint": {
+      "students": "Name, number, status, campus and current classes",
+      "employees": "Name, number, status and campuses",
+      "classes": "Name, kind, course, campus and status",
+      "enrollments": "Which student is or was in which class",
+      "attendance": "Date, class and mark, from submitted registers only"
+    },
+    "hooks": {
+      "title": "Webhooks",
+      "intro": "TamDan tells an address of yours that something happened. A message holds ids and counts only, never names, marks or amounts.",
+      "new": "New webhook endpoint",
+      "newIntro": "Your program receives a signed message for each event you choose.",
+      "empty": "No webhook endpoints yet",
+      "emptyBody": "Add one when another program should hear about changes as they happen.",
+      "name": "Name",
+      "nameHint": "Which program receives it.",
+      "url": "Address",
+      "urlHint": "Must start with https:// and be reachable from the internet. It can't be changed later.",
+      "events": "Events to send",
+      "create": "Create endpoint",
+      "count": {
+        "waiting": "Waiting {n}",
+        "delivered": "Delivered {n}",
+        "failed": "Failed {n}"
+      },
+      "status": {
+        "active": "Active",
+        "paused": "Paused",
+        "removed": "Removed"
+      },
+      "pausedAuto": "Paused automatically",
+      "pausedAutoBody": "The last {n} deliveries all failed. Check the receiving program, then resume. Waiting events are kept.",
+      "pausedManual": "Paused",
+      "pausedManualBody": "New events are not recorded for this endpoint while it is paused. Events that were already waiting are sent when you resume.",
+      "removedBody": "This endpoint was removed. Its history stays here.",
+      "eventsCount": "{n} event types",
+      "pause": "Pause",
+      "resume": "Resume",
+      "remove": "Remove",
+      "removeConfirm": "Waiting deliveries are cancelled and this endpoint can't be used again. Its history is kept.",
+      "test": "Send a test event",
+      "testSent": "Test event added. Reload in a moment to see the result.",
+      "settings": "Name and events",
+      "save": "Save changes",
+      "newSecret": "A signing secret can't be shown or changed. For a new one, create another endpoint and remove this one."
+    },
+    "delivery": {
+      "title": "Deliveries",
+      "intro": "Newest first. A failed delivery is tried {n} times over about three hours.",
+      "filter": "Show deliveries",
+      "all": "All",
+      "failed": "Failed",
+      "waiting": "Waiting",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "empty": "No deliveries here",
+      "emptyBody": "Deliveries appear when one of the chosen events happens.",
+      "attempts": "Attempts: {n}",
+      "next": "Next attempt {time}",
+      "code": "answer {code}",
+      "id": "Delivery id",
+      "payload": "Message",
+      "retry": "Try again",
+      "retryAll": "Try all failed again",
+      "retried": "Waiting to be sent again: {n}",
+      "status": {
+        "queued": "Waiting",
+        "sending": "Sending",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "reason": {
+        "http_status": "The program answered with an error",
+        "redirect": "The program answered with a redirect, which TamDan doesn't follow",
+        "timeout": "No answer within 10 seconds",
+        "connection": "The connection failed",
+        "dns": "The address could not be found",
+        "address_not_allowed": "The address is not on the public internet",
+        "simulated_failure": "Failure simulated for testing",
+        "endpoint_removed": "The endpoint was removed",
+        "module_off": "Integrations were off or not in the plan"
+      }
+    },
+    "eventGroup": {
+      "people": "Students and employees",
+      "classes": "Classes and enrollment",
+      "attendance": "Attendance",
+      "results": "Results",
+      "admissions": "Admissions",
+      "fees": "Fees"
+    },
+    "event": {
+      "student": {
+        "created": "Student added",
+        "updated": "Student record changed",
+        "status_changed": "Student status changed"
+      },
+      "employee": {
+        "created": "Employee added",
+        "updated": "Employee record changed",
+        "offboarded": "Employee left"
+      },
+      "class": {
+        "created": "Class added",
+        "updated": "Class changed",
+        "archived": "Class archived"
+      },
+      "enrollment": {
+        "created": "Student enrolled in a class",
+        "transferred": "Student moved to another class",
+        "ended": "Enrollment ended"
+      },
+      "promotion": {
+        "applied": "Promotion applied to a class"
+      },
+      "attendance": {
+        "submitted": "Attendance submitted",
+        "corrected": "Attendance corrected"
+      },
+      "results": {
+        "published": "Results published"
+      },
+      "report_card": {
+        "published": "Report card published"
+      },
+      "application": {
+        "submitted": "Application received",
+        "status_changed": "Application status changed"
+      },
+      "invoice": {
+        "issued": "Invoice issued",
+        "batch_issued": "Invoices issued for a fee plan",
+        "adjusted": "Invoice adjusted",
+        "voided": "Invoice voided"
+      },
+      "payment": {
+        "recorded": "Payment recorded",
+        "reversed": "Payment reversed"
+      },
+      "test": {
+        "ping": "Test event"
+      }
+    },
+    "calendar": {
+      "title": "My calendar address",
+      "intro": "See your own TamDan timetable in the calendar app on your phone or computer. It updates by itself.",
+      "link": "Add to my calendar",
+      "cardTitle": "Private calendar addresses",
+      "cardBody": "Teachers and students can add their own timetable to a calendar app. Each person does this from the Timetable page.",
+      "back": "Timetable",
+      "keepPrivate": "Keep the address private",
+      "keepPrivateBody": "Anyone who has it can see when and where your classes are. It shows no names of people. If someone else gets it, replace it.",
+      "on": "Your calendar address is on",
+      "off": "You have no calendar address",
+      "offBody": "Create one and paste it into your calendar app.",
+      "created": "Created {time}",
+      "lastUsed": "Last read by a calendar app {time}",
+      "neverUsed": "Not read by a calendar app yet",
+      "create": "Create my address",
+      "replace": "Replace the address",
+      "replaceConfirm": "The current address stops working at once. You need to add the new one to your calendar app.",
+      "turnOff": "Turn off",
+      "turnOffConfirm": "Your calendar app stops getting updates.",
+      "noClasses": "You have no current classes",
+      "noClassesBody": "The address works as soon as you are assigned to or enrolled in a class.",
+      "howTitle": "How to add it",
+      "how1": "Create the address and copy it.",
+      "how2": "In your calendar app, choose to add or subscribe to a calendar \"from URL\" or \"by address\".",
+      "how3": "Paste the address. The app decides how often it looks for changes, often every few hours.",
+      "content": "It covers the last {back} days and the next {ahead} days. Cancelled meetings are marked. The address stops working when you no longer have a class or access here."
+    },
+    "ics": {
+      "name": "{institution} timetable",
+      "cancelled": "Cancelled: {name}"
+    },
+    "api": {
+      "title": "API reference",
+      "intro": "The API is read-only and answers in JSON.",
+      "request": "A request",
+      "requestBody": "Send the key in the Authorization header. A key in the address is never accepted. The key below is an example and doesn't work.",
+      "answer": "An answer",
+      "answerBody": "\"data\" holds the records. When \"next_cursor\" is not null, send it as \"cursor\" to get the next page.",
+      "resources": "Resources",
+      "parameters": "Parameters",
+      "limit": "Records per page: {default} unless you ask for another number, {max} at most.",
+      "cursor": "The \"next_cursor\" of the previous page.",
+      "dates": "Attendance only: first and last date, for example 2026-09-01.",
+      "errors": "Errors",
+      "e400": "A parameter or cursor is not valid.",
+      "e401": "The key is missing, wrong, expired or revoked.",
+      "e403": "The key may not read this, or integrations are off, not in the plan, or the workspace is suspended. The code says which.",
+      "e429": "Too many requests: {n} per minute for each key. Wait as long as Retry-After says.",
+      "hooks": "Webhook messages",
+      "hooksBody": "Each message has these headers. Check the signature with your signing secret before you trust a message, and ignore a delivery id you have already handled.",
+      "hSignature": "Time and HMAC-SHA256 signature of \"time.body\"",
+      "hDelivery": "The delivery id. It stays the same when a delivery is tried again",
+      "hEvent": "The event type",
+      "verify": "Check a signature (Node.js)"
+    },
+    "error": {
+      "alreadyCreated": "This was already created, and it can only be shown once. Go back to the list: if you didn't copy it, end it there and create a new one.",
+      "chooseScope": "Choose at least one kind of record.",
+      "chooseEvent": "Choose at least one event.",
+      "expiryPast": "Choose today or a later date.",
+      "expiryMax": "Choose a date within one year.",
+      "urlInvalid": "Enter a complete address, like https://example.com/hook.",
+      "urlHttps": "The address must start with https://.",
+      "urlCredentials": "Leave the user name and password out of the address.",
+      "urlPort": "The address can't contain a port number.",
+      "urlHost": "Use a public host name, not an IP address or a local name.",
+      "endpointRemoved": "This endpoint was removed.",
+      "resumeFirst": "This endpoint is paused. Resume it first.",
+      "feedExists": "You already have a calendar address. Reload the page to replace it.",
+      "noTimetable": "Only teachers and students have their own timetable."
+    }
+  }
+}

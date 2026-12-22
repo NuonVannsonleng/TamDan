@@ -20,7 +20,7 @@ The spec (section 8) lists phase 5's modules and outcome but no milestones, so t
 | P5-0 | Foundation: migration 0008, plan guard in the database, shared banners and form locking | **Done** |
 | P5-1 | Trials, plans, limits and the read-only state | **Done.** Checked on the real screens |
 | P5-2 | TamDan invoices, recorded payments and the platform console | **Done.** 29 tests together with P5-1; checked on the real screens |
-| P5-3 | Integrations: read-only API, private calendar address, webhooks | In progress |
+| P5-3 | Integrations: read-only API, private calendar address, webhooks | **Done.** 58 tests; checked on the real screens |
 | P5-4 | Offline attendance in the web app | In progress |
 | P5-5 | Phase 5 verification | Not started |
 
@@ -50,6 +50,15 @@ Decisions made by the product owner (2026-12-22):
 - Browser check (2026-12-22): a lapsed school chose a plan, printed its invoice, the operator recorded the payment, and the school could add students again.
 - Phone width and automated accessibility passed on 14 pages in English and Khmer.
 - Limitations: no tax lines on TamDan invoices, no refunds or overpayments, one invoice open at a time. A lapsed school with too many students for the plan it wants must take a larger plan or ask for a longer trial, because it can't withdraw students while read-only. Nothing stops one person from starting several trials with several institutions.
+
+### P5-3 Integrations
+- Read-only API (`docs/API.md`) for students, employees, classes, enrollments and submitted attendance. No birth dates, contacts, guardians, HR records, notes or reasons. The owner makes a key for each program, chooses what it reads and an end date of at most a year, and can revoke it at any time. The key is shown once; only its hash is stored.
+- Private calendar address: teachers and students can add their own timetable to a calendar app. It shows classes, rooms and times, never people. Access is checked on every fetch.
+- Webhooks: a message with ids and counts when something happens, signed, with a permanent delivery id, five attempts and visible failures. Events start inside `audit()`, in the same transaction as the work they report, and can't make that work fail.
+- **Webhooks are simulated: nothing is sent.** Every screen says so. The real sender (`TAMDAN_WEBHOOKS_LIVE=1`) needs the owner's approval and refuses addresses inside private networks.
+- Browser check on a production build (2026-12-22): made a key, read students, was refused employees, a wrong key and a key in the address; revoked it and it stopped at once; a new student produced one event with only an id; a calendar address returned 151 lessons at the right time.
+- Phone width and automated accessibility passed on 9 pages in English and Khmer.
+- Limitations: a key covers the whole institution, not one campus. A lost signing secret needs a new endpoint. No real calendar app and no real receiver was tested. When the plan leaves integrations out, keys and calendar addresses stop.
 
 ## Phase 4: campus services and communication (built 2026-12-22)
 

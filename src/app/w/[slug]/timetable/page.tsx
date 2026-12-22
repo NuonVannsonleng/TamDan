@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Ban, CalendarOff, CalendarX2, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Clock, FileText, MapPin } from "lucide-react";
+import { Ban, CalendarOff, CalendarPlus, CalendarX2, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Clock, FileText, MapPin } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader, buttonClass, cx } from "@/components/ui";
 import { inputClass } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { can, campusScope, moduleEnabled, type WorkspaceCtx } from "@/server/access/context";
 import { listHolidays, listScheduleManagers, listSessions, onlyTeacherAcademics, type SessionRow } from "@/server/services/academics";
+import { hasOwnTimetable } from "@/server/services/calendar-feed";
 import { listCampuses } from "@/server/services/campuses";
 import { myCoverSessions, visibleCovers } from "@/server/services/cover";
 import { addDays, isIsoDate, isoWeekday, startOfWeek } from "@/lib/dates";
@@ -157,7 +158,18 @@ export default async function TimetablePage({ params, searchParams }: { params: 
 
   return (
     <>
-      <PageHeader title={t("nav.timetable")} description={staffView ? t("academics.timetable.staffIntro") : t("academics.timetable.mineIntro")} />
+      <PageHeader
+        title={t("nav.timetable")}
+        description={staffView ? t("academics.timetable.staffIntro") : t("academics.timetable.mineIntro")}
+        actions={
+          moduleEnabled(ctx, "integrations") && hasOwnTimetable(ctx) ? (
+            <Link href={`${base}/integrations/calendar`} className={buttonClass("secondary")}>
+              <CalendarPlus aria-hidden className="h-4 w-4" />
+              {t("integrations.calendar.link")}
+            </Link>
+          ) : undefined
+        }
+      />
 
       {staffView && campuses.length > 1 && (
         <form method="get" className="mb-4 flex flex-wrap items-end gap-2">
@@ -338,7 +350,7 @@ function SessionBlock({ s, ctx, t, base, compact, mark }: { s: SessionRow; ctx: 
           {hm(s.start_time)}–{hm(s.end_time)}
         </p>
         {canOpenSection ? (
-          <Link href={`${base}/classes/${s.section_id}`} className={cx("block truncate font-medium hover:underline", cancelled ? "line-through" : "text-teal-800")}>
+          <Link href={`${base}/classes/${s.section_id}`} className={cx("block min-h-6 truncate font-medium leading-6 hover:underline", cancelled ? "line-through" : "text-teal-800")}>
             {title}
           </Link>
         ) : (
