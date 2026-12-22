@@ -34,7 +34,10 @@ export type IconName =
   | "scholarships"
   | "payments"
   | "reconciliation"
-  | "fees";
+  | "fees"
+  | "staffAttendance"
+  | "contracts"
+  | "payroll";
 
 export interface NavItem {
   href: string;
@@ -98,6 +101,20 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
     attendance.push({ href: `${base}/attendance`, labelKey: "nav.registers", icon: "registers" });
   if (m("attendance") && ctx.isStudent) attendance.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
   if (attendance.length) groups.push({ key: "attendance", labelKey: "nav.attendance", items: attendance });
+
+  // Managers get the working page; other employees get their own record.
+  const workforce: NavItem[] = [];
+  if (m("staffAttendance")) {
+    if (can(ctx, "staffAttendance.manage")) workforce.push({ href: `${base}/staff-attendance`, labelKey: "nav.staffAttendance", icon: "staffAttendance" });
+    else if (ctx.isEmployee) workforce.push({ href: `${base}/staff-attendance/mine`, labelKey: "workforce.attendance.mine", icon: "staffAttendance" });
+  }
+  if (m("contracts")) {
+    if (can(ctx, "contracts.manage")) workforce.push({ href: `${base}/contracts`, labelKey: "nav.contracts", icon: "contracts" });
+    else if (ctx.isEmployee) workforce.push({ href: `${base}/contracts/mine`, labelKey: "nav.myContract", icon: "contracts" });
+  }
+  // A payroll run shows everyone's pay, so it needs the permission for the whole institution.
+  if (m("payroll") && ctx.scope.get("payroll.manage") === null) workforce.push({ href: `${base}/payroll`, labelKey: "nav.payroll", icon: "payroll" });
+  if (workforce.length) groups.push({ key: "workforce", labelKey: "nav.workforce", items: workforce });
 
   const finance: NavItem[] = [];
   if (m("fees")) {

@@ -19,7 +19,7 @@ The spec (section 8) lists phase 3's modules and outcome but no milestones, so t
 |---|---|---|
 | P3-0 | Foundation: migration 0005, permissions, module switches, exact money arithmetic, invoice numbering and balances, guardian visibility of results and fees | **Done.** 26 tests |
 | P3-1 | Leave: types, allowances, requests, decisions, cover for classes | In progress |
-| P3-2 | Staff attendance, contracts, payroll export | In progress |
+| P3-2 | Staff attendance, contracts, payroll export | **Done.** 35 tests; run approval and export checked on the real screens |
 | P3-3 | Fees: plans, scholarships, invoices, adjustments, outstanding balances | **Done.** 28 tests |
 | P3-4 | Payments: partial payments, receipts, reversals, reconciliation, fee pages for learners and guardians | **Done.** 26 tests; the spec outcome checked on the real screens |
 | P3-5 | Phase 3 verification | Not started |
@@ -33,6 +33,15 @@ Decisions made for phase 3:
 - No tax rule, pay formula or legal leave entitlement is built in. Institutions enter their own, and need qualified local review.
 - The new modules are off until the institution owner turns them on. Directors get no HR or finance access; they can only arrange cover. As a result, only an owner can invite a finance or HR officer.
 - Guardians see fees only when staff allow it for that link.
+
+### P3-2 Staff attendance, contracts and payroll export
+- Staff attendance: one sheet per day. People start as "not marked" and are never counted as absent for that reason. Approved leave is prefilled without its type. Changing a saved entry needs a reason, and two people can edit one sheet without losing each other's rows.
+- Contracts: draft, sign, amend, end. Signed terms can't be edited; an amendment is a new contract that ends the old one. Nobody can prepare or sign their own contract. TamDan records the signing date, not a signature.
+- Payroll export: base pay from signed contracts plus components the institution defines itself. There is no tax rule, legal rate or pay formula, and nothing is prorated automatically: the run flags what a person must decide. Every screen and file says the amounts need qualified local review.
+- Draft → in review → approved. Anyone who prepared, changed or submitted a run can't approve it, so an institution needs two people with payroll access. Only an approved run can be exported, and it can't change afterwards.
+- Payroll needs whole-institution permission; a campus-limited HR officer can't open it. Directors, teachers and finance officers see only their own contract and attendance.
+- Browser check (2026-12-22): HR prepared and submitted a run, the export was refused, the owner approved it and the CSV matched the screen.
+- Not included: payslips, paying anyone, contract file uploads.
 
 ### P3-3 Fees, scholarships and invoices
 - Fee plans have items and a payment schedule whose percentages add up to exactly 100%. A plan that has been billed can't change; copy it instead.

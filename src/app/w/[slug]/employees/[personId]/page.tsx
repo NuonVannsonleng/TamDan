@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpen, GraduationCap, Lock, LogOut, Pencil, UserPlus } from "lucide-react";
+import { BookOpen, CalendarDays, FileSignature, GraduationCap, Lock, LogOut, Pencil, UserPlus } from "lucide-react";
 import { Alert, Badge, Card, CardHeader, DefList, EmptyState, LinkButton, PageHeader, type BadgeTone } from "@/components/ui";
 import { ActionForm, SubmitButton, TextField, TextareaField } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
-import { can } from "@/server/access/context";
+import { can, moduleEnabled } from "@/server/access/context";
 import { AppError } from "@/server/errors";
 import { employeeInvitations, getEmployee } from "@/server/services/employees";
 import { personHistory } from "@/server/services/students";
@@ -102,6 +102,18 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
         back={can(ctx, "employees.view") ? { href: `/w/${slug}/employees`, label: t("people.employees.title") } : undefined}
         actions={
           <>
+            {moduleEnabled(ctx, "contracts") && can(ctx, "contracts.manage") && (
+              <LinkButton href={`/w/${slug}/contracts?person=${personId}`} variant="secondary">
+                <FileSignature aria-hidden className="h-4 w-4" />
+                {t("workforce.contracts.title")}
+              </LinkButton>
+            )}
+            {moduleEnabled(ctx, "staffAttendance") && can(ctx, "staffAttendance.manage") && (
+              <LinkButton href={`/w/${slug}/staff-attendance/${personId}`} variant="secondary">
+                <CalendarDays aria-hidden className="h-4 w-4" />
+                {t("workforce.attendance.title")}
+              </LinkButton>
+            )}
             {can(ctx, "employees.edit") && (
               <LinkButton href={`${base}/edit`} variant="secondary">
                 <Pencil aria-hidden className="h-4 w-4" />

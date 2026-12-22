@@ -24,6 +24,7 @@ import { seedGradebook } from "./seed-gradebook";
 import { seedProgression } from "./seed-progression";
 import { seedFees } from "./seed-fees";
 import { seedPayments } from "./seed-payments";
+import { seedWorkforce } from "./seed-workforce";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
 export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
@@ -275,6 +276,7 @@ async function seedSunrise(today: string) {
   const cashier = await ctxAs(ratha, "sunrise-demo", today);
   await ctxTx(cashier, (tx) => seedFees(tx, { ctx: cashier, learnerPersonIds: learners, periodId: period.id, programId: grade7!.id }));
   await ctxTx(cashier, (tx) => seedPayments(tx, { ctx: cashier, learnerPersonIds: learners }));
+  await systemTx((tx) => seedWorkforce(tx, { today, institutionId: o.institution.id }));
 
   await finishSetup(await ctxAs(owner, "sunrise-demo", today));
   return {

@@ -41,6 +41,9 @@ import {
   Wallet,
   Layers,
   HandCoins,
+  Clock,
+  FileSignature,
+  Calculator,
   type LucideIcon,
 } from "lucide-react";
 import { Wordmark } from "./brand-client";
@@ -82,6 +85,9 @@ const ICONS: Record<IconName, LucideIcon> = {
   payments: Banknote,
   reconciliation: Scale,
   fees: Wallet,
+  staffAttendance: Clock,
+  contracts: FileSignature,
+  payroll: Calculator,
 };
 
 export interface ShellProps {
