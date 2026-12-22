@@ -39,11 +39,15 @@ Expected results: the type check finishes clean, every test passes, the migratio
 **Identity and email**
 - [ ] The built-in sign-in is a local adapter. Before real users arrive, choose and approve an identity service (or keep the local adapter after a security review). Configure password reset, verification and lockout policy.
 - [ ] Replace the dev outbox with a real email provider **only after approval**. Check the sender domain (SPF, DKIM, DMARC).
+- [ ] Connect email and phone messages through `DeliveryProvider` in `messaging-core.ts` **only after approval**. Set `idempotent: true` only if the provider really recognises a repeated key.
+- [ ] Decide who sends queued messages. A long-running server does it by itself. On serverless hosting set `TAMDAN_MESSAGE_WORKER=0` and call `deliverDue()` from the host's scheduler.
+- [ ] Get local advice on consent, sender registration and opt-out wording for phone messages.
 
 **Security**
 - [ ] HTTPS only, with HSTS on the domain.
 - [ ] Response headers checked: X-Frame-Options and Referrer-Policy are set in `next.config.ts`. A Content-Security-Policy header is **not set yet**: add one and test it before launch.
 - [ ] Workspace pages and APIs answer with `Cache-Control: private, no-store`.
+- [ ] The reverse proxy overwrites `x-forwarded-for`. The limits on sign-in and on the public certificate check rely on it.
 - [ ] A cross-institution access test passes against the deployed database (`tests/acceptance`).
 - [ ] An operator account has been created with `scripts/make-operator.ts`, and the operator console is reachable only by that account.
 
@@ -90,4 +94,9 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | Leave allowances, invoices and receipts follow no country's required format | An invoice or receipt may lack fields that local law requires | Get local accounting and labour advice before issuing them to real families or staff |
 | Fees record money received elsewhere; there is no online payment | Families may expect to pay in the app | The app says payments are made to the institution. Live payments need separate approval |
 | Money and seat locks not tested with parallel connections | Two cashiers or two students acting at once could expose a locking mistake | Run the test suite and a concurrency test against a real PostgreSQL server first |
-| Phases 4–5 (library, transport, messaging, subscription billing, mobile apps) not built | Institutions may expect them | They are absent from navigation; keep them out of the launch announcement |
+| Email and phone messages are simulated | Institutions may believe families were told something | Every messaging screen says that nothing leaves TamDan. Connect an approved provider before relying on it |
+| Phone messages have no inbound handling | A person who replies STOP is not opted out | People turn messages off in TamDan. Handle STOP replies when connecting a real provider |
+| The help desk is not an emergency service | Someone in danger may write there and wait | The form says so. Tell families which number to call |
+| Boarding lists depend on staff marking them and on a connection | A wrong or missing mark could mislead a guardian | Treat them as a record, not as a safety system |
+| Paper certificates can't be checked while the module is off | A valid certificate looks unconfirmed | Keep the module on while certificates are in use |
+| Phase 5 (subscriptions, institution billing, integrations, mobile apps, offline use) not built | Institutions may expect it | It is absent from navigation; keep it out of the launch announcement |

@@ -89,6 +89,25 @@ Rules for money:
 4. Anything that acts on a balance locks the invoices first (`lockInvoices()`). Document numbers come from a locked counter, so they have no gaps.
 5. Actions that write money carry a request key: a retry returns the first result, and the same key with other content is a conflict.
 
+## Data model (phase 4)
+
+Migrations `0006_phase4_campus_services.sql` and `0007_phase4_corrections.sql`. Same tenant rules as before.
+
+- **Library:** `library_settings`, `library_titles`, `library_copies`, `library_loans` with `library_loan_events`, `library_holds`. "On loan" and "set aside" are derived.
+- **Inventory:** `inventory_locations`, `inventory_items`, `inventory_movements` (stock is their sum), `inventory_assets`, `inventory_asset_assignments`.
+- **Transport:** `transport_vehicles`, `transport_routes`, `transport_stops`, `transport_riders` (dated places), `transport_trips` with `transport_trip_riders` (a copy of who rides that day).
+- **Dormitories:** `dormitories`, `dormitory_rooms`, `dormitory_stays`.
+- **Events and certificates:** `events`, `event_registrations`, `certificate_templates`, `certificates` (wording and institution name frozen at issue).
+- **Help:** `help_topics`, `help_topic_agents`, `help_requests`, `help_messages`, `help_request_events`.
+- **Messaging:** `contact_preferences`, `contact_verifications`, `contact_consent_events`, `message_batches`, `message_deliveries`, `message_attempts`.
+
+Sending messages (`messaging-core.ts`):
+
+1. A workflow calls `notifyUsers()` or `queueBatch()` inside its own transaction. If the work isn't saved, nothing is sent.
+2. `deliverDue()` claims due deliveries under a row lock, checks again that the person still allows the channel, then calls the provider. A timer in `src/server/worker.ts` runs it every 20 seconds; `deliverSoon()` runs it right after an action.
+3. The delivery id is the idempotency key for every attempt. Temporary problems are retried after 1, 5, 30 and 120 minutes, then shown as failed. A provider that can't recognise repeats gets no automatic retry after a lost answer: the delivery becomes "uncertain" and a person decides.
+4. The only provider is `simulatedProvider`, which writes to `dev_outbox`. To connect a real one, implement `DeliveryProvider` and return it from `currentProvider()`, after approval.
+
 ## Code layout
 
 ```

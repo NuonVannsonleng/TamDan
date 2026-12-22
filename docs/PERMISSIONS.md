@@ -11,7 +11,7 @@ to show. This page is generated from the code: if they disagree, the code wins.
    address). No membership means no context, and pages return 404 without revealing whether the
    institution exists.
 2. **Role grants**: active, non-revoked grants. Employment roles (director, registrar, HR officer,
-   teacher, staff, finance) are dropped once the person's employee record is offboarded and past its end date.
+   teacher, staff, finance, librarian, campus services) are dropped once the person's employee record is offboarded and past its end date.
 3. **Permission**: the union of the role presets below.
 4. **Scope**: a grant with a campus limits each of its permissions to that campus (`campusScope`).
    Teachers are further limited to the sections they teach *today* with an active employment.
@@ -28,55 +28,63 @@ Records belonging to another institution, or outside the caller's scope, are rep
 
 ## Role × permission matrix
 
-| Permission | Owner | Director | Registrar | HR | Teacher | Staff | Student | Guardian | Finance |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `institution.manage` | ✔ |  |  |  |  |  |  |  |  |
-| `ownership.manage` | ✔ |  |  |  |  |  |  |  |  |
-| `members.view` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `members.manage` | ✔ | ✔ |  |  |  |  |  |  |  |
-| `invitations.manage` | ✔ | ✔ |  |  |  |  |  |  |  |
-| `audit.view` | ✔ | ✔ |  |  |  |  |  |  |  |
-| `dashboard.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `students.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `students.create` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `students.edit` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `students.archive` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `students.enroll` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `students.import` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `students.sensitive` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `guardians.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `employees.view` | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `employees.create` | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `employees.edit` | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `employees.offboard` | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `employees.import` | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `employees.hr` | ✔ |  |  | ✔ |  |  |  |  |  |
-| `academics.view` | ✔ | ✔ | ✔ |  | ✔ |  |  |  |  |
-| `academics.manage` | ✔ | ✔ |  |  |  |  |  |  |  |
-| `attendance.take` | ✔ | ✔ |  |  | ✔ |  |  |  |  |
-| `attendance.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `attendance.correct` | ✔ | ✔ |  |  |  |  |  |  |  |
-| `announcements.publish` | ✔ | ✔ |  |  |  |  |  |  |  |
-| `reports.view` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |
-| `reports.export` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `grading.manage` | ✔ | ✔ |  |  |  |  |  |  |  |
-| `grades.enter` | ✔ | ✔ |  |  | ✔ |  |  |  |  |
-| `grades.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `grades.review` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `progression.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `registration.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `admissions.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `admissions.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
-| `leave.manage` | ✔ |  |  | ✔ |  |  |  |  |  |
-| `cover.manage` | ✔ | ✔ |  | ✔ |  |  |  |  |  |
-| `staffAttendance.manage` | ✔ |  |  | ✔ |  |  |  |  |  |
-| `contracts.manage` | ✔ |  |  | ✔ |  |  |  |  |  |
-| `payroll.manage` | ✔ |  |  | ✔ |  |  |  |  |  |
-| `finance.view` | ✔ |  |  |  |  |  |  |  | ✔ |
-| `fees.manage` | ✔ |  |  |  |  |  |  |  | ✔ |
-| `payments.record` | ✔ |  |  |  |  |  |  |  | ✔ |
-| `payments.reverse` | ✔ |  |  |  |  |  |  |  | ✔ |
-| `payments.reconcile` | ✔ |  |  |  |  |  |  |  | ✔ |
+| Permission | Owner | Director | Registrar | HR | Teacher | Staff | Student | Guardian | Finance | Librarian | Services |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `institution.manage` | ✔ |  |  |  |  |  |  |  |  |  |  |
+| `ownership.manage` | ✔ |  |  |  |  |  |  |  |  |  |  |
+| `members.view` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |
+| `members.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `invitations.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `audit.view` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `dashboard.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `students.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `students.create` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `students.edit` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `students.archive` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `students.enroll` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `students.import` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `students.sensitive` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `guardians.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `employees.view` | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |  |
+| `employees.create` | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |  |
+| `employees.edit` | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |  |
+| `employees.offboard` | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |  |
+| `employees.import` | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |  |
+| `employees.hr` | ✔ |  |  | ✔ |  |  |  |  |  |  |  |
+| `academics.view` | ✔ | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |
+| `academics.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `attendance.take` | ✔ | ✔ |  |  | ✔ |  |  |  |  |  |  |
+| `attendance.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `attendance.correct` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `announcements.publish` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `reports.view` | ✔ | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |
+| `reports.export` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `grading.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `grades.enter` | ✔ | ✔ |  |  | ✔ |  |  |  |  |  |  |
+| `grades.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `grades.review` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `progression.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `registration.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `admissions.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `admissions.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `leave.manage` | ✔ |  |  | ✔ |  |  |  |  |  |  |  |
+| `cover.manage` | ✔ | ✔ |  | ✔ |  |  |  |  |  |  |  |
+| `staffAttendance.manage` | ✔ |  |  | ✔ |  |  |  |  |  |  |  |
+| `contracts.manage` | ✔ |  |  | ✔ |  |  |  |  |  |  |  |
+| `payroll.manage` | ✔ |  |  | ✔ |  |  |  |  |  |  |  |
+| `finance.view` | ✔ |  |  |  |  |  |  |  | ✔ |  |  |
+| `fees.manage` | ✔ |  |  |  |  |  |  |  | ✔ |  |  |
+| `payments.record` | ✔ |  |  |  |  |  |  |  | ✔ |  |  |
+| `payments.reverse` | ✔ |  |  |  |  |  |  |  | ✔ |  |  |
+| `payments.reconcile` | ✔ |  |  |  |  |  |  |  | ✔ |  |  |
+| `library.manage` | ✔ | ✔ |  |  |  |  |  |  |  | ✔ |  |
+| `inventory.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  | ✔ |
+| `transport.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  | ✔ |
+| `dormitory.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  | ✔ |
+| `events.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  | ✔ |
+| `certificates.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
+| `help.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  | ✔ |
+| `messaging.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
 
 Notes:
 - **Platform operator** (`users.is_platform_operator`) is not an institution role and has no
@@ -123,6 +131,19 @@ Notes:
 - The learner's current campus decides which campus-limited finance officer sees an account.
 - The database refuses changes to issued financial records for all workspace code, whatever the role (see the end of migration 0005).
 
+## Phase 4 rules on top of the matrix
+
+- **Librarian** and **campus services officer** can't open student or employee records. They find people through `service-people.ts`, which returns name, number, class or job title, and nothing else.
+- Learners and employees can use the library catalogue and see their own loans. Nobody sees who else borrowed, rides, lives in a room or registered.
+- A driver or assistant opens the boarding list of their own routes, today's trips only, without phone numbers or emergency contacts.
+- Guardians see transport for learners whose link allows the schedule, and can register learners whose link allows announcements for events. They don't see library loans, dormitory rooms or certificates.
+- A **confidential help topic** is read only by the requester and its named agents. The owner and director are refused like everyone else. Whoever manages topics can add themselves as an agent; that is audited and the other agents are told.
+- Requesters never receive internal staff notes; the query leaves them out.
+- Phone messages need the person's own opt-in with a confirmed number. No function lets staff opt someone in.
+- People with `messaging.manage` see results per person for messages they or colleagues wrote. Automatic notices are shown as totals only.
+- Nobody issues a certificate to themselves or to a learner they are guardian of, and nobody revokes their own.
+- The public certificate check needs no sign-in and shows six facts for one exact code.
+
 ## Scope summary
 
 | Scope | Where it applies | Example |
@@ -150,6 +171,9 @@ institutions. Password for every account: the value of `TAMDAN_DEMO_PASSWORD` (d
 | | registrar | Bopha Demo | sunrise.registrar@demo.tamdan.test | Students, import, enrollment, guardian links, exports |
 | | hr_officer | Rithy Demo | sunrise.hr@demo.tamdan.test | Employees, leave requests, cover, staff attendance, contracts, payroll run |
 | | finance_officer | Ratha Demo | sunrise.finance@demo.tamdan.test | Invoices, record a payment, receipts, reconciliation |
+| | librarian | Phalla Demo | sunrise.librarian@demo.tamdan.test | Lending desk: lend LIB-0002, return LIB-0008 |
+| | services_officer | Serey Demo | sunrise.services@demo.tamdan.test | Transport, dormitories, inventory, events, help desk |
+| | staff (driver) | Bunthoeun Demo | sunrise.driver@demo.tamdan.test | Trips: open the boarding list and mark riders |
 | | teacher | Channary Demo | sunrise.substitute@demo.tamdan.test | Substitute: covers Grade 7B on the day the demo was loaded |
 | | teacher | Dara Demo | dara@demo.tamdan.test | Today → Grade 7A (20 learners) → take attendance |
 | | teacher, guardian | Mealea Demo | sunrise.teacher2@demo.tamdan.test | Teaches Grade 7B, on approved leave from the day the demo was loaded, guardian of S-002 |
@@ -168,8 +192,8 @@ Demo structure (built relative to the seed's "today", time zone Asia/Phnom_Penh)
 - **Sunrise**: academic year September–July with 3 terms; program Grade 7; homeroom Grade 7A
   (exactly 20 learners S-001…S-020, Latin and Khmer names, three with a single Khmer name) and
   Grade 7B (S-021…S-024). Daily register 07:30–08:00 on every day of the week, so a class
-  always appears in Today. Employees E-001…E-008 (including a driver without an account). The only
-  demo institution with the phase 3 modules on; every amount and allowance is an invented example.
+  always appears in Today. Employees E-001…E-010. The only
+  demo institution with the phase 3 and phase 4 modules on; every amount and allowance is an invented example.
 - **Mekong**: semester containing today; ENG101 with sections A and B (different lecturers),
   MATH101 with section A, meeting at different times every day; 10 students S-001…S-010.
 - **Riverside**: intake that started 28 days before today; cohort "Electrical Cohort 1 —

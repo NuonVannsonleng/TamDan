@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 5 (phase 4 in progress)_
+_Last updated: 2026-12-22, coordinator session 5 (phase 4 complete)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-22, coordinator session 5 (phase 4 in progress)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Phase 4: campus services and communication (started 2026-12-22)
+## Phase 4: campus services and communication (built 2026-12-22)
 
 The spec (section 8) lists phase 4's modules and outcome but no milestones, so the coordinator split it into six:
 
@@ -22,7 +22,7 @@ The spec (section 8) lists phase 4's modules and outcome but no milestones, so t
 | P4-2 | Transport (routes, riders, trips) and dormitories (rooms, stays) | **Done.** 54 tests; checked on the real screens |
 | P4-3 | Events (registration, attendance) and certificates (issue, revoke, public check) | **Done.** 40 tests; checked on the real screens |
 | P4-4 | Help requests, email and opt-in messages with delivery results | **Done.** 48 tests; checked on the real screens |
-| P4-5 | Phase 4 verification | Not started |
+| P4-5 | Phase 4 verification | **Done, with skipped checks listed below.** 6 acceptance tests |
 
 Spec outcome to prove: "A school enables only the services it uses. Delivery failures are visible and retries do not duplicate messages."
 
@@ -79,6 +79,26 @@ Decisions made for phase 4:
 - Browser check (2026-12-22): guardian request, internal note (absent from the guardian's page and page source), reply, inbox and email notice, wrong and right phone code, broadcast to teachers, failed delivery tried again, owner sees no confidential request.
 - Phone width and automated accessibility passed on 8 pages in English and Khmer.
 - Limitations: broadcasts go by email or phone only, not to the TamDan inbox. An owner without an employee record can answer requests but can't be assigned one. No attachments.
+
+### P4-5 Phase 4 verification (2026-12-22)
+
+| Check | How | Result |
+|---|---|---|
+| Spec outcome 1: a school enables only the services it uses | Each of the 8 services switched off alone: it refuses everyone, the owner included, and leaves the menu; the others keep working (`tests/acceptance/phase4.test.ts`) | Pass |
+| Spec outcome 2: delivery failures are visible | Automated test and the real screens: failures come first, with the reason | Pass |
+| Spec outcome 2: retries don't duplicate messages | Lost answer, stopped worker, two workers, repeated "Send", repeated "Try again" (`tests/phase4-core.test.ts`, `tests/acceptance/phase4.test.ts`) | Pass with the simulated provider |
+| History can't be rewritten | Direct UPDATE and DELETE as the workspace role, 17 cases | Pass: the database refuses all of them |
+| Institution isolation | Unfiltered reads of 31 phase 4 tables, and 16 direct ids from another institution | Pass |
+| Roles | 11 roles or people against all 8 services; librarian and services officer can't open student or employee records | Pass |
+| Confidential help requests | The owner's queue, search, message results and the audit log don't mention one | Pass |
+| Leaving the institution | An offboarded driver loses trips and equipment pages; the route is listed under "Needs attention" | Pass |
+| Every page as every role | 105 pages as 17 demo users, plus the same pages of an institution they don't belong to | Pass. No error screens, no dead menu links. Dara reaches Mekong by design, as a guardian there |
+| Phone width (360 px) and automated accessibility | 60 pages in English and in Khmer | Pass. Small links enlarged, including the "back" link on every page |
+| Production build | Clean checkout, `next start` with dev tools off | Pass. Developer pages 404, private pages `no-store`, signed-out visitors redirected from pages and refused on exports, public certificate check works and limits repeated checks |
+| Upgrade of existing data | Migrations 0006 and 0007 applied to a copy of the existing development database | Pass |
+| Khmer | Every English key has a Khmer text with the same placeholders (5,207 keys) | Pass. **Machine-drafted: needs native review** |
+
+Not verified for phase 4: any real email or phone message, a real PostgreSQL server with several people acting at once (last seat, last bed, last copy, two message workers), real phones, barcode scanners, screen readers, and printing a certificate on paper.
 
 Sub-agent rules for phase 4 are in `docs/PHASE4_BRIEF.md`.
 
