@@ -26,6 +26,8 @@ import { seedFees } from "./seed-fees";
 import { seedPayments } from "./seed-payments";
 import { seedWorkforce } from "./seed-workforce";
 import { seedLeave } from "./seed-leave";
+import { seedHelp } from "./seed-help";
+import { seedMessaging } from "./seed-messaging";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
 export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
@@ -219,10 +221,12 @@ async function seedSunrise(today: string) {
   const hrP = await staff("E-003", "Rithy Demo", "HR officer", false, email("sunrise.hr"));
   const daraP = await staff("E-004", "Dara Demo", "Teacher", true, email("dara"));
   const mealeaP = await staff("E-005", "Mealea Demo", "Teacher", true, email("sunrise.teacher2"));
-  await staff("E-006", "Bunthoeun Demo", "Driver", false, "");
+  const driverP = await staff("E-006", "Bunthoeun Demo", "Driver", false, email("sunrise.driver"));
   const financeP = await staff("E-007", "Ratha Demo", "Finance officer", false, email("sunrise.finance"));
   // Has no class of their own, so they are free to cover others.
   const channaryP = await staff("E-008", "Channary Demo", "Substitute teacher", true, email("sunrise.substitute"));
+  const librarianP = await staff("E-009", "Phalla Demo", "Librarian", false, email("sunrise.librarian"));
+  const servicesP = await staff("E-010", "Serey Demo", "Campus services officer", false, email("sunrise.services"));
 
   await assignTeacher(o, { sectionId: g7a!.id, personId: daraP, startDate: year.startDate });
   await assignTeacher(o, { sectionId: g7b!.id, personId: mealeaP, startDate: year.startDate });
@@ -259,6 +263,9 @@ async function seedSunrise(today: string) {
   await inviteAndAccept(o, await ensureUser("Channary Demo", email("sunrise.substitute")), "teacher", channaryP);
   const ratha = await ensureUser("Ratha Demo", email("sunrise.finance"));
   await inviteAndAccept(o, ratha, "finance_officer", financeP);
+  await inviteAndAccept(o, await ensureUser("Bunthoeun Demo", email("sunrise.driver")), "staff", driverP);
+  await inviteAndAccept(o, await ensureUser("Phalla Demo", email("sunrise.librarian")), "librarian", librarianP);
+  await inviteAndAccept(o, await ensureUser("Serey Demo", email("sunrise.services")), "services_officer", servicesP);
   const dara = await ensureUser("Dara Demo", email("dara"));
   await inviteAndAccept(o, dara, "teacher", daraP);
   const mealea = await ensureUser("Mealea Demo", email("sunrise.teacher2"));
@@ -295,6 +302,7 @@ async function seedSunrise(today: string) {
     }),
   );
 
+  await seedServices(owner, chanthy, sophea, today);
   await finishSetup(await ctxAs(owner, "sunrise-demo", today));
   return {
     institutionId: o.institution.id,
@@ -306,6 +314,24 @@ async function seedSunrise(today: string) {
     studentUserId: chanthy.id,
     guardianUserId: sophea.id,
   };
+}
+
+/** Phase 4 demo data: only Sunrise uses the campus services. */
+async function seedServices(owner: UserRow, chanthy: UserRow, sophea: UserRow, today: string) {
+  const slug = "sunrise-demo";
+  await systemQuery(`update institutions set modules = modules || '{"help": true, "messaging": true}'::jsonb where slug=$1`, [slug]);
+  const as = async (local: string) => ctxAs((await getUser((await systemQuery<{ id: string }>("select id from users where lower(email)=$1", [email(local)]))[0].id))!, slug, today);
+  const ctx = {
+    owner: await ctxAs(owner, slug, today),
+    director: await as("sunrise.director"),
+    registrar: await as("sunrise.registrar"),
+    librarian: await as("sunrise.librarian"),
+    services: await as("sunrise.services"),
+    student: await ctxAs(chanthy, slug, today),
+    guardian: await ctxAs(sophea, slug, today),
+  };
+  await seedHelp(ctx);
+  await seedMessaging(ctx);
 }
 
 async function seedMekong(today: string) {
@@ -420,7 +446,7 @@ export async function listDemoAccounts(): Promise<DemoAccount[]> {
       where lower(u.email) like $1
       group by i.name, i.slug, u.display_name, u.email, u.id
       order by array_position($2::text[], i.slug), min(array_position($3::text[], g.role)), u.display_name`,
-    [`%@${DEMO_EMAIL_DOMAIN}`, [...DEMO_SLUGS], ["owner", "director", "registrar", "hr_officer", "teacher", "staff", "student", "guardian", "finance_officer"]],
+    [`%@${DEMO_EMAIL_DOMAIN}`, [...DEMO_SLUGS], ["owner", "director", "registrar", "hr_officer", "teacher", "staff", "student", "guardian", "finance_officer", "librarian", "services_officer"]],
   );
   return rows.map((r) => ({ institution: r.institution, slug: r.slug, roles: r.roles, role: r.roles.join(", "), name: r.name, email: r.email, userId: r.user_id }));
 }

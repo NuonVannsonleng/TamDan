@@ -6,8 +6,8 @@ import { conflict, invalid, notFound } from "../errors";
 import { campusScope, can, inCampusScope, type WorkspaceCtx } from "../access/context";
 import { balanceOf, invoiceState, overdueOf, sumMinor, type BalanceInput, type InvoiceLineDraft, type InvoiceState } from "@/lib/money";
 
-export type DocumentKind = "invoice" | "receipt" | "adjustment" | "reversal" | "reconciliation" | "certificate" | "help";
-const PREFIX: Record<DocumentKind, string> = { invoice: "INV", receipt: "RCT", adjustment: "ADJ", reversal: "REV", reconciliation: "REC", certificate: "CERT", help: "HELP" };
+export type DocumentKind = "invoice" | "receipt" | "adjustment" | "reversal" | "reconciliation" | "certificate";
+const PREFIX: Record<DocumentKind, string> = { invoice: "INV", receipt: "RCT", adjustment: "ADJ", reversal: "REV", reconciliation: "REC", certificate: "CERT" };
 
 /** Take the next number of a kind. The counter row stays locked until the transaction ends, so a
  *  rolled-back document never leaves a gap and two cashiers never get the same number. */

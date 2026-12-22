@@ -21,7 +21,7 @@ The spec (section 8) lists phase 4's modules and outcome but no milestones, so t
 | P4-1 | Library (catalogue, loans, holds) and inventory (stock, equipment) | In progress |
 | P4-2 | Transport (routes, riders, trips) and dormitories (rooms, stays) | In progress |
 | P4-3 | Events (registration, attendance) and certificates (issue, revoke, public check) | In progress |
-| P4-4 | Help requests, email and opt-in messages with delivery results | In progress |
+| P4-4 | Help requests, email and opt-in messages with delivery results | **Done.** 48 tests; checked on the real screens |
 | P4-5 | Phase 4 verification | Not started |
 
 Spec outcome to prove: "A school enables only the services it uses. Delivery failures are visible and retries do not duplicate messages."
@@ -34,6 +34,18 @@ Decisions made for phase 4:
 - All eight modules are off until the institution owner turns them on.
 - No fines, transport fees or room charges: TamDan doesn't invent prices. Charges can be added by hand in Fees.
 - A server process sends due messages every 20 seconds. Hosting without a long-running process needs a scheduler instead (`TAMDAN_MESSAGE_WORKER=0`).
+
+### P4-4 Help requests and messaging
+- Help: topics with named agents, a conversation, internal staff notes, assignment and status. A reply to a waiting or resolved request reopens it.
+- Confidential topics are read only by the requester and the named agents. The owner can't open them, and lists, counts, search, the audit log and message results don't show that such a request exists. A confidential topic can never be made open. Someone who manages topics can name themselves as an agent; that is audited and the other agents are told.
+- Help numbers are random, because a gap in a sequence would reveal a hidden request.
+- Notices say only that something happened, with the request number. The answer itself is never in an email.
+- Messaging: compose, check how many people each channel reaches and why others are left out, send once, see each result, try failures again, cancel what is waiting.
+- Results of automatic notices are shown as totals without names, because "who got a notice" can be private.
+- Phone messages: up to 300 characters (our limit). The person confirms their own number with a 6-digit code; five wrong tries end that code. No function lets staff opt someone in.
+- Browser check (2026-12-22): guardian request, internal note (absent from the guardian's page and page source), reply, inbox and email notice, wrong and right phone code, broadcast to teachers, failed delivery tried again, owner sees no confidential request.
+- Phone width and automated accessibility passed on 8 pages in English and Khmer.
+- Limitations: broadcasts go by email or phone only, not to the TamDan inbox. An owner without an employee record can answer requests but can't be assigned one. No attachments.
 
 Sub-agent rules for phase 4 are in `docs/PHASE4_BRIEF.md`.
 

@@ -28,11 +28,11 @@ describe("acceptance · audience and reports", () => {
     expect((await publishAnnouncement(d, { title: "7A field trip", body: "Bring a hat.", audience, publishKey: "aud-7a-trip-1" })).id).toBe(pub.id);
     for (const who of IN_7A) {
       // The demo seed also sends a "Results published" notice to one learner and guardian.
-      const inbox = (await listInbox(await demoCtx(who, "sunrise-demo"))).filter((i) => !i.title.startsWith("Results published"));
+      const inbox = (await listInbox(await demoCtx(who, "sunrise-demo"))).filter((i) => i.author !== null);
       expect(inbox.map((i) => i.title), who).toEqual(["7A field trip"]);
       expect(Object.keys(inbox[0]).sort()).toEqual(["announcement_id", "author", "body", "id", "link_path", "published_at", "read_at", "title"]); // no recipient list
     }
-    for (const who of OUT_7A) expect(await listInbox(await demoCtx(who, "sunrise-demo")), who).toEqual([]);
+    for (const who of OUT_7A) expect((await listInbox(await demoCtx(who, "sunrise-demo"))).filter((i) => i.author !== null), who).toEqual([]);
     expect(await listInbox(await demoCtx("dara", "mekong-demo"))).toEqual([]);
     // Role audience: teachers only.
     await publishAnnouncement(d, { title: "Teachers meeting", body: "Room 3", audience: { roles: ["teacher"] }, publishKey: "aud-teachers-1" });
