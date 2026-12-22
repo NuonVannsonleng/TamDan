@@ -5,7 +5,8 @@ import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { AppError } from "@/server/errors";
 import { getRegister, type RegisterView } from "@/server/services/attendance";
-import { hhmm } from "@/lib/dates";
+import { COVER_GRACE_DAYS } from "@/server/services/cover";
+import { addDays, hhmm } from "@/lib/dates";
 import { MarkBadge, RateFigure, RegisterBadge, FormulaNote } from "../badges";
 import { fmtDate, fmtDateTime, isUuid } from "../format";
 import { RegisterEditor } from "./register-editor";
@@ -31,7 +32,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
     if (e instanceof AppError && (e.code === "not_found" || e.code === "forbidden")) notFound();
     throw e;
   }
-  const { session: s, register: reg, entries, access } = view;
+  const { session: s, register: reg, entries, access, covers } = view;
   const base = `/w/${slug}`;
   const title = s.course_name && s.course_name !== s.section_name ? `${s.course_name} · ${s.section_name}` : s.section_name;
   const submitted = reg?.status === "submitted";
@@ -62,6 +63,14 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
           {submitted ? ` · ${t("attendance.list.learners", { count: entries.length })}` : ""}
         </p>
       </Card>
+
+      {covers.map((c, i) => (
+        <Alert key={i} tone="info" className="mb-4">
+          {c.cover_person_id === ctx.personId
+            ? t("leave.mark.registerMine", { absent: c.absent_name, date: fmtDate(locale, addDays(s.date, COVER_GRACE_DAYS)) })
+            : t("leave.mark.registerCover", { cover: c.cover_name, absent: c.absent_name })}
+        </Alert>
+      ))}
 
       {cancelled ? (
         <Card>

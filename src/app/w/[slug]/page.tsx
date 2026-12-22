@@ -1,6 +1,6 @@
 // Today: the role-aware home page. Each role gets its clear next action (spec 5F, section 6).
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, ClipboardCheck, Inbox, UserRound, UsersRound, UserRoundX } from "lucide-react";
+import { CalendarDays, CheckCircle2, CircleSlash, ClipboardCheck, Inbox, UserRound, UserRoundCheck, UsersRound, UserRoundX, XCircle } from "lucide-react";
 import { Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader, Stat, buttonClass } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
@@ -12,10 +12,13 @@ import { listSessions } from "@/server/services/academics";
 import { listInbox } from "@/server/services/announcements";
 import { myLearners } from "@/server/services/students";
 import { getEmployee } from "@/server/services/employees";
+import { COVER_GRACE_DAYS, myCoverSessions } from "@/server/services/cover";
+import { leaveNotices } from "@/server/services/leave";
 import { addDays, hhmm, startOfWeek } from "@/lib/dates";
 import { MarkBadge, RateFigure, RegisterBadge } from "./attendance/badges";
 import { fmtDate, fmtDateTime, fmtWeekdayDate } from "./attendance/format";
-import { SessionCard, sessionTitle } from "./attendance/session-card";
+import { CoverMark, SessionCard, sessionTitle } from "./attendance/session-card";
+import { leaveDates } from "./leave/parts";
 
 export default async function TodayPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -43,6 +46,11 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
   const showTeacher = canTake && (isTeacherRole || mySessions.length > 0 || pending.length > 0);
   const noAssignments = showTeacher && isTeacherRole && ctx.teachingSectionIds.length === 0 && mySessions.length === 0 && pending.length === 0;
   const assigners = noAssignments ? await classAssigners(ctx) : [];
+
+  // ── Employees: decisions on their own leave, and classes they cover (a week ahead, and the last
+  // few days while a register is still open) ──
+  const notices = await leaveNotices(ctx);
+  const covers = (await myCoverSessions(ctx, addDays(today, -COVER_GRACE_DAYS), addDays(today, 7))).filter((c) => c.status === "scheduled" && (c.date >= today || (c.can_open_register && c.register_status !== "submitted")));
 
   // ── Director / registrar ──
   const dash = can(ctx, "dashboard.view") ? await directorDashboard(ctx) : null;
@@ -97,6 +105,56 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
             </div>
             <LinkButton href={`${base}/setup`}>{t("setup.bannerAction")}</LinkButton>
           </div>
+        )}
+
+        {(notices.length > 0 || covers.length > 0) && (
+          <Card>
+            <CardHeader title={t("leave.today.title")} />
+            <ul className="divide-y divide-line">
+              {notices.map((n) => {
+                const Icon = n.status === "approved" ? CheckCircle2 : n.status === "declined" ? XCircle : CircleSlash;
+                return (
+                  <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
+                    <div className="min-w-0">
+                      <p className="flex items-start gap-2 font-medium text-ink">
+                        <Icon aria-hidden className={`mt-0.5 h-5 w-5 shrink-0 ${n.status === "approved" ? "text-ok" : "text-danger"}`} />
+                        {t(`leave.today.${n.status}`)}
+                      </p>
+                      <p className="text-sm text-ink-muted">{leaveDates(t, locale, n)}</p>
+                    </div>
+                    <LinkButton href={`${base}/leave/requests/${n.id}`} variant="secondary" size="sm" className="min-h-10">
+                      {t("leave.today.openLeave")}
+                    </LinkButton>
+                  </li>
+                );
+              })}
+              {covers.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
+                  <div className="min-w-0">
+                    <p className="flex items-start gap-2 font-medium break-words text-ink">
+                      <UserRoundCheck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" />
+                      {t("leave.today.cover", { section: c.section_name, time: hhmm(c.start_time) })}
+                    </p>
+                    <p className="text-sm break-words text-ink-muted">
+                      {[fmtWeekdayDate(locale, c.date), t("leave.today.coverFor", { name: c.absent_name }), c.room_name].filter(Boolean).join(" · ")}
+                    </p>
+                    {c.note && (
+                      <p className="text-sm break-words text-ink">
+                        {t("leave.cover.noteLabel")}: {c.note}
+                      </p>
+                    )}
+                    {attendanceOn && !can(ctx, "attendance.take") && <p className="text-sm text-warn">{t("leave.today.noRegister")}</p>}
+                  </div>
+                  {attendanceOn && c.can_open_register && c.register_status !== "submitted" && (
+                    <LinkButton href={`${base}/attendance/${c.id}`} variant="secondary" size="sm" className="min-h-10">
+                      <ClipboardCheck aria-hidden className="h-4 w-4" />
+                      {t("leave.today.openRegister")}
+                    </LinkButton>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
         )}
 
         {showTeacher &&
@@ -184,6 +242,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
                             <RegisterBadge sessionStatus="scheduled" registerStatus={p.register_status} />
                           </p>
                           <p className="font-medium break-words text-ink">{sessionTitle(p)}</p>
+                          <CoverMark coverFor={p.cover_for} t={t} />
                         </div>
                         <LinkButton href={`${base}/attendance/${p.id}`} className="w-full sm:w-auto">
                           <ClipboardCheck aria-hidden className="h-5 w-5" />

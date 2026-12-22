@@ -196,7 +196,7 @@
       "noteHint": "Required when there is a difference: explain it.",
       "finalNote": "A closed reconciliation can't be edited, and its items can't be reconciled again.",
       "close": "Close reconciliation",
-      "confirm": "Close with {n} items? Expected {expected}, counted {counted}, difference {difference}. You can't edit it after closing."
+      "confirm": "Close this reconciliation? Items: {n}. Expected {expected}, counted {counted}, difference {difference}. You can't edit it after closing."
     },
     "portal": {
       "title": "Fees",

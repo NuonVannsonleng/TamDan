@@ -7,9 +7,11 @@ import { getLocale, getT } from "@/server/i18n";
 import { can, campusScope, moduleEnabled, type WorkspaceCtx } from "@/server/access/context";
 import { listHolidays, listScheduleManagers, listSessions, onlyTeacherAcademics, type SessionRow } from "@/server/services/academics";
 import { listCampuses } from "@/server/services/campuses";
+import { myCoverSessions, visibleCovers } from "@/server/services/cover";
 import { addDays, isIsoDate, isoWeekday, startOfWeek } from "@/lib/dates";
 import { intlLocale, type TFn } from "@/lib/i18n";
 import { fmtDate, firstParam, hm, labeler } from "../classes/labels";
+import { CoverMark } from "../attendance/session-card";
 
 export const metadata = { title: "Timetable" };
 
@@ -19,6 +21,17 @@ const minutes = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;
 };
+
+/** How a session is covered, seen by this person. */
+interface Mark {
+  /** The caller is the substitute: name of the absent teacher. */
+  forName?: string;
+  by: string[];
+  /** The caller may open this register as the substitute today. */
+  open: boolean;
+  /** Not one of the caller's own classes: only the register can be opened, never the class page. */
+  coverOnly: boolean;
+}
 
 /** Assign overlapping sessions in a day to side-by-side lanes. */
 function lanes(list: SessionRow[]) {
@@ -70,7 +83,20 @@ export default async function TimetablePage({ params, searchParams }: { params: 
   const campusId = staffView && cParam && campuses.some((c) => c.id === cParam) ? cParam : undefined;
   const weekStart = startOfWeek(date);
   const weekEnd = addDays(weekStart, 6);
-  const [sessions, holidays] = await Promise.all([listSessions(ctx, { from: weekStart, to: weekEnd, mine: !staffView, campusId }), listHolidays(ctx)]);
+  const [listed, holidays, myCovers, covers] = await Promise.all([
+    listSessions(ctx, { from: weekStart, to: weekEnd, mine: !staffView, campusId }),
+    listHolidays(ctx),
+    myCoverSessions(ctx, weekStart, weekEnd),
+    visibleCovers(ctx, weekStart, weekEnd),
+  ]);
+  // Sessions this person covers appear next to their own, marked as cover.
+  const extra = myCovers.filter((c) => !listed.some((s) => s.id === c.id) && (!campusId || c.campus_id === campusId));
+  const sessions: SessionRow[] = [...listed, ...extra].sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time));
+  const markOf = (id: string): Mark | undefined => {
+    const own = myCovers.find((c) => c.id === id);
+    const by = (covers.get(id) ?? []).map((c) => c.cover_name);
+    return own || by.length ? { forName: own?.absent_name, by, open: !!own?.can_open_register, coverOnly: extra.some((c) => c.id === id) } : undefined;
+  };
   const sessionCampuses = new Set(sessions.map((s) => s.campus_id));
   const weekHolidays = holidays.filter(
     (h) => h.date >= weekStart && h.date <= weekEnd && (h.campus_id === null || (campusId ? h.campus_id === campusId : staffView ? scope === null || scope.includes(h.campus_id) : sessionCampuses.has(h.campus_id))),
@@ -212,9 +238,9 @@ export default async function TimetablePage({ params, searchParams }: { params: 
                         <li
                           key={s.id}
                           className="absolute p-0.5"
-                          style={{ top: (minutes(s.start_time) - startMin) * PX, height: Math.max(blockMin(s, ctx), (minutes(s.end_time) - minutes(s.start_time)) * PX), left: `${(lane / n) * 100}%`, width: `${100 / n}%` }}
+                          style={{ top: (minutes(s.start_time) - startMin) * PX, height: Math.max(blockMin(s, ctx, markOf(s.id)), (minutes(s.end_time) - minutes(s.start_time)) * PX), left: `${(lane / n) * 100}%`, width: `${100 / n}%` }}
                         >
-                          <SessionBlock s={s} ctx={ctx} t={t} base={base} compact />
+                          <SessionBlock s={s} ctx={ctx} t={t} base={base} mark={markOf(s.id)} compact />
                         </li>
                       ))}
                     </ul>
@@ -261,7 +287,7 @@ export default async function TimetablePage({ params, searchParams }: { params: 
               .filter((s) => s.date === date)
               .map((s) => (
                 <li key={s.id}>
-                  <SessionBlock s={s} ctx={ctx} t={t} base={base} />
+                  <SessionBlock s={s} ctx={ctx} t={t} base={base} mark={markOf(s.id)} />
                 </li>
               ))}
           </ul>
@@ -272,16 +298,18 @@ export default async function TimetablePage({ params, searchParams }: { params: 
 }
 
 /** Short sessions still get room for time, name, status and the register link. */
-function blockMin(s: SessionRow, ctx: WorkspaceCtx) {
-  const hasLink = s.status !== "cancelled" && s.date <= ctx.today && ((ctx.teachingSectionIds.includes(s.section_id) && can(ctx, "attendance.take")) || can(ctx, "attendance.view"));
-  return (hasLink ? 86 : 58) + (s.register_status || s.status === "cancelled" ? 24 : 0);
+function blockMin(s: SessionRow, ctx: WorkspaceCtx, mark?: Mark) {
+  const hasLink = s.status !== "cancelled" && s.date <= ctx.today && (mark?.open || (ctx.teachingSectionIds.includes(s.section_id) && can(ctx, "attendance.take")) || can(ctx, "attendance.view"));
+  return (hasLink ? 86 : 58) + (s.register_status || s.status === "cancelled" ? 24 : 0) + (mark ? 26 : 0);
 }
 
-function SessionBlock({ s, ctx, t, base, compact }: { s: SessionRow; ctx: WorkspaceCtx; t: TFn; base: string; compact?: boolean }) {
+function SessionBlock({ s, ctx, t, base, compact, mark }: { s: SessionRow; ctx: WorkspaceCtx; t: TFn; base: string; compact?: boolean; mark?: Mark }) {
   const cancelled = s.status === "cancelled";
-  const mine = ctx.teachingSectionIds.includes(s.section_id) && can(ctx, "attendance.take");
-  const canOpenSection = can(ctx, "academics.view");
-  const attendance = !cancelled && s.date <= ctx.today && (mine || can(ctx, "attendance.view"));
+  const mine = (ctx.teachingSectionIds.includes(s.section_id) && can(ctx, "attendance.take")) || !!mark?.open;
+  const canOpenSection = can(ctx, "academics.view") && !mark?.coverOnly;
+  // "Cover for …" already names the absent teacher.
+  const teachers = mark?.coverOnly ? [] : s.teachers;
+  const attendance = !cancelled && s.date <= ctx.today && (mine || (can(ctx, "attendance.view") && !mark?.coverOnly));
   const title = s.course_code ? `${s.section_name} · ${s.course_code}` : s.section_name;
   const status = cancelled ? (
     <Badge tone="danger" icon={Ban}>
@@ -317,15 +345,23 @@ function SessionBlock({ s, ctx, t, base, compact }: { s: SessionRow; ctx: Worksp
           <p className={cx("truncate font-medium", cancelled && "line-through")}>{title}</p>
         )}
         {!compact && s.course_name && <p className="text-xs text-ink-muted">{s.course_name}</p>}
+        {mark && (
+          <CoverMark
+            coverFor={mark.forName ? [mark.forName] : undefined}
+            coveredBy={mark.by}
+            t={t}
+            className={cx("flex items-start gap-1 font-medium text-teal-800", compact ? "text-[11px]" : "text-xs")}
+          />
+        )}
         <p className={cx("truncate text-ink-muted", compact ? "text-[11px]" : "text-xs")}>
           {s.room_name && (
             <>
               <MapPin aria-hidden className="mr-0.5 inline h-3 w-3" />
               {s.room_name}
-              {s.teachers.length > 0 && " · "}
+              {teachers.length > 0 && " · "}
             </>
           )}
-          {s.teachers.join(", ")}
+          {teachers.join(", ")}
         </p>
         {cancelled && s.cancel_reason && <p className={cx("text-ink-muted", compact ? "truncate text-[11px]" : "text-xs")}>{t("academics.timetable.reason", { reason: s.cancel_reason })}</p>}
         {status && <div className="mt-1">{status}</div>}

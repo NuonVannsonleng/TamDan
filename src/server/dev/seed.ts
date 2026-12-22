@@ -25,6 +25,7 @@ import { seedProgression } from "./seed-progression";
 import { seedFees } from "./seed-fees";
 import { seedPayments } from "./seed-payments";
 import { seedWorkforce } from "./seed-workforce";
+import { seedLeave } from "./seed-leave";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
 export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
@@ -220,6 +221,8 @@ async function seedSunrise(today: string) {
   const mealeaP = await staff("E-005", "Mealea Demo", "Teacher", true, email("sunrise.teacher2"));
   await staff("E-006", "Bunthoeun Demo", "Driver", false, "");
   const financeP = await staff("E-007", "Ratha Demo", "Finance officer", false, email("sunrise.finance"));
+  // Has no class of their own, so they are free to cover others.
+  const channaryP = await staff("E-008", "Channary Demo", "Substitute teacher", true, email("sunrise.substitute"));
 
   await assignTeacher(o, { sectionId: g7a!.id, personId: daraP, startDate: year.startDate });
   await assignTeacher(o, { sectionId: g7b!.id, personId: mealeaP, startDate: year.startDate });
@@ -251,7 +254,9 @@ async function seedSunrise(today: string) {
   await inviteAndAccept(o, await ensureUser("Vichea Demo", email("sunrise.director")), "director", directorP);
   const bopha = await ensureUser("Bopha Demo", email("sunrise.registrar"));
   await inviteAndAccept(o, bopha, "registrar", registrarP);
-  await inviteAndAccept(o, await ensureUser("Rithy Demo", email("sunrise.hr")), "hr_officer", hrP);
+  const rithy = await ensureUser("Rithy Demo", email("sunrise.hr"));
+  await inviteAndAccept(o, rithy, "hr_officer", hrP);
+  await inviteAndAccept(o, await ensureUser("Channary Demo", email("sunrise.substitute")), "teacher", channaryP);
   const ratha = await ensureUser("Ratha Demo", email("sunrise.finance"));
   await inviteAndAccept(o, ratha, "finance_officer", financeP);
   const dara = await ensureUser("Dara Demo", email("dara"));
@@ -277,6 +282,18 @@ async function seedSunrise(today: string) {
   await ctxTx(cashier, (tx) => seedFees(tx, { ctx: cashier, learnerPersonIds: learners, periodId: period.id, programId: grade7!.id }));
   await ctxTx(cashier, (tx) => seedPayments(tx, { ctx: cashier, learnerPersonIds: learners }));
   await systemTx((tx) => seedWorkforce(tx, { today, institutionId: o.institution.id }));
+  await systemTx((tx) =>
+    seedLeave(tx, {
+      today,
+      institutionId: o.institution.id,
+      hrUserId: rithy.id,
+      awayPersonId: mealeaP,
+      awayUserId: mealea.id,
+      requesterPersonId: daraP,
+      requesterUserId: dara.id,
+      substitutePersonId: channaryP,
+    }),
+  );
 
   await finishSetup(await ctxAs(owner, "sunrise-demo", today));
   return {

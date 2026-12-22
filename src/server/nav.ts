@@ -37,7 +37,10 @@ export type IconName =
   | "fees"
   | "staffAttendance"
   | "contracts"
-  | "payroll";
+  | "payroll"
+  | "leave"
+  | "leaveRequests"
+  | "cover";
 
 export interface NavItem {
   href: string;
@@ -104,6 +107,11 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
 
   // Managers get the working page; other employees get their own record.
   const workforce: NavItem[] = [];
+  if (m("leave")) {
+    if (ctx.isEmployee) workforce.push({ href: `${base}/leave`, labelKey: "nav.myLeave", icon: "leave" });
+    if (can(ctx, "leave.manage")) workforce.push({ href: `${base}/leave/requests`, labelKey: "nav.leave", icon: "leaveRequests" });
+    if (can(ctx, "cover.manage")) workforce.push({ href: `${base}/cover`, labelKey: "nav.cover", icon: "cover" });
+  }
   if (m("staffAttendance")) {
     if (can(ctx, "staffAttendance.manage")) workforce.push({ href: `${base}/staff-attendance`, labelKey: "nav.staffAttendance", icon: "staffAttendance" });
     else if (ctx.isEmployee) workforce.push({ href: `${base}/staff-attendance/mine`, labelKey: "workforce.attendance.mine", icon: "staffAttendance" });
@@ -154,6 +162,8 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   else if (isGuardian) mobile.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
   else if (ctx.isStudent && m("attendance")) mobile.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
   else if (m("fees") && can(ctx, "payments.record")) mobile.push({ href: `${base}/finance/payments`, labelKey: "nav.payments", icon: "payments" });
+  else if (m("leave") && can(ctx, "leave.manage")) mobile.push({ href: `${base}/leave/requests`, labelKey: "nav.leave", icon: "leaveRequests" });
+  else if (m("leave") && ctx.isEmployee) mobile.push({ href: `${base}/leave`, labelKey: "nav.myLeave", icon: "leave" });
   mobile.push({ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" });
   return { groups, mobile };
 }

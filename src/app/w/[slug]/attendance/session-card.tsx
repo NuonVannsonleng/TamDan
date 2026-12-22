@@ -1,5 +1,5 @@
 // Server-rendered row for a class session with its register state and the next action.
-import { ClipboardCheck, Eye, MapPin, Users } from "lucide-react";
+import { ClipboardCheck, Eye, MapPin, UserRoundCheck, Users } from "lucide-react";
 import { LinkButton } from "@/components/ui";
 import type { TFn } from "@/lib/i18n";
 import { hhmm } from "@/lib/dates";
@@ -19,6 +19,20 @@ export interface SessionLike {
   teachers: string[];
   roster_size?: number;
   can_take?: boolean;
+  cover_for?: string[];
+  covered_by?: string[];
+}
+
+/** "Cover for …" for the substitute, "Covered by …" for everyone else who may see the session. */
+export function CoverMark({ coverFor, coveredBy, t, className }: { coverFor?: string[]; coveredBy?: string[]; t: TFn; className?: string }) {
+  const text = coverFor?.length ? t("leave.mark.coverFor", { name: coverFor.join(", ") }) : coveredBy?.length ? t("leave.mark.coveredBy", { name: coveredBy.join(", ") }) : null;
+  if (!text) return null;
+  return (
+    <span className={className ?? "mt-0.5 flex items-start gap-1.5 text-sm font-medium break-words text-teal-800"}>
+      <UserRoundCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+      {text}
+    </span>
+  );
 }
 
 export function sessionTitle(s: { section_name: string; course_name: string | null }) {
@@ -38,6 +52,7 @@ export function SessionCard({ s, base, t, showCampus, prominent }: { s: SessionL
           <RegisterBadge sessionStatus={s.status} registerStatus={s.register_status} />
         </p>
         <p className="mt-0.5 font-medium break-words text-ink">{sessionTitle(s)}</p>
+        <CoverMark coverFor={s.cover_for} coveredBy={s.covered_by} t={t} />
         <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-ink-muted">
           <span>{s.teachers.length ? s.teachers.join(", ") : t("attendance.list.noTeacher")}</span>
           {(s.room_name || showCampus) && (

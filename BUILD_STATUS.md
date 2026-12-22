@@ -18,7 +18,7 @@ The spec (section 8) lists phase 3's modules and outcome but no milestones, so t
 | # | Milestone | State |
 |---|---|---|
 | P3-0 | Foundation: migration 0005, permissions, module switches, exact money arithmetic, invoice numbering and balances, guardian visibility of results and fees | **Done.** 26 tests |
-| P3-1 | Leave: types, allowances, requests, decisions, cover for classes | In progress |
+| P3-1 | Leave: types, allowances, requests, decisions, cover for classes | **Done.** 26 tests; the spec outcome checked on the real screens |
 | P3-2 | Staff attendance, contracts, payroll export | **Done.** 35 tests; run approval and export checked on the real screens |
 | P3-3 | Fees: plans, scholarships, invoices, adjustments, outstanding balances | **Done.** 28 tests |
 | P3-4 | Payments: partial payments, receipts, reversals, reconciliation, fee pages for learners and guardians | **Done.** 26 tests; the spec outcome checked on the real screens |
@@ -33,6 +33,16 @@ Decisions made for phase 3:
 - No tax rule, pay formula or legal leave entitlement is built in. Institutions enter their own, and need qualified local review.
 - The new modules are off until the institution owner turns them on. Directors get no HR or finance access; they can only arrange cover. As a result, only an owner can invite a finance or HR officer.
 - Guardians see fees only when staff allow it for that link.
+
+### P3-1 Leave and cover
+- Institutions define their own leave types, days per leave year and the month the leave year starts. TamDan suggests no legal entitlement.
+- Employees see the number of working days and what remains before sending a request. Overlaps, days beyond the allowance, and requests that cross into the next leave year are refused.
+- HR approves, declines (with a note) or cancels. Nobody can decide their own request, so an HR officer's own leave needs another HR officer or the owner.
+- Approving shows the classes affected and how many still need cover. HR or a director assigns a free substitute; people with a clash are listed with the reason.
+- A substitute can open only that session's register, from the class date until 3 days later. Corrections stay with the class teacher and the office. Cancelling the cover removes access at the next request.
+- Leave types and reasons are visible only to the employee and people with `leave.manage`. Someone arranging cover sees only that a teacher is away and when.
+- Browser check (2026-12-22): request, approve, assign cover, substitute submits the register, another teacher refused, withdraw, decline, cancel. Changing the leave settings was tested in the service only.
+- Limitation: on the desktop timetable, "Covered by" can be cut off when two classes are side by side. The phone view and the Cover page show it in full.
 
 ### P3-2 Staff attendance, contracts and payroll export
 - Staff attendance: one sheet per day. People start as "not marked" and are never counted as absent for that reason. Approved leave is prefilled without its type. Changing a saved entry needs a reason, and two people can edit one sheet without losing each other's rows.

@@ -44,6 +44,9 @@ import {
   Clock,
   FileSignature,
   Calculator,
+  CalendarOff,
+  CalendarCheck,
+  UserRoundCheck,
   type LucideIcon,
 } from "lucide-react";
 import { Wordmark } from "./brand-client";
@@ -88,6 +91,9 @@ const ICONS: Record<IconName, LucideIcon> = {
   staffAttendance: Clock,
   contracts: FileSignature,
   payroll: Calculator,
+  leave: CalendarOff,
+  leaveRequests: CalendarCheck,
+  cover: UserRoundCheck,
 };
 
 export interface ShellProps {

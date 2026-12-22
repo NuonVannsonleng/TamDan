@@ -11,6 +11,7 @@ import { assertModule, can, campusScope, ctxTx, inCampusScope, type WorkspaceCtx
 import { ensureSessions } from "./academics";
 import { rosterOn } from "./students";
 import { audit } from "./audit";
+import { coverAccess, coverAccessSql, coversOf, type SessionCover } from "./cover";
 
 export const MARKS = ["present", "late", "absent", "excused"] as const;
 export type Mark = (typeof MARKS)[number];
@@ -99,9 +100,11 @@ async function teachesOn(tx: Queryable, ctx: WorkspaceCtx, sectionId: string, da
 }
 
 async function accessFor(tx: Queryable, ctx: WorkspaceCtx, s: SessionInfo): Promise<{ take: boolean; view: boolean; correct: boolean }> {
-  const take = await teachesOn(tx, ctx, s.section_id, s.date);
+  const teaches = await teachesOn(tx, ctx, s.section_id, s.date);
+  // A substitute takes and submits this one register for a few days. Corrections stay with the teacher.
+  const take = teaches || (await coverAccess(tx, ctx, s.id));
   const viewAll = can(ctx, "attendance.view") && inCampusScope(ctx, "attendance.view", s.campus_id);
-  const correct = (can(ctx, "attendance.correct") && inCampusScope(ctx, "attendance.correct", s.campus_id)) || take;
+  const correct = (can(ctx, "attendance.correct") && inCampusScope(ctx, "attendance.correct", s.campus_id)) || teaches;
   return { take, view: take || viewAll, correct };
 }
 
@@ -124,11 +127,15 @@ export interface TodaySession {
   teachers: string[];
   roster_size: number;
   can_take: boolean;
+  /** Absent teacher(s) the caller covers here. */
+  cover_for: string[];
+  /** Substitutes assigned to this session. */
+  covered_by: string[];
 }
 
 /**
- * Sessions on a date. Teachers see the sections they teach; staff with attendance.view see their
- * campus scope (mine=false). Register state included so dashboards can show what is still pending.
+ * Sessions on a date. Teachers see the sections they teach and the sessions they cover; staff with
+ * attendance.view see their campus scope (mine=false). Register state included so dashboards can show what is still pending.
  */
 export async function sessionsOn(ctx: WorkspaceCtx, date: string, opts: { mine?: boolean; campusId?: string } = {}): Promise<TodaySession[]> {
   assertModule(ctx, "attendance");
@@ -154,9 +161,19 @@ export async function sessionsOn(ctx: WorkspaceCtx, date: string, opts: { mine?:
       [date, scope, opts.campusId ?? null],
     );
     const canTakeAny = can(ctx, "attendance.take") && date <= ctx.today;
+    const covers = await coversOf(tx, ctx, rows.map((r) => r.id));
+    const coverIds = new Set((await many<{ id: string }>(tx, `select cs.id from class_sessions cs where cs.date=$1 and $2::uuid is not null and $3::date is not null and ${coverAccessSql(ctx, "cs", "$2", "$3::date")}`, [date, ctx.personId, ctx.today])).map((r) => r.id));
     return rows
-      .map(({ teacher_ids, ...r }) => ({ ...r, can_take: canTakeAny && teacher_ids.includes(ctx.personId) && r.status === "scheduled" }))
-      .filter((r) => viewAll || r.can_take || (r.status === "cancelled" && ctx.teachingSectionIds.includes(r.section_id)));
+      .map(({ teacher_ids, ...r }) => {
+        const c = covers.get(r.id) ?? [];
+        return {
+          ...r,
+          can_take: canTakeAny && (teacher_ids.includes(ctx.personId) || coverIds.has(r.id)) && r.status === "scheduled",
+          cover_for: c.filter((x) => x.cover_person_id === ctx.personId).map((x) => x.absent_name),
+          covered_by: c.map((x) => x.cover_name),
+        };
+      })
+      .filter((r) => viewAll || r.can_take || (r.status === "cancelled" && (ctx.teachingSectionIds.includes(r.section_id) || coverIds.has(r.id))));
   });
 }
 
@@ -180,6 +197,8 @@ export interface RegisterView {
   entries: RegisterEntry[];
   summary: RateSummary;
   access: { take: boolean; correct: boolean };
+  /** Active substitutes for this session. */
+  covers: SessionCover[];
   corrections: { id: string; person_name: string; old_status: Mark; new_status: Mark; reason: string; editor: string; created_at: Date }[];
 }
 
@@ -231,7 +250,7 @@ async function buildView(tx: Queryable, ctx: WorkspaceCtx, sessionId: string): P
       : [];
   const summary = reg?.status === "submitted" ? computeRate(entries.map((e) => e.status)) : { ...computeRate(entries.map((e) => e.status)), submittedRegisters: 0 };
   if (reg && !acc.take && !acc.correct) reg.submit_key = null;
-  return { session: s, register: reg, entries, summary, access: { take: acc.take && s.status === "scheduled", correct: acc.correct }, corrections };
+  return { session: s, register: reg, entries, summary, access: { take: acc.take && s.status === "scheduled", correct: acc.correct }, covers: (await coversOf(tx, ctx, [s.id])).get(s.id) ?? [], corrections };
 }
 
 export async function getRegister(ctx: WorkspaceCtx, sessionId: string): Promise<RegisterView> {
@@ -293,7 +312,7 @@ export async function saveDraft(ctx: WorkspaceCtx, input: unknown): Promise<{ ve
   return ctxTx(ctx, async (tx) => {
     const s = await loadSession(tx, d.sessionId);
     if (!s) throw notFound();
-    if (!(await teachesOn(tx, ctx, s.section_id, s.date))) throw forbidden("attendance.error.notYourClass");
+    if (!(await teachesOn(tx, ctx, s.section_id, s.date)) && !(await coverAccess(tx, ctx, s.id))) throw forbidden("attendance.error.notYourClass");
     if (s.status === "cancelled") throw conflict("attendance.error.cancelled");
     if (s.date > ctx.today) throw conflict("attendance.error.future");
     const reg = await lockOrCreate(tx, ctx, d.sessionId);
@@ -320,7 +339,7 @@ export async function submitRegister(ctx: WorkspaceCtx, input: unknown): Promise
   return ctxTx(ctx, async (tx) => {
     const s = await loadSession(tx, d.sessionId);
     if (!s) throw notFound();
-    if (!(await teachesOn(tx, ctx, s.section_id, s.date))) throw forbidden("attendance.error.notYourClass");
+    if (!(await teachesOn(tx, ctx, s.section_id, s.date)) && !(await coverAccess(tx, ctx, s.id))) throw forbidden("attendance.error.notYourClass");
     if (s.status === "cancelled") throw conflict("attendance.error.cancelled");
     if (s.date > ctx.today) throw conflict("attendance.error.future");
     const reg = await lockOrCreate(tx, ctx, d.sessionId);
@@ -503,30 +522,36 @@ export interface PendingRegister {
   start_time: string;
   end_time: string;
   register_status: "draft" | "submitted" | null;
+  /** Absent teacher(s) when the caller is the substitute for this session. */
+  cover_for: string[];
 }
 
 /**
  * The caller's own scheduled sessions in a date range whose register is not submitted yet
- * (only sections they teach on that date and still teach today; never future dates).
+ * (sections they teach on that date and still teach today, and sessions they cover while they may
+ * still take the register; never future dates).
  */
 export async function myPendingRegisters(ctx: WorkspaceCtx, from: string, to: string): Promise<PendingRegister[]> {
   assertModule(ctx, "attendance");
   if (!can(ctx, "attendance.take")) return [];
   const until = to > ctx.today ? ctx.today : to;
   if (from > until) return [];
+  const coverSql = coverAccessSql(ctx, "cs", "$3", "$4::date");
   return ctxTx(ctx, async (tx) => {
     await ensureSessions(tx, ctx.institution.id, from, until);
     return many<PendingRegister>(
       tx,
       `select cs.id, cs.section_id, s.name as section_name, co.name as course_name, c.name as campus_name,
-              cs.date, cs.start_time, cs.end_time, ar.status as register_status
+              cs.date, cs.start_time, cs.end_time, ar.status as register_status,
+              case when ${coverSql} then coalesce((select array_agg(p.display_name order by p.display_name) from cover_assignments ca join people p on p.id=ca.absent_person_id
+                                                    where ca.session_id=cs.id and ca.cover_person_id=$3 and ca.status='assigned'), '{}') else '{}' end as cover_for
          from class_sessions cs join sections s on s.id=cs.section_id and s.archived_at is null join campuses c on c.id=s.campus_id
          left join courses co on co.id=s.course_id left join attendance_registers ar on ar.session_id=cs.id
         where cs.date between $1 and $2 and cs.status='scheduled' and (ar.status is null or ar.status <> 'submitted')
-          and exists (select 1 from teaching_assignments ta join employee_profiles ep on ep.person_id=ta.person_id
+          and (exists (select 1 from teaching_assignments ta join employee_profiles ep on ep.person_id=ta.person_id
                        where ta.section_id=s.id and ta.person_id=$3 and ep.status='active'
                          and ta.start_date <= cs.date and (ta.end_date is null or ta.end_date >= cs.date)
-                         and ta.start_date <= $4 and (ta.end_date is null or ta.end_date >= $4))
+                         and ta.start_date <= $4 and (ta.end_date is null or ta.end_date >= $4)) or ${coverSql})
         order by cs.date, cs.start_time, s.name`,
       [from, until, ctx.personId, ctx.today],
     );
