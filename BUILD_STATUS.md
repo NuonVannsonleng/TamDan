@@ -19,7 +19,7 @@ The spec (section 8) lists phase 4's modules and outcome but no milestones, so t
 |---|---|---|
 | P4-0 | Foundation: migration 0006, permissions, two service roles, module switches, notices, delivery engine with retries | **Done.** 19 tests |
 | P4-1 | Library (catalogue, loans, holds) and inventory (stock, equipment) | **Done.** 46 tests; checked on the real screens |
-| P4-2 | Transport (routes, riders, trips) and dormitories (rooms, stays) | In progress |
+| P4-2 | Transport (routes, riders, trips) and dormitories (rooms, stays) | **Done.** 54 tests; checked on the real screens |
 | P4-3 | Events (registration, attendance) and certificates (issue, revoke, public check) | In progress |
 | P4-4 | Help requests, email and opt-in messages with delivery results | **Done.** 48 tests; checked on the real screens |
 | P4-5 | Phase 4 verification | Not started |
@@ -45,6 +45,18 @@ Decisions made for phase 4:
 - Browser check (2026-12-22): refused loans, a loan, a return that went to the next person waiting, a reminder, issuing more than the stock (refused), issuing 3 boxes (8 to 5), CSV, access as learner and driver, offboarding warning.
 - Phone width and automated accessibility passed on 17 pages in English and Khmer.
 - Limitations: no barcode scanner was tested (a scanner that types the code should work). Lost items aren't charged.
+
+### P4-2 Transport and dormitories
+- Routes have a vehicle, a driver, an optional assistant and stops with times. Seats are counted for each direction on every date, so a route can't be overbooked for a later day.
+- Drivers use a phone-first boarding list for their own routes only: Boarded, Not boarded, Got off. A trip can't be completed while someone is unmarked or still on board. "Not marked" is never shown as absent.
+- The driver sees names, class and stop. There are no phone numbers or emergency contacts.
+- Learners and guardians who may see the schedule see the route, stop, times, vehicle and today's boarding state for their own learner only.
+- Dormitories: beds are checked for every date of a stay. Someone who hasn't left on the planned day keeps the bed, and is listed under "Needs attention".
+- TamDan asks for no gender or other personal field and applies no placement rule; the assign screen says so. Residents don't see roommates' names.
+- Learners who withdraw stay on the lists until a person decides, and are shown under "Needs attention".
+- Browser check (2026-12-22): a driver opened the list, marked 8 riders, everyone got off, completed the trip; the guardian saw "Got off at 17:42"; the last free bed in a room was given and the room was no longer offered.
+- Phone width and automated accessibility passed on 19 pages in English and Khmer.
+- Limitations: no live vehicle position. Dormitory changes send no notice. The boarding list needs a connection.
 
 ### P4-4 Help requests and messaging
 - Help: topics with named agents, a conversation, internal staff notes, assignment and status. A reply to a waiting or resolved request reopens it.

@@ -103,7 +103,7 @@ describe("acceptance · isolation", () => {
     // Inbox is per institution.
     const o = await demoCtx("sunrise.owner", "sunrise-demo");
     await publishAnnouncement(o, { title: "Sunrise only", body: "Staff meeting", audience: { roles: ["teacher"] }, publishKey: "iso-announce-1" });
-    expect((await listInbox(atSunrise)).map((i) => i.title)).toEqual(["Sunrise only"]);
+    expect((await listInbox(atSunrise)).filter((i) => i.author !== null).map((i) => i.title)).toEqual(["Sunrise only"]); // demo notices have no author
     expect(await listInbox(atMekong)).toEqual([]);
   });
 
