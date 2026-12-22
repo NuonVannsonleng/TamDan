@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 6 (phase 5 in progress)_
+_Last updated: 2026-12-22, coordinator session 6 (phase 5 complete)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-22, coordinator session 6 (phase 5 in progress)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Phase 5: platform growth (in progress)
+## Phase 5: platform growth (built 2026-12-22)
 
 The spec (section 8) lists phase 5's modules and outcome but no milestones, so the coordinator split it into six:
 
@@ -22,7 +22,7 @@ The spec (section 8) lists phase 5's modules and outcome but no milestones, so t
 | P5-2 | TamDan invoices, recorded payments and the platform console | **Done.** 29 tests together with P5-1; checked on the real screens |
 | P5-3 | Integrations: read-only API, private calendar address, webhooks | **Done.** 58 tests; checked on the real screens |
 | P5-4 | Offline attendance in the web app | **Done.** 32 tests; checked in a real browser with the server stopped |
-| P5-5 | Phase 5 verification | Not started |
+| P5-5 | Phase 5 verification | **Done, with skipped checks listed below.** 6 acceptance tests |
 
 Spec outcome to prove: "A school manages its TamDan subscription independently from student tuition. A plan change preserves authorized data access and export."
 
@@ -67,6 +67,33 @@ Decisions made by the product owner (2026-12-22):
 - The server decides everything when marks arrive: class assignment, class list, date and version. The same register is never submitted twice, and a register changed by a colleague is shown side by side, never overwritten.
 - Browser check on a production build (2026-12-22): prepared, **stopped the server**, opened TamDan, marked 20 learners, closed the page, reopened it and the marks were there; started the server again and the register was submitted once. Also: sign-out question, second account, conflict, keep the server's version. The offline screens fit 360 px.
 - Limitations: a device that was never prepared shows the browser's normal error. Expiry needs TamDan to be opened on that device and trusts its clock. Not tested on real phones or in Safari.
+
+### P5-5 Phase 5 verification (2026-12-22)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | Clean |
+| `npm test` | **47 files, 638 tests passed**, also in a clean copy after `npm ci` |
+| Production build from the clean copy | Pass. `/dev/*` answers 404; signed-out visitors are sent to sign-in; `/platform` answers 404 for everyone but an operator |
+| Every page, two details of each kind and every export link, as 19 demo people | 1,905 page openings, no error screens. A sample of pages of another institution: none opened |
+| The same for Sunrise after its payment was reversed (read-only) | The same pages and exports opened as before, no error screens |
+| Plan change (acceptance test) | Seven exports have the same number of rows before, on the smallest plan and when read-only |
+| 360 px width and automated accessibility, English and Khmer | Pass on the new pages |
+| Khmer catalogue | 5,849 texts, complete, placeholders match |
+| Migrations 0008 and 0009 on a copy of an older local database | Pass. Existing institutions start a new trial; existing demo institutions get complimentary use |
+
+Found and fixed during verification:
+- The payroll export stores when it was last exported, so the plan guard refused it in a read-only workspace. Migration 0009 allows that one mark. An acceptance test now exports every file in both states.
+- After an upgrade, the renewal would have used the terms from before the upgrade.
+- The offline page said "connected again" when Wi-Fi was on but TamDan couldn't be reached. It now asks the server.
+
+Not verified in phase 5:
+- A real PostgreSQL server with several people acting at once (the last place in a plan, two operators recording one payment, two webhook workers).
+- Real phones, Safari and a real loss of mobile signal. Offline was tested in Chrome on this computer with the server stopped.
+- A real webhook receiver, a real calendar app, and printing a TamDan invoice on paper.
+- Native review of the Khmer texts.
+
+Needed before real customers: your own prices, business details and payment instructions in the platform console; local advice on invoice contents and tax; an identity service with MFA for owners and operators; an email provider, because reminders are simulated.
 
 ## Phase 4: campus services and communication (built 2026-12-22)
 
@@ -348,7 +375,7 @@ Sub-agent rules for phase 2 are in `docs/PHASE2_BRIEF.md`. Phases 4–5 (campus 
 | Command | Result (2026-12-22) |
 |---|---|
 | `npx tsc --noEmit` | Clean |
-| `npm test` | **32 files, 299 tests passed**, including acceptance tests for every section 9 scenario and the phase 2 and 3 outcomes |
+| `npm test` | **47 files, 638 tests passed**, including acceptance tests for every section 9 scenario and the outcomes of phases 2 to 5 |
 
 **Browser check on localhost:3000 (2026-12-22), first demo**
 
@@ -413,4 +440,4 @@ Bugs found during integration and fixed:
 2. Screen-reader and real-device passes (iOS and Android), and a contrast audit.
 3. Decide on an identity service and an email provider (each needs approval) before any real users. See `docs/DEPLOYMENT.md`.
 4. Run the test suite and a concurrency check against a real PostgreSQL server.
-5. Phase 4 (campus services and communication) and later: a separate request.
+5. All five phases of the specification are built, except native mobile apps, which the product owner postponed. Set real prices and business details in the platform console before offering paid plans.

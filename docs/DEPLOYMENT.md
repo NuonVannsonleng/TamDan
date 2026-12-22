@@ -25,7 +25,7 @@ npm run db:seed
 npm run build && npm start   # production server on port 3000
 ```
 
-Expected results: the type check finishes clean, every test passes, the migrations report "Database ready", the seed reports its three demo institutions, and `npm start` serves http://localhost:3000. In production mode `/dev/inbox` and `/dev/demo` must return 404.
+Expected results: the type check finishes clean, every test passes, the migrations report "Database ready", the seed reports its four demo institutions, and `npm start` serves http://localhost:3000. In production mode `/dev/inbox` and `/dev/demo` must return 404.
 
 ## 3. Pre-deployment checklist
 
@@ -40,8 +40,18 @@ Expected results: the type check finishes clean, every test passes, the migratio
 - [ ] The built-in sign-in is a local adapter. Before real users arrive, choose and approve an identity service (or keep the local adapter after a security review). Configure password reset, verification and lockout policy.
 - [ ] Replace the dev outbox with a real email provider **only after approval**. Check the sender domain (SPF, DKIM, DMARC).
 - [ ] Connect email and phone messages through `DeliveryProvider` in `messaging-core.ts` **only after approval**. Set `idempotent: true` only if the provider really recognises a repeated key.
-- [ ] Decide who sends queued messages. A long-running server does it by itself. On serverless hosting set `TAMDAN_MESSAGE_WORKER=0` and call `deliverDue()` from the host's scheduler.
+- [ ] Decide who sends queued messages. A long-running server does it by itself. On serverless hosting set `TAMDAN_MESSAGE_WORKER=0` and call `deliverDue()` and `deliverWebhooks()` every minute and `runSubscriptionTicks()` at least daily from the host's scheduler. Without the last one, renewal invoices and reminders are not sent, but nobody loses access early: the state is worked out from the dates.
 - [ ] Get local advice on consent, sender registration and opt-out wording for phone messages.
+
+**Plans and billing**
+- [ ] Review the four example plans in the platform console (`/platform/plans`). The prices are examples.
+- [ ] Fill in your business name, address and payment instructions under `/platform/settings`. New invoices copy them.
+- [ ] Get local advice on what a subscription invoice must contain, including tax. TamDan's invoices have no tax lines.
+- [ ] Decide who may be a platform operator. The operator records payments and can suspend institutions.
+
+**Integrations**
+- [ ] Leave `TAMDAN_WEBHOOKS_LIVE` unset. Real webhook sending needs the owner's approval; also block outgoing traffic to private networks at the host.
+- [ ] Keep API keys out of proxy logs: don't log the `Authorization` header or the path under `/api/calendar/`.
 
 **Security**
 - [ ] HTTPS only, with HSTS on the domain.
@@ -99,4 +109,7 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | The help desk is not an emergency service | Someone in danger may write there and wait | The form says so. Tell families which number to call |
 | Boarding lists depend on staff marking them and on a connection | A wrong or missing mark could mislead a guardian | Treat them as a record, not as a safety system |
 | Paper certificates can't be checked while the module is off | A valid certificate looks unconfirmed | Keep the module on while certificates are in use |
-| Phase 5 (subscriptions, institution billing, integrations, mobile apps, offline use) not built | Institutions may expect it | It is absent from navigation; keep it out of the launch announcement |
+| Subscription payments are recorded by hand | A payment that isn't recorded makes a paying institution read-only after the grace days | Check open invoices in the platform console every day. The grace days give time to correct it |
+| Offline class lists on a device | Someone using a teacher's unlocked device can read today's names | Off by default. Names disappear at the end of the day and on sign-out. Ask teachers to use a screen lock |
+| Webhooks are simulated and API keys cover a whole institution | A receiver gets nothing; a leaked key exposes names and attendance | Every screen says webhooks are simulated. Keys expire, can read only, and can be revoked at once |
+| No mobile app | Institutions may expect one | The web app can be installed. Keep a store app out of the launch announcement |

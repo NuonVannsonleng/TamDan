@@ -108,6 +108,26 @@ Sending messages (`messaging-core.ts`):
 3. The delivery id is the idempotency key for every attempt. Temporary problems are retried after 1, 5, 30 and 120 minutes, then shown as failed. A provider that can't recognise repeats gets no automatic retry after a lost answer: the delivery becomes "uncertain" and a person decides.
 4. The only provider is `simulatedProvider`, which writes to `dev_outbox`. To connect a real one, implement `DeliveryProvider` and return it from `currentProvider()`, after approval.
 
+## Data model (phase 5)
+
+Migrations `0008_phase5_platform_growth.sql` and `0009_phase5_export_mark.sql`.
+
+- **What TamDan sells:** `plans`, `platform_settings` (trial, grace and notice days, invoice wording). Not owned by an institution.
+- **What an institution has agreed to:** `subscription_periods` (dated, with a copy of the terms), `subscriptions` (what happens at the end), `subscription_invoices`, `subscription_entries` (payments, credits, reversals), `subscription_events`. Workspace code can only read them; `subscriptions.ts` and `platform-billing.ts` write on the privileged connection after checking the caller.
+- **Integrations:** `api_keys`, `api_key_usage`, `calendar_feeds`, `webhook_endpoints`, `webhook_events`, `webhook_deliveries`. Workspace code can't select a key hash, a calendar token hash or a signing secret.
+- **Offline attendance** has no tables. The device copy is described in `OFFLINE.md`.
+
+How the plan is enforced:
+
+1. `plan_status(institution)` finds the newest period that covers today in the institution's time zone: active, in its grace days, or read-only.
+2. `tenantTx()` sets the result for the transaction. The `plan_guard` trigger on every school table refuses inserts, updates and deletes that the plan doesn't allow; two more triggers count active students and campuses. `tenantTx()` turns the refusal into an AppError.
+3. A new school table needs the trigger with its module's name. `tests/acceptance/phase5.test.ts` fails when one is missing.
+4. Side effects of other work check `moduleWritable()` and are skipped instead of failing it.
+5. Reading must never write to a guarded table. If a view or export has to leave a mark, name that column in the trigger, as for `payroll_runs.last_exported_at`.
+6. `subscriptionTick()` issues renewal invoices and reminders. The worker runs it for every institution hourly; repeating it changes nothing.
+
+Webhook events start in `audit()`: a mapped action (`src/lib/integrations.ts`) writes the event in the same transaction, and `deliverWebhooks()` sends it later. The default sender is simulated.
+
 ## Code layout
 
 ```

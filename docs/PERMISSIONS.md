@@ -85,6 +85,8 @@ Records belonging to another institution, or outside the caller's scope, are rep
 | `certificates.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |  |  |
 | `help.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  | ✔ |
 | `messaging.manage` | ✔ | ✔ |  |  |  |  |  |  |  |  |  |
+| `subscription.manage` | ✔ |  |  |  |  |  |  |  |  |  |  |
+| `integrations.manage` | ✔ |  |  |  |  |  |  |  |  |  |  |
 
 Notes:
 - **Platform operator** (`users.is_platform_operator`) is not an institution role and has no
@@ -161,7 +163,7 @@ Load them with **/dev/demo → Load demo data** while the dev server runs (requi
 you can sign in as any account without typing a password. The page and its actions return 404
 when dev tools are off, and they only accept `@demo.tamdan.test` accounts that belong to demo
 institutions. Password for every account: the value of `TAMDAN_DEMO_PASSWORD` (default
-`demo-pass-123`). All identities are fictional and all three institutions have `is_demo = true`.
+`demo-pass-123`). All identities are fictional and all demo institutions have `is_demo = true`.
 `npm run db:reset -- --demo-only` removes them.
 
 | Institution (address) | Role(s) | Name | Email | What to try |
@@ -187,17 +189,29 @@ institutions. Password for every account: the value of `TAMDAN_DEMO_PASSWORD` (d
 | | guardian | Dara Demo | dara@demo.tamdan.test | **Same account as the Sunrise teacher**: guardian of adult learner Rotha (authorised by Rotha) |
 | Riverside Demo Training Center (`riverside-demo`) | owner | Nary Demo | riverside.owner@demo.tamdan.test | Intake and cohort |
 | | teacher | Kosal Demo | riverside.trainer@demo.tamdan.test | Daily practical session, 5 trainees; T-005 joined 3 days ago |
+| Lotus Demo Language School (`lotus-demo`) | owner | Malis Demo | lotus.owner@demo.tamdan.test | The trial ran out: read-only until a plan is chosen under Plan & billing |
+| (no institution) | platform operator | Platform Demo | platform.operator@demo.tamdan.test | Platform console (`/platform`): record a payment, edit plans |
 
 Demo structure (built relative to the seed's "today", time zone Asia/Phnom_Penh):
 - **Sunrise**: academic year September–July with 3 terms; program Grade 7; homeroom Grade 7A
   (exactly 20 learners S-001…S-020, Latin and Khmer names, three with a single Khmer name) and
   Grade 7B (S-021…S-024). Daily register 07:30–08:00 on every day of the week, so a class
   always appears in Today. Employees E-001…E-010. The only
-  demo institution with the phase 3 and phase 4 modules on; every amount and allowance is an invented example.
+  demo institution with the phase 3, 4 and 5 modules on; every amount and allowance is an invented example.
 - **Mekong**: semester containing today; ENG101 with sections A and B (different lecturers),
   MATH101 with section A, meeting at different times every day; 10 students S-001…S-010.
 - **Riverside**: intake that started 28 days before today; cohort "Electrical Cohort 1 —
   practical", 14:00–16:00 every day; trainees T-001…T-004 from the start and T-005 from three days ago.
+- **TamDan plans**: Sunrise pays yearly for Campus, Mekong's monthly renewal invoice for Growth is
+  waiting, Riverside's trial ends in a few days, Lotus never chose a plan.
+
+## What the plan changes
+
+The institution's TamDan plan comes after all of the above and only ever takes away. When a module is
+outside the plan, or the workspace is read-only, every role keeps what it can read and export, and
+changes are refused by triggers in the database (`plan_guard`, migration 0008). Ending access
+(revoking a role, an invitation, a guardian link, an API key) always works. Only the owner sees the
+plan. The platform operator sees institutions, plans, counts and TamDan invoices, never school records.
 
 ## Automated checks
 
