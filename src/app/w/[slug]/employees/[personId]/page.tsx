@@ -47,7 +47,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
   const current = e.assignments.filter((a) => a.end_date === null || a.end_date >= ctx.today);
   const past = e.assignments.filter((a) => a.end_date !== null && a.end_date < ctx.today);
   const myGrants = { roles: ctx.grants.map((g) => ({ role: g.role, campusId: g.campusId })) };
-  const grantable = ROLES.filter((r) => !["student", "guardian", "finance_officer", "owner"].includes(r) && canGrantRole(myGrants, r, null));
+  const grantable = ROLES.filter((r) => !["student", "guardian", "owner"].includes(r) && canGrantRole(myGrants, r, null));
   const showAcademicLinks = can(ctx, "academics.view");
 
   const items: [string, ReactNode][] = [

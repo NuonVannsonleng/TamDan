@@ -21,8 +21,17 @@ export const MODULES = [
   "registration", // prerequisites, add/drop windows, credit limits
   "competencies", // vocational competency records
   "admissions", // admission cycles and applications
+  // Phase 3: workforce and finance. Off until the owner turns them on.
+  "leave", // leave types, requests, approvals, cover
+  "staffAttendance", // daily staff attendance
+  "contracts", // employment contracts
+  "payroll", // pay components, payroll runs and export (needs contracts)
+  "fees", // fee plans, scholarships, invoices, payments, receipts, reconciliation
 ] as const;
 export type ModuleKey = (typeof MODULES)[number];
+
+/** Modules that start switched off in every new institution. */
+export const OPTIONAL_MODULES: readonly ModuleKey[] = ["admissions", "leave", "staffAttendance", "contracts", "payroll", "fees"];
 
 export type SectionKind = "homeroom" | "section" | "cohort" | "group";
 export type PeriodKind = "year" | "term" | "semester" | "intake";
@@ -155,7 +164,7 @@ export function defaultModules(type?: InstitutionType): Record<ModuleKey, boolea
   const mods = Object.fromEntries(MODULES.map((m) => [m, true])) as Record<ModuleKey, boolean>;
   mods.registration = type === "university";
   mods.competencies = type === "vocational";
-  mods.admissions = false;
+  for (const m of OPTIONAL_MODULES) mods[m] = false;
   return mods;
 }
 
@@ -167,6 +176,11 @@ export const MODULE_REQUIRES: Partial<Record<ModuleKey, ModuleKey[]>> = {
   registration: ["academics", "students"],
   competencies: ["academics", "students"],
   admissions: ["students"],
+  leave: ["employees"],
+  staffAttendance: ["employees"],
+  contracts: ["employees"],
+  payroll: ["contracts", "employees"],
+  fees: ["students"],
 };
 
 export const SETUP_STEPS = ["details", "structure", "calendar", "classes", "people", "checklist"] as const;

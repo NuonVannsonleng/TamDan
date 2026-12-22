@@ -327,7 +327,14 @@
       "add": "Save verified guardian",
       "added": "Guardian linked.",
       "policyTitle": "How guardian access works",
-      "policy": "A guardian sees only the learners linked to them and only the information ticked on each link. Revoking a link or an expiry ends access at the guardian's next request."
+      "policy": "A guardian sees only the learners linked to them and only the information ticked on each link. Revoking a link or an expiry ends access at the guardian's next request.",
+      "viewResults": "Published results",
+      "viewFees": "Fees, invoices and receipts",
+      "allow": "Allow",
+      "stop": "Stop",
+      "allowLabel": "Allow: {what}",
+      "stopLabel": "Stop: {what}",
+      "visibilityUpdated": "What this guardian may see was updated."
     },
     "employees": {
       "title": "Employees",

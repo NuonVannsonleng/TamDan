@@ -54,7 +54,7 @@ export default async function AnnouncementsPage({ params }: { params: Promise<{ 
               slug={slug}
               campuses={campuses.map((c) => ({ id: c.id, name: c.name }))}
               sections={sectionOptions}
-              roles={ROLES.filter((r) => r !== "finance_officer")}
+              roles={[...ROLES]}
             />
           </div>
         </Card>

@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 3 (phase 2 complete)_
+_Last updated: 2026-12-22, coordinator session 4 (phase 3 in progress)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,29 @@ _Last updated: 2026-12-22, coordinator session 3 (phase 2 complete)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Phase 3: workforce and finance (in progress, started 2026-12-22)
+
+The spec (section 8) lists phase 3's modules and outcome but no milestones, so the coordinator split it into six:
+
+| # | Milestone | State |
+|---|---|---|
+| P3-0 | Foundation: migration 0005, permissions, module switches, exact money arithmetic, invoice numbering and balances, guardian visibility of results and fees | **Done.** 26 tests |
+| P3-1 | Leave: types, allowances, requests, decisions, cover for classes | In progress |
+| P3-2 | Staff attendance, contracts, payroll export | In progress |
+| P3-3 | Fees: plans, scholarships, invoices, adjustments, outstanding balances | In progress |
+| P3-4 | Payments: partial payments, receipts, reversals, reconciliation, fee pages for learners and guardians | In progress |
+| P3-5 | Phase 3 verification | Not started |
+
+Spec outcome to prove: "HR approves leave and arranges cover. A cashier records a partial payment and issues a receipt showing the remaining balance."
+
+Decisions made for phase 3:
+- Money is stored in whole minor units with a currency. Amounts in different currencies are never added together.
+- Issued invoices, payments, receipts and reversals can't be edited or deleted. The database refuses it for all workspace code; corrections are linked records.
+- TamDan only records money received elsewhere. It has no online payment.
+- No tax rule, pay formula or legal leave entitlement is built in. Institutions enter their own, and need qualified local review.
+- The new modules are off until the institution owner turns them on. Directors get no HR or finance access; they can only arrange cover. As a result, only an owner can invite a finance or HR officer.
+- Guardians see fees only when staff allow it for that link.
 
 ## Phase 2: learning and academic progress (built 2026-12-22)
 
@@ -79,7 +102,7 @@ Spec outcomes to prove: "A teacher enters results, a reviewer approves them and 
 
 Not verified for phase 2: a real PostgreSQL server (row locks under real concurrency), real phones, screen readers, printing on paper.
 
-Sub-agent rules for phase 2 are in `docs/PHASE2_BRIEF.md`. Phases 3–5 (workforce and finance, campus services, platform growth) are not started.
+Sub-agent rules for phase 2 are in `docs/PHASE2_BRIEF.md`. Phases 4–5 (campus services, platform growth) are not started.
 
 ## Working workflows
 
@@ -184,4 +207,4 @@ Bugs found during integration and fixed:
 2. Screen-reader and real-device passes (iOS and Android), and a contrast audit.
 3. Decide on an identity service and an email provider (each needs approval) before any real users. See `docs/DEPLOYMENT.md`.
 4. Run the test suite and a concurrency check against a real PostgreSQL server.
-5. Phase 3 (workforce and finance) and later: a separate request.
+5. Phase 4 (campus services and communication) and later: a separate request.

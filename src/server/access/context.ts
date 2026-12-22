@@ -41,6 +41,7 @@ export interface GuardianScope {
   canViewSchedule: boolean;
   canViewAnnouncements: boolean;
   canViewResults: boolean;
+  canViewFees: boolean;
 }
 
 export interface WorkspaceCtx {
@@ -57,6 +58,8 @@ export interface WorkspaceCtx {
   teachingSectionIds: string[];
   guardianOf: GuardianScope[];
   isStudent: boolean;
+  /** Has a current (not offboarded) employee record here, whatever their roles. */
+  isEmployee: boolean;
   today: string;
 }
 
@@ -129,12 +132,13 @@ export async function loadWorkspaceCtx(
             can_view_schedule: boolean;
             can_view_announcements: boolean;
             can_view_results: boolean;
+            can_view_fees: boolean;
             student_authorized_at: Date | null;
             birth_date: string | null;
           }>(
             tx,
             `select gl.id, gl.student_person_id, gl.can_view_attendance, gl.can_view_schedule, gl.can_view_announcements,
-                    gl.can_view_results, gl.student_authorized_at, p.birth_date
+                    gl.can_view_results, gl.can_view_fees, gl.student_authorized_at, p.birth_date
                from guardian_links gl join people p on p.id = gl.student_person_id
               where gl.guardian_person_id=$1 and gl.revoked_at is null and gl.verified_at is not null
                 and (gl.expires_at is null or gl.expires_at > now())`,
@@ -153,6 +157,7 @@ export async function loadWorkspaceCtx(
             canViewSchedule: g.can_view_schedule,
             canViewAnnouncements: g.can_view_announcements,
             canViewResults: g.can_view_results,
+            canViewFees: g.can_view_fees,
           }))
       : [];
     const isStudent =
@@ -170,6 +175,7 @@ export async function loadWorkspaceCtx(
       teachingSectionIds: teaching,
       guardianOf,
       isStudent,
+      isEmployee: !!emp && !offboarded,
       today,
     };
   });

@@ -33,6 +33,7 @@ import {
   endEnrollmentAction,
   enrollProgramAction,
   revokeGuardianAction,
+  setGuardianVisibilityAction,
   setAuthorizationAction,
   setStudentStatusAction,
   transferAction,
@@ -521,6 +522,29 @@ async function ContactsTab({ slug, s, t, locale, gq }: TabProps & { gq: string }
                             <YesNo value={l.can_view_announcements} t={t} />
                           </dd>
                         </div>
+                        {(["results", "fees"] as const).map((field) => {
+                          const value = field === "results" ? l.can_view_results : l.can_view_fees;
+                          const what = t(field === "results" ? "people.guardians.viewResults" : "people.guardians.viewFees");
+                          return (
+                            <div key={field} className="flex items-center justify-between gap-2 rounded-md bg-surface px-3 py-2 sm:block">
+                              <dt className="text-ink-muted">{what}</dt>
+                              <dd className="flex flex-wrap items-center gap-2">
+                                <YesNo value={value} t={t} />
+                                {manage && (
+                                  <ActionButton
+                                    action={setGuardianVisibilityAction}
+                                    hidden={{ slug, linkId: l.id, field, allowed: value ? "0" : "1" }}
+                                    variant="ghost"
+                                    successMessage={t("people.guardians.visibilityUpdated")}
+                                  >
+                                    <span aria-hidden>{t(value ? "people.guardians.stop" : "people.guardians.allow")}</span>
+                                    <span className="sr-only">{t(value ? "people.guardians.stopLabel" : "people.guardians.allowLabel", { what })}</span>
+                                  </ActionButton>
+                                )}
+                              </dd>
+                            </div>
+                          );
+                        })}
                       </dl>
                     )}
                     {!revoked && (

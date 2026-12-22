@@ -24,7 +24,7 @@ export default async function InvitationsPage({ params }: { params: Promise<{ sl
   const fmt = new Intl.DateTimeFormat(intlLocale(await getLocale()), { dateStyle: "medium", timeZone: ctx.institution.timezone });
   const [invites, campuses] = await Promise.all([listInvitations(ctx), listCampuses(ctx)]);
   const grantable = ROLES.filter(
-    (r) => r !== "finance_officer" && canGrantRole({ roles: ctx.grants.map((g) => ({ role: g.role, campusId: g.campusId })) }, r, null),
+    (r) => canGrantRole({ roles: ctx.grants.map((g) => ({ role: g.role, campusId: g.campusId })) }, r, null),
   );
   return (
     <>

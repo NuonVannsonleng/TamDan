@@ -219,14 +219,14 @@
   },
   "roleDesc": {
     "owner": "Manages settings, administrators, modules, role grants and ownership transfer.",
-    "director": "Operational summaries; manages people and academics within assigned campuses.",
+    "director": "Operational summaries; manages people and academics within assigned campuses; arranges cover. No HR or finance records.",
     "registrar": "Student records, enrollment, transfers, class lists and academic exports.",
-    "hr_officer": "Employee records, departments, employment status. No student record access.",
+    "hr_officer": "Employee records, contracts, leave, staff attendance and payroll export. No student record access.",
     "teacher": "Assigned groups, their timetable and attendance.",
     "staff": "Own profile, assigned duties and announcements.",
     "student": "Own schedule, attendance and announcements.",
     "guardian": "Approved information for each verified linked learner.",
-    "finance_officer": "Finance module is not part of the first release."
+    "finance_officer": "Fees, invoices, payments, receipts and balances. Sees only the student details needed for billing."
   },
   "nav": {
     "overview": "Overview",
@@ -274,7 +274,23 @@
     "registration": "Registration",
     "progression": "Report cards & promotion",
     "admissions": "Admissions",
-    "myApplications": "My applications"
+    "myApplications": "My applications",
+    "workforce": "Workforce",
+    "finance": "Finance",
+    "leave": "Leave requests",
+    "myLeave": "My leave",
+    "cover": "Cover",
+    "staffAttendance": "Staff attendance",
+    "contracts": "Contracts",
+    "payroll": "Payroll export",
+    "invoices": "Invoices",
+    "feePlans": "Fee plans",
+    "scholarships": "Scholarships",
+    "payments": "Payments & receipts",
+    "reconciliation": "Reconciliation",
+    "myFees": "Fees",
+    "financeOverview": "Finance overview",
+    "myContract": "My contract"
   },
   "setup": {
     "title": "Set up {institution}",
@@ -333,7 +349,12 @@
     "progression": "Report cards, transcripts & promotion",
     "registration": "Course registration (add/drop)",
     "competencies": "Competency records",
-    "admissions": "Admissions & applications"
+    "admissions": "Admissions & applications",
+    "leave": "Staff leave & cover",
+    "staffAttendance": "Staff attendance",
+    "contracts": "Employment contracts",
+    "payroll": "Payroll export",
+    "fees": "Student fees & payments"
   },
   "weekday": {
     "1": "Monday",

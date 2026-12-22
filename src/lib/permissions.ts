@@ -40,6 +40,17 @@ export const PERMISSIONS = [
   "registration.manage", // registration windows, prerequisites, add/drop overrides
   "admissions.view",
   "admissions.manage", // cycles, decisions, enrolling accepted applicants
+  // Phase 3: workforce and finance
+  "leave.manage", // leave types, allowances, decisions; sees private leave reasons
+  "cover.manage", // arrange substitutes for class sessions; never sees leave reasons
+  "staffAttendance.manage",
+  "contracts.manage",
+  "payroll.manage", // pay components, payroll runs, export
+  "finance.view", // invoices, receipts, balances and the billing view of a learner
+  "fees.manage", // fee plans, scholarships, invoices, adjustments
+  "payments.record",
+  "payments.reverse",
+  "payments.reconcile",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -95,6 +106,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "registration.manage",
     "admissions.view",
     "admissions.manage",
+    // HR and finance permissions stay separate (spec section 4); directors only arrange cover.
+    "cover.manage",
   ],
   registrar: [
     "members.view",
@@ -127,14 +140,19 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "employees.import",
     "employees.hr",
     "reports.view",
+    "leave.manage",
+    "cover.manage",
+    "staffAttendance.manage",
+    "contracts.manage",
+    "payroll.manage",
   ],
   // Teachers' student and attendance access is further limited to assigned sections.
   teacher: ["attendance.take", "academics.view", "grades.enter"],
   staff: [],
   student: [],
   guardian: [],
-  // Finance module is a later phase; the preset exists but grants nothing yet.
-  finance_officer: [],
+  // Also the cashier. Sees only the billing view of a learner, never the student record.
+  finance_officer: ["finance.view", "fees.manage", "payments.record", "payments.reverse", "payments.reconcile"],
 };
 
 /** Roles whose holders get the self-service portal (own schedule, attendance, inbox). */

@@ -568,6 +568,8 @@ export interface GuardianLinkRow {
   can_view_attendance: boolean;
   can_view_schedule: boolean;
   can_view_announcements: boolean;
+  can_view_results: boolean;
+  can_view_fees: boolean;
   student_authorized_at: Date | null;
   verified_at: Date | null;
   verified_by_name: string | null;
@@ -584,7 +586,7 @@ export async function listGuardianLinks(ctx: WorkspaceCtx, studentPersonId: stri
       tx,
       `select gl.id, gl.guardian_person_id, p.display_name as guardian_name, p.email as guardian_email, p.phone as guardian_phone,
               (p.user_id is not null) as guardian_has_account, gl.relationship, gl.can_view_attendance, gl.can_view_schedule, gl.can_view_announcements,
-              gl.student_authorized_at, gl.verified_at, u.display_name as verified_by_name, gl.expires_at, gl.revoked_at
+              gl.can_view_results, gl.can_view_fees, gl.student_authorized_at, gl.verified_at, u.display_name as verified_by_name, gl.expires_at, gl.revoked_at
          from guardian_links gl join people p on p.id = gl.guardian_person_id left join users u on u.id = gl.verified_by
         where gl.student_person_id=$1 order by gl.revoked_at nulls first, p.display_name`,
       [studentPersonId],
@@ -611,6 +613,8 @@ const guardianSchema = z.object({
   canViewAttendance: z.coerce.boolean().default(true),
   canViewSchedule: z.coerce.boolean().default(true),
   canViewAnnouncements: z.coerce.boolean().default(true),
+  canViewResults: z.coerce.boolean().default(true),
+  canViewFees: z.coerce.boolean().default(false),
   studentAuthorized: z.coerce.boolean().default(false),
   expiresAt: z
     .union([z.literal(""), isoDate])
@@ -642,9 +646,9 @@ export async function addGuardianLink(ctx: WorkspaceCtx, input: unknown): Promis
     const r = await one<{ id: string }>(
       tx,
       `insert into guardian_links (institution_id, guardian_person_id, student_person_id, relationship, can_view_attendance, can_view_schedule,
-          can_view_announcements, student_authorized_at, verified_by, verified_at, expires_at)
-       values ($1,$2,$3,$4,$5,$6,$7, case when $8 then now() else null end, $9, now(), $10) returning id`,
-      [ctx.institution.id, gid, d.studentPersonId, d.relationship, d.canViewAttendance, d.canViewSchedule, d.canViewAnnouncements, d.studentAuthorized, ctx.user.id, d.expiresAt],
+          can_view_announcements, student_authorized_at, verified_by, verified_at, expires_at, can_view_fees, can_view_results)
+       values ($1,$2,$3,$4,$5,$6,$7, case when $8 then now() else null end, $9, now(), $10, $11, $12) returning id`,
+      [ctx.institution.id, gid, d.studentPersonId, d.relationship, d.canViewAttendance, d.canViewSchedule, d.canViewAnnouncements, d.studentAuthorized, ctx.user.id, d.expiresAt, d.canViewFees, d.canViewResults],
     );
     // A guardian who already has an account here gets the guardian role (access still depends on the link).
     const mem = await one<{ id: string }>(tx, "select m.id from memberships m where m.person_id=$1 and m.status='active'", [gid]);
@@ -657,6 +661,24 @@ export async function addGuardianLink(ctx: WorkspaceCtx, input: unknown): Promis
     }
     await audit(tx, ctx.institution.id, "guardian.linked", "person", d.studentPersonId, { linkId: r!.id, guardianPersonId: gid });
     return { id: r!.id, guardianPersonId: gid };
+  });
+}
+
+/** Change whether an existing link shows results or fees. Takes effect on the guardian's next request. */
+export async function setGuardianVisibility(ctx: WorkspaceCtx, linkId: string, field: unknown, allowed: boolean) {
+  assertCan(ctx, "guardians.manage");
+  const f = parse(z.object({ field: z.enum(["results", "fees"]) }), { field }).field;
+  const column = f === "results" ? "can_view_results" : "can_view_fees";
+  await ctxTx(ctx, async (tx) => {
+    const l = await one<{ student_person_id: string; campus_id: string }>(
+      tx,
+      "select gl.student_person_id, sp.campus_id from guardian_links gl join student_profiles sp on sp.person_id = gl.student_person_id where gl.id=$1 and gl.revoked_at is null",
+      [linkId],
+    );
+    if (!l) throw notFound();
+    assertCampus(ctx, "guardians.manage", l.campus_id);
+    await tx.query(`update guardian_links set ${column}=$2 where id=$1`, [linkId, allowed]);
+    await audit(tx, ctx.institution.id, "guardian.visibility_changed", "person", l.student_person_id, { linkId, field: f, allowed });
   });
 }
 

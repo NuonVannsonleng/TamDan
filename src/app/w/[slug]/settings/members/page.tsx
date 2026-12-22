@@ -20,7 +20,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
   const [members, campuses] = await Promise.all([listMembers(ctx), listCampuses(ctx)]);
   const manage = can(ctx, "members.manage");
   const myGrants = { roles: ctx.grants.map((g) => ({ role: g.role, campusId: g.campusId })) };
-  const grantable = ROLES.filter((r) => !["student", "guardian", "finance_officer"].includes(r) && canGrantRole(myGrants, r, null));
+  const grantable = ROLES.filter((r) => !["student", "guardian"].includes(r) && canGrantRole(myGrants, r, null));
   return (
     <>
       <PageHeader title={t("members.title")} description={t("members.intro")} />

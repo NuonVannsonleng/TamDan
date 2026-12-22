@@ -10,6 +10,7 @@ import {
   enroll,
   enrollInProgram,
   revokeGuardianLink,
+  setGuardianVisibility,
   setStudentAuthorization,
   setStudentStatus,
   transferEnrollment,
@@ -101,10 +102,16 @@ export async function addGuardianAction(fd: FormData) {
       canViewAttendance: checked(fd, "canViewAttendance"),
       canViewSchedule: checked(fd, "canViewSchedule"),
       canViewAnnouncements: checked(fd, "canViewAnnouncements"),
+      canViewResults: checked(fd, "canViewResults"),
+      canViewFees: checked(fd, "canViewFees"),
       studentAuthorized: checked(fd, "studentAuthorized"),
       expiresAt: str(fd, "expiresAt"),
     }),
   );
+}
+
+export async function setGuardianVisibilityAction(fd: FormData) {
+  return run(async () => setGuardianVisibility(await actionWorkspace(slugOf(fd)), str(fd, "linkId"), str(fd, "field"), str(fd, "allowed") === "1"));
 }
 
 export async function revokeGuardianAction(fd: FormData) {

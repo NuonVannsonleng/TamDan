@@ -360,7 +360,7 @@ async function Step5({ ctx, t }: { ctx: WorkspaceCtx; t: TFn }) {
     count(can(ctx, "employees.view"), () => listEmployees(ctx, { pageSize: 5 }), (r) => (r as { total: number }).total),
     listCampuses(ctx),
   ]);
-  const grantable = ROLES.filter((r) => r !== "finance_officer" && r !== "student" && r !== "guardian" && canGrantRole({ roles: ctx.grants.map((g) => ({ role: g.role, campusId: g.campusId })) }, r, null));
+  const grantable = ROLES.filter((r) => r !== "student" && r !== "guardian" && canGrantRole({ roles: ctx.grants.map((g) => ({ role: g.role, campusId: g.campusId })) }, r, null));
   // Staff records created in step 4 (or earlier) have no account yet. Inviting them from here binds
   // the invitation to their record, so the teacher sees their assigned classes after accepting.
   // Membership is never inferred from a matching email address.

@@ -21,6 +21,14 @@ export interface Database extends Queryable {
 // never shift with the server time zone.
 const DATE_OID = 1082;
 const TIME_OID = 1083;
+// BIGINT holds money in minor units. Both engines return it as a number; a value a JavaScript
+// number can't hold exactly is refused instead of being rounded.
+const INT8_OID = 20;
+function parseInt8(v: string): number {
+  const n = Number(v);
+  if (!Number.isSafeInteger(n)) throw new Error("bigint value outside the exact number range");
+  return n;
+}
 
 async function createPglite(dataDir: string | undefined): Promise<Database> {
   const { PGlite, types } = await import("@electric-sql/pglite");
@@ -29,7 +37,7 @@ async function createPglite(dataDir: string | undefined): Promise<Database> {
     acquireLock(dataDir);
   }
   // PGlite 0.6.3 ignores constructor-level parsers, so they are passed with every query.
-  const parsers = { [DATE_OID]: (v: string) => v, [TIME_OID]: (v: string) => v };
+  const parsers = { [DATE_OID]: (v: string) => v, [TIME_OID]: (v: string) => v, [INT8_OID]: parseInt8 };
   const pg = new PGlite(dataDir, { parsers });
   void types;
   await pg.waitReady;
@@ -59,6 +67,7 @@ async function createPostgres(url: string): Promise<Database> {
   const pgLib = (pgmod as unknown as { default: typeof import("pg") }).default ?? pgmod;
   pgLib.types.setTypeParser(DATE_OID, (v: string) => v);
   pgLib.types.setTypeParser(TIME_OID, (v: string) => v);
+  pgLib.types.setTypeParser(INT8_OID, parseInt8);
   const pool = new pgLib.Pool({ connectionString: url, max: 10 });
   return {
     engine: "postgres",
