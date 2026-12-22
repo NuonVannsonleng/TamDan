@@ -151,7 +151,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ slug: 
                 {d.payments.map((p) => (
                   <tr key={p.id}>
                     <td className={`${cellTd} break-words`}>
-                      <Link href={`${base}/receipts/${p.id}`} className="font-medium text-teal-800 hover:underline print:text-black">
+                      <Link href={`${base}/receipts/${p.id}`} className="inline-flex min-h-11 items-center font-medium text-teal-800 hover:underline print:text-black">
                         {p.receipt_number}
                       </Link>
                       <span className="block text-xs text-ink-muted">

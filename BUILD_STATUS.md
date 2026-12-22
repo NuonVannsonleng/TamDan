@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 4 (phase 3 in progress)_
+_Last updated: 2026-12-22, coordinator session 4 (phase 3 complete)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-22, coordinator session 4 (phase 3 in progress)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Phase 3: workforce and finance (in progress, started 2026-12-22)
+## Phase 3: workforce and finance (built 2026-12-22)
 
 The spec (section 8) lists phase 3's modules and outcome but no milestones, so the coordinator split it into six:
 
@@ -22,7 +22,7 @@ The spec (section 8) lists phase 3's modules and outcome but no milestones, so t
 | P3-2 | Staff attendance, contracts, payroll export | **Done.** 35 tests; run approval and export checked on the real screens |
 | P3-3 | Fees: plans, scholarships, invoices, adjustments, outstanding balances | **Done.** 28 tests |
 | P3-4 | Payments: partial payments, receipts, reversals, reconciliation, fee pages for learners and guardians | **Done.** 26 tests; the spec outcome checked on the real screens |
-| P3-5 | Phase 3 verification | Not started |
+| P3-5 | Phase 3 verification | **Done, with skipped checks listed below.** 7 acceptance tests |
 
 Spec outcome to prove: "HR approves leave and arranges cover. A cashier records a partial payment and issues a receipt showing the remaining balance."
 
@@ -70,6 +70,27 @@ Decisions made for phase 3:
 - Reconciliation compares recorded payments with counted cash or a statement. A difference needs a note, and a closed reconciliation can't be edited.
 - Browser check (2026-12-22): USD 50.00 paid on an invoice of USD 300.00 with USD 120.00 paid before. The receipt shows USD 130.00 left on the invoice and USD 580.00 owed in total. The learner and guardian can open it; the director, the teacher and HR can't open receipts or finance pages.
 - Not verified: two cashiers at the same moment on a real PostgreSQL server, and a physical receipt printer.
+
+### P3-5 Phase 3 verification (2026-12-22)
+
+| Check | How | Result |
+|---|---|---|
+| Spec outcome 1: HR approves leave and arranges cover | Automated test and the real screens, including the substitute's register | Pass |
+| Spec outcome 2: a cashier records a partial payment and the receipt shows the remaining balance | Automated test and the real screens | Pass |
+| Modules work together | Unpaid leave appears on the staff sheet without its type and flags the payroll line; pay isn't changed automatically (`tests/acceptance/phase3.test.ts`) | Pass |
+| Issued records can't be changed | Direct UPDATE and DELETE as the workspace role on 16 cases (`tests/finance-core.test.ts`) | Pass: the database refuses all of them |
+| Institution isolation | Unfiltered reads of 23 phase 3 tables, and direct ids from another institution | Pass |
+| Module switches | Each phase 3 module switched off alone refuses everyone, including the owner; payroll goes off with contracts | Pass |
+| Roles | HR, finance, director, registrar, teacher, student and guardian against every new area | Pass |
+| Every page as every role | 68 pages as 14 demo users, plus the same pages of an institution they don't belong to | Pass. No error screens, no dead menu links, no access to another institution |
+| Phone width (360 px) and automated accessibility | 38 page views in English and in Khmer | Pass. Two small links enlarged |
+| Production build | Clean checkout, `next start` with dev tools off | Pass. Developer pages 404, private pages `no-store`, signed-out visitors redirected from pages and refused on every export |
+| Upgrade of existing data | Migration 0005 applied to the existing development database | Pass |
+| Khmer | Every English key has a Khmer text with the same placeholders (3,618 keys) | Pass. **Machine-drafted: needs native review** |
+
+Not verified for phase 3: a real PostgreSQL server with several people writing at once, real phones, screen readers, printing on paper or a receipt printer, and review of the payroll, invoice and leave wording by a qualified local professional.
+
+Sub-agent rules for phase 3 are in `docs/PHASE3_BRIEF.md`.
 
 ## Phase 2: learning and academic progress (built 2026-12-22)
 
@@ -179,7 +200,7 @@ Sub-agent rules for phase 2 are in `docs/PHASE2_BRIEF.md`. Phases 4–5 (campus 
 | Command | Result (2026-12-22) |
 |---|---|
 | `npx tsc --noEmit` | Clean |
-| `npm test` | **25 files, 151 tests passed**, including acceptance tests for every section 9 scenario and the phase 2 outcomes |
+| `npm test` | **32 files, 299 tests passed**, including acceptance tests for every section 9 scenario and the phase 2 and 3 outcomes |
 
 **Browser check on localhost:3000 (2026-12-22), first demo**
 

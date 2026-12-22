@@ -70,6 +70,25 @@ Migration `0004_phase2_learning.sql`. Every table follows the same tenant rules 
 
 Flow between modules: published `assessment_results` → finalized `course_results` → report cards, transcripts, prerequisites and promotion suggestions.
 
+## Data model (phase 3)
+
+Migration `0005_phase3_workforce_finance.sql`. Same tenant rules as before.
+
+- **Leave and cover:** `workforce_settings`, `leave_types`, `leave_allowances`, `leave_requests` with frozen `leave_request_days` and `leave_request_events`, `cover_assignments`. A cover row opens one session's register to one person (`coverAccess()` in `cover.ts`, used by `attendance.ts`).
+- **Staff attendance:** `staff_attendance` (one row per person and day, with a version) and `staff_attendance_changes`.
+- **Contracts:** `employment_contracts`. An amendment is a new row that supersedes the old one.
+- **Payroll export:** `pay_components`, `employee_pay_components`, `payroll_runs`, `payroll_lines` (a snapshot of names, terms, days and amounts).
+- **Fees:** `fee_plans` with items and instalment shares, `scholarships`, `scholarship_awards`, `invoices` with `invoice_lines` and `invoice_installments`, `invoice_adjustments`.
+- **Payments:** `payments` (each is its own receipt, with a JSON snapshot), `payment_allocations`, `payment_reversals`, `reconciliations`, `reconciliation_items`, `document_counters`.
+
+Rules for money:
+
+1. Amounts are integers in minor units next to an ISO currency code. All arithmetic goes through `src/lib/money.ts`; currencies are never added together.
+2. A balance is never stored. It is worked out from the invoice, its adjustments and the payments that haven't been reversed (`invoiceBalances()` in `finance-core.ts`).
+3. `tamdan_app` has no UPDATE or DELETE privilege on issued financial records. A correction is a linked record: an adjustment, a void or a reversal.
+4. Anything that acts on a balance locks the invoices first (`lockInvoices()`). Document numbers come from a locked counter, so they have no gaps.
+5. Actions that write money carry a request key: a retry returns the first result, and the same key with other content is a conflict.
+
 ## Code layout
 
 ```

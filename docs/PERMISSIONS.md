@@ -67,6 +67,16 @@ Records belonging to another institution, or outside the caller's scope, are rep
 | `registration.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
 | `admissions.view` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
 | `admissions.manage` | ✔ | ✔ | ✔ |  |  |  |  |  |  |
+| `leave.manage` | ✔ |  |  | ✔ |  |  |  |  |  |
+| `cover.manage` | ✔ | ✔ |  | ✔ |  |  |  |  |  |
+| `staffAttendance.manage` | ✔ |  |  | ✔ |  |  |  |  |  |
+| `contracts.manage` | ✔ |  |  | ✔ |  |  |  |  |  |
+| `payroll.manage` | ✔ |  |  | ✔ |  |  |  |  |  |
+| `finance.view` | ✔ |  |  |  |  |  |  |  | ✔ |
+| `fees.manage` | ✔ |  |  |  |  |  |  |  | ✔ |
+| `payments.record` | ✔ |  |  |  |  |  |  |  | ✔ |
+| `payments.reverse` | ✔ |  |  |  |  |  |  |  | ✔ |
+| `payments.reconcile` | ✔ |  |  |  |  |  |  |  | ✔ |
 
 Notes:
 - **Platform operator** (`users.is_platform_operator`) is not an institution role and has no
@@ -80,8 +90,9 @@ Notes:
   assigned to the section.
 - **Student, guardian, staff** have no institution-wide permissions. They use the self-service
   portal: own (or linked learner's) schedule, submitted attendance and inbox. Guardian links
-  carry per-link visibility (`can_view_attendance`, `can_view_schedule`, `can_view_announcements`).
-- **Finance officer** grants nothing until the finance module (phase 3) exists.
+  carry per-link visibility (`can_view_attendance`, `can_view_schedule`, `can_view_announcements`,
+  `can_view_results`, `can_view_fees`). Fees are hidden until staff allow them on the link.
+- **Finance officer** is also the cashier. They see a billing view of a learner (name, number, class, campus, status) and can't open the student record.
 - **HR officer** has no automatic access to student records or grades.
 - **Granting**: a user can grant or invite a role only if they hold every permission of that role
   in a scope at least as wide. Only owners grant `owner`. Student and guardian access comes from
@@ -99,6 +110,18 @@ Notes:
 - `registration.manage` is needed to override a failed registration check, with a reason.
 - Applicants (`/apply`, `/applications`) have no workspace access. They see only applications made with their own account.
 - `institution.manage` (owner) is needed to switch modules on or off. A switched-off module refuses everyone, including the owner.
+
+## Phase 3 rules on top of the matrix
+
+- Only owners can grant `hr_officer` or `finance_officer`: a director doesn't hold those permissions and so can't pass them on.
+- Every current employee sees their own leave, contract and staff attendance, whatever their role.
+- Nobody decides their own leave, sets their own allowance, prepares or signs their own contract, or gives themselves a pay component. Nobody gives a scholarship, credit or void to themselves or to a learner they are guardian of.
+- Anyone who prepared, changed or submitted a payroll run can't approve it. Payroll needs `payroll.manage` for the whole institution, not one campus.
+- `cover.manage` never shows a leave type or reason. Those need `leave.manage`, or being the person on leave.
+- A substitute can take the register of the covered session only, from that date until 3 days later, and needs the teacher role. They see nothing else of the class.
+- Learners, and guardians with `can_view_fees`, can read invoices and receipts. Internal notes, void reasons and reversal reasons stay with finance staff.
+- The learner's current campus decides which campus-limited finance officer sees an account.
+- The database refuses changes to issued financial records for all workspace code, whatever the role (see the end of migration 0005).
 
 ## Scope summary
 
@@ -125,9 +148,11 @@ institutions. Password for every account: the value of `TAMDAN_DEMO_PASSWORD` (d
 | Sunrise Demo School (`sunrise-demo`) | owner | Sokha Demo | sunrise.owner@demo.tamdan.test | Settings, members, ownership transfer |
 | | director | Vichea Demo | sunrise.director@demo.tamdan.test | Dashboard: submitted/missing registers, corrections |
 | | registrar | Bopha Demo | sunrise.registrar@demo.tamdan.test | Students, import, enrollment, guardian links, exports |
-| | hr_officer | Rithy Demo | sunrise.hr@demo.tamdan.test | Employees, offboarding |
+| | hr_officer | Rithy Demo | sunrise.hr@demo.tamdan.test | Employees, leave requests, cover, staff attendance, contracts, payroll run |
+| | finance_officer | Ratha Demo | sunrise.finance@demo.tamdan.test | Invoices, record a payment, receipts, reconciliation |
+| | teacher | Channary Demo | sunrise.substitute@demo.tamdan.test | Substitute: covers Grade 7B on the day the demo was loaded |
 | | teacher | Dara Demo | dara@demo.tamdan.test | Today → Grade 7A (20 learners) → take attendance |
-| | teacher, guardian | Mealea Demo | sunrise.teacher2@demo.tamdan.test | Teaches Grade 7B, guardian of S-002 (offboarding scenario) |
+| | teacher, guardian | Mealea Demo | sunrise.teacher2@demo.tamdan.test | Teaches Grade 7B, on approved leave from the day the demo was loaded, guardian of S-002 |
 | | guardian | Sophea Demo | sunrise.guardian@demo.tamdan.test | Linked to S-001 only |
 | | student | Chanthy Demo | sunrise.student@demo.tamdan.test | Learner S-001: own schedule and attendance |
 | Mekong Demo University (`mekong-demo`) | owner | Kanha Demo | mekong.owner@demo.tamdan.test | Semester, courses, sections |
@@ -143,7 +168,8 @@ Demo structure (built relative to the seed's "today", time zone Asia/Phnom_Penh)
 - **Sunrise**: academic year September–July with 3 terms; program Grade 7; homeroom Grade 7A
   (exactly 20 learners S-001…S-020, Latin and Khmer names, three with a single Khmer name) and
   Grade 7B (S-021…S-024). Daily register 07:30–08:00 on every day of the week, so a class
-  always appears in Today. Employees E-001…E-006 (including a driver without an account).
+  always appears in Today. Employees E-001…E-008 (including a driver without an account). The only
+  demo institution with the phase 3 modules on; every amount and allowance is an invented example.
 - **Mekong**: semester containing today; ENG101 with sections A and B (different lecturers),
   MATH101 with section A, meeting at different times every day; 10 students S-001…S-010.
 - **Riverside**: intake that started 28 days before today; cohort "Electrical Cohort 1 —

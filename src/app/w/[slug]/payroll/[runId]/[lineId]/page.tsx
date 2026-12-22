@@ -141,7 +141,7 @@ export default async function LinePage({ params }: { params: Promise<{ slug: str
                 items={[
                   [
                     t("workforce.contracts.contract"),
-                    <Link key="c" href={`/w/${slug}/contracts/${l.contract_id}`} className="font-medium text-teal-800 hover:underline">
+                    <Link key="c" href={`/w/${slug}/contracts/${l.contract_id}`} className="inline-flex min-h-11 items-center font-medium text-teal-800 hover:underline">
                       {l.contract_reference}
                     </Link>,
                   ],

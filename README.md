@@ -1,6 +1,6 @@
 # TamDan
 
-A multi-tenant education management platform for schools, universities, vocational centers and language centers. Phase 1 covers the workspace foundation, people and academics, and daily operations (attendance, dashboards, portals, announcements, exports). Phase 2 adds learning and academic progress: gradebook with reviewed and published results, assignments, report cards, transcripts, promotion, course registration, competency records and admissions. The interface is in English and Khmer.
+A multi-tenant education management platform for schools, universities, vocational centers and language centers. Phase 1 covers the workspace foundation, people and academics, and daily operations (attendance, dashboards, portals, announcements, exports). Phase 2 adds learning and academic progress: gradebook with reviewed and published results, assignments, report cards, transcripts, promotion, course registration, competency records and admissions. Phase 3 adds workforce and finance: staff leave with class cover, staff attendance, contracts, a payroll file for your accountant, fee plans, scholarships, invoices, partial payments, receipts and reconciliation. TamDan records money received elsewhere; it takes no payments. The interface is in English and Khmer.
 
 > **Status:** development build. It runs on synthetic data, and external delivery (email, SMS), payments and production deployment are switched off. A successful demo does not mean the app is ready for production or meets any legal requirement. See [BUILD_STATUS.md](BUILD_STATUS.md).
 
@@ -31,9 +31,16 @@ Only one process can open the embedded database at a time. Stop `npm run dev` be
 
 ### Demo accounts
 
-After `npm run db:seed`, open http://localhost:3000/dev/demo to sign in as a synthetic owner, director, registrar, HR officer, teacher, student or guardian in one of three demo institutions. All demo accounts use the password set in `TAMDAN_DEMO_PASSWORD` in `.env.local`. The demo tools appear only when `TAMDAN_DEV_TOOLS=1` and the app is not running in production mode.
+After `npm run db:seed`, open http://localhost:3000/dev/demo to sign in as a synthetic owner, director, registrar, HR officer, finance officer, teacher, student or guardian in one of three demo institutions. All demo accounts use the password set in `TAMDAN_DEMO_PASSWORD` in `.env.local`. The demo tools appear only when `TAMDAN_DEV_TOOLS=1` and the app is not running in production mode.
 
-If you loaded the demo data before phase 2, load it again to get the phase 2 examples: stop the dev server, run `npm run db:reset -- --demo-only`, start it again and use **Load demo data** at `/dev/demo`. This deletes and recreates the three demo institutions only.
+If you loaded the demo data before phase 3, load it again to get the newer examples: stop the dev server, run `npm run db:reset -- --demo-only`, start it again and use **Load demo data** at `/dev/demo`. This deletes and recreates the three demo institutions only.
+
+### Try the leave and payment workflows
+
+The phase 3 modules are off by default. An institution owner turns them on under **Settings**. In the demo they are on for Sunrise Demo School.
+
+1. **Leave and cover:** sign in as **Rithy Demo** (HR), open **Leave requests** and approve Dara's request. Open **Cover** and choose Channary for one of the classes.
+2. **Payment and receipt:** sign in as **Ratha Demo** (finance), open **Invoices**, choose an unpaid invoice and **Record a payment** for part of it. The receipt shows the remaining balance. **Sophea Demo** (guardian) sees receipts for S-001 under **Fees**.
 
 ## Commands
 
