@@ -567,7 +567,7 @@ async function ContactsTab({ slug, s, t, locale, gq }: TabProps & { gq: string }
                           {l.student_authorized_at ? t("people.guardians.withdrawAuth") : isSelf ? t("people.guardians.authorizeSelf") : t("people.guardians.recordAuth")}
                         </ActionButton>
                         {manage && (
-                          <ActionButton action={revokeGuardianAction} hidden={{ slug, linkId: l.id }} variant="ghost" confirm={t("people.guardians.revokeConfirm")} successMessage={t("people.guardians.revokedDone")}>
+                          <ActionButton always action={revokeGuardianAction} hidden={{ slug, linkId: l.id }} variant="ghost" confirm={t("people.guardians.revokeConfirm")} successMessage={t("people.guardians.revokedDone")}>
                             {t("people.guardians.revoke")}
                           </ActionButton>
                         )}

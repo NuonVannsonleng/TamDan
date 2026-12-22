@@ -7,10 +7,11 @@ import { Loader2, WifiOff } from "lucide-react";
 import type { ActionResult } from "@/server/errors";
 import { Alert, buttonClass, cx, type ButtonVariant } from "./ui";
 import { useT } from "./i18n";
+import { useWriteLocked } from "./plan-lock";
 
 type AnyAction = (fd: FormData) => Promise<ActionResult<unknown>>;
 
-const FormCtx = createContext<{ fields: Record<string, string>; pending: boolean }>({ fields: {}, pending: false });
+const FormCtx = createContext<{ fields: Record<string, string>; pending: boolean; locked: boolean }>({ fields: {}, pending: false, locked: false });
 
 export function ActionForm({
   action,
@@ -22,6 +23,7 @@ export function ActionForm({
   resetOnSuccess,
   confirm,
   refresh = true,
+  always = false,
 }: {
   action: AnyAction;
   children: ReactNode;
@@ -32,8 +34,11 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   confirm?: string;
   refresh?: boolean;
+  /** Works even when the TamDan plan makes this page view-only: ending access, opting out, plans. */
+  always?: boolean;
 }) {
   const t = useT();
+  const locked = useWriteLocked() && !always;
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
@@ -74,7 +79,7 @@ export function ActionForm({
   };
 
   return (
-    <FormCtx.Provider value={{ fields, pending }}>
+    <FormCtx.Provider value={{ fields, pending, locked }}>
       <form
         ref={formRef}
         noValidate
@@ -82,6 +87,7 @@ export function ActionForm({
         aria-busy={pending}
         onSubmit={(e) => {
           e.preventDefault();
+          if (locked) return;
           if (confirm && !confirming) {
             setConfirming(true);
             return;
@@ -147,9 +153,18 @@ export function SubmitButton({
   name?: string;
   value?: string;
 }) {
-  const { pending } = useFormState();
+  const t = useT();
+  const { pending, locked } = useFormState();
   return (
-    <button type="submit" name={name} value={value} disabled={pending} className={buttonClass(variant, size, className)}>
+    <button
+      type="submit"
+      name={name}
+      value={value}
+      disabled={pending || locked}
+      title={locked ? t("plan.locked") : undefined}
+      aria-describedby={locked ? "plan-banner" : undefined}
+      className={buttonClass(variant, size, className)}
+    >
       {pending && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
       {children}
     </button>
@@ -327,6 +342,7 @@ export function ActionButton({
   hidden,
   successMessage,
   redirectTo,
+  always,
 }: {
   action: AnyAction;
   children: ReactNode;
@@ -336,9 +352,10 @@ export function ActionButton({
   hidden?: Record<string, string>;
   successMessage?: string;
   redirectTo?: string;
+  always?: boolean;
 }) {
   return (
-    <ActionForm action={action} confirm={confirm} className="inline-block" successMessage={successMessage} redirectTo={redirectTo}>
+    <ActionForm action={action} always={always} confirm={confirm} className="inline-block" successMessage={successMessage} redirectTo={redirectTo}>
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <SubmitButton variant={variant} size={size}>
         {children}

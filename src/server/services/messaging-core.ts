@@ -12,7 +12,7 @@
 import { createHash } from "node:crypto";
 import { many, one, systemQuery, systemTx, type Queryable } from "../db";
 import { AppError, isUniqueViolation } from "../errors";
-import { moduleEnabled, type WorkspaceCtx } from "../access/context";
+import { moduleWritable, type WorkspaceCtx } from "../access/context";
 import { appUrl } from "../auth/mail";
 import { createT, isLocale, messagesFor, type Locale } from "@/lib/i18n";
 import type { Audience } from "./announcements";
@@ -215,7 +215,7 @@ export async function notifyUsers(tx: Queryable, ctx: WorkspaceCtx, d: NewNotice
   );
   if (!a) return 0;
   await tx.query("insert into inbox_items (institution_id, announcement_id, user_id) select $1, $2, unnest($3::uuid[]) on conflict do nothing", [ctx.institution.id, a.id, users]);
-  if (moduleEnabled(ctx, "messaging"))
+  if (moduleWritable(ctx, "messaging"))
     await queueBatch(tx, ctx, { userIds: users, channels: CHANNELS, requestKey: `notice:${d.dedupeKey}`, template: { key: d.template, params: d.params }, linkPath: d.linkPath });
   return users.length;
 }

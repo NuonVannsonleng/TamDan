@@ -40,6 +40,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
               labels={inst.labels as Record<string, string>}
               defaults={TEMPLATES[inst.type].labels}
               modules={inst.modules as Record<string, boolean>}
+              planModules={ctx.plan.modules}
               workingDays={inst.working_days}
             />
           </div>

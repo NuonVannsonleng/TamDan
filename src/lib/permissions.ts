@@ -60,6 +60,9 @@ export const PERMISSIONS = [
   "certificates.manage", // templates, issuing, revoking
   "help.manage", // topics and every request that is not confidential
   "messaging.manage", // send email and opt-in messages, see delivery results
+  // Phase 5: platform growth. Owner only: money the institution owes TamDan, and data leaving it.
+  "subscription.manage", // plan, trial, TamDan invoices
+  "integrations.manage", // API keys and webhooks
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

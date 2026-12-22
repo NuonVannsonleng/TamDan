@@ -44,6 +44,11 @@ export default async function Landing() {
           <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
           {t("landing.privacy")}
         </p>
+        <p className="mt-2">
+          <Link href="/pricing" className="inline-flex min-h-11 items-center text-sm text-teal-700 underline">
+            {t("subscription.pricing.title")}
+          </Link>
+        </p>
         {process.env.TAMDAN_DEV_TOOLS === "1" && process.env.NODE_ENV !== "production" && (
           <p className="mt-4 text-sm">
             <Link href="/dev/demo" className="text-teal-700 underline">

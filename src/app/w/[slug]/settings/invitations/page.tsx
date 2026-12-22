@@ -72,7 +72,7 @@ export default async function InvitationsPage({ params }: { params: Promise<{ sl
                           {t("invitations.resend")}
                         </ActionButton>
                         {i.status === "pending" && (
-                          <ActionButton action={revokeInviteAction} hidden={{ slug, id: i.id }} confirm={t("invitations.revokeConfirm")} variant="ghost">
+                          <ActionButton always action={revokeInviteAction} hidden={{ slug, id: i.id }} confirm={t("invitations.revokeConfirm")} variant="ghost">
                             {t("invitations.revoke")}
                           </ActionButton>
                         )}

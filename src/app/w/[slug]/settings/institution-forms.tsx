@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ActionForm, SelectField, SubmitButton, TextField, CheckboxField, inputClass } from "@/components/form";
 import { useT } from "@/components/i18n";
-import { LABEL_KEYS, MODULES, MODULE_REQUIRES } from "@/lib/templates";
+import { LABEL_KEYS, MODULES, MODULE_REQUIRES, planIncludes } from "@/lib/templates";
 import { updateSettingsAction, addCampusAction, renameCampusAction } from "./actions";
 
 export function GeneralSettingsForm({ slug, inst }: { slug: string; inst: { name: string; timezone: string; language: string; country: string; currency: string } }) {
@@ -85,6 +85,7 @@ export function LabelsModulesForm({
   labels,
   defaults,
   modules,
+  planModules = null,
   workingDays,
   submitLabel,
   redirectTo,
@@ -93,6 +94,8 @@ export function LabelsModulesForm({
   labels: Record<string, string>;
   defaults: Record<string, string>;
   modules: Record<string, boolean>;
+  /** Modules in the TamDan plan; null = all. A module outside it can be turned off, not on. */
+  planModules?: string[] | null;
   workingDays?: number[];
   submitLabel?: string;
   redirectTo?: string;
@@ -122,7 +125,11 @@ export function LabelsModulesForm({
               name={`module.${m}`}
               label={t(`module.${m}`)}
               defaultChecked={modules[m] !== false}
+              disabled={!planIncludes(planModules, m) && modules[m] === false}
               hint={
+                !planIncludes(planModules, m)
+                  ? t("plan.notIncluded")
+                  :
                 (MODULE_REQUIRES[m] ?? []).some((d) => modules[d] === false)
                   ? t("error.moduleNeeds", { deps: (MODULE_REQUIRES[m] ?? []).filter((d) => modules[d] === false).map((d) => t(`module.${d}`)).join(", ") })
                   : undefined

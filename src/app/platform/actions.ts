@@ -1,11 +1,77 @@
 "use server";
-import { run } from "@/server/action";
+import { run, formObject } from "@/server/action";
 import { getCurrentUser } from "@/server/auth/session";
 import { setInstitutionStatus } from "@/server/services/platform";
+import {
+  endComplimentary,
+  extendTrial,
+  grantComplimentary,
+  recordEntry,
+  refreshInstitution,
+  renewOnCurrentTerms,
+  reverseEntry,
+  savePlan,
+  savePlatformSettings,
+  voidInvoice,
+} from "@/server/services/platform-billing";
 
+// The services check that the caller is a platform operator.
 export async function setStatusAction(fd: FormData) {
   return run(async () => {
     const status = fd.get("status") === "suspended" ? "suspended" : "active";
     return setInstitutionStatus(await getCurrentUser(), String(fd.get("id")), status);
   });
+}
+
+export async function savePlanAction(fd: FormData) {
+  return run(async () => {
+    const o = formObject(fd);
+    return savePlan(await getCurrentUser(), { ...o, id: o.id || null, allModules: o.allModules === "on", modules: fd.getAll("modules").map(String) });
+  });
+}
+
+export async function saveSettingsAction(fd: FormData) {
+  return run(async () => savePlatformSettings(await getCurrentUser(), formObject(fd)));
+}
+
+export async function recordPaymentAction(fd: FormData) {
+  return run(async () => recordEntry(await getCurrentUser(), { ...formObject(fd), kind: "payment" }));
+}
+
+export async function recordCreditAction(fd: FormData) {
+  return run(async () => {
+    const o = formObject(fd);
+    return recordEntry(await getCurrentUser(), { invoiceId: o.invoiceId, amount: o.amount, reason: o.reason, requestKey: o.requestKey, kind: "credit" });
+  });
+}
+
+export async function reverseEntryAction(fd: FormData) {
+  return run(async () => reverseEntry(await getCurrentUser(), formObject(fd)));
+}
+
+export async function voidInvoiceAction(fd: FormData) {
+  return run(async () => voidInvoice(await getCurrentUser(), formObject(fd)));
+}
+
+export async function extendTrialAction(fd: FormData) {
+  return run(async () => extendTrial(await getCurrentUser(), formObject(fd)));
+}
+
+export async function grantComplimentaryAction(fd: FormData) {
+  return run(async () => {
+    const o = formObject(fd);
+    return grantComplimentary(await getCurrentUser(), { ...o, planId: o.planId || null, endsOn: o.endsOn || null });
+  });
+}
+
+export async function endComplimentaryAction(fd: FormData) {
+  return run(async () => endComplimentary(await getCurrentUser(), formObject(fd)));
+}
+
+export async function renewOnCurrentTermsAction(fd: FormData) {
+  return run(async () => renewOnCurrentTerms(await getCurrentUser(), String(fd.get("id"))));
+}
+
+export async function refreshInstitutionAction(fd: FormData) {
+  return run(async () => refreshInstitution(await getCurrentUser(), String(fd.get("id"))));
 }

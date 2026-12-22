@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { systemQuery, systemTx, one, many } from "../db";
 import { AppError, invalid, zodFields, forbidden, isUniqueViolation, conflict } from "../errors";
-import { INSTITUTION_TYPES, LABEL_KEYS, MODULES, defaultModules, type SetupStep } from "@/lib/templates";
+import { INSTITUTION_TYPES, LABEL_KEYS, MODULES, defaultModules, planIncludes, type SetupStep } from "@/lib/templates";
 import { assertCan, ctxTx, INSTITUTION_COLUMNS, type InstitutionRow, type WorkspaceCtx } from "../access/context";
 import { audit } from "./audit";
+import { startTrial } from "./subscriptions";
 import type { UserRow } from "./accounts";
 
 const RESERVED_SLUGS = new Set(["admin", "api", "app", "dev", "platform", "signin", "signup", "create", "invite", "www", "help", "w"]);
@@ -95,6 +96,7 @@ export async function createInstitution(user: UserRow, input: unknown): Promise<
         "insert into role_grants (institution_id, membership_id, role, source, granted_by) values ($1,$2,'owner','creator',$3)",
         [id, mem!.id, user.id],
       );
+      await startTrial(tx, id);
       await audit(tx, id, "institution.created", "institution", id, { type: d.type }, user.id);
       return { id, slug: inst!.slug };
     });
@@ -179,6 +181,8 @@ export async function updateInstitutionSettings(ctx: WorkspaceCtx, input: unknow
   const labels = d.labels
     ? Object.fromEntries(Object.entries(d.labels).filter(([, v]) => v && v.length > 0))
     : undefined;
+  // Turning a module off is always possible; turning on needs a plan that includes it.
+  if (d.modules && MODULES.some((m) => d.modules![m] && ctx.institution.modules[m] === false && !planIncludes(ctx.plan.modules, m))) throw forbidden("error.planModule");
   await ctxTx(ctx, async (tx) => {
     await tx.query(
       `update institutions set

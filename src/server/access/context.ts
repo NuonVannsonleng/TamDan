@@ -1,11 +1,11 @@
 // Access decision (spec section 7): membership → permission → scope → permitted fields.
 // The context is rebuilt from the database on every request; nothing is cached across requests,
 // so revoked memberships, grants and guardian links take effect on the next request.
-import { systemQuery, tenantTx, many, one } from "../db";
+import { systemQuery, tenantTx, many, one, type Queryable } from "../db";
 import { AppError, forbidden } from "../errors";
 import { permissionsForRoles, EMPLOYMENT_ROLES, type Permission, type Role } from "@/lib/permissions";
 import { todayInTz, ageOn } from "@/lib/dates";
-import { MODULE_REQUIRES, type InstitutionType, type LabelKey, type ModuleKey } from "@/lib/templates";
+import { MODULE_REQUIRES, planIncludes, type InstitutionType, type LabelKey, type ModuleKey } from "@/lib/templates";
 
 export interface InstitutionRow {
   id: string;
@@ -44,6 +44,27 @@ export interface GuardianScope {
   canViewFees: boolean;
 }
 
+/** What the institution's TamDan plan allows today. The database enforces the same terms. */
+export interface PlanState {
+  /** The period that decides today's state; null when there never was one. */
+  periodId: string | null;
+  kind: "trial" | "paid" | "free" | "complimentary" | null;
+  /** grace: the period ended, everything still works until readOnlyFrom. */
+  state: "active" | "grace" | "read_only";
+  planId: string | null;
+  nameEn: string | null;
+  nameKm: string | null;
+  /** null = every module. Core modules are always included. */
+  modules: string[] | null;
+  studentLimit: number | null;
+  campusLimit: number | null;
+  startsOn: string | null;
+  endsOn: string | null;
+  readOnlyFrom: string | null;
+  /** The real date in the institution's time zone. */
+  today: string;
+}
+
 export interface WorkspaceCtx {
   user: { id: string; email: string; displayName: string; verified: boolean };
   institution: InstitutionRow;
@@ -64,6 +85,7 @@ export interface WorkspaceCtx {
   isRouteStaff: boolean;
   /** Help topics this employee answers. The only way into a confidential topic. */
   helpTopicIds: string[];
+  plan: PlanState;
   today: string;
 }
 
@@ -93,6 +115,7 @@ export async function loadWorkspaceCtx(
       [user.id],
     );
     if (!m) return null;
+    const plan = await loadPlanState(tx, inst.id);
     const emp = await one<{ status: string; end_date: string | null }>(tx, "select status, end_date from employee_profiles where person_id=$1", [m.person_id]);
     const offboarded = !!emp && emp.status === "offboarded" && (emp.end_date === null || emp.end_date < today);
     const grants = (
@@ -191,9 +214,33 @@ export async function loadWorkspaceCtx(
       isEmployee,
       isRouteStaff: duties?.route ?? false,
       helpTopicIds: duties?.topics ?? [],
+      plan,
       today,
     };
   });
+}
+
+export async function loadPlanState(q: Queryable, institutionId: string): Promise<PlanState> {
+  const p = await one<{
+    period_id: string | null; kind: PlanState["kind"]; state: PlanState["state"]; plan_id: string | null; plan_name_en: string | null; plan_name_km: string | null; modules: string[] | null;
+    student_limit: number | null; campus_limit: number | null; starts_on: string | null; ends_on: string | null; read_only_from: string | null; today: string;
+  }>(q, "select * from plan_status($1)", [institutionId]);
+  if (!p) throw new Error("no such institution");
+  return {
+    periodId: p.period_id,
+    kind: p.kind,
+    state: p.state,
+    planId: p.plan_id,
+    nameEn: p.plan_name_en,
+    nameKm: p.plan_name_km,
+    modules: p.modules,
+    studentLimit: p.student_limit,
+    campusLimit: p.campus_limit,
+    startsOn: p.starts_on,
+    endsOn: p.ends_on,
+    readOnlyFrom: p.read_only_from,
+    today: p.today,
+  };
 }
 
 export function can(ctx: WorkspaceCtx, p: Permission): boolean {
@@ -228,6 +275,11 @@ export function moduleEnabled(ctx: WorkspaceCtx, m: ModuleKey): boolean {
 
 export function assertModule(ctx: WorkspaceCtx, m: ModuleKey) {
   if (!moduleEnabled(ctx, m)) throw new AppError("forbidden", "error.moduleDisabled");
+}
+
+/** False when the workspace is read-only or its plan leaves this module out: view and export only. */
+export function moduleWritable(ctx: WorkspaceCtx, m: ModuleKey): boolean {
+  return moduleEnabled(ctx, m) && ctx.plan.state !== "read_only" && planIncludes(ctx.plan.modules, m);
 }
 
 /** Shorthand for running tenant-scoped SQL for a context. */

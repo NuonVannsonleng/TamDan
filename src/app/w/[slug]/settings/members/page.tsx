@@ -41,7 +41,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
                         {t(`role.${g.role}`)} · {g.campus_name ?? t("common.wholeInstitution")}
                       </Badge>
                       {manage && canGrantRole(myGrants, g.role, g.campus_id) && (
-                        <ActionButton action={revokeGrantAction} hidden={{ slug, id: g.id }} confirm={t("members.revokeConfirm")} variant="ghost">
+                        <ActionButton always action={revokeGrantAction} hidden={{ slug, id: g.id }} confirm={t("members.revokeConfirm")} variant="ghost">
                           <span className="sr-only">
                             {t("members.revoke")} {t(`role.${g.role}`)}
                           </span>
@@ -53,7 +53,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
                 </ul>
               </div>
               {manage && m.status === "active" && m.membership_id !== ctx.membershipId && (
-                <ActionButton action={endMembershipAction} hidden={{ slug, id: m.membership_id }} confirm={t("members.endConfirm")} variant="ghost">
+                <ActionButton always action={endMembershipAction} hidden={{ slug, id: m.membership_id }} confirm={t("members.endConfirm")} variant="ghost">
                   {t("members.endMembership")}
                 </ActionButton>
               )}

@@ -5,7 +5,7 @@ import { Alert, Badge, Card, CardHeader, EmptyState, buttonClass } from "@/compo
 import { ActionButton } from "@/components/form";
 import { getT } from "@/server/i18n";
 import { devToolsEnabled } from "@/server/auth/mail";
-import { listDemoAccounts, type DemoAccount } from "@/server/dev/seed";
+import { demoOperatorAccount, listDemoAccounts, type DemoAccount } from "@/server/dev/seed";
 import { loadDemoData, signInAsDemo } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +21,7 @@ export default async function DemoRoles() {
     return s === key ? fallback : s;
   };
   const accounts = await listDemoAccounts();
+  const operator = await demoOperatorAccount();
   const bySlug = new Map<string, DemoAccount[]>();
   for (const a of accounts) bySlug.set(a.slug, [...(bySlug.get(a.slug) ?? []), a]);
 
@@ -44,6 +45,23 @@ export default async function DemoRoles() {
         </Card>
       ) : (
         <div className="space-y-6">
+          {operator && (
+            <Card>
+              <CardHeader title={t("platform.title")} description={t("dev.operatorHint")} />
+              <form action={signInAsDemo} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                <input type="hidden" name="userId" value={operator.userId} />
+                <input type="hidden" name="slug" value="platform" />
+                <div className="min-w-0">
+                  <p className="font-medium text-ink">{operator.name}</p>
+                  <p className="break-all text-sm text-ink-muted">{operator.email}</p>
+                </div>
+                <button type="submit" className={buttonClass("secondary", "md")}>
+                  <LogIn aria-hidden className="h-4 w-4" />
+                  {t("dev.signInAs", { name: operator.name })}
+                </button>
+              </form>
+            </Card>
+          )}
           {[...bySlug.entries()].map(([slug, list]) => (
             <Card key={slug} aria-labelledby={`inst-${slug}`}>
               <CardHeader

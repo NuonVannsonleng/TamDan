@@ -4,7 +4,11 @@ import { buildNav } from "@/server/nav";
 import { listMyWorkspaces } from "@/server/services/institutions";
 import { unreadCount } from "@/server/services/announcements";
 import { signOutAction } from "@/app/(public)/actions";
-import { can } from "@/server/access/context";
+import { can, type WorkspaceCtx } from "@/server/access/context";
+import { getLocale } from "@/server/i18n";
+import { intlLocale } from "@/lib/i18n";
+import { daysBetween } from "@/lib/dates";
+import type { PlanLockState } from "@/components/plan-lock";
 
 export const dynamic = "force-dynamic";
 
@@ -30,11 +34,28 @@ export default async function WorkspaceLayout({ children, params }: { children: 
       unread={unread}
       canSearch={canSearch}
       signOut={signOutAction}
+      plan={await planLock(ctx)}
     >
       {/* Keyed by workspace: switching remounts everything below, clearing prior client state. */}
       <div key={ctx.institution.id}>{children}</div>
     </WorkspaceShell>
   );
+}
+
+/** The owner hears about dates from a week before a trial ends; nobody else does. */
+async function planLock(ctx: WorkspaceCtx): Promise<PlanLockState> {
+  const p = ctx.plan;
+  const isOwner = can(ctx, "subscription.manage");
+  const day = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+  const locale = intlLocale(await getLocale());
+  const owner: PlanLockState["owner"] = !isOwner || !p.endsOn
+    ? null
+    : p.state === "grace"
+      ? { kind: "grace", date: day(p.readOnlyFrom!, locale) }
+      : p.state === "active" && p.kind === "trial" && daysBetween(p.today, p.endsOn) <= 7
+        ? { kind: "trial", date: day(p.endsOn, locale) }
+        : null;
+  return { base: `/w/${ctx.institution.slug}`, readOnly: p.state === "read_only", modules: p.modules, owner, isOwner };
 }
 
 /** Use the institution accent only when white text on it meets WCAG AA (4.5:1). */

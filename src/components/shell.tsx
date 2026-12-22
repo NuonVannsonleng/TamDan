@@ -58,15 +58,20 @@ import {
   Headset,
   Send,
   BellRing,
+  CreditCard,
+  Plug,
   type LucideIcon,
 } from "lucide-react";
 import { Wordmark } from "./brand-client";
 import { LanguageSwitcher } from "./language-switcher";
 import { useT } from "./i18n";
+import { PlanBanner, PlanLock, type PlanLockState } from "./plan-lock";
 import { cx } from "./ui";
 import type { IconName, NavGroup, NavItem } from "@/server/nav";
 
 const ICONS: Record<IconName, LucideIcon> = {
+  subscription: CreditCard,
+  integrations: Plug,
   home: Home,
   dashboard: LayoutDashboard,
   checklist: ListChecks,
@@ -127,6 +132,7 @@ export interface ShellProps {
   unread: number;
   canSearch: boolean;
   signOut: () => Promise<void>;
+  plan: PlanLockState;
   children: ReactNode;
 }
 
@@ -395,10 +401,13 @@ export function WorkspaceShell(p: ShellProps) {
             <p className="bg-warn-50 px-4 py-1 text-center text-xs text-warn">{t("common.demoData")}</p>
           )}
         </header>
+        <PlanLock state={p.plan}>
+        <PlanBanner />
 
         <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 pb-28 sm:px-6 lg:pb-8 print-full">
           {p.children}
         </main>
+        </PlanLock>
 
         {/* Mobile bottom navigation */}
         <nav aria-label={t("nav.mobileNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden no-print">

@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { devToolsEnabled } from "@/server/auth/mail";
 import { getSessionToken, setSessionCookie } from "@/server/auth/session";
 import { createSession, revokeSessionToken } from "@/server/services/accounts";
-import { listDemoAccounts, seedDemo } from "@/server/dev/seed";
+import { demoOperatorAccount, listDemoAccounts, seedDemo } from "@/server/dev/seed";
 import { run } from "@/server/action";
 import { AppError } from "@/server/errors";
 
@@ -14,13 +14,23 @@ export async function signInAsDemo(fd: FormData): Promise<void> {
   if (!devToolsEnabled()) notFound();
   const userId = String(fd.get("userId") ?? "");
   const slug = String(fd.get("slug") ?? "");
+  if (slug === "platform") {
+    const op = await demoOperatorAccount();
+    if (!op || op.userId !== userId) notFound();
+    await switchTo(op.userId);
+    redirect("/platform");
+  }
   // Re-check on the server: the account must be a demo account with access to that demo workspace.
   const account = (await listDemoAccounts()).find((a) => a.userId === userId && a.slug === slug);
   if (!account) notFound();
+  await switchTo(account.userId);
+  redirect(`/w/${account.slug}`);
+}
+
+async function switchTo(userId: string) {
   const old = await getSessionToken();
   if (old) await revokeSessionToken(old);
-  await setSessionCookie(await createSession(account.userId, "demo-role-switcher"));
-  redirect(`/w/${account.slug}`);
+  await setSessionCookie(await createSession(userId, "demo-role-switcher"));
 }
 
 export async function loadDemoData() {

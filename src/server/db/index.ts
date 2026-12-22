@@ -5,6 +5,7 @@
 // role tamdan_app and sets app.institution_id so row-level security filters every statement.
 import fs from "node:fs";
 import path from "node:path";
+import { AppError } from "../errors";
 
 export type Row = Record<string, unknown>;
 export interface Queryable {
@@ -185,23 +186,46 @@ export async function systemTx<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>
   return db.transaction(fn);
 }
 
+/** Refusals raised by the plan guard in migration 0008 → what the person is told. */
+const PLAN_ERRORS: Record<string, string> = {
+  TD001: "error.planReadOnly",
+  TD002: "error.planModule",
+  TD003: "error.planStudentLimit",
+  TD004: "error.planCampusLimit",
+};
+function planError(e: unknown): unknown {
+  const key = PLAN_ERRORS[(e as { code?: string })?.code ?? ""];
+  return key ? new AppError("forbidden", key) : e;
+}
+
 /**
- * Run fn inside a transaction restricted to one institution by row-level security.
- * Every workspace read and write must go through here.
+ * Run fn inside a transaction restricted to one institution by row-level security, and to what its
+ * TamDan plan allows by the plan guard (read-only state, modules, student and campus limits).
+ * Every workspace read and write must go through here. The plan is read again each time, so a
+ * change takes effect on the next request.
  */
 export async function tenantTx<T>(
   scope: { institutionId: string; userId: string | null },
   fn: (tx: Queryable) => Promise<T>,
 ): Promise<T> {
   const db = await getDb();
-  return db.transaction(async (tx) => {
-    await tx.query(
-      "select set_config('app.institution_id', $1, true), set_config('app.user_id', $2, true)",
-      [scope.institutionId, scope.userId ?? ""],
-    );
-    await tx.query("set local role tamdan_app");
-    return fn(tx);
-  });
+  try {
+    return await db.transaction(async (tx) => {
+      await tx.query(
+        `select set_config('app.institution_id', $1::text, true), set_config('app.user_id', $2::text, true),
+                set_config('app.plan_read_only', case when coalesce(s.state, 'read_only') = 'read_only' then '1' else '' end, true),
+                set_config('app.plan_modules', case when s.modules is null then '' else '=' || array_to_string(s.modules, ',') end, true),
+                set_config('app.student_limit', coalesce(s.student_limit::text, ''), true),
+                set_config('app.campus_limit', coalesce(s.campus_limit::text, ''), true)
+           from (select 1) x left join plan_status($1::uuid) s on true`,
+        [scope.institutionId, scope.userId ?? ""],
+      );
+      await tx.query("set local role tamdan_app");
+      return fn(tx);
+    });
+  } catch (e) {
+    throw planError(e);
+  }
 }
 
 export async function one<T>(q: Queryable, sql: string, params?: unknown[]): Promise<T | null> {

@@ -310,7 +310,9 @@
     "help": "Help requests",
     "helpQueue": "Help desk",
     "messages": "Email & messages",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "subscription": "Plan & billing",
+    "integrations": "Integrations"
   },
   "setup": {
     "title": "Set up {institution}",
@@ -382,7 +384,9 @@
     "events": "Events",
     "certificates": "Certificates",
     "help": "Help requests",
-    "messaging": "Email & opt-in messages (simulated)"
+    "messaging": "Email & opt-in messages (simulated)",
+    "offlineAttendance": "Offline attendance",
+    "integrations": "Integrations (API, calendar, webhooks)"
   },
   "weekday": {
     "1": "Monday",
@@ -486,7 +490,8 @@
     "channel": {
       "email": "Email",
       "message": "Phone message"
-    }
+    },
+    "operatorHint": "Sees plans, invoices and counts. No access to any institution."
   },
   "mail": {
     "verify": {
@@ -505,7 +510,23 @@
       "subject": "Sign-up attempt for your TamDan account",
       "body": "Someone tried to create an account with your email. If it was you, sign in or reset your password."
     },
-    "footer": "{institution} sent this with TamDan. You can change what you receive in Notifications."
+    "footer": "{institution} sent this with TamDan. You can change what you receive in Notifications.",
+    "trialEnding": {
+      "subject": "Your TamDan trial ends soon",
+      "body": "Your free trial is about to end. Open the link to see the date and choose a plan. Your records stay yours: you can always read and export them."
+    },
+    "subInvoice": {
+      "subject": "Your TamDan renewal invoice",
+      "body": "A renewal invoice is ready. Open the link to see the amount, the due date and how to pay."
+    },
+    "subGrace": {
+      "subject": "Your TamDan plan has ended",
+      "body": "Everything still works for a few more days. After that the workspace becomes read-only until a plan is active. Open the link to see the date and choose a plan."
+    },
+    "subReadOnly": {
+      "subject": "Your TamDan workspace is now read-only",
+      "body": "Nobody can add or change records until a plan is active. You can still read and export everything, and nothing was deleted. Open the link to choose a plan."
+    }
   },
   "error": {
     "forbidden": "You do not have permission to do that.",
@@ -537,7 +558,12 @@
     "goHome": "Go to your workspaces",
     "boundaryTitle": "Something went wrong",
     "boundaryBody": "The page could not be loaded. Nothing was changed.",
-    "moduleNeeds": "Turn on {deps} first."
+    "moduleNeeds": "Turn on {deps} first.",
+    "planReadOnly": "This workspace is read-only because its TamDan plan has ended. Nothing was changed.",
+    "planModule": "This module isn't part of your institution's TamDan plan. You can view and export its records, but not change them.",
+    "planStudentLimit": "Your TamDan plan's limit of active students is reached. Nothing was changed.",
+    "planCampusLimit": "Your TamDan plan's campus limit is reached. Nothing was changed.",
+    "changedMeanwhile": "Someone else changed this at the same time. Reload the page and try again."
   },
   "v": {
     "required": "This field is required.",
@@ -555,7 +581,9 @@
     "notYourself": "Choose someone else.",
     "date": "Enter a valid date.",
     "dateOrder": "The end date must be on or after the start date.",
-    "timeOrder": "The end time must be after the start time."
+    "timeOrder": "The end time must be after the start time.",
+    "amount": "Enter an amount like 25 or 25.50.",
+    "number": "Enter a whole number in the allowed range."
   },
   "search": {
     "placeholder": "Search people and classes",
@@ -565,7 +593,6 @@
   },
   "platform": {
     "title": "TamDan platform console",
-    "intro": "Institution status, plan settings and service health. Operators have no routine access to student or employee records.",
     "health": "Service health",
     "engine": "Database engine",
     "dbLatency": "Database round trip",
@@ -587,5 +614,15 @@
     "none": "No one found. Check the spelling or the number.",
     "results": "Search results",
     "offline": "The search didn't reach the server. Check your connection and try again."
+  },
+  "plan": {
+    "readOnly": "This workspace is read-only for now. You can still read and export records. Please contact the person who manages it.",
+    "readOnlyOwner": "Your workspace is read-only because its TamDan plan has ended. You can still read and export everything. Choose a plan to make changes again.",
+    "moduleLocked": "This module isn't part of your institution's TamDan plan. You can view and export its records, but not change them.",
+    "trialEnds": "Your free trial ends on {date}.",
+    "grace": "Your TamDan plan has ended. Everything keeps working until {date}, then the workspace becomes read-only.",
+    "seePlans": "See plans",
+    "locked": "Not available: this page is view-only on the current plan.",
+    "notIncluded": "Not part of your TamDan plan"
   }
 }

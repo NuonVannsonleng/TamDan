@@ -1,5 +1,5 @@
 // SYNTHETIC DEMO DATA (local development and tests only).
-// Seeds three fictional institutions through the regular, permission-checked services so the
+// Seeds four fictional institutions through the regular, permission-checked services so the
 // demo exercises the same code paths as real use. Privileged SQL (systemQuery) is used only to
 // mark accounts verified, flag institutions as demo data and clean up.
 //
@@ -34,9 +34,12 @@ import { seedEvents } from "./seed-events";
 import { seedCertificates } from "./seed-certificates";
 import { seedHelp } from "./seed-help";
 import { seedMessaging } from "./seed-messaging";
+import { seedSubscriptions } from "./seed-subscriptions";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
-export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
+export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo", "lotus-demo"] as const;
+/** Not a member of any institution: opens the platform console only. */
+const OPERATOR_EMAIL = "platform.operator@demo.tamdan.test";
 const TZ = "Asia/Phnom_Penh";
 
 export interface DemoAccount {
@@ -173,8 +176,9 @@ const GRADE7B = ["Sothea Demo", "Linda Demo", "Samnang Demo", "Kunthea Demo"];
 let running: Promise<SeedSummary> | null = null;
 
 /**
- * Load the demo institutions. Idempotent: when all three already exist (and were fully seeded)
- * nothing is changed. A half-finished earlier run is removed and seeded again.
+ * Load the demo institutions. Idempotent: when all of them already exist (and were fully seeded)
+ * nothing is changed. Demo data loaded before phase 5 is kept and only the new institution is added.
+ * A half-finished earlier run is removed and seeded again.
  */
 export async function seedDemo(opts: { today?: string } = {}): Promise<SeedSummary> {
   if (process.env.NODE_ENV === "production") throw new Error("Demo data is never loaded in production.");
@@ -191,6 +195,11 @@ async function doSeed(opts: { today?: string }): Promise<SeedSummary> {
   if (state.length === DEMO_SLUGS.length && state.every((s) => s.seeded)) {
     return { created: false, today, accounts: await listDemoAccounts() };
   }
+  if (state.length === DEMO_SLUGS.length - 1 && state.every((s) => s.seeded && s.slug !== "lotus-demo")) {
+    const lotus = await seedLotus(today);
+    await seedSubscriptions({ operator: await demoOperator(), lotus, realToday: todayInTz(TZ) });
+    return { created: true, today, accounts: await listDemoAccounts() };
+  }
   if (state.length) await resetDemo();
 
   const sunrise = await seedSunrise(today);
@@ -203,6 +212,16 @@ async function doSeed(opts: { today?: string }): Promise<SeedSummary> {
       school: { institutionId: sunrise.institutionId, campusId: sunrise.campusId, yearEndDate: schoolYearFor(today).endDate },
     }),
   );
+  const lotus = await seedLotus(today);
+  const ownerOf = async (slug: string, local: string) => ctxAs((await getUser((await systemQuery<{ id: string }>("select id from users where lower(email)=$1", [email(local)]))[0].id))!, slug, today);
+  await seedSubscriptions({
+    operator: await demoOperator(),
+    sunrise: await ownerOf("sunrise-demo", "sunrise.owner"),
+    mekong: await ownerOf("mekong-demo", "mekong.owner"),
+    riverside: await ownerOf("riverside-demo", "riverside.owner"),
+    lotus,
+    realToday: todayInTz(TZ),
+  });
   // The seed's verification and invitation mails are noise in the local test inbox.
   await systemQuery("delete from dev_outbox where to_email like $1", [`%@${DEMO_EMAIL_DOMAIN}`]);
   return { created: true, today, accounts: await listDemoAccounts() };
@@ -446,7 +465,38 @@ async function seedRiverside(today: string) {
   return { institutionId: o.institution.id };
 }
 
+/** A small language school whose trial ran out: shows the read-only state. */
+async function seedLotus(today: string): Promise<WorkspaceCtx> {
+  const start = addDays(today, -40);
+  const owner = await ensureUser("Malis Demo", email("lotus.owner"));
+  await newDemoInstitution(owner, "lotus-demo", "Lotus Demo Language School", "language");
+  const o = await ctxAs(owner, "lotus-demo", start);
+  const [campus] = await listCampuses(o);
+  const intake = await createPeriod(o, { name: `Intake ${start.slice(0, 7)}`, kind: "intake", startDate: start, endDate: addDays(today, 60) });
+  const level = await createProgram(o, { name: "English A1", code: "A1", kind: "level" });
+  const group = await createSection(o, { name: "A1 Evening", kind: "group", campusId: campus.id, periodId: intake.id, programId: level!.id, capacity: 15 });
+  await weeklyEveryDay(o, group!.id, "17:30", "19:00");
+  for (const [i, n] of ["Bora Demo", "Sreyneang Demo", "Visal Demo"].entries()) {
+    const s = await createStudent(o, { studentNumber: `L-${String(i + 1).padStart(3, "0")}`, displayName: n, campusId: campus.id, enrollmentDate: start });
+    await enroll(o, { personId: s.personId, sectionId: group!.id, startDate: start });
+  }
+  await finishSetup(o);
+  return o;
+}
+
+async function demoOperator(): Promise<UserRow> {
+  const u = await ensureUser("Platform Demo", OPERATOR_EMAIL);
+  await systemQuery("update users set is_platform_operator=true where id=$1", [u.id]);
+  return (await getUser(u.id))!;
+}
+
 // ───────────── Listing and reset ─────────────
+
+/** The demo platform operator, when demo data is loaded. */
+export async function demoOperatorAccount(): Promise<{ userId: string; name: string; email: string } | null> {
+  const [r] = await systemQuery<{ id: string; display_name: string; email: string }>("select id, display_name, email from users where lower(email)=$1 and is_platform_operator", [OPERATOR_EMAIL]);
+  return r ? { userId: r.id, name: r.display_name, email: r.email } : null;
+}
 
 /** Demo accounts with their active roles in demo institutions (for the local role switcher). */
 export async function listDemoAccounts(): Promise<DemoAccount[]> {

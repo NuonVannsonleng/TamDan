@@ -36,6 +36,9 @@ export const MODULES = [
   "certificates", // templates, issued certificates, public verification
   "help", // help requests
   "messaging", // email and opt-in messages with delivery results
+  // Phase 5: platform growth. Off until the owner turns them on.
+  "offlineAttendance", // take today's registers without a connection (part of attendance)
+  "integrations", // read-only API, calendar addresses, webhooks
 ] as const;
 export type ModuleKey = (typeof MODULES)[number];
 
@@ -55,7 +58,27 @@ export const OPTIONAL_MODULES: readonly ModuleKey[] = [
   "certificates",
   "help",
   "messaging",
+  "offlineAttendance",
+  "integrations",
 ];
+
+/** Included in every TamDan plan. All other modules depend on the plan. */
+export const CORE_MODULES: readonly ModuleKey[] = ["students", "employees", "academics", "attendance", "announcements", "reports", "offlineAttendance"];
+
+/** How plan pages group the modules that depend on the plan. */
+export const PLAN_MODULE_GROUPS: { key: string; modules: readonly ModuleKey[] }[] = [
+  { key: "learning", modules: ["gradebook", "assignments", "progression", "registration", "competencies", "admissions"] },
+  { key: "workforce", modules: ["leave", "staffAttendance", "contracts", "payroll"] },
+  { key: "finance", modules: ["fees"] },
+  { key: "services", modules: ["library", "inventory", "transport", "dormitories", "events", "certificates", "help", "messaging"] },
+  { key: "integrations", modules: ["integrations"] },
+];
+export const PLAN_MODULES: readonly ModuleKey[] = PLAN_MODULE_GROUPS.flatMap((g) => g.modules);
+
+/** modules = null means every module, including ones added later. */
+export function planIncludes(modules: readonly string[] | null, m: ModuleKey): boolean {
+  return modules === null || CORE_MODULES.includes(m) || modules.includes(m);
+}
 
 export type SectionKind = "homeroom" | "section" | "cohort" | "group";
 export type PeriodKind = "year" | "term" | "semester" | "intake";
@@ -207,6 +230,7 @@ export const MODULE_REQUIRES: Partial<Record<ModuleKey, ModuleKey[]>> = {
   fees: ["students"],
   transport: ["students"],
   dormitories: ["students"],
+  offlineAttendance: ["attendance"],
 };
 
 export const SETUP_STEPS = ["details", "structure", "calendar", "classes", "people", "checklist"] as const;

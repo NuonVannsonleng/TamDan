@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 5 (phase 4 complete)_
+_Last updated: 2026-12-22, coordinator session 6 (phase 5 in progress)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,46 @@ _Last updated: 2026-12-22, coordinator session 5 (phase 4 complete)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Phase 5: platform growth (in progress)
+
+The spec (section 8) lists phase 5's modules and outcome but no milestones, so the coordinator split it into six:
+
+| # | Milestone | State |
+|---|---|---|
+| P5-0 | Foundation: migration 0008, plan guard in the database, shared banners and form locking | **Done** |
+| P5-1 | Trials, plans, limits and the read-only state | **Done.** Checked on the real screens |
+| P5-2 | TamDan invoices, recorded payments and the platform console | **Done.** 29 tests together with P5-1; checked on the real screens |
+| P5-3 | Integrations: read-only API, private calendar address, webhooks | In progress |
+| P5-4 | Offline attendance in the web app | In progress |
+| P5-5 | Phase 5 verification | Not started |
+
+Spec outcome to prove: "A school manages its TamDan subscription independently from student tuition. A plan change preserves authorized data access and export."
+
+Decisions made by the product owner (2026-12-22):
+- Plans are tiers by size: a fixed price with limits on active students and campuses and a set of modules. The starting prices (Free 0, Starter 25, Growth 75, Campus 200 USD a month, a year costs 10 months) are examples, not market research. The operator edits them in the platform console.
+- A new institution gets a 30-day trial with everything on, then 14 grace days, then read-only until it chooses a plan. Reading and exporting always work and nothing is deleted.
+- TamDan issues an invoice and the operator records the payment. There is no card checkout, and no money moves in the app.
+- No mobile app and no mobile API: the web app only.
+
+### P5-1 Trials, plans and limits
+- The database enforces the plan on every workspace transaction (migration 0008), so a forgotten check in a service or screen can't get around it. Ending someone's access, opting out of messages and logging exports always work.
+- A module outside the plan stays visible: view and export only. It can be switched off, not on again.
+- Limits stop new active students and campuses, also when two people add one at the same moment. Nobody already there is removed. A plan that is too small for the present numbers can't be chosen.
+- Every change is previewed: price, start date, what becomes view-only. If the price moved meanwhile, TamDan asks again.
+- An upgrade is charged for the days left and starts when paid. A smaller plan or another billing interval starts at renewal.
+- Only the owner sees dates and prices. Other people see "read-only for now" without the reason.
+- Owners get simulated reminder emails 7 days and 1 day before a trial ends, when it has ended, 3 days before read-only and when it is read-only.
+
+### P5-2 Billing and platform console
+- Invoices have their own numbers (TD-000001) and share nothing with student invoices. Issued amounts and terms can't be changed in the database.
+- Payments may be partial. A credit lowers what is owed. A bounced payment is reversed with a linked entry; the invoice opens again and the period it paid for is withdrawn.
+- Renewal invoices are issued 14 days before the end, once. A renewal paid during the grace days leaves no gap; paid later, it starts that day.
+- A paying institution keeps its agreed price and limits when the operator edits the plan. The operator can move it to the current terms at the next renewal; the owner sees that in advance.
+- The console shows counts only, never a student, employee or school fee record.
+- Browser check (2026-12-22): a lapsed school chose a plan, printed its invoice, the operator recorded the payment, and the school could add students again.
+- Phone width and automated accessibility passed on 14 pages in English and Khmer.
+- Limitations: no tax lines on TamDan invoices, no refunds or overpayments, one invoice open at a time. A lapsed school with too many students for the plan it wants must take a larger plan or ask for a longer trial, because it can't withdraw students while read-only. Nothing stops one person from starting several trials with several institutions.
 
 ## Phase 4: campus services and communication (built 2026-12-22)
 

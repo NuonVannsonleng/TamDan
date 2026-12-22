@@ -51,7 +51,9 @@ export type IconName =
   | "help"
   | "helpQueue"
   | "messages"
-  | "notifications";
+  | "notifications"
+  | "subscription"
+  | "integrations";
 
 export interface NavItem {
   href: string;
@@ -194,6 +196,8 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   if (can(ctx, "members.view")) settings.push({ href: `${base}/settings/members`, labelKey: "nav.members", icon: "members" });
   if (can(ctx, "invitations.manage")) settings.push({ href: `${base}/settings/invitations`, labelKey: "nav.invitations", icon: "mail" });
   if (can(ctx, "audit.view")) settings.push({ href: `${base}/settings/audit`, labelKey: "nav.audit", icon: "audit" });
+  if (m("integrations") && can(ctx, "integrations.manage")) settings.push({ href: `${base}/integrations`, labelKey: "nav.integrations", icon: "integrations" });
+  if (can(ctx, "subscription.manage")) settings.push({ href: `${base}/subscription`, labelKey: "nav.subscription", icon: "subscription" });
   if (settings.length) groups.push({ key: "settings", labelKey: "nav.settings", items: settings });
 
   // Mobile: Today, Schedule, the role's main action, Inbox, More.

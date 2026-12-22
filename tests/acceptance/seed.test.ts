@@ -11,13 +11,14 @@ import { addDays } from "@/lib/dates";
 describe("demo seed (spec 9: prepare the demo institutions)", () => {
   beforeAll(freshDb);
 
-  it("creates three demo institutions with synthetic, verified accounts", async () => {
+  it("creates four demo institutions with synthetic, verified accounts", async () => {
     const r = await seedDemo({ today: TODAY });
     expect(r.created).toBe(true);
     const insts = await systemQuery<{ slug: string; type: string; is_demo: boolean; timezone: string; setup_completed_at: Date | null }>(
       "select slug, type, is_demo, timezone, setup_completed_at from institutions order by slug",
     );
     expect(insts.map((i) => [i.slug, i.type, i.is_demo])).toEqual([
+      ["lotus-demo", "language", true],
       ["mekong-demo", "university", true],
       ["riverside-demo", "vocational", true],
       ["sunrise-demo", "school", true],
@@ -98,13 +99,23 @@ describe("demo seed (spec 9: prepare the demo institutions)", () => {
     expect(e.roster_size).toBe(4);
   });
 
+  it("shows a TamDan plan in each situation", async () => {
+    const state = async (who: string, slug: string) => (await demoCtx(who, slug)).plan;
+    expect(await state("sunrise.owner", "sunrise-demo")).toMatchObject({ kind: "paid", state: "active", nameEn: "Campus", modules: null });
+    expect(await state("mekong.owner", "mekong-demo")).toMatchObject({ kind: "paid", state: "active", nameEn: "Growth" });
+    expect(await state("riverside.owner", "riverside-demo")).toMatchObject({ kind: "trial", state: "active" });
+    expect(await state("lotus.owner", "lotus-demo")).toMatchObject({ kind: "trial", state: "read_only" });
+    const open = await systemQuery<{ slug: string; purpose: string }>("select i.slug, v.purpose from subscription_invoices v join institutions i on i.id=v.institution_id where v.status='open'");
+    expect(open).toEqual([{ slug: "mekong-demo", purpose: "renewal" }]);
+  });
+
   it("is idempotent and reset removes only demo data", async () => {
     const before = await systemQuery<{ n: number }>("select count(*)::int as n from people");
     const again = await seedDemo({ today: TODAY });
     expect(again.created).toBe(false);
     expect((await systemQuery<{ n: number }>("select count(*)::int as n from people"))[0].n).toBe(before[0].n);
     const r = await resetDemo();
-    expect(r.institutions).toBe(3);
+    expect(r.institutions).toBe(4);
     expect((await systemQuery("select 1 from institutions")).length).toBe(0);
     expect(await listDemoAccounts()).toEqual([]);
     const third = await seedDemo({ today: TODAY });
