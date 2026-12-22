@@ -18,7 +18,7 @@ The spec (section 8) lists phase 4's modules and outcome but no milestones, so t
 | # | Milestone | State |
 |---|---|---|
 | P4-0 | Foundation: migration 0006, permissions, two service roles, module switches, notices, delivery engine with retries | **Done.** 19 tests |
-| P4-1 | Library (catalogue, loans, holds) and inventory (stock, equipment) | In progress |
+| P4-1 | Library (catalogue, loans, holds) and inventory (stock, equipment) | **Done.** 46 tests; checked on the real screens |
 | P4-2 | Transport (routes, riders, trips) and dormitories (rooms, stays) | In progress |
 | P4-3 | Events (registration, attendance) and certificates (issue, revoke, public check) | In progress |
 | P4-4 | Help requests, email and opt-in messages with delivery results | **Done.** 48 tests; checked on the real screens |
@@ -34,6 +34,17 @@ Decisions made for phase 4:
 - All eight modules are off until the institution owner turns them on.
 - No fines, transport fees or room charges: TamDan doesn't invent prices. Charges can be added by hand in Fees.
 - A server process sends due messages every 20 seconds. Hosting without a long-running process needs a scheduler instead (`TAMDAN_MESSAGE_WORKER=0`).
+
+### P4-1 Library and inventory
+- Lending desk: choose a borrower, enter or scan a copy code, see the due date, lend. It refuses with the reason: on loan, set aside, limit reached, lost, borrower has left.
+- Lending periods and limits are the institution's own. The starting values are labelled "suggested" until saved. There are no fines.
+- Holds: a returned copy is set aside for the first person waiting, who is told. If it isn't collected in time it passes to the next person.
+- Readers see how many copies are free, never who has the others. Loan history is visible only to the borrower and library staff.
+- Stock on hand is always the sum of its movements and can't go below zero. Movements are never edited; a wrong count is corrected with a reason.
+- Equipment has a tag, a condition and one holder at a time. Offboarding an employee shows how many loans and pieces of equipment they still hold.
+- Browser check (2026-12-22): refused loans, a loan, a return that went to the next person waiting, a reminder, issuing more than the stock (refused), issuing 3 boxes (8 to 5), CSV, access as learner and driver, offboarding warning.
+- Phone width and automated accessibility passed on 17 pages in English and Khmer.
+- Limitations: no barcode scanner was tested (a scanner that types the code should work). Lost items aren't charged.
 
 ### P4-4 Help requests and messaging
 - Help: topics with named agents, a conversation, internal staff notes, assignment and status. A reply to a waiting or resolved request reopens it.

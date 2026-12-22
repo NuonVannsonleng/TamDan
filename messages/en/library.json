@@ -1,3 +1,264 @@
 {
-  "library": {}
+  "library": {
+    "title": "Library",
+    "off": {
+      "title": "The library is switched off",
+      "body": "The institution's owner can turn it on in the institution settings."
+    },
+    "denied": {
+      "title": "The library is for learners and employees",
+      "body": "Your account has no learner or employee record here, so it can't borrow."
+    },
+    "tabs": {
+      "label": "Library pages",
+      "desk": "Lending desk",
+      "catalogue": "Catalogue",
+      "loans": "Loans",
+      "holds": "Holds",
+      "settings": "Lending rules",
+      "mine": "My loans"
+    },
+    "state": {
+      "available": "Available",
+      "on_loan": "On loan",
+      "set_aside": "Set aside",
+      "lost": "Lost",
+      "withdrawn": "Withdrawn"
+    },
+    "field": {
+      "title": "Title",
+      "author": "Author",
+      "isbn": "ISBN",
+      "category": "Category",
+      "categoryHint": "For example Science or Stories. Choose an existing one where you can.",
+      "language": "Language",
+      "publisher": "Publisher",
+      "year": "Year published",
+      "description": "Description",
+      "code": "Copy code",
+      "shelf": "Shelf",
+      "note": "Note"
+    },
+    "desk": {
+      "title": "Lending desk",
+      "intro": "Lend and take back items. Enter a copy code or scan its barcode.",
+      "lendTitle": "Lend",
+      "borrower": "Borrower",
+      "enterCode": "Enter a copy code.",
+      "codeHint": "You see the due date before anything is lent.",
+      "check": "Check",
+      "lendTo": "Lend to {name}",
+      "lent": "Lent: {title}. Due {date}.",
+      "theirLoans": "On loan now",
+      "ofLimit": "{n} of {limit} allowed",
+      "noLoans": "Nothing on loan.",
+      "readyForThem": "Set aside for this borrower",
+      "openBorrower": "Open this borrower's page",
+      "returnTitle": "Return",
+      "returnHint": "The loan closes as soon as you press Return.",
+      "return": "Return",
+      "returned": "Returned: {title}",
+      "setAside": "Set this copy aside for {name}",
+      "setAsideBody": "Someone was waiting for it. They have been told, if they have an account. Keep it at the desk until {date}.",
+      "onLoan": "On loan",
+      "overdue": "Overdue",
+      "ready": "Set aside",
+      "titles": "Titles in the catalogue"
+    },
+    "loan": {
+      "due": "Due {date}",
+      "daysLate": "Days overdue: {n}",
+      "since": "Lent {date}",
+      "renewals": "Renewals: {n}",
+      "renew": "Renew",
+      "lost": "Borrower lost it",
+      "lostConfirm": "Close this loan and mark the copy as lost?"
+    },
+    "hold": {
+      "ready": "Ready to collect",
+      "waiting": "Waiting for a copy",
+      "until": "Until {date}",
+      "collect": "Collect it at {campus} by {date}.",
+      "ahead": "People before you: {n}",
+      "place": "Ask for it",
+      "cancel": "Cancel hold",
+      "cancelConfirm": "Cancel your hold? You will lose your place in the queue."
+    },
+    "mine": {
+      "intro": "Find something to read and see what you have on loan.",
+      "loans": "My loans",
+      "noLoans": "You have nothing on loan",
+      "noLoansBody": "Search the catalogue below, then ask for the item at the library desk.",
+      "lateNote": "You have something overdue. Please return it, or renew it if you still can.",
+      "holds": "My holds"
+    },
+    "history": {
+      "title": "Past loans",
+      "private": "Only you and library staff can see this list.",
+      "empty": "No past loans.",
+      "dates": "{from} – {to}",
+      "lost": "Lost",
+      "found": "Lost, later found"
+    },
+    "search": {
+      "title": "Catalogue",
+      "readerLabel": "Search by title, author or ISBN",
+      "staffLabel": "Search by title, author, ISBN or copy code",
+      "availability": "Availability",
+      "available": "Available now",
+      "unavailable": "None available",
+      "on_loan": "Has copies on loan",
+      "set_aside": "Has copies set aside",
+      "lost": "Has lost copies",
+      "availableOf": "Available: {n} of {total}",
+      "youHaveIt": "You have it",
+      "youAsked": "You asked for it",
+      "noMatch": "Nothing matches",
+      "noMatchBody": "Try a shorter word, or clear the filters.",
+      "emptyReader": "The catalogue is empty",
+      "emptyReaderBody": "The library hasn't added anything yet. Please check again later."
+    },
+    "loans": {
+      "title": "Loans",
+      "intro": "Who has what, with the longest overdue first.",
+      "show": "Which loans to show",
+      "overdue": "Overdue",
+      "open": "All on loan",
+      "search": "Search by borrower, title or copy code",
+      "none": "Nothing is on loan",
+      "noneBody": "Loans made at the lending desk appear here.",
+      "noneOverdue": "Nothing is overdue",
+      "noneOverdueBody": "Items appear here the day after their due date.",
+      "noMatch": "No loans match your search",
+      "left": "This person has left. Ask your office how to reach them.",
+      "remind": "Remind",
+      "reminded": "Reminded today",
+      "noAccount": "No account: remind them in person."
+    },
+    "holds": {
+      "title": "Holds",
+      "intro": "Copies set aside to be collected, and people waiting for one.",
+      "show": "Which holds to show",
+      "noneReady": "Nothing is waiting to be collected",
+      "noneWaiting": "Nobody is waiting",
+      "noneBody": "Borrowers ask for a title from their own library page when every copy is out.",
+      "otherCampus": "Someone from another campus",
+      "since": "Asked {date}",
+      "lend": "Lend",
+      "cancelConfirm": "Cancel this hold? The person will lose their place in the queue."
+    },
+    "queue": {
+      "title": "Who asked for it",
+      "intro": "First come, first served."
+    },
+    "borrower": {
+      "title": "Borrower",
+      "lend": "Lend to this person",
+      "open": "On loan now",
+      "elsewhere": "Also on loan from other campuses: {n}"
+    },
+    "catalogue": {
+      "title": "Catalogue",
+      "intro": "Titles and their copies.",
+      "add": "Add a title",
+      "addIntro": "Add the title first, then its copies with their codes.",
+      "saveNew": "Save and add copies",
+      "current": "In the catalogue",
+      "archived": "Archived",
+      "count": "Titles: {n}",
+      "empty": "No titles yet",
+      "emptyBody": "Add the first title, then give each copy its own code.",
+      "noCopies": "No copies in use",
+      "isArchived": "This title is archived. Borrowers can't find it and it can't be lent.",
+      "details": "Title details",
+      "edit": "Edit details",
+      "archive": "Archive title",
+      "archiveConfirm": "Archive this title? Its history is kept and you can restore it.",
+      "restore": "Restore title"
+    },
+    "copies": {
+      "title": "Copies",
+      "elsewhere": "Copies at other campuses: {n}",
+      "none": "No copies yet",
+      "noneBody": "Add at least one copy so that this title can be lent.",
+      "shelf": "Shelf {shelf}",
+      "heldFor": "Set aside for {name} until {date}",
+      "change": "Change this copy",
+      "markLost": "Mark as lost",
+      "lostConfirm": "Mark this copy as lost? It can't be lent until someone marks it as found.",
+      "markFound": "Mark as found",
+      "backInUse": "Put back in use",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "Withdraw this copy? It leaves the shelves for good, and its history is kept.",
+      "add": "Add copies",
+      "added": "Copies added.",
+      "codes": "Copy codes",
+      "codesHint": "One code per line, up to 100. Use the barcode or the number written in the book."
+    },
+    "settings": {
+      "title": "Lending rules",
+      "intro": "Your institution's own rules. They apply to new loans, renewals and holds at every campus.",
+      "rules": "Rules",
+      "suggested": "These are suggested values",
+      "suggestedBody": "Nobody has saved your institution's own rules yet. Check the numbers and save them.",
+      "range": "From {min} to {max}",
+      "learner_loan_days": "Loan days for learners",
+      "learner_max_loans": "Items a learner can have at once",
+      "staff_loan_days": "Loan days for employees",
+      "staff_max_loans": "Items an employee can have at once",
+      "max_renewals": "Times a loan can be renewed",
+      "hold_days": "Days a copy is kept for collection"
+    },
+    "offboard": {
+      "loans": "Library items on loan: {n}"
+    },
+    "notify": {
+      "ready": {
+        "title": "Something you asked for is ready at the library",
+        "body": "A copy is set aside for you until {date}. Open the library page to see where to collect it."
+      },
+      "overdue": {
+        "title": "You have something overdue at the library",
+        "body": "Please return it or renew it. Open the library page to see what is due."
+      }
+    },
+    "error": {
+      "wholeOnly": "Only someone who manages the library for the whole institution can change these rules.",
+      "isbn": "Use only digits, X, spaces and hyphens.",
+      "requestReused": "This form was already used for something else. Reload the page and try again.",
+      "sharedTitle": "Other campuses have copies of this title. Ask someone who manages the whole library to change it.",
+      "archiveOnLoan": "A copy is still on loan. Take it back first.",
+      "archiveHolds": "People are waiting for this title. Cancel their holds first.",
+      "titleArchived": "This title is archived. Restore it first.",
+      "campus": "Choose one of your campuses.",
+      "tooManyCodes": "Add up to 100 copies at a time.",
+      "codeLong": "A code can have up to 60 characters.",
+      "codeUsed": "That code is already used by another copy.",
+      "codeUnknown": "No copy has that code. Check it and try again.",
+      "moveBusy": "This copy is on loan or set aside. Move it to another campus afterwards.",
+      "statusOnLoan": "This copy is on loan. Take it back, or mark it as lost from the borrower's page.",
+      "chooseBorrower": "Choose the borrower first.",
+      "copyLost": "This copy is marked as lost. Mark it as found first.",
+      "copyWithdrawn": "This copy has been withdrawn.",
+      "onLoan": "This copy is already on loan to someone else.",
+      "alreadyTheirs": "This borrower already has this copy. Renew the loan instead.",
+      "setAside": "This copy is set aside for someone else.",
+      "borrowerLeft": "This person has left, so they can't borrow.",
+      "limit": "This borrower already has the most items allowed.",
+      "dueChanged": "The due date changed while you were working. Check the copy again.",
+      "notOnLoan": "This copy is not on loan.",
+      "returnLost": "This copy is marked as lost. Open its title and mark it as found.",
+      "loanClosed": "This loan is already closed.",
+      "loanChanged": "This loan has just changed. Reload the page to see the new due date.",
+      "renewalsUsed": "No renewals left.",
+      "renewWaiting": "Someone is waiting for this title, so it can't be renewed.",
+      "renewNoGain": "Renewing today would not give more time.",
+      "nothingOverdue": "This person has nothing overdue.",
+      "remindLeft": "This person has left and no longer receives notices here.",
+      "noAccount": "This person has no account. Please remind them in person.",
+      "holdHaveIt": "You already have this title on loan.",
+      "holdNoCopies": "The library has no copy of this title in use.",
+      "holdAvailable": "A copy is available now. Check the other campuses, or ask at the library desk."
+    }
+  }
 }

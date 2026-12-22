@@ -5,9 +5,11 @@ import { Alert, Badge, Card, CardHeader, EmptyState, PageHeader } from "@/compon
 import { ActionForm, SubmitButton, TextField, TextareaField } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
-import { can } from "@/server/access/context";
+import { can, moduleEnabled } from "@/server/access/context";
 import { AppError } from "@/server/errors";
 import { getEmployee, offboardingPreview } from "@/server/services/employees";
+import { equipmentHeldByLeaver } from "@/server/services/inventory";
+import { openLoansForLeaver } from "@/server/services/library";
 import { EMPLOYMENT_ROLES, type Role } from "@/lib/permissions";
 import { offboardAction } from "../../actions";
 
@@ -43,6 +45,8 @@ export default async function OffboardPage({ params }: { params: Promise<{ slug:
     );
   }
   const preview = await offboardingPreview(ctx, personId);
+  const loans = moduleEnabled(ctx, "library") ? await openLoansForLeaver(ctx, personId) : 0;
+  const equipment = moduleEnabled(ctx, "inventory") ? await equipmentHeldByLeaver(ctx, personId) : 0;
   const ending = [...new Set(preview.roles.filter((r) => EMPLOYMENT_ROLES.includes(r as Role)))];
   const keeping = [...new Set(preview.roles.filter((r) => !EMPLOYMENT_ROLES.includes(r as Role)))];
   const canClasses = can(ctx, "academics.view");
@@ -51,6 +55,13 @@ export default async function OffboardPage({ params }: { params: Promise<{ slug:
       <PageHeader title={t("people.offboard.title", { name: e.display_name })} description={t("people.offboard.intro")} back={back} />
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
+          {(loans > 0 || equipment > 0) && (
+            <Alert tone="warning" title={t("inventory.offboard.title")}>
+              {loans > 0 && <p>{t("library.offboard.loans", { n: loans })}</p>}
+              {equipment > 0 && <p>{t("inventory.offboard.equipment", { n: equipment })}</p>}
+              <p>{t("inventory.offboard.body")}</p>
+            </Alert>
+          )}
           <Card>
             <CardHeader title={t("people.offboard.classesTitle")} description={t("people.offboard.classesIntro")} />
             {preview.classes.length === 0 ? (

@@ -26,6 +26,8 @@ import { seedFees } from "./seed-fees";
 import { seedPayments } from "./seed-payments";
 import { seedWorkforce } from "./seed-workforce";
 import { seedLeave } from "./seed-leave";
+import { seedLibrary } from "./seed-library";
+import { seedInventory } from "./seed-inventory";
 import { seedHelp } from "./seed-help";
 import { seedMessaging } from "./seed-messaging";
 
@@ -302,7 +304,7 @@ async function seedSunrise(today: string) {
     }),
   );
 
-  await seedServices(owner, chanthy, sophea, today);
+  await seedServices({ owner, student: chanthy, guardian: sophea, today, campusId: campus.id, learnerPersonIds: learners, driverPersonId: driverP });
   await finishSetup(await ctxAs(owner, "sunrise-demo", today));
   return {
     institutionId: o.institution.id,
@@ -317,9 +319,10 @@ async function seedSunrise(today: string) {
 }
 
 /** Phase 4 demo data: only Sunrise uses the campus services. */
-async function seedServices(owner: UserRow, chanthy: UserRow, sophea: UserRow, today: string) {
+async function seedServices(d: { owner: UserRow; student: UserRow; guardian: UserRow; today: string; campusId: string; learnerPersonIds: string[]; driverPersonId: string }) {
+  const { owner, today, campusId, learnerPersonIds, driverPersonId } = d;
   const slug = "sunrise-demo";
-  await systemQuery(`update institutions set modules = modules || '{"help": true, "messaging": true}'::jsonb where slug=$1`, [slug]);
+  await systemQuery(`update institutions set modules = modules || '{"library": true, "inventory": true, "help": true, "messaging": true}'::jsonb where slug=$1`, [slug]);
   const as = async (local: string) => ctxAs((await getUser((await systemQuery<{ id: string }>("select id from users where lower(email)=$1", [email(local)]))[0].id))!, slug, today);
   const ctx = {
     owner: await ctxAs(owner, slug, today),
@@ -327,11 +330,13 @@ async function seedServices(owner: UserRow, chanthy: UserRow, sophea: UserRow, t
     registrar: await as("sunrise.registrar"),
     librarian: await as("sunrise.librarian"),
     services: await as("sunrise.services"),
-    student: await ctxAs(chanthy, slug, today),
-    guardian: await ctxAs(sophea, slug, today),
+    student: await ctxAs(d.student, slug, today),
+    guardian: await ctxAs(d.guardian, slug, today),
   };
+  await seedLibrary({ today, campusId, librarian: ctx.librarian, learnerPersonIds, driverPersonId });
+  await seedInventory({ today, campusId, servicesOfficer: ctx.services, driverPersonId });
   await seedHelp(ctx);
-  await seedMessaging(ctx);
+  await seedMessaging(ctx); // last: it also sends what the other seeds queued
 }
 
 async function seedMekong(today: string) {
