@@ -226,7 +226,7 @@ export function SheetEditor({ slug, date, rows }: { slug: string; date: string; 
                         disabled={busy || !!conflict}
                         onClick={() => edit(id, { status: k })}
                         className={cx(
-                          "flex min-h-12 items-center justify-center gap-1 rounded-lg border-2 px-1 py-1 text-[13px] font-medium leading-tight transition-colors disabled:opacity-60",
+                          "flex min-h-12 items-center justify-center gap-1 rounded-lg border-2 px-1 py-1 text-[13px] font-medium leading-tight disabled:opacity-60",
                           on ? s.on : cx("bg-white", s.off),
                         )}
                       >

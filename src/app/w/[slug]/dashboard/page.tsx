@@ -194,13 +194,13 @@ export default async function DashboardPage({ params, searchParams }: { params: 
                             <td key={String(daily)} className="border-b border-line px-4 py-3">
                               <RateFigure r={r} compact showFormula={false} />
                               <p className="mt-1 text-xs text-ink-muted">
-                                <Link href={reg("submitted", c.id)} className="text-teal-700 underline-offset-2 hover:underline">
+                                <Link href={reg("submitted", c.id)} className="inline-flex min-h-7 items-center text-teal-700 underline-offset-2 hover:underline">
                                   {t("attendance.dashboard.registersLine", { submitted: r.submittedRegisters, total: r.submittedRegisters + missing })}
                                 </Link>
                                 {missing > 0 && (
                                   <>
                                     {" · "}
-                                    <Link href={reg("missing", c.id)} className="text-warn underline-offset-2 hover:underline">
+                                    <Link href={reg("missing", c.id)} className="inline-flex min-h-7 items-center text-warn underline-offset-2 hover:underline">
                                       {t("attendance.dashboard.missingLine", { count: missing })}
                                     </Link>
                                   </>

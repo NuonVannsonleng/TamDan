@@ -86,11 +86,11 @@ export function InboxList({ slug, items }: { slug: string; items: InboxEntry[] }
                       {t("comms.inbox.unread")}
                     </span>
                   )}
-                  <ChevronDown aria-hidden className={cx("mt-0.5 h-4 w-4 shrink-0 text-ink-muted transition-transform", expanded && "rotate-180")} />
+                  <ChevronDown aria-hidden className={cx("mt-0.5 h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ease-out", expanded && "rotate-180")} />
                   <span className="sr-only">{expanded ? t("comms.inbox.close") : t("comms.inbox.open")}</span>
                 </button>
               </h2>
-              <div id={panelId} hidden={!expanded} className="px-4 pb-4 pl-12 sm:px-5 sm:pl-13">
+              <div id={panelId} hidden={!expanded} className="animate-reveal px-4 pb-4 pl-12 sm:px-5 sm:pl-13">
                 <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{item.body}</p>
                 {item.href && (
                   <Link href={item.href} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-teal-700 underline">

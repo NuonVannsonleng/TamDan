@@ -28,7 +28,7 @@ function UsageRow({ label, used, limit, t }: { label: string; used: number; limi
       </div>
       {limit !== null && (
         <div aria-hidden className="mt-1 h-2 overflow-hidden rounded-full bg-surface-2">
-          <div className={cx("h-full rounded-full", pct >= 90 ? "bg-warn" : "bg-teal-700")} style={{ width: `${pct}%` }} />
+          <div className={cx("bar-fill h-full rounded-full", pct >= 90 ? "bg-warn" : "bg-teal-700")} style={{ width: `${pct}%` }} />
         </div>
       )}
       {full && <p className="mt-1 text-xs text-ink-muted">{t("subscription.limitReached")}</p>}

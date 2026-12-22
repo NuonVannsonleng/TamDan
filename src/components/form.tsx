@@ -209,7 +209,7 @@ function FieldShell({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm text-danger">
+        <p id={`${id}-error`} className="mt-1 animate-reveal text-sm text-danger">
           {error}
         </p>
       )}

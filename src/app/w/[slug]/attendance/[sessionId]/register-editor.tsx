@@ -531,7 +531,7 @@ export function RegisterEditor(props: {
                           disabled={!!conflict}
                           onClick={() => setStatus(r.personId, k)}
                           className={cx(
-                            "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-1 py-1 text-[13px] font-medium leading-tight transition-colors sm:flex-row sm:gap-1.5 sm:text-sm disabled:opacity-60",
+                            "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-1 py-1 text-[13px] font-medium leading-tight sm:flex-row sm:gap-1.5 sm:text-sm disabled:opacity-60",
                             on ? s.on : cx("bg-white", s.off),
                           )}
                         >
@@ -561,7 +561,7 @@ export function RegisterEditor(props: {
                     {noteOpen ? t("attendance.register.hideNote") : m.note ? t("attendance.register.editNote") : t("attendance.register.addNote")}
                   </button>
                   {noteOpen && (
-                    <div id={noteId} className="mt-1">
+                    <div id={noteId} className="mt-1 animate-reveal">
                       <label htmlFor={`${noteId}-input`} className="mb-1 block text-sm font-medium text-ink">
                         {t("attendance.register.noteLabel", { name: r.displayName })}
                       </label>

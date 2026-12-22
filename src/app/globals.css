@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /* TamDan design tokens: deep navy navigation, teal primary actions, warm white surfaces. */
 @theme {
@@ -68,13 +69,6 @@ body {
   background: white;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
 /* Printable A4 reports. */

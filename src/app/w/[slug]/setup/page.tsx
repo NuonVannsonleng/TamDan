@@ -470,7 +470,7 @@ async function Step6({ ctx, t, check }: { ctx: WorkspaceCtx; t: TFn; check: Setu
             <span className="font-medium">{t("setup.banner", { percent })}</span>
           </div>
           <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t("setup.banner", { percent })} className="h-2.5 overflow-hidden rounded-full bg-surface-2">
-            <div className="h-full rounded-full bg-teal-700" style={{ width: `${percent}%` }} />
+            <div className="bar-fill h-full rounded-full bg-teal-700" style={{ width: `${percent}%` }} />
           </div>
         </div>
         <ul className="divide-y divide-line rounded-lg border border-line">

@@ -100,7 +100,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
                 aria-valuenow={setup}
                 aria-label={t("nav.setup")}
               >
-                <div className="h-full rounded-full bg-teal-700" style={{ width: `${setup}%` }} />
+                <div className="bar-fill h-full rounded-full bg-teal-700" style={{ width: `${setup}%` }} />
               </div>
             </div>
             <LinkButton href={`${base}/setup`}>{t("setup.bannerAction")}</LinkButton>

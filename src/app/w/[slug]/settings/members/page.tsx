@@ -36,7 +36,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
                 {m.status !== "active" && <Badge tone="danger">{m.status}</Badge>}
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {m.grants.map((g) => (
-                    <li key={g.id} className="flex items-center gap-1">
+                    <li key={g.id} className="flex max-w-full items-center gap-1 *:first:min-w-0 *:first:whitespace-normal">
                       <Badge tone={g.role === "owner" ? "teal" : "navy"}>
                         {t(`role.${g.role}`)} · {g.campus_name ?? t("common.wholeInstitution")}
                       </Badge>

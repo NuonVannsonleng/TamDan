@@ -20,7 +20,7 @@ export async function PublicShell({ children, wide }: { children: React.ReactNod
           <LanguageSwitcherSlot />
         </div>
       </header>
-      <main id="main" className={cx("mx-auto w-full flex-1 px-4 py-8 sm:py-12", wide ? "max-w-5xl" : "max-w-md")}>
+      <main id="main" className={cx("page-enter mx-auto w-full flex-1 px-4 py-8 sm:py-12", wide ? "max-w-5xl" : "max-w-md")}>
         {children}
       </main>
     </div>

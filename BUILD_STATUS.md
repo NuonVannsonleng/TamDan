@@ -11,6 +11,14 @@ _Last updated: 2026-12-22, coordinator session 6 (phase 5 complete)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
+## Motion (2026-12-22)
+
+One motion system for every screen (`src/app/motion.css`): pages and sections, menus, the phone menu, the sidebar, expanders, messages, marking buttons, progress bars, loading placeholders and button presses. Expanders now also show an arrow; many had no sign that they open. Escape closes the phone menu and the account menu. Fixed: with reduced motion on, spinners flickered; they now fade slowly and everything else is instant.
+
+Checked in Chrome on a production build, frame by frame: opening, closing and reopening halfway, nothing left running afterwards, reduced motion. Not checked in Safari or Firefox, or on real phones; in browsers without the newest CSS, expanders open at once instead of unfolding.
+
+Also fixed on phones: the members page was 13 px too wide with a long role name, and small links on the dashboard are easier to tap.
+
 ## Phase 5: platform growth (built 2026-12-22)
 
 The spec (section 8) lists phase 5's modules and outcome but no milestones, so the coordinator split it into six:

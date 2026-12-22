@@ -66,6 +66,7 @@ import { Wordmark } from "./brand-client";
 import { LanguageSwitcher } from "./language-switcher";
 import { SignOutForm } from "./offline/sign-out";
 import { useT } from "./i18n";
+import { usePresence } from "./use-presence";
 import { PlanBanner, PlanLock, type PlanLockState } from "./plan-lock";
 import { cx } from "./ui";
 import type { IconName, NavGroup, NavItem } from "@/server/nav";
@@ -159,6 +160,7 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
   const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const shown = usePresence(open, 110);
   useEffect(() => {
     const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
     document.addEventListener("click", close);
@@ -179,12 +181,12 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{current.name}</span>
-            <ChevronDown aria-hidden className="h-4 w-4 opacity-70" />
+            <ChevronDown aria-hidden className={cx("h-4 w-4 opacity-70 transition-transform duration-200 ease-out", open && "rotate-180")} />
           </>
         )}
       </button>
-      {open && (
-        <div role="menu" className="absolute left-0 z-50 mt-1 w-64 rounded-lg border border-line bg-white p-1 text-ink shadow-lg">
+      {shown.mounted && (
+        <div role="menu" inert={shown.closing} className={cx("absolute left-0 z-50 mt-1 w-64 origin-top-left rounded-lg border border-line bg-white p-1 text-ink shadow-lg", shown.closing ? "animate-menu-out" : "animate-menu")}>
           <p className="px-3 py-1.5 text-xs font-medium uppercase text-ink-muted">{t("workspaces.switch")}</p>
           {workspaces.map((w) => (
             // Full navigation (not client routing) so no data from the previous workspace survives.
@@ -232,7 +234,10 @@ function NavList({ groups, base, collapsed, onNavigate }: { groups: NavGroup[]; 
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? t(it.labelKey) : undefined}
                     className={cx(
-                      "flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm",
+                      "relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm",
+                      // The marker grows beside the page you go to.
+                      "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-teal-100 before:transition-transform before:duration-250 before:ease-out",
+                      active ? "before:scale-y-100" : "before:scale-y-0",
                       active ? "bg-white/15 font-medium text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
                     )}
                   >
@@ -256,6 +261,19 @@ export function WorkspaceShell(p: ShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [toggled, setToggled] = useState(false); // only a press animates the sidebar, not a page load
+  const drawerShown = usePresence(drawer, 180);
+  const menuShown = usePresence(menu, 110);
+  useEffect(() => {
+    if (!drawer && !menu) return;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setDrawer(false);
+      setMenu(false);
+    };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [drawer, menu]);
   useEffect(() => {
     setCollapsed(localStorage.getItem("td.sidebar") === "collapsed");
   }, []);
@@ -267,7 +285,7 @@ export function WorkspaceShell(p: ShellProps) {
         {t("app.skip")}
       </a>
       {/* Desktop sidebar */}
-      <aside className={cx("no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-navy-900 text-white lg:flex", collapsed ? "w-[72px]" : "w-64")}>
+      <aside className={cx("no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-navy-900 text-white lg:flex", collapsed ? "w-[72px]" : "w-64", toggled && "transition-[width] duration-220 ease-out")}>
         <div className={cx("flex items-center px-3 pt-4", collapsed ? "justify-center" : "justify-between")}>
           {!collapsed && (
             <Link href="/home" aria-label="TamDan">
@@ -279,6 +297,7 @@ export function WorkspaceShell(p: ShellProps) {
             onClick={() => {
               const next = !collapsed;
               setCollapsed(next);
+              setToggled(true);
               localStorage.setItem("td.sidebar", next ? "collapsed" : "open");
             }}
             className="rounded-md p-2 text-white/80 hover:bg-white/10"
@@ -290,16 +309,16 @@ export function WorkspaceShell(p: ShellProps) {
         <div className="px-2 pt-3">
           <WorkspaceSwitcher current={p.institution} workspaces={p.workspaces} collapsed={collapsed} />
         </div>
-        <div className="flex-1 overflow-y-auto px-2 py-4">
+        <div className="flex-1 overflow-y-auto px-2 py-4 [scrollbar-color:rgb(255_255_255/0.25)_transparent] [scrollbar-width:thin]">
           <NavList groups={p.groups} base={base} collapsed={collapsed} />
         </div>
       </aside>
 
       {/* Mobile drawer ("More") */}
-      {drawer && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.menu")}>
-          <button className="absolute inset-0 bg-black/40" aria-label={t("common.close")} onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-xs flex-col bg-navy-900 text-white">
+      {drawerShown.mounted && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.menu")} inert={drawerShown.closing}>
+          <button className={cx("absolute inset-0 bg-black/40", drawerShown.closing ? "animate-fade-out" : "animate-fade")} aria-label={t("common.close")} onClick={() => setDrawer(false)} />
+          <div className={cx("absolute inset-y-0 left-0 flex w-[85%] max-w-xs flex-col bg-navy-900 text-white shadow-2xl", drawerShown.closing ? "animate-drawer-out" : "animate-drawer")}>
             <div className="flex items-center justify-between px-3 pt-4">
               <Wordmark light />
               <button className="rounded-md p-2 hover:bg-white/10" onClick={() => setDrawer(false)} aria-label={t("common.close")}>
@@ -309,7 +328,7 @@ export function WorkspaceShell(p: ShellProps) {
             <div className="px-2 pt-3">
               <WorkspaceSwitcher current={p.institution} workspaces={p.workspaces} collapsed={false} />
             </div>
-            <div className="flex-1 overflow-y-auto px-2 py-4">
+            <div className="flex-1 overflow-y-auto px-2 py-4 [scrollbar-color:rgb(255_255_255/0.25)_transparent] [scrollbar-width:thin]">
               <NavList groups={p.groups} base={base} collapsed={false} onNavigate={() => setDrawer(false)} />
             </div>
             <div className="border-t border-white/10 p-3">
@@ -355,7 +374,7 @@ export function WorkspaceShell(p: ShellProps) {
               <Link href={`${base}/inbox`} className="relative rounded-md p-2 hover:bg-surface-2" aria-label={`${t("nav.inbox")}${p.unread ? ` (${p.unread})` : ""}`}>
                 <Bell aria-hidden className="h-5 w-5" />
                 {p.unread > 0 && (
-                  <span className="absolute right-1 top-1 min-w-4 rounded-full bg-danger px-1 text-center text-[10px] font-semibold leading-4 text-white">
+                  <span key={p.unread} className="absolute right-1 top-1 min-w-4 animate-pop rounded-full bg-danger px-1 text-center text-[10px] font-semibold leading-4 text-white">
                     {p.unread > 99 ? "99+" : p.unread}
                   </span>
                 )}
@@ -376,8 +395,8 @@ export function WorkspaceShell(p: ShellProps) {
                     {p.user.name.slice(0, 1).toUpperCase()}
                   </span>
                 </button>
-                {menu && (
-                  <div role="menu" className="absolute right-0 z-50 mt-1 w-60 rounded-lg border border-line bg-white p-1 shadow-lg">
+                {menuShown.mounted && (
+                  <div role="menu" inert={menuShown.closing} className={cx("absolute right-0 z-50 mt-1 w-60 origin-top-right rounded-lg border border-line bg-white p-1 shadow-lg", menuShown.closing ? "animate-menu-out" : "animate-menu")}>
                     <div className="px-3 py-2">
                       <p className="truncate text-sm font-medium">{p.user.name}</p>
                       <p className="truncate text-xs text-ink-muted">{p.user.email}</p>
@@ -423,7 +442,10 @@ export function WorkspaceShell(p: ShellProps) {
                     aria-current={active ? "page" : undefined}
                     className={cx("flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px]", active ? "text-teal-700" : "text-ink-muted")}
                   >
-                    <Icon aria-hidden className="h-5 w-5" />
+                    <span className="relative flex h-7 w-12 items-center justify-center">
+                      <span aria-hidden className={cx("absolute inset-0 rounded-full bg-teal-100 transition-[scale,opacity] duration-220 ease-out", active ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0")} />
+                      <Icon aria-hidden className="relative h-5 w-5" />
+                    </span>
                     <span className="max-w-full truncate">{t(it.labelKey)}</span>
                   </Link>
                 </li>
@@ -435,7 +457,9 @@ export function WorkspaceShell(p: ShellProps) {
                 onClick={() => setDrawer(true)}
                 className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] text-ink-muted"
               >
-                <Menu aria-hidden className="h-5 w-5" />
+                <span className="flex h-7 items-center">
+                  <Menu aria-hidden className="h-5 w-5" />
+                </span>
                 {t("nav.more")}
               </button>
             </li>

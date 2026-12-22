@@ -39,7 +39,7 @@ export default async function WorkspaceLayout({ children, params }: { children: 
     >
       <OfflineGuard userId={ctx.user.id} institutionId={ctx.institution.id} memberOf={workspaces.map((w) => w.id)} />
       {/* Keyed by workspace: switching remounts everything below, clearing prior client state. */}
-      <div key={ctx.institution.id}>{children}</div>
+      <div key={ctx.institution.id} className="page-enter">{children}</div>
     </WorkspaceShell>
   );
 }

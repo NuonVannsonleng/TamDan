@@ -58,7 +58,7 @@ export default async function LearnerProgressPage({ params }: { params: Promise<
               />
               <div className="px-4 pt-3 sm:px-5" aria-hidden>
                 <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-                  <div className="h-full rounded-full bg-teal-700" style={{ width: `${g.total ? Math.round((g.competent / g.total) * 100) : 0}%` }} />
+                  <div className="bar-fill h-full rounded-full bg-teal-700" style={{ width: `${g.total ? Math.round((g.competent / g.total) * 100) : 0}%` }} />
                 </div>
               </div>
               <ol className="divide-y divide-line">

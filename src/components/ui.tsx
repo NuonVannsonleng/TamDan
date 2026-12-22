@@ -8,9 +8,9 @@ export function cx(...c: (string | false | null | undefined)[]) {
 }
 
 const btnBase =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed min-h-11 select-none";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium active:not-disabled:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed min-h-11 select-none";
 const btnVariants = {
-  primary: "bg-teal-700 text-white hover:bg-teal-800 shadow-sm",
+  primary: "bg-teal-700 text-white shadow-sm hover:bg-teal-800 hover:shadow-md active:shadow-sm",
   secondary: "bg-white text-ink border border-line hover:bg-surface-2",
   ghost: "text-ink hover:bg-surface-2",
   danger: "bg-danger text-white hover:brightness-95",
@@ -130,8 +130,8 @@ export function Alert({
 }) {
   const { cls, Icon } = alertStyles[tone];
   return (
-    <div role={role ?? (tone === "error" ? "alert" : "status")} className={cx("flex gap-3 rounded-lg border px-4 py-3 text-sm", cls, className)}>
-      <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+    <div role={role ?? (tone === "error" ? "alert" : "status")} className={cx("flex animate-reveal gap-3 rounded-lg border px-4 py-3 text-sm", cls, className)}>
+      <Icon aria-hidden className={cx("mt-0.5 h-4 w-4 shrink-0", tone === "success" && "animate-pop")} />
       <div className="min-w-0">
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className={title ? "mt-0.5" : ""}>{children}</div>}
@@ -162,7 +162,7 @@ export function Badge({ tone = "neutral", icon: Icon, children }: { tone?: Badge
 export function Table({ children, caption }: { children: ReactNode; caption?: string }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+      <table className="w-full min-w-[560px] border-collapse text-left text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-surface">
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}
       </table>
@@ -184,7 +184,7 @@ export function Stat({ label, value, href, hint, tone }: { label: ReactNode; val
   );
   const cls = "block rounded-xl border border-line bg-white p-4";
   return href ? (
-    <Link href={href} className={cx(cls, "hover:border-teal-600 hover:shadow-sm")}>
+    <Link href={href} className={cx(cls, "hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md active:translate-y-0")}>
       {inner}
     </Link>
   ) : (

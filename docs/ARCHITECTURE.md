@@ -177,6 +177,16 @@ tests/                    Vitest suites (service level, in-memory database)
 - **Dates**: ISO strings `YYYY-MM-DD` in the institution time zone (`ctx.today`). Use `src/lib/dates.ts`.
 - **Privacy**: no personal data in URLs (ids are fine), logs or audit details beyond ids/field names.
 
+## Motion
+
+All animation is in `src/app/motion.css`; there is no animation library. Most rules follow the markup (`role="alert"`, `role="alertdialog"`, `aria-pressed`, `<details>`), so a new screen gets them without extra classes.
+
+- Keep it under about 250 ms, and animate opacity and transforms only. Never delay something a person is waiting for.
+- `animate-reveal` for a panel or message that appears, `animate-pop` for a small confirmation, `bar-fill` for progress, `skeleton` for loading.
+- To animate something that closes, keep it mounted with `usePresence()` and make it `inert` while it leaves.
+- Don't put a transform on a page's outer elements: it would shift fixed bars inside them.
+- Reduced motion and printing are handled centrally. Check a new animation with the device's reduced-motion setting on.
+
 ## Verifying your work
 
 - Type-check: `npx tsc --noEmit` (filter output to your files when others are mid-edit).

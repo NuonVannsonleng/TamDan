@@ -69,7 +69,7 @@ export function AmendResult({ slug, resultId, name, score, mark, maxScore }: { s
         {open ? t("common.cancel") : t("gradebook.amend.open")}
       </Button>
       {open && (
-        <div id={panelId} className="mt-2 rounded-lg border border-line bg-surface p-3">
+        <div id={panelId} className="mt-2 animate-reveal rounded-lg border border-line bg-surface p-3">
           <ActionForm action={amendResultAction} successMessage={t("gradebook.amend.saved")} onSuccess={() => setOpen(false)} className="space-y-3">
             <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="resultId" value={resultId} />
