@@ -34,6 +34,13 @@ import {
   Users,
   UsersRound,
   X,
+  Landmark,
+  ReceiptText,
+  Banknote,
+  Scale,
+  Wallet,
+  Layers,
+  HandCoins,
   type LucideIcon,
 } from "lucide-react";
 import { Wordmark } from "./brand-client";
@@ -68,6 +75,13 @@ const ICONS: Record<IconName, LucideIcon> = {
   registration: FilePlus2,
   competencies: Award,
   admissions: UserRoundPlus,
+  finance: Landmark,
+  invoices: ReceiptText,
+  feePlans: Layers,
+  scholarships: HandCoins,
+  payments: Banknote,
+  reconciliation: Scale,
+  fees: Wallet,
 };
 
 export interface ShellProps {

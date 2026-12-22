@@ -27,7 +27,14 @@ export type IconName =
   | "progression"
   | "registration"
   | "competencies"
-  | "admissions";
+  | "admissions"
+  | "finance"
+  | "invoices"
+  | "feePlans"
+  | "scholarships"
+  | "payments"
+  | "reconciliation"
+  | "fees";
 
 export interface NavItem {
   href: string;
@@ -92,6 +99,20 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   if (m("attendance") && ctx.isStudent) attendance.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
   if (attendance.length) groups.push({ key: "attendance", labelKey: "nav.attendance", items: attendance });
 
+  const finance: NavItem[] = [];
+  if (m("fees")) {
+    if (can(ctx, "finance.view")) {
+      finance.push({ href: `${base}/finance`, labelKey: "nav.financeOverview", icon: "finance" });
+      finance.push({ href: `${base}/finance/invoices`, labelKey: "nav.invoices", icon: "invoices" });
+      finance.push({ href: `${base}/finance/payments`, labelKey: "nav.payments", icon: "payments" });
+      if (can(ctx, "payments.reconcile")) finance.push({ href: `${base}/finance/reconciliation`, labelKey: "nav.reconciliation", icon: "reconciliation" });
+      finance.push({ href: `${base}/finance/plans`, labelKey: "nav.feePlans", icon: "feePlans" });
+      finance.push({ href: `${base}/finance/scholarships`, labelKey: "nav.scholarships", icon: "scholarships" });
+    }
+    if (ctx.isStudent || ctx.guardianOf.some((g) => g.canViewFees)) finance.push({ href: `${base}/fees`, labelKey: "nav.myFees", icon: "fees" });
+  }
+  if (finance.length) groups.push({ key: "finance", labelKey: "nav.finance", items: finance });
+
   const comm: NavItem[] = [{ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" }];
   if (m("announcements") && can(ctx, "announcements.publish"))
     comm.push({ href: `${base}/announcements`, labelKey: "nav.announcements", icon: "megaphone" });
@@ -115,6 +136,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   else if (m("students") && can(ctx, "students.view")) mobile.push({ href: `${base}/students`, labelKey: "nav.students", icon: "students" });
   else if (isGuardian) mobile.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
   else if (ctx.isStudent && m("attendance")) mobile.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
+  else if (m("fees") && can(ctx, "payments.record")) mobile.push({ href: `${base}/finance/payments`, labelKey: "nav.payments", icon: "payments" });
   mobile.push({ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" });
   return { groups, mobile };
 }

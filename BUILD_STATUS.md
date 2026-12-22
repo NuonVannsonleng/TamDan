@@ -20,8 +20,8 @@ The spec (section 8) lists phase 3's modules and outcome but no milestones, so t
 | P3-0 | Foundation: migration 0005, permissions, module switches, exact money arithmetic, invoice numbering and balances, guardian visibility of results and fees | **Done.** 26 tests |
 | P3-1 | Leave: types, allowances, requests, decisions, cover for classes | In progress |
 | P3-2 | Staff attendance, contracts, payroll export | In progress |
-| P3-3 | Fees: plans, scholarships, invoices, adjustments, outstanding balances | In progress |
-| P3-4 | Payments: partial payments, receipts, reversals, reconciliation, fee pages for learners and guardians | In progress |
+| P3-3 | Fees: plans, scholarships, invoices, adjustments, outstanding balances | **Done.** 28 tests |
+| P3-4 | Payments: partial payments, receipts, reversals, reconciliation, fee pages for learners and guardians | **Done.** 26 tests; the spec outcome checked on the real screens |
 | P3-5 | Phase 3 verification | Not started |
 
 Spec outcome to prove: "HR approves leave and arranges cover. A cashier records a partial payment and issues a receipt showing the remaining balance."
@@ -33,6 +33,24 @@ Decisions made for phase 3:
 - No tax rule, pay formula or legal leave entitlement is built in. Institutions enter their own, and need qualified local review.
 - The new modules are off until the institution owner turns them on. Directors get no HR or finance access; they can only arrange cover. As a result, only an owner can invite a finance or HR officer.
 - Guardians see fees only when staff allow it for that link.
+
+### P3-3 Fees, scholarships and invoices
+- Fee plans have items and a payment schedule whose percentages add up to exactly 100%. A plan that has been billed can't change; copy it instead.
+- Scholarships are a percentage or a fixed amount. Together they never exceed the charges they apply to. Changing or ending one never touches an issued invoice.
+- Billing a class, a programme or chosen learners goes through a preview. If anything changed since the preview, the server refuses and shows it again. A learner is billed once per plan.
+- Issued invoices never change. Corrections are numbered credits or extra charges with a reason, or a void when nothing is paid.
+- Overview per currency: invoiced, received, outstanding, overdue, how late, and a CSV of outstanding balances.
+- Nobody can give a scholarship, credit or void to themselves or to a learner they are guardian of.
+- Limitation: the overview and the invoice list work out balances for all matching invoices at once. Not timed with thousands of invoices, or with a full batch of 500 learners.
+
+### P3-4 Payments, receipts and reconciliation
+- The cashier records money already received, splits it over invoices and confirms. The receipt keeps the figures of that moment, prints on A4 or a narrow roll, and is readable by the learner and permitted guardians.
+- A retry after a lost response returns the first receipt instead of recording a second payment.
+- Overpayments are refused. There are no credit balances, refunds or payments in another currency than the invoice.
+- A mistake is corrected by reversing the whole payment, once, with a reason. The original receipt stays and shows "Reversed".
+- Reconciliation compares recorded payments with counted cash or a statement. A difference needs a note, and a closed reconciliation can't be edited.
+- Browser check (2026-12-22): USD 50.00 paid on an invoice of USD 300.00 with USD 120.00 paid before. The receipt shows USD 130.00 left on the invoice and USD 580.00 owed in total. The learner and guardian can open it; the director, the teacher and HR can't open receipts or finance pages.
+- Not verified: two cashiers at the same moment on a real PostgreSQL server, and a physical receipt printer.
 
 ## Phase 2: learning and academic progress (built 2026-12-22)
 

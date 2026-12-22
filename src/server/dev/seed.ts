@@ -7,7 +7,7 @@
 // every institution has is_demo = true. Passwords come from TAMDAN_DEMO_PASSWORD (local only).
 import { randomUUID } from "node:crypto";
 import { systemQuery, systemTx } from "../db";
-import { loadWorkspaceCtx, type WorkspaceCtx } from "../access/context";
+import { ctxTx, loadWorkspaceCtx, type WorkspaceCtx } from "../access/context";
 import { getUser, signUp, type UserRow } from "../services/accounts";
 import { hashPassword } from "../auth/password";
 import { createInstitution, completeSetup, markSetupStep } from "../services/institutions";
@@ -22,6 +22,8 @@ import { seedAdmissions } from "./seed-admissions";
 import { seedRegistration } from "./seed-registration";
 import { seedGradebook } from "./seed-gradebook";
 import { seedProgression } from "./seed-progression";
+import { seedFees } from "./seed-fees";
+import { seedPayments } from "./seed-payments";
 
 export const DEMO_EMAIL_DOMAIN = "demo.tamdan.test";
 export const DEMO_SLUGS = ["sunrise-demo", "mekong-demo", "riverside-demo"] as const;
@@ -216,6 +218,7 @@ async function seedSunrise(today: string) {
   const daraP = await staff("E-004", "Dara Demo", "Teacher", true, email("dara"));
   const mealeaP = await staff("E-005", "Mealea Demo", "Teacher", true, email("sunrise.teacher2"));
   await staff("E-006", "Bunthoeun Demo", "Driver", false, "");
+  const financeP = await staff("E-007", "Ratha Demo", "Finance officer", false, email("sunrise.finance"));
 
   await assignTeacher(o, { sectionId: g7a!.id, personId: daraP, startDate: year.startDate });
   await assignTeacher(o, { sectionId: g7b!.id, personId: mealeaP, startDate: year.startDate });
@@ -248,6 +251,8 @@ async function seedSunrise(today: string) {
   const bopha = await ensureUser("Bopha Demo", email("sunrise.registrar"));
   await inviteAndAccept(o, bopha, "registrar", registrarP);
   await inviteAndAccept(o, await ensureUser("Rithy Demo", email("sunrise.hr")), "hr_officer", hrP);
+  const ratha = await ensureUser("Ratha Demo", email("sunrise.finance"));
+  await inviteAndAccept(o, ratha, "finance_officer", financeP);
   const dara = await ensureUser("Dara Demo", email("dara"));
   await inviteAndAccept(o, dara, "teacher", daraP);
   const mealea = await ensureUser("Mealea Demo", email("sunrise.teacher2"));
@@ -257,13 +262,19 @@ async function seedSunrise(today: string) {
   await inviteAndAccept(o, chanthy, "student", learners[0]);
   // A parent with a verified link to S-001 only.
   const sophea = await ensureUser("Sophea Demo", email("sunrise.guardian"));
-  const link = await addGuardianLink(o, { studentPersonId: learners[0], name: "Sophea Demo", email: sophea.email, relationship: "mother" });
+  const link = await addGuardianLink(o, { studentPersonId: learners[0], name: "Sophea Demo", email: sophea.email, relationship: "mother", canViewFees: true });
   await inviteAndAccept(o, sophea, "guardian", link.guardianPersonId);
   // Mealea teaches 7B and is also the verified guardian of S-002 (offboarding scenario).
   await addGuardianLink(o, { studentPersonId: learners[1], guardianPersonId: mealeaP, relationship: "aunt" });
 
   // Phase 2 demo data.
   await systemTx((tx) => seedAdmissions(tx, { institutionId: o.institution.id, campusId: campus.id, programId: grade7!.id, staffUserId: owner.id, today }));
+
+  // Phase 3 demo data: only this institution uses the workforce and finance modules.
+  await systemQuery(`update institutions set modules = modules || '{"fees": true}'::jsonb where id=$1`, [o.institution.id]);
+  const cashier = await ctxAs(ratha, "sunrise-demo", today);
+  await ctxTx(cashier, (tx) => seedFees(tx, { ctx: cashier, learnerPersonIds: learners, periodId: period.id, programId: grade7!.id }));
+  await ctxTx(cashier, (tx) => seedPayments(tx, { ctx: cashier, learnerPersonIds: learners }));
 
   await finishSetup(await ctxAs(owner, "sunrise-demo", today));
   return {
