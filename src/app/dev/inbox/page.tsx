@@ -14,8 +14,8 @@ export default async function DevInbox({ searchParams }: { searchParams: Promise
   if (!devToolsEnabled()) notFound();
   const { to } = await searchParams;
   const t = await getT();
-  const msgs = await systemQuery<{ id: string; to_email: string; subject: string; body: string; link: string | null; created_at: Date }>(
-    "select id, to_email, subject, body, link, created_at from dev_outbox where ($1::text is null or to_email = lower($1)) order by created_at desc limit 100",
+  const msgs = await systemQuery<{ id: string; to_email: string; subject: string; body: string; link: string | null; channel: "email" | "message"; created_at: Date }>(
+    "select id, to_email, subject, body, link, channel, created_at from dev_outbox where ($1::text is null or to_email = lower($1)) order by created_at desc limit 100",
     [to ?? null],
   );
   return (
@@ -39,10 +39,10 @@ export default async function DevInbox({ searchParams }: { searchParams: Promise
             {msgs.map((m) => (
               <li key={m.id} className="px-4 py-3" data-testid="dev-mail">
                 <p className="text-xs text-ink-muted">
-                  {new Date(m.created_at).toISOString().replace("T", " ").slice(0, 19)} UTC · {m.to_email}
+                  {new Date(m.created_at).toISOString().replace("T", " ").slice(0, 19)} UTC · {t(`dev.channel.${m.channel}`)} · {m.to_email}
                 </p>
                 <p className="font-medium">{t(m.subject)}</p>
-                <p className="text-sm text-ink-muted">{t(m.body)}</p>
+                <p className="whitespace-pre-wrap break-words text-sm text-ink-muted">{t(m.body)}</p>
                 {m.link && (
                   <a href={m.link} className="mt-1 inline-block break-all text-sm text-teal-700 underline">
                     {t("dev.openLink")}: {m.link}

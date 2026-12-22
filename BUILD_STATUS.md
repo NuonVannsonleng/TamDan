@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 4 (phase 3 complete)_
+_Last updated: 2026-12-22, coordinator session 5 (phase 4 in progress)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,32 @@ _Last updated: 2026-12-22, coordinator session 4 (phase 3 complete)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Phase 4: campus services and communication (started 2026-12-22)
+
+The spec (section 8) lists phase 4's modules and outcome but no milestones, so the coordinator split it into six:
+
+| # | Milestone | State |
+|---|---|---|
+| P4-0 | Foundation: migration 0006, permissions, two service roles, module switches, notices, delivery engine with retries | **Done.** 19 tests |
+| P4-1 | Library (catalogue, loans, holds) and inventory (stock, equipment) | In progress |
+| P4-2 | Transport (routes, riders, trips) and dormitories (rooms, stays) | In progress |
+| P4-3 | Events (registration, attendance) and certificates (issue, revoke, public check) | In progress |
+| P4-4 | Help requests, email and opt-in messages with delivery results | In progress |
+| P4-5 | Phase 4 verification | Not started |
+
+Spec outcome to prove: "A school enables only the services it uses. Delivery failures are visible and retries do not duplicate messages."
+
+Decisions made for phase 4:
+- **No real email or phone message is sent.** The only delivery provider is a simulation that writes to the local test inbox. A real one needs the owner's approval, an account and credentials.
+- Phone messages are opt-in: only the person can turn them on, and they confirm the number with a code. Email goes to verified account addresses and can be turned off. Choices are kept per institution.
+- Every delivery has one id that is given to the provider with each attempt, so a retry after a lost answer is recognised as the same message. If a provider can't do that, an unanswered message is never resent automatically; a person decides.
+- Two new roles, librarian and campus services officer. Neither can open student or employee records.
+- All eight modules are off until the institution owner turns them on.
+- No fines, transport fees or room charges: TamDan doesn't invent prices. Charges can be added by hand in Fees.
+- A server process sends due messages every 20 seconds. Hosting without a long-running process needs a scheduler instead (`TAMDAN_MESSAGE_WORKER=0`).
+
+Sub-agent rules for phase 4 are in `docs/PHASE4_BRIEF.md`.
 
 ## Phase 3: workforce and finance (built 2026-12-22)
 

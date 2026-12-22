@@ -19,7 +19,8 @@
       "emptyBody": "When your institution sends you an announcement, it appears here with its date.",
       "emptyPublisher": "Write an announcement",
       "readError": "Could not mark this announcement as read. It will stay unread until you open it again.",
-      "privacy": "Only you can see your inbox. Other recipients are never shown."
+      "privacy": "Only you can see your inbox. Other recipients are never shown.",
+      "openLink": "Open"
     },
     "ann": {
       "title": "Announcements",

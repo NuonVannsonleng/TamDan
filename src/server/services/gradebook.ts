@@ -640,8 +640,8 @@ async function notifyPublished(tx: Queryable, ctx: WorkspaceCtx, a: AssessmentRo
   const section = s.course_name && s.course_name !== s.name ? `${s.course_name} · ${s.name}` : s.name;
   const ann = await one<{ id: string }>(
     tx,
-    `insert into announcements (institution_id, title, body, audience, recipient_count, created_by, published_at, publish_key)
-     values ($1,$2,$3,$4,$5,$6,now(),$7) on conflict (institution_id, publish_key) do nothing returning id`,
+    `insert into announcements (institution_id, title, body, audience, recipient_count, created_by, published_at, publish_key, kind)
+     values ($1,$2,$3,$4,$5,$6,now(),$7,'notice') on conflict (institution_id, publish_key) do nothing returning id`,
     [
       ctx.institution.id,
       t("gradebook.notify.title", { title: a.title }),

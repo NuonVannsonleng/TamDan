@@ -122,8 +122,8 @@ export async function seedGradebook(tx: Queryable, ids: GradebookSeedIds): Promi
   // Results notice in the learner's and guardian's inboxes.
   const [ann] = await q<{ id: string }>(
     tx,
-    `insert into announcements (institution_id, title, body, audience, recipient_count, created_by, published_at, publish_key)
-     values ($1,$2,$3,$4,2,$5, now() - interval '11 days', $6) returning id`,
+    `insert into announcements (institution_id, title, body, audience, recipient_count, created_by, published_at, publish_key, kind)
+     values ($1,$2,$3,$4,2,$5, now() - interval '11 days', $6, 'notice') returning id`,
     [
       inst,
       "Results published: Unit 1 test",

@@ -16,7 +16,7 @@ export default async function InboxPage({ params }: { params: Promise<{ slug: st
   const ctx = await getWorkspace(slug);
   const t = await getT();
   const fmt = new Intl.DateTimeFormat(intlLocale(await getLocale()), { dateStyle: "medium", timeStyle: "short", timeZone: ctx.institution.timezone });
-  const items = await listInbox(ctx);
+  const items = await listInbox(ctx, await getLocale());
   const unread = items.filter((i) => !i.read_at).length;
   const canPublish = moduleEnabled(ctx, "announcements") && can(ctx, "announcements.publish");
   return (
@@ -62,6 +62,7 @@ export default async function InboxPage({ params }: { params: Promise<{ slug: st
               title: i.title,
               body: i.body,
               author: i.author,
+              href: i.link_path ? `/w/${slug}${i.link_path}` : null,
               publishedLabel: fmt.format(new Date(i.published_at)),
               publishedIso: new Date(i.published_at).toISOString(),
               read: !!i.read_at,

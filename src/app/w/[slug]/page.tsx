@@ -77,7 +77,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
   );
 
   // ── Everyone: inbox; non-teaching staff: own profile ──
-  const inbox = (await listInbox(ctx)).slice(0, 3);
+  const inbox = (await listInbox(ctx, locale)).slice(0, 3);
   const onlySelfService = !showTeacher && !dash && !ctx.isStudent && learners.length === 0 && setup === null;
   const showProfile = ctx.roles.has("staff") || onlySelfService;
   const employee = showProfile ? await getEmployee(ctx, ctx.personId).catch(() => null) : null;

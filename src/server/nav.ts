@@ -40,7 +40,18 @@ export type IconName =
   | "payroll"
   | "leave"
   | "leaveRequests"
-  | "cover";
+  | "cover"
+  | "library"
+  | "inventory"
+  | "transport"
+  | "trips"
+  | "dormitories"
+  | "events"
+  | "certificates"
+  | "help"
+  | "helpQueue"
+  | "messages"
+  | "notifications";
 
 export interface NavItem {
   href: string;
@@ -138,9 +149,41 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   }
   if (finance.length) groups.push({ key: "finance", labelKey: "nav.finance", items: finance });
 
+  // Campus services: managers get the working page, everyone else their own view.
+  const services: NavItem[] = [];
+  const add = (path: string, labelKey: string, icon: IconName) => services.push({ href: `${base}${path}`, labelKey, icon });
+  if (m("library") && (can(ctx, "library.manage") || ctx.isStudent || ctx.isEmployee)) add("/library", "nav.library", "library");
+  if (m("inventory")) {
+    if (can(ctx, "inventory.manage")) add("/inventory", "nav.inventory", "inventory");
+    else if (ctx.isEmployee) add("/inventory/mine", "nav.myEquipment", "inventory");
+  }
+  if (m("transport")) {
+    if (can(ctx, "transport.manage")) add("/transport", "nav.transport", "transport");
+    if (can(ctx, "transport.manage") || ctx.isRouteStaff) add("/transport/trips", "nav.trips", "trips");
+    if (ctx.isStudent || ctx.guardianOf.some((g) => g.canViewSchedule)) add("/transport/mine", "nav.myTransport", "transport");
+  }
+  if (m("dormitories")) {
+    if (can(ctx, "dormitory.manage")) add("/dormitories", "nav.dormitories", "dormitories");
+    if (ctx.isStudent) add("/dormitories/mine", "nav.myRoom", "dormitories");
+  }
+  if (m("certificates")) {
+    if (can(ctx, "certificates.manage")) add("/certificates", "nav.certificates", "certificates");
+    if (ctx.isStudent || (ctx.isEmployee && !can(ctx, "certificates.manage"))) add("/certificates/mine", "nav.myCertificates", "certificates");
+  }
+  if (services.length) groups.push({ key: "services", labelKey: "nav.services", items: services });
+
   const comm: NavItem[] = [{ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" }];
   if (m("announcements") && can(ctx, "announcements.publish"))
     comm.push({ href: `${base}/announcements`, labelKey: "nav.announcements", icon: "megaphone" });
+  if (m("events")) comm.push({ href: `${base}/events`, labelKey: "nav.events", icon: "events" });
+  if (m("help")) {
+    comm.push({ href: `${base}/help`, labelKey: "nav.help", icon: "help" });
+    if (can(ctx, "help.manage") || ctx.helpTopicIds.length) comm.push({ href: `${base}/help/queue`, labelKey: "nav.helpQueue", icon: "helpQueue" });
+  }
+  if (m("messaging")) {
+    if (can(ctx, "messaging.manage")) comm.push({ href: `${base}/messages`, labelKey: "nav.messages", icon: "messages" });
+    comm.push({ href: `${base}/notifications`, labelKey: "nav.notifications", icon: "notifications" });
+  }
   groups.push({ key: "communication", labelKey: "nav.communication", items: comm });
 
   if (m("reports") && can(ctx, "reports.view"))
@@ -162,6 +205,8 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   else if (isGuardian) mobile.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
   else if (ctx.isStudent && m("attendance")) mobile.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
   else if (m("fees") && can(ctx, "payments.record")) mobile.push({ href: `${base}/finance/payments`, labelKey: "nav.payments", icon: "payments" });
+  else if (m("transport") && ctx.isRouteStaff) mobile.push({ href: `${base}/transport/trips`, labelKey: "nav.trips", icon: "trips" });
+  else if (m("library") && can(ctx, "library.manage")) mobile.push({ href: `${base}/library`, labelKey: "nav.library", icon: "library" });
   else if (m("leave") && can(ctx, "leave.manage")) mobile.push({ href: `${base}/leave/requests`, labelKey: "nav.leave", icon: "leaveRequests" });
   else if (m("leave") && ctx.isEmployee) mobile.push({ href: `${base}/leave`, labelKey: "nav.myLeave", icon: "leave" });
   mobile.push({ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" });

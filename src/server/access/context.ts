@@ -60,6 +60,10 @@ export interface WorkspaceCtx {
   isStudent: boolean;
   /** Has a current (not offboarded) employee record here, whatever their roles. */
   isEmployee: boolean;
+  /** Drives or assists on a current transport route (employees only). */
+  isRouteStaff: boolean;
+  /** Help topics this employee answers. The only way into a confidential topic. */
+  helpTopicIds: string[];
   today: string;
 }
 
@@ -163,6 +167,15 @@ export async function loadWorkspaceCtx(
     const isStudent =
       roles.has("student") &&
       !!(await one(tx, "select 1 from student_profiles where person_id=$1 and status='active'", [m.person_id]));
+    const isEmployee = !!emp && !offboarded;
+    const duties = isEmployee
+      ? await one<{ route: boolean; topics: string[] }>(
+          tx,
+          `select exists (select 1 from transport_routes where archived_at is null and (driver_person_id=$1 or assistant_person_id=$1)) as route,
+                  coalesce((select array_agg(a.topic_id::text) from help_topic_agents a where a.person_id=$1), '{}') as topics`,
+          [m.person_id],
+        )
+      : null;
     return {
       user: { id: user.id, email: user.email, displayName: user.display_name, verified: !!user.email_verified_at },
       institution: inst,
@@ -175,7 +188,9 @@ export async function loadWorkspaceCtx(
       teachingSectionIds: teaching,
       guardianOf,
       isStudent,
-      isEmployee: !!emp && !offboarded,
+      isEmployee,
+      isRouteStaff: duties?.route ?? false,
+      helpTopicIds: duties?.topics ?? [],
       today,
     };
   });

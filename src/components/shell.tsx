@@ -47,6 +47,17 @@ import {
   CalendarOff,
   CalendarCheck,
   UserRoundCheck,
+  LibraryBig,
+  Boxes,
+  Bus,
+  Route,
+  BedDouble,
+  CalendarHeart,
+  BadgeCheck,
+  LifeBuoy,
+  Headset,
+  Send,
+  BellRing,
   type LucideIcon,
 } from "lucide-react";
 import { Wordmark } from "./brand-client";
@@ -94,6 +105,17 @@ const ICONS: Record<IconName, LucideIcon> = {
   leave: CalendarOff,
   leaveRequests: CalendarCheck,
   cover: UserRoundCheck,
+  library: LibraryBig,
+  inventory: Boxes,
+  transport: Bus,
+  trips: Route,
+  dormitories: BedDouble,
+  events: CalendarHeart,
+  certificates: BadgeCheck,
+  help: LifeBuoy,
+  helpQueue: Headset,
+  messages: Send,
+  notifications: BellRing,
 };
 
 export interface ShellProps {

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, CircleDot, CheckCircle2, Megaphone } from "lucide-react";
 import { useT } from "@/components/i18n";
@@ -11,6 +12,7 @@ export interface InboxEntry {
   title: string;
   body: string;
   author: string | null;
+  href: string | null;
   publishedLabel: string;
   publishedIso: string;
   read: boolean;
@@ -90,6 +92,11 @@ export function InboxList({ slug, items }: { slug: string; items: InboxEntry[] }
               </h2>
               <div id={panelId} hidden={!expanded} className="px-4 pb-4 pl-12 sm:px-5 sm:pl-13">
                 <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{item.body}</p>
+                {item.href && (
+                  <Link href={item.href} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-teal-700 underline">
+                    {t("comms.inbox.openLink")}
+                  </Link>
+                )}
               </div>
             </li>
           );

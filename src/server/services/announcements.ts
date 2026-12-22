@@ -4,7 +4,8 @@ import { z } from "zod";
 import { many, one, type Queryable } from "../db";
 import { invalid, notFound, zodFields, forbidden } from "../errors";
 import { assertCan, assertModule, campusScope, ctxTx, inCampusScope, type WorkspaceCtx } from "../access/context";
-import { ROLES } from "@/lib/permissions";
+import { ROLES, type Permission } from "@/lib/permissions";
+import { createT, messagesFor, type Locale } from "@/lib/i18n";
 import { audit } from "./audit";
 
 export async function unreadCount(ctx: WorkspaceCtx): Promise<number> {
@@ -19,22 +20,33 @@ export const audienceSchema = z.object({
 });
 export type Audience = z.infer<typeof audienceSchema>;
 
-/** User ids in the audience. Sections > campuses > whole institution; roles narrow further. */
-async function resolveRecipients(tx: Queryable, ctx: WorkspaceCtx, a: Audience): Promise<string[]> {
-  const scope = campusScope(ctx, "announcements.publish");
-  // A campus-scoped publisher can only address their campuses.
+/**
+ * The audience as it applies to this publisher, or a refusal. Sections take precedence over
+ * campuses, and "everyone" from a campus-scoped publisher means their own campuses.
+ */
+export async function applyAudienceScope(tx: Queryable, ctx: WorkspaceCtx, a: Audience, permission: Permission): Promise<Audience> {
+  const scope = campusScope(ctx, permission);
   const campusIds = a.campusIds.length ? a.campusIds : scope ?? [];
   if (scope && campusIds.some((c) => !scope.includes(c))) throw forbidden();
   if (a.sectionIds.length) {
     const secs = await many<{ campus_id: string }>(tx, "select campus_id from sections where id = any($1::uuid[])", [a.sectionIds]);
     if (secs.length !== a.sectionIds.length) throw invalid({ sectionIds: "v.invalid" });
-    if (secs.some((s) => !inCampusScope(ctx, "announcements.publish", s.campus_id))) throw forbidden();
+    if (secs.some((s) => !inCampusScope(ctx, permission, s.campus_id))) throw forbidden();
   }
+  return { campusIds: a.sectionIds.length ? [] : campusIds, sectionIds: a.sectionIds, roles: a.roles };
+}
+
+/**
+ * Accounts in an audience today. Sections > campuses > whole institution; roles narrow further.
+ * `onlyUserId` answers "is this person in the audience?" cheaply. Does NOT check the publisher:
+ * call applyAudienceScope first when someone is choosing an audience.
+ */
+export async function audienceUserIds(tx: Queryable, a: Audience, today: string, onlyUserId: string | null = null): Promise<string[]> {
   const roles = a.roles.length ? a.roles : [...ROLES];
   const rows = await many<{ user_id: string }>(
     tx,
     `with active_members as (
-        select m.id, m.user_id, m.person_id from memberships m where m.status='active'
+        select m.id, m.user_id, m.person_id from memberships m where m.status='active' and ($5::uuid is null or m.user_id=$5)
      ), grants as (
         select g.membership_id, g.role, g.campus_id from role_grants g where g.revoked_at is null and g.role = any($3::text[])
      ), usable_links as (
@@ -63,7 +75,7 @@ async function resolveRecipients(tx: Queryable, ctx: WorkspaceCtx, a: Audience):
              or (g.role not in ('student','guardian') and g.campus_id is null and exists (select 1 from campus_people x where x.person_id=am.person_id and x.role is null))
              or exists (select 1 from campus_people x where x.person_id=am.person_id and x.role=g.role)
         else true end`,
-    [a.sectionIds, a.sectionIds.length ? [] : campusIds, roles, ctx.today],
+    [a.sectionIds, a.sectionIds.length ? [] : a.campusIds, roles, today, onlyUserId],
   );
   return rows.map((r) => r.user_id);
 }
@@ -73,7 +85,7 @@ export async function previewAudience(ctx: WorkspaceCtx, input: unknown): Promis
   assertCan(ctx, "announcements.publish");
   const r = audienceSchema.safeParse(input);
   if (!r.success) throw invalid(zodFields(r.error.issues));
-  const ids = await ctxTx(ctx, (tx) => resolveRecipients(tx, ctx, r.data));
+  const ids = await ctxTx(ctx, async (tx) => audienceUserIds(tx, await applyAudienceScope(tx, ctx, r.data, "announcements.publish"), ctx.today));
   return { count: ids.length };
 }
 
@@ -94,14 +106,8 @@ export async function publishAnnouncement(ctx: WorkspaceCtx, input: unknown): Pr
   return ctxTx(ctx, async (tx) => {
     const prior = await one<{ id: string; recipient_count: number }>(tx, "select id, recipient_count from announcements where publish_key=$1", [d.publishKey]);
     if (prior) return { id: prior.id, recipients: prior.recipient_count };
-    const users = await resolveRecipients(tx, ctx, d.audience);
-    // Store the audience as it was applied: sections take precedence over campuses, and a
-    // campus-scoped publisher's "everyone" means their own campuses.
-    const scope = campusScope(ctx, "announcements.publish");
-    const applied: Audience = {
-      ...d.audience,
-      campusIds: d.audience.sectionIds.length ? [] : d.audience.campusIds.length ? d.audience.campusIds : (scope ?? []),
-    };
+    const applied = await applyAudienceScope(tx, ctx, d.audience, "announcements.publish");
+    const users = await audienceUserIds(tx, applied, ctx.today);
     const a = await one<{ id: string }>(
       tx,
       "insert into announcements (institution_id, title, body, audience, recipient_count, created_by, published_at, publish_key) values ($1,$2,$3,$4,$5,$6,now(),$7) returning id",
@@ -119,22 +125,29 @@ export interface InboxItem {
   announcement_id: string;
   title: string;
   body: string;
+  /** null for notices, which come from the institution. */
   author: string | null;
   published_at: Date;
   read_at: Date | null;
+  /** Where a notice leads, inside the workspace ("/help/…"). */
+  link_path: string | null;
 }
 
 /** The signed-in user's dated inbox. Contains only the announcement, never other recipients. */
-export async function listInbox(ctx: WorkspaceCtx): Promise<InboxItem[]> {
-  return ctxTx(ctx, (tx) =>
-    many<InboxItem>(
+export async function listInbox(ctx: WorkspaceCtx, locale?: Locale): Promise<InboxItem[]> {
+  const rows = await ctxTx(ctx, (tx) =>
+    many<InboxItem & { template_key: string | null; params: Record<string, string> }>(
       tx,
-      `select i.id, a.id as announcement_id, a.title, a.body, u.display_name as author, a.published_at, i.read_at
+      `select i.id, a.id as announcement_id, a.title, a.body, case when a.kind='notice' then null else u.display_name end as author,
+              a.published_at, i.read_at, a.link_path, a.template_key, a.params
          from inbox_items i join announcements a on a.id=i.announcement_id left join users u on u.id=a.created_by
         where i.user_id=$1 order by a.published_at desc limit 200`,
       [ctx.user.id],
     ),
   );
+  // Notices are shown in the reader's language; the stored text is the institution's language.
+  const t = locale ? createT(messagesFor(locale)) : null;
+  return rows.map(({ template_key, params, ...r }) => (t && template_key ? { ...r, title: t(`${template_key}.title`, params), body: t(`${template_key}.body`, params) } : r));
 }
 
 export async function markRead(ctx: WorkspaceCtx, itemId: string) {
@@ -173,7 +186,7 @@ export async function listPublished(ctx: WorkspaceCtx): Promise<PublishedAnnounc
       tx,
       `select a.id, a.title, a.body, a.audience, a.recipient_count, a.published_at, u.display_name as author,
               (select count(*)::int from inbox_items i where i.announcement_id=a.id and i.read_at is not null) as read_count
-         from announcements a left join users u on u.id=a.created_by order by a.published_at desc limit 100`,
+         from announcements a left join users u on u.id=a.created_by where a.kind='announcement' order by a.published_at desc limit 100`,
     );
     const campusIds = [...new Set(rows.flatMap((r) => r.audience?.campusIds ?? []))];
     const sectionIds = [...new Set(rows.flatMap((r) => r.audience?.sectionIds ?? []))];

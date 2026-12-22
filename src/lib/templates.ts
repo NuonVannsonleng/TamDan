@@ -27,11 +27,35 @@ export const MODULES = [
   "contracts", // employment contracts
   "payroll", // pay components, payroll runs and export (needs contracts)
   "fees", // fee plans, scholarships, invoices, payments, receipts, reconciliation
+  // Phase 4: campus services and communication. Off until the owner turns them on.
+  "library", // catalogue, copies, loans, holds
+  "inventory", // stock and tagged equipment
+  "transport", // vehicles, routes, riders, trips
+  "dormitories", // buildings, rooms, stays
+  "events", // events, registration, attendance
+  "certificates", // templates, issued certificates, public verification
+  "help", // help requests
+  "messaging", // email and opt-in messages with delivery results
 ] as const;
 export type ModuleKey = (typeof MODULES)[number];
 
 /** Modules that start switched off in every new institution. */
-export const OPTIONAL_MODULES: readonly ModuleKey[] = ["admissions", "leave", "staffAttendance", "contracts", "payroll", "fees"];
+export const OPTIONAL_MODULES: readonly ModuleKey[] = [
+  "admissions",
+  "leave",
+  "staffAttendance",
+  "contracts",
+  "payroll",
+  "fees",
+  "library",
+  "inventory",
+  "transport",
+  "dormitories",
+  "events",
+  "certificates",
+  "help",
+  "messaging",
+];
 
 export type SectionKind = "homeroom" | "section" | "cohort" | "group";
 export type PeriodKind = "year" | "term" | "semester" | "intake";
@@ -181,6 +205,8 @@ export const MODULE_REQUIRES: Partial<Record<ModuleKey, ModuleKey[]>> = {
   contracts: ["employees"],
   payroll: ["contracts", "employees"],
   fees: ["students"],
+  transport: ["students"],
+  dormitories: ["students"],
 };
 
 export const SETUP_STEPS = ["details", "structure", "calendar", "classes", "people", "checklist"] as const;

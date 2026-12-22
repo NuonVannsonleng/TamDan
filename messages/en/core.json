@@ -215,7 +215,9 @@
     "staff": "Non-teaching employee",
     "student": "Student",
     "guardian": "Parent or guardian",
-    "finance_officer": "Finance officer"
+    "finance_officer": "Finance officer",
+    "librarian": "Librarian",
+    "services_officer": "Campus services officer"
   },
   "roleDesc": {
     "owner": "Manages settings, administrators, modules, role grants and ownership transfer.",
@@ -226,7 +228,9 @@
     "staff": "Own profile, assigned duties and announcements.",
     "student": "Own schedule, attendance and announcements.",
     "guardian": "Approved information for each verified linked learner.",
-    "finance_officer": "Fees, invoices, payments, receipts and balances. Sees only the student details needed for billing."
+    "finance_officer": "Fees, invoices, payments, receipts and balances. Sees only the student details needed for billing.",
+    "librarian": "Library catalogue, loans and holds. Sees only a borrower's name, number and class.",
+    "services_officer": "Inventory, transport, dormitories, events and help requests. No student or employee record access."
   },
   "nav": {
     "overview": "Overview",
@@ -290,7 +294,23 @@
     "reconciliation": "Reconciliation",
     "myFees": "Fees",
     "financeOverview": "Finance overview",
-    "myContract": "My contract"
+    "myContract": "My contract",
+    "services": "Campus services",
+    "library": "Library",
+    "inventory": "Inventory",
+    "myEquipment": "My equipment",
+    "transport": "Transport",
+    "trips": "Trips",
+    "myTransport": "My transport",
+    "dormitories": "Dormitories",
+    "myRoom": "My room",
+    "events": "Events",
+    "certificates": "Certificates",
+    "myCertificates": "My certificates",
+    "help": "Help requests",
+    "helpQueue": "Help desk",
+    "messages": "Email & messages",
+    "notifications": "Notifications"
   },
   "setup": {
     "title": "Set up {institution}",
@@ -354,7 +374,15 @@
     "staffAttendance": "Staff attendance",
     "contracts": "Employment contracts",
     "payroll": "Payroll export",
-    "fees": "Student fees & payments"
+    "fees": "Student fees & payments",
+    "library": "Library",
+    "inventory": "Inventory & equipment",
+    "transport": "Transport",
+    "dormitories": "Dormitories",
+    "events": "Events",
+    "certificates": "Certificates",
+    "help": "Help requests",
+    "messaging": "Email & opt-in messages (simulated)"
   },
   "weekday": {
     "1": "Monday",
@@ -443,7 +471,7 @@
   },
   "dev": {
     "inbox": "Local test inbox",
-    "inboxIntro": "Development only. Messages that would be emailed are stored here. Nothing is sent externally.",
+    "inboxIntro": "Development only. Emails and phone messages that would be sent are stored here. Nothing is sent externally.",
     "inboxEmpty": "No messages yet.",
     "openLink": "Open link",
     "demo": "Try a demo role",
@@ -454,7 +482,11 @@
     "loadDemo": "Load demo data",
     "loadDemoHint": "Safe to repeat: existing demo data is left unchanged.",
     "seedDone": "Demo data is ready.",
-    "noDemoAccounts": "No demo accounts yet"
+    "noDemoAccounts": "No demo accounts yet",
+    "channel": {
+      "email": "Email",
+      "message": "Phone message"
+    }
   },
   "mail": {
     "verify": {
@@ -472,7 +504,8 @@
     "existingAccount": {
       "subject": "Sign-up attempt for your TamDan account",
       "body": "Someone tried to create an account with your email. If it was you, sign in or reset your password."
-    }
+    },
+    "footer": "{institution} sent this with TamDan. You can change what you receive in Notifications."
   },
   "error": {
     "forbidden": "You do not have permission to do that.",
@@ -546,5 +579,13 @@
       "active": "Active",
       "suspended": "Suspended"
     }
+  },
+  "picker": {
+    "find": "Find",
+    "change": "Change",
+    "hint": "Type at least 2 characters of a name or number.",
+    "none": "No one found. Check the spelling or the number.",
+    "results": "Search results",
+    "offline": "The search didn't reach the server. Check your connection and try again."
   }
 }

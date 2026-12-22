@@ -51,6 +51,15 @@ export const PERMISSIONS = [
   "payments.record",
   "payments.reverse",
   "payments.reconcile",
+  // Phase 4: campus services and communication
+  "library.manage", // catalogue, loans, holds and lending rules
+  "inventory.manage", // stock, tagged equipment and who holds it
+  "transport.manage", // vehicles, routes, riders and trips
+  "dormitory.manage", // buildings, rooms and stays
+  "events.manage",
+  "certificates.manage", // templates, issuing, revoking
+  "help.manage", // topics and every request that is not confidential
+  "messaging.manage", // send email and opt-in messages, see delivery results
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -64,6 +73,8 @@ export const ROLES = [
   "student",
   "guardian",
   "finance_officer",
+  "librarian",
+  "services_officer",
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -108,6 +119,14 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "admissions.manage",
     // HR and finance permissions stay separate (spec section 4); directors only arrange cover.
     "cover.manage",
+    "library.manage",
+    "inventory.manage",
+    "transport.manage",
+    "dormitory.manage",
+    "events.manage",
+    "certificates.manage",
+    "help.manage",
+    "messaging.manage",
   ],
   registrar: [
     "members.view",
@@ -130,6 +149,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "registration.manage",
     "admissions.view",
     "admissions.manage",
+    "certificates.manage",
   ],
   hr_officer: [
     "members.view",
@@ -153,13 +173,17 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   guardian: [],
   // Also the cashier. Sees only the billing view of a learner, never the student record.
   finance_officer: ["finance.view", "fees.manage", "payments.record", "payments.reverse", "payments.reconcile"],
+  // Campus services. Neither role opens student or employee records: service screens show only a
+  // name, number and class, plus what that service itself needs.
+  librarian: ["library.manage"],
+  services_officer: ["inventory.manage", "transport.manage", "dormitory.manage", "events.manage", "help.manage"],
 };
 
 /** Roles whose holders get the self-service portal (own schedule, attendance, inbox). */
 export const SELF_SERVICE_ROLES: Role[] = ["student", "guardian", "staff"];
 
 /** Roles that come from an employment relationship and end at offboarding. */
-export const EMPLOYMENT_ROLES: Role[] = ["director", "registrar", "hr_officer", "teacher", "staff", "finance_officer"];
+export const EMPLOYMENT_ROLES: Role[] = ["director", "registrar", "hr_officer", "teacher", "staff", "finance_officer", "librarian", "services_officer"];
 
 export function permissionsForRoles(roles: Iterable<Role>): Set<Permission> {
   const s = new Set<Permission>();
