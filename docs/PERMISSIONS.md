@@ -129,6 +129,7 @@ Notes:
 - Anyone who prepared, changed or submitted a payroll run can't approve it. Payroll needs `payroll.manage` for the whole institution, not one campus.
 - `cover.manage` never shows a leave type or reason. Those need `leave.manage`, or being the person on leave.
 - A substitute can take the register of the covered session only, from that date until 3 days later, and needs the teacher role. They see nothing else of the class.
+- Learners, and guardians with `can_view_fees`, can also pay by KHQR and open codes for that learner. Finance staff (`finance.view`) see all KHQR payments, `payments.record` settles the ones to check, and only the owner (`ownership.manage`) changes the receiving account.
 - Learners, and guardians with `can_view_fees`, can read invoices and receipts. Internal notes, void reasons and reversal reasons stay with finance staff.
 - The learner's current campus decides which campus-limited finance officer sees an account.
 - The database refuses changes to issued financial records for all workspace code, whatever the role (see the end of migration 0005).

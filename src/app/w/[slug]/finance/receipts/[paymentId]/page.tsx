@@ -7,6 +7,7 @@ import { Undo2 } from "lucide-react";
 import { Alert, Card, CardHeader, LinkButton, cx } from "@/components/ui";
 import { ActionForm, SubmitButton, TextareaField } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
+import { TEST_REFERENCE } from "@/server/services/khqr-provider";
 import { getLocale, getT } from "@/server/i18n";
 import { can } from "@/server/access/context";
 import { AppError } from "@/server/errors";
@@ -132,7 +133,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
         </dl>
         <p className="text-xs text-ink-muted print:text-black">{t("payments.receipt.remainingHint", { currency: s.currency })}</p>
         <footer className="mt-3 space-y-2 border-t border-line pt-3 text-sm print:border-black">
-          <p>{t("payments.receipt.cashier", { name: s.cashierName })}</p>
+          <p>{s.method === "khqr" ? t(s.reference?.startsWith(TEST_REFERENCE) ? "khqr.receiptTest" : "khqr.receipt") : t("payments.receipt.cashier", { name: s.cashierName })}</p>
           {s.receiptNote && <p className="whitespace-pre-line break-words">{s.receiptNote}</p>}
           <p className="text-ink-muted print:text-black">{t("payments.receipt.statement")}</p>
         </footer>

@@ -1,7 +1,7 @@
 // Payments received, with reversals shown next to them, totals per currency and method, and an export.
 import { Fragment } from "react";
 import Link from "next/link";
-import { Download, Plus, ReceiptText, Scale, SlidersHorizontal } from "lucide-react";
+import { Download, Plus, ReceiptText, Scale, SlidersHorizontal, QrCode } from "lucide-react";
 import { Alert, Card, CardHeader, EmptyState, LinkButton, PageHeader, Table, Td, Th, buttonClass } from "@/components/ui";
 import { inputClass } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
@@ -9,6 +9,7 @@ import { getLocale, getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
 import { AppError } from "@/server/errors";
 import { PAYMENT_METHODS, PAYMENTS_PAGE, listPayments } from "@/server/services/payments";
+import { reviewCount } from "@/server/services/online-payments";
 import { intlLocale } from "@/lib/i18n";
 import { sumMinor } from "@/lib/money";
 import { Denied, FilterField, Money, Pager, PaymentStateBadge, firstParam, fmtDate } from "./ui";
@@ -43,6 +44,7 @@ export default async function PaymentsPage({ params, searchParams }: { params: P
     if (!(e instanceof AppError && e.code === "validation")) throw e;
   }
   const query = (extra: Record<string, string> = {}) => new URLSearchParams(Object.entries({ ...filters, ...extra }).filter(([, v]) => v !== "")).toString();
+  const toCheck = await reviewCount(ctx);
   const currencies = [...new Set((data?.totals ?? []).map((x) => x.currency))];
 
   return (
@@ -52,6 +54,10 @@ export default async function PaymentsPage({ params, searchParams }: { params: P
         description={t("payments.list.intro")}
         actions={
           <>
+            <LinkButton href={`${base}/online?show=all`} variant="secondary">
+              <QrCode aria-hidden className="h-4 w-4" />
+              {t("khqr.list.title")}
+            </LinkButton>
             {can(ctx, "payments.reconcile") && (
               <LinkButton href={`${base}/reconciliation`} variant="secondary">
                 <Scale aria-hidden className="h-4 w-4" />
@@ -68,6 +74,13 @@ export default async function PaymentsPage({ params, searchParams }: { params: P
         }
       />
 
+      {toCheck > 0 && (
+        <Alert tone="warning" className="mb-5" title={t("khqr.list.alert", { count: toCheck })}>
+          <Link href={`${base}/online`} className="inline-flex min-h-11 items-center font-semibold underline">
+            {t("khqr.list.alertLink")}
+          </Link>
+        </Alert>
+      )}
       <Card className="mb-5">
         <form method="get" className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-ink sm:col-span-2 lg:col-span-5">

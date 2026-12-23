@@ -1,10 +1,12 @@
-import { Alert, Card, PageHeader } from "@/components/ui";
+import { Alert, Card, CardHeader, DefList, PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton, TextareaField } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
 import { canManageDefinitions, getFinanceSettings } from "@/server/services/fees";
+import { getKhqrSettings } from "@/server/services/online-payments";
 import { Denied } from "../invoices/ui";
+import { KhqrForm } from "./khqr-form";
 import { saveFinanceSettingsAction } from "./actions";
 
 export async function generateMetadata() {
@@ -17,6 +19,7 @@ export default async function FinanceSettingsPage({ params }: { params: Promise<
   const t = await getT();
   if (!moduleEnabled(ctx, "fees") || !can(ctx, "finance.view")) return <Denied title={t("fees.settings.title")} moduleOn={moduleEnabled(ctx, "fees")} t={t} />;
   const s = await getFinanceSettings(ctx);
+  const k = await getKhqrSettings(ctx);
   return (
     <>
       <PageHeader title={t("fees.settings.title")} description={t("fees.settings.intro")} back={{ href: `/w/${slug}/finance`, label: t("fees.overview.title") }} />
@@ -47,6 +50,26 @@ export default async function FinanceSettingsPage({ params }: { params: Promise<
             ))}
           </>
         )}
+      </Card>
+      <Card id="khqr" className="mt-5 max-w-3xl">
+        <CardHeader title={t("khqr.settings.title")} description={t("khqr.settings.intro")} />
+        <div className="space-y-5 p-4 sm:p-6">
+          <Alert tone={k.mode === "live" ? "info" : "warning"}>{t(`khqr.settings.mode.${k.mode}`)}</Alert>
+          {can(ctx, "ownership.manage") ? (
+            <KhqrForm slug={slug} s={k} />
+          ) : (
+            <>
+              <p className="text-sm text-ink-muted">{t("khqr.settings.ownerOnly")}</p>
+              <DefList
+                items={[
+                  [t("common.status"), t(k.enabled ? "khqr.settings.on" : "khqr.settings.off")],
+                  [t("khqr.settings.account"), k.account ?? t("common.notSet")],
+                  [t("khqr.settings.name"), k.name ?? t("common.notSet")],
+                ]}
+              />
+            </>
+          )}
+        </div>
       </Card>
     </>
   );

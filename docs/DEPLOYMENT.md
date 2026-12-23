@@ -46,6 +46,7 @@ Expected results: the type check finishes clean, every test passes, the migratio
 **Plans and billing**
 - [ ] Review the four example plans in the platform console (`/platform/plans`). The prices are examples.
 - [ ] Fill in your business name, address and payment instructions under `/platform/settings`. New invoices copy them.
+- [ ] KHQR payments: leave `TAMDAN_PAYMENTS_LIVE` unset until the owner approves live payments. Without a long-running process, call `checkWaitingPayments()` from the host's scheduler every minute.
 - [ ] Get local advice on what a subscription invoice must contain, including tax. TamDan's invoices have no tax lines.
 - [ ] Decide who may be a platform operator. The operator records payments and can suspend institutions.
 
@@ -102,7 +103,10 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | Uploads are stored in the database; requests may be up to 16 MB | Database and backups grow quickly; large requests use server memory | Watch database size, set the same limit on the reverse proxy, and move files to object storage before large-scale use |
 | Payroll figures contain no tax or legal rule | An institution could pay wrong amounts if it treats the export as final | Every screen and file says the amounts need review. Have a qualified local professional check the components and one real run before use |
 | Leave allowances, invoices and receipts follow no country's required format | An invoice or receipt may lack fields that local law requires | Get local accounting and labour advice before issuing them to real families or staff |
-| Fees record money received elsewhere; there is no online payment | Families may expect to pay in the app | The app says payments are made to the institution. Live payments need separate approval |
+| KHQR payments are simulated and were never tried with the real Bakong service | A mistake in the connection could leave real payments unrecorded | Get approval, confirm the address, limits and token lifetime with the National Bank of Cambodia, then pay a very small real invoice and compare it with the bank statement |
+| The Bakong token ends or the service can't be reached | Families have paid, but no receipt appears yet | Renew the token in time. Codes are asked about for 24 hours; after that, compare the bank statement with **KHQR payments** and record the money by hand |
+| The wrong receiving account is entered | Families' money goes to someone else | Only the owner can change it, all owners get an email, and each code shows the receiver's name. Check with a small payment after every change |
+| There are no refunds in the app | A family that paid too much waits for its money | The finance office gives it back outside TamDan and reverses the payment |
 | Money and seat locks not tested with parallel connections | Two cashiers or two students acting at once could expose a locking mistake | Run the test suite and a concurrency test against a real PostgreSQL server first |
 | Email and phone messages are simulated | Institutions may believe families were told something | Every messaging screen says that nothing leaves TamDan. Connect an approved provider before relying on it |
 | Phone messages have no inbound handling | A person who replies STOP is not opted out | People turn messages off in TamDan. Handle STOP replies when connecting a real provider |

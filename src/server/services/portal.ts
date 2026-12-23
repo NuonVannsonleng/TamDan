@@ -8,6 +8,7 @@ import { addDays } from "@/lib/dates";
 import { listSessions, type SessionRow } from "./academics";
 import { personAttendance } from "./attendance";
 import { learnerResults, type PublishedAssessmentResult } from "./gradebook";
+import { payable } from "./online-payments";
 import { portalFees, type PortalFees } from "./payments";
 import { listEnrollments, myLearners } from "./students";
 
@@ -28,6 +29,8 @@ export interface LearnerOverview {
   /** Newest published scores. */
   scores: Part<RecentScore[]>;
   fees: Part<PortalFees["owed"]>;
+  /** Something is owed that can be paid here by KHQR. */
+  canPay: boolean;
   attendance: Part<Awaited<ReturnType<typeof personAttendance>>>;
 }
 
@@ -63,7 +66,8 @@ async function overviewOf(ctx: WorkspaceCtx, l: Pick<LearnerOverview, "person_id
     part(moduleEnabled(ctx, "fees"), l.self || !!g?.canViewFees, async () => (await portalFees(ctx, id)).owed),
     part(moduleEnabled(ctx, "attendance"), l.self || !!g?.canViewAttendance, () => personAttendance(ctx, id)),
   ]);
-  return { ...l, schedule, scores, fees, attendance };
+  const canPay = Array.isArray(fees) && fees.some((f) => f.balanceMinor > 0) && (await payable(ctx, id)).invoices.length > 0;
+  return { ...l, schedule, scores, fees, canPay, attendance };
 }
 
 /** The signed-in learner first, then every linked learner. Empty for everyone else. */

@@ -15,8 +15,10 @@ import { minorToDecimal, parseMoney, sumMinor } from "@/lib/money";
 import { audit } from "./audit";
 import { billingStudent, feeAccess, financeScope, invoiceBalances, lockInvoices, nextDocumentNumber, type BillingStudent, type InvoiceBalance } from "./finance-core";
 
-export const PAYMENT_METHODS = ["cash", "bank_transfer", "card_terminal", "mobile_wallet", "cheque", "other"] as const;
+export const PAYMENT_METHODS = ["cash", "bank_transfer", "card_terminal", "mobile_wallet", "cheque", "khqr", "other"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+/** What a person may enter. "khqr" is recorded only after the bank has confirmed it (online-payments.ts). */
+export const MANUAL_METHODS = PAYMENT_METHODS.filter((m) => m !== "khqr");
 /** Methods that can't be traced later without a reference. */
 export const REFERENCE_REQUIRED: readonly PaymentMethod[] = ["bank_transfer", "cheque"];
 
@@ -157,7 +159,7 @@ const paymentSchema = z.object({
   personId: uuid,
   currency: currencyCode,
   amount: z.string().trim().min(1, "v.required").max(40, "payments.error.amount"),
-  method: z.enum(PAYMENT_METHODS, "v.required"),
+  method: z.enum(PAYMENT_METHODS, "v.required").refine((m) => m !== "khqr", "v.required"),
   receivedOn: date,
   payerName: text(200),
   reference: text(120),

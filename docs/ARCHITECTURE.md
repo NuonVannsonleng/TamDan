@@ -128,6 +128,14 @@ How the plan is enforced:
 
 Webhook events start in `audit()`: a mapped action (`src/lib/integrations.ts`) writes the event in the same transaction, and `deliverWebhooks()` sends it later. The default sender is simulated.
 
+## KHQR payments
+
+- `online_payments` holds one row per code (migration 0010). `src/lib/khqr.ts` writes the code's text, `src/lib/qr.ts` draws it, `khqr-provider.ts` asks Bakong or the simulated bank, and `online-payments.ts` decides what happens with the answer.
+- States: `waiting`, then `paid` (has a payment), `review` (money arrived, a person decides), `resolved` or `expired`. A code can't be scanned after 10 minutes but is asked about for 24 hours.
+- The browser never says that something was paid. Only the provider's answer does, and its account, amount and currency must match the code.
+- The account is copied into each code, so changing the settings doesn't affect codes that already exist.
+- Live mode needs three settings (`.env.example`) and never applies to demo institutions.
+
 ## Code layout
 
 ```

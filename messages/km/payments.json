@@ -8,7 +8,8 @@
       "card_terminal": "ម៉ាស៊ីនឆូតកាត",
       "mobile_wallet": "កាបូបលុយទូរស័ព្ទ",
       "cheque": "មូលប្បទានប័ត្រ",
-      "other": "ផ្សេងៗ"
+      "other": "ផ្សេងៗ",
+      "khqr": "KHQR"
     },
     "state": {
       "active": "បានកត់ត្រា",

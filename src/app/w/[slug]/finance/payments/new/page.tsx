@@ -8,7 +8,7 @@ import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
 import { AppError } from "@/server/errors";
-import { PAYMENT_METHODS, REFERENCE_REQUIRED, findBillingStudents, invoiceLearner, openInvoices } from "@/server/services/payments";
+import { MANUAL_METHODS, REFERENCE_REQUIRED, findBillingStudents, invoiceLearner, openInvoices } from "@/server/services/payments";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { Denied, FilterField, Money, firstParam, fmtDate } from "../ui";
@@ -167,7 +167,7 @@ export default async function NewPaymentPage({ params, searchParams }: { params:
                 overdueMinor: i.overdue_minor,
                 nextDue: i.next_due ? fmtDate(i.next_due, locale) : null,
               }))}
-              methods={PAYMENT_METHODS.map((m) => ({ value: m, label: t(`payments.method.${m}`), needsReference: REFERENCE_REQUIRED.includes(m) }))}
+              methods={MANUAL_METHODS.map((m) => ({ value: m, label: t(`payments.method.${m}`), needsReference: REFERENCE_REQUIRED.includes(m) }))}
             />
           )}
         </>

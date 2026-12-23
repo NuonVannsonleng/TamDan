@@ -14,6 +14,7 @@ import { createInstitution, completeSetup, markSetupStep } from "../services/ins
 import { listCampuses } from "../services/campuses";
 import { createPeriod, createProgram, createCourse, createSection, assignTeacher, addMeetingRule } from "../services/academics";
 import { createEmployee } from "../services/employees";
+import { saveKhqrSettings } from "../services/online-payments";
 import { createStudent, enroll, addGuardianLink } from "../services/students";
 import { createInvitation, acceptInvitation } from "../services/invitations";
 import { addDays, todayInTz } from "@/lib/dates";
@@ -314,6 +315,8 @@ async function seedSunrise(today: string) {
   const cashier = await ctxAs(ratha, "sunrise-demo", today);
   await ctxTx(cashier, (tx) => seedFees(tx, { ctx: cashier, learnerPersonIds: learners, periodId: period.id, programId: grade7!.id }));
   await ctxTx(cashier, (tx) => seedPayments(tx, { ctx: cashier, learnerPersonIds: learners }));
+  // Demo schools only ever get test codes, whatever account is entered here.
+  await saveKhqrSettings(await ctxAs(owner, "sunrise-demo", today), { enabled: true, account: "sunrise_demo@test", name: "Sunrise Demo School", city: "Phnom Penh", merchantId: "", bank: "" });
   await systemTx((tx) => seedWorkforce(tx, { today, institutionId: o.institution.id }));
   await systemTx((tx) =>
     seedLeave(tx, {

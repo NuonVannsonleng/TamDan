@@ -1,0 +1,126 @@
+{
+  "khqr": {
+    "payNow": "Pay now with KHQR",
+    "payHint": "Scan with ABA or any bank app that reads KHQR. The money goes straight to the school.",
+    "test": "Test",
+    "testMode": "Test mode. KHQR codes here can’t be paid with a real bank app and no money moves.",
+    "offline": "No connection. If you have already paid, your payment is still found when you are back online.",
+    "receipt": "Paid by KHQR and confirmed by the bank.",
+    "pay": {
+      "title": "Pay by KHQR",
+      "off": "Paying here isn’t available. Please pay the school as described on the fees page.",
+      "which": "What do you want to pay?",
+      "dueOn": "due {date}",
+      "howMuch": "How much?",
+      "due": "Due by {date}",
+      "full": "The whole invoice",
+      "other": "Another amount",
+      "amountIn": "Amount ({currency})",
+      "makeCode": "Show the KHQR code"
+    },
+    "code": {
+      "label": "KHQR code to pay {amount} to {receiver}",
+      "waiting": "Waiting for your payment",
+      "left": "Time left: {time}",
+      "step1": "Open your bank app and choose to scan a QR code.",
+      "step2": "Scan this code. On the same phone, save the picture and open it from the bank app.",
+      "step3": "Check the school’s name and the amount, then confirm.",
+      "save": "Save the code as a picture",
+      "pretend": "Test: pretend to pay"
+    },
+    "done": {
+      "title": "{amount} paid",
+      "body": "The bank has confirmed your payment for {number}.",
+      "receipt": "Open the receipt"
+    },
+    "review": {
+      "title": "{amount} received",
+      "body": "The school has your money, but its office needs to check what it is for. You don’t need to pay again."
+    },
+    "late": {
+      "title": "This code has ended",
+      "body": "If you paid just before, wait on this page: we are still asking the bank. Don’t pay twice.",
+      "again": "Make a new code"
+    },
+    "expired": {
+      "body": "No payment arrived for this code."
+    },
+    "settings": {
+      "title": "Payments by KHQR",
+      "intro": "Families pay an invoice with any bank app. The money goes straight to your account and TamDan writes the receipt.",
+      "enabled": "Let families pay by KHQR",
+      "enabledHint": "Shows “Pay now” to students, and to parents who may see fees.",
+      "account": "Bakong account ID of the school",
+      "accountHint": "Looks like name@bank. You find it in your bank app or in Bakong.",
+      "name": "Name shown to the payer",
+      "nameHint": "In Latin letters, at most 25. Some phones could refuse codes with Khmer letters.",
+      "city": "City",
+      "cityHint": "In Latin letters. Empty means Phnom Penh.",
+      "merchant": "Corporate merchant account",
+      "merchantHint": "Only if your bank gave you a merchant ID for KHQR. Fill in both.",
+      "merchantId": "Merchant ID",
+      "bank": "Bank name",
+      "confirm": "From now on families’ money goes to {account}. Is this the school’s own account?",
+      "ownerOnly": "Only the owner can change where the money goes.",
+      "on": "On",
+      "off": "Off",
+      "mode": {
+        "live": "Live: families pay real money.",
+        "test": "Test mode: codes can’t be paid with a real bank app and no money moves.",
+        "unavailable": "This server has no connection to the bank yet, so families don’t see “Pay now”. You can already fill in the account."
+      }
+    },
+    "list": {
+      "title": "KHQR payments",
+      "intro": "Codes made by families, and what the bank confirmed.",
+      "alert": "KHQR payments that need your decision: {count}",
+      "alertLink": "Look at them",
+      "noReview": "Nothing to check",
+      "empty": "No KHQR payments here yet",
+      "received": "Received",
+      "payer": "From account",
+      "reference": "Bank reference",
+      "retry": "Try to record it again",
+      "resolve": "Close without recording",
+      "note": "What did you do?",
+      "noteHint": "For example: money given back on 5 January, bank reference 123.",
+      "resolveButton": "Close"
+    },
+    "filter": {
+      "review": "To check",
+      "waiting": "Waiting",
+      "paid": "Paid",
+      "all": "All"
+    },
+    "status": {
+      "waiting": "Waiting for payment",
+      "paid": "Paid",
+      "review": "To check",
+      "resolved": "Closed by hand",
+      "expired": "Not paid"
+    },
+    "reason": {
+      "less_owed": "The money arrived, but this learner now owes less than that, probably because someone paid at the desk. Issue the missing invoice and try again, or give the money back.",
+      "read_only": "The money arrived while the workspace was read-only. Choose a TamDan plan, then try again.",
+      "not_recorded": "The money arrived, but it could not be recorded. Check the invoice, then try again.",
+      "account": "The bank reports another receiving account than the one in the code. Check with your bank before you do anything.",
+      "amount": "The bank reports another amount than the one in the code. Check with your bank.",
+      "currency": "The bank reports another currency than the one in the code. Check with your bank.",
+      "reference_used": "The bank gave the same reference as for another payment. Ask your bank whether the money arrived twice."
+    },
+    "error": {
+      "unavailable": "Paying by KHQR isn’t available right now.",
+      "nothingOwed": "Nothing is left to pay here.",
+      "currency": "This invoice’s currency can’t be paid by KHQR.",
+      "tooMuch": "That is more than is left to pay.",
+      "codeEnded": "This code has ended. Make a new one.",
+      "account": "Enter an account like name@bank.",
+      "tooLong": "This text is too long.",
+      "latin": "Use Latin letters and numbers only.",
+      "notInReview": "Someone has already dealt with this payment.",
+      "cantRetry": "This payment can’t be recorded automatically. Check with your bank."
+    },
+    "receiptTest": "Test payment by KHQR. No money was moved.",
+    "payOther": "Or pay the institution directly."
+  }
+}

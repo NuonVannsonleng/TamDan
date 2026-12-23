@@ -42,6 +42,15 @@ The phase 3 modules are off by default. An institution owner turns them on under
 1. **Leave and cover:** sign in as **Rithy Demo** (HR), open **Leave requests** and approve Dara's request. Open **Cover** and choose Channary for one of the classes.
 2. **Payment and receipt:** sign in as **Ratha Demo** (finance), open **Invoices**, choose an unpaid invoice and **Record a payment** for part of it. The receipt shows the remaining balance. **Sophea Demo** (guardian) sees receipts for S-001 under **Fees**.
 
+### Try paying by KHQR (test mode)
+
+1. Sign in as **Sophea Demo** (guardian), open **Fees & payments** and choose **Pay now with KHQR**.
+2. Choose an invoice and an amount. On the code, choose **Test: pretend to pay**; the receipt follows within seconds.
+3. Sign in as **Ratha Demo** (finance) and open **Payments & receipts**, then **KHQR payments**.
+4. Sign in as **Sokha Demo** (owner) and open **Finance settings** to see where the school's account goes.
+
+Test codes can't be paid with a bank app. `BUILD_STATUS.md` lists what is needed before real payments.
+
 ### Try the campus services
 
 The phase 4 modules are off by default too, and on in the demo for Sunrise Demo School.

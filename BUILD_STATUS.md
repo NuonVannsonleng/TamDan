@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-22, coordinator session 6 (phase 5 complete)_
+_Last updated: 2026-12-23 (KHQR payments in test mode)_
 
 ## Milestones (phase 1)
 
@@ -11,12 +11,29 @@ _Last updated: 2026-12-22, coordinator session 6 (phase 5 complete)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
+## KHQR payments by families (2026-12-23)
+
+**State: done in test mode. No real money moves, and nothing has been tried against the real Bakong service.**
+
+- A student, or a parent who may see fees, chooses **Pay now with KHQR**, an invoice and an amount, and gets a code that lasts 10 minutes. TamDan asks the bank whether it was paid, records the payment and writes the receipt.
+- The money goes straight to the account the institution owner enters under **Finance settings**. TamDan never holds it. Only the owner can change the account; every change is in the audit log and is emailed to all owners.
+- Money that arrives but can't be recorded (for example because someone paid at the desk in the meantime) is never dropped: it waits under **Payments > KHQR payments > To check** for the finance office.
+- One bank transfer can be recorded only once; the database enforces it.
+- The code follows the National Bank of Cambodia's KHQR guideline and matches its published Java, C# and JavaScript examples. Its iOS examples with Khmer text have a different checksum, so names in codes are Latin letters only.
+- Demo institutions only ever get test codes. In production, other institutions see no "Pay now" until live payments are switched on.
+
+Checked: 666 automated tests (23 for KHQR); on a production build in Chrome, paying, too high an amount, late and expired codes, the receipt, retrying and closing a payment to check, the owner's settings, and that a teacher and another school can't open a code; the drawn code and the saved picture were read back by a QR library; 360 px in English and Khmer.
+
+Not verified: a real bank app, the real Bakong service, its rate limits, token lifetime and production address (confirm with the National Bank), and the Khmer wording.
+
+To go live, the product owner needs to: approve live payments; get a Bakong Open API token; put the three values from `.env.example` in the host's secret store; have each institution's owner enter its own Bakong account; then pay a very small real invoice and compare it with the bank statement.
+
 ## Student and parent home (2026-12-23)
 
 - The first screen of a student, and of a parent for each linked child, shows the next classes, the three newest published scores, what is left to pay and attendance, each with a link to the full page.
 - On a phone, scores and payments are in the bottom bar. The inbox is the bell at the top.
 - **Changed by the owner's decision:** a newly linked parent sees fees, invoices and receipts unless staff untick it. Links made before this change keep the setting they had. Adult learners still have to agree first.
-- Payments are view only: families pay the institution, not inside TamDan.
+- Families can now also pay by KHQR, see above.
 - The overview only combines services that check access themselves (`src/server/services/portal.ts`). 5 acceptance tests.
 
 ## Brand and welcome page (2026-12-23)

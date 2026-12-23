@@ -1,7 +1,7 @@
 // The first thing a learner or guardian sees: next classes, newest scores, what is owed, attendance.
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, ClipboardCheck, GraduationCap, UserRound, Wallet, type LucideIcon } from "lucide-react";
-import { Badge, Card } from "@/components/ui";
+import { CalendarDays, CheckCircle2, ClipboardCheck, GraduationCap, QrCode, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { Badge, Card, LinkButton } from "@/components/ui";
 import type { Locale, TFn } from "@/lib/i18n";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
@@ -117,6 +117,12 @@ export function LearnerOverview({ base, today, o, t, locale, parts = ["schedule"
                     {f.next && <p className="text-sm">{t("portal.nextPayment", { amount: formatMoney(f.next.amountMinor, f.currency), date: feeDate(f.next.dueDate, intlLocale(locale)) })}</p>}
                   </div>
                 ))
+            )}
+            {o.canPay && (
+              <LinkButton href={`${base}/fees/pay?learner=${o.person_id}`} className="mt-2">
+                <QrCode aria-hidden className="h-4 w-4" />
+                {t("khqr.payNow")}
+              </LinkButton>
             )}
           </Block>
         )}

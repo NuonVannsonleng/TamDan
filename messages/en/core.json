@@ -529,6 +529,10 @@
     "subReadOnly": {
       "subject": "Your TamDan workspace is now read-only",
       "body": "Nobody can add or change records until a plan is active. You can still read and export everything, and nothing was deleted. Open the link to choose a plan."
+    },
+    "khqrChanged": {
+      "subject": "KHQR payment settings were changed",
+      "body": "Someone changed where or how families pay your school by KHQR. Open the link to check the account. If you didn’t expect this, change it back and review who is an owner."
     }
   },
   "error": {

@@ -1,12 +1,13 @@
-// Fees portal for a learner (themselves) and guardians whose link shows fees. Read-only: payments
-// are made to the institution, never in TamDan.
+// Fees portal for a learner (themselves) and guardians whose link shows fees. Paying by KHQR sends
+// the money straight to the institution; TamDan never holds it.
 import Link from "next/link";
-import { CheckCircle2, CircleDashed, CircleX, EyeOff, FileText, Hourglass, ReceiptText, type LucideIcon } from "lucide-react";
-import { Alert, Badge, Card, CardHeader, EmptyState, PageHeader, type BadgeTone } from "@/components/ui";
+import { CheckCircle2, CircleDashed, CircleX, EyeOff, FileText, Hourglass, QrCode, ReceiptText, type LucideIcon } from "lucide-react";
+import { Alert, Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader, type BadgeTone } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { moduleEnabled } from "@/server/access/context";
 import { feeLearners, portalFees } from "@/server/services/payments";
+import { payable } from "@/server/services/online-payments";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney, sumMinor, type InvoiceState } from "@/lib/money";
 import { LearnerSwitch } from "../learner-switch";
@@ -47,7 +48,7 @@ export default async function FeesPage({ params, searchParams }: { params: Promi
   const base = `/w/${slug}`;
   // An unknown or unlinked id falls back to the first permitted learner; it is never looked up.
   const selected = learners.find((l) => l.person_id === firstParam(sp.learner)) ?? learners[0];
-  const fees = await portalFees(ctx, selected.person_id);
+  const [fees, pay] = await Promise.all([portalFees(ctx, selected.person_id), payable(ctx, selected.person_id)]);
 
   return (
     <>
@@ -72,10 +73,19 @@ export default async function FeesPage({ params, searchParams }: { params: Promi
             ))}
           </ul>
         )}
+        {pay.invoices.length > 0 && (
+          <div className="border-t border-line p-4 sm:px-5">
+            <LinkButton href={`${base}/fees/pay?learner=${selected.person_id}`} size="lg" className="w-full sm:w-auto">
+              <QrCode aria-hidden className="h-5 w-5" />
+              {t("khqr.payNow")}
+            </LinkButton>
+            <p className="mt-2 text-sm text-ink-muted">{t("khqr.payHint")}</p>
+          </div>
+        )}
       </Card>
 
       <Card className="mb-5">
-        <CardHeader title={t("payments.portal.how")} description={t("payments.portal.howHint")} />
+        <CardHeader title={t("payments.portal.how")} description={t(pay.invoices.length > 0 ? "khqr.payOther" : "payments.portal.howHint")} />
         <p className="whitespace-pre-line break-words p-4 text-sm sm:p-5">{fees.instructions || t("payments.portal.noInstructions")}</p>
       </Card>
 

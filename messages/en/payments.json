@@ -7,7 +7,8 @@
       "card_terminal": "Card terminal",
       "mobile_wallet": "Mobile wallet",
       "cheque": "Cheque",
-      "other": "Other"
+      "other": "Other",
+      "khqr": "KHQR"
     },
     "state": {
       "active": "Recorded",
