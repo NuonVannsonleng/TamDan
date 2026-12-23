@@ -176,7 +176,7 @@ export function GuardianLinkForm({
         <CheckboxField name="canViewSchedule" label={t("people.guardians.viewSchedule")} defaultChecked />
         <CheckboxField name="canViewAnnouncements" label={t("people.guardians.viewAnnouncements")} defaultChecked />
         <CheckboxField name="canViewResults" label={t("people.guardians.viewResults")} defaultChecked />
-        <CheckboxField name="canViewFees" label={t("people.guardians.viewFees")} />
+        <CheckboxField name="canViewFees" label={t("people.guardians.viewFees")} defaultChecked />
       </fieldset>
       <div className={isAdult ? "rounded-lg border border-warn/30 bg-warn-50 p-4" : "rounded-lg border border-line p-4"}>
         {isAdult && <p className="mb-2 text-sm font-medium text-warn">{t("people.guardians.adultWarning")}</p>}

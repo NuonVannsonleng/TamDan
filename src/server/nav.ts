@@ -102,6 +102,8 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   const gradebookStaff = can(ctx, "grades.enter") || can(ctx, "grades.view") || can(ctx, "grades.review") || can(ctx, "academics.manage");
   if (m("gradebook")) {
     if (ctx.isStudent) learning.push({ href: `${base}/my-results`, labelKey: "nav.myResults", icon: "gradebook" });
+    const child = ctx.guardianOf.find((g) => g.canViewResults);
+    if (child) learning.push({ href: `${base}/learners/${child.studentPersonId}/results`, labelKey: "nav.childResults", icon: "progression" });
     if (gradebookStaff) learning.push({ href: `${base}/gradebook`, labelKey: "nav.gradebook", icon: "gradebook" });
     if (can(ctx, "grades.review")) learning.push({ href: `${base}/gradebook/review`, labelKey: "nav.reviewQueue", icon: "checklist" });
     if (can(ctx, "grading.manage")) learning.push({ href: `${base}/gradebook/schemes`, labelKey: "nav.gradingSchemes", icon: "settings" });
@@ -206,13 +208,20 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
     mobile.push({ href: `${base}/timetable`, labelKey: "nav.schedule", icon: "timetable" });
   if (isTeacher) mobile.push({ href: `${base}/attendance`, labelKey: "nav.takeAttendance", icon: "attendance" });
   else if (m("students") && can(ctx, "students.view")) mobile.push({ href: `${base}/students`, labelKey: "nav.students", icon: "students" });
-  else if (isGuardian) mobile.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
-  else if (ctx.isStudent && m("attendance")) mobile.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
+  else if (ctx.isStudent || isGuardian) {
+    // What families open most: scores and payments. The inbox stays one tap away in the top bar.
+    if (!ctx.isStudent) mobile.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
+    const results = learning.find((i) => i.labelKey === "nav.myResults") ?? learning.find((i) => i.labelKey === "nav.childResults");
+    if (results) mobile.push({ ...results, labelKey: "nav.results" });
+    const fees = finance.find((i) => i.labelKey === "nav.myFees");
+    if (fees) mobile.push({ ...fees, labelKey: "nav.payFees" });
+    if (mobile.length < 4 && ctx.isStudent && m("attendance")) mobile.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
+  }
   else if (m("fees") && can(ctx, "payments.record")) mobile.push({ href: `${base}/finance/payments`, labelKey: "nav.payments", icon: "payments" });
   else if (m("transport") && ctx.isRouteStaff) mobile.push({ href: `${base}/transport/trips`, labelKey: "nav.trips", icon: "trips" });
   else if (m("library") && can(ctx, "library.manage")) mobile.push({ href: `${base}/library`, labelKey: "nav.library", icon: "library" });
   else if (m("leave") && can(ctx, "leave.manage")) mobile.push({ href: `${base}/leave/requests`, labelKey: "nav.leave", icon: "leaveRequests" });
   else if (m("leave") && ctx.isEmployee) mobile.push({ href: `${base}/leave`, labelKey: "nav.myLeave", icon: "leave" });
-  mobile.push({ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" });
+  if (mobile.length < 4) mobile.push({ href: `${base}/inbox`, labelKey: "nav.inbox", icon: "inbox" });
   return { groups, mobile };
 }

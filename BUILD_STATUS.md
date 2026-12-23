@@ -11,6 +11,14 @@ _Last updated: 2026-12-22, coordinator session 6 (phase 5 complete)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
+## Student and parent home (2026-12-23)
+
+- The first screen of a student, and of a parent for each linked child, shows the next classes, the three newest published scores, what is left to pay and attendance, each with a link to the full page.
+- On a phone, scores and payments are in the bottom bar. The inbox is the bell at the top.
+- **Changed by the owner's decision:** a newly linked parent sees fees, invoices and receipts unless staff untick it. Links made before this change keep the setting they had. Adult learners still have to agree first.
+- Payments are view only: families pay the institution, not inside TamDan.
+- The overview only combines services that check access themselves (`src/server/services/portal.ts`). 5 acceptance tests.
+
 ## Brand and welcome page (2026-12-23)
 
 - The owner's TD logo replaces the old one in the header, sidebar, browser tab and installed-app icons. It was redrawn as a vector; the overlap with the original picture is 99%.
@@ -223,7 +231,7 @@ Decisions made for phase 3:
 - TamDan only records money received elsewhere. It has no online payment.
 - No tax rule, pay formula or legal leave entitlement is built in. Institutions enter their own, and need qualified local review.
 - The new modules are off until the institution owner turns them on. Directors get no HR or finance access; they can only arrange cover. As a result, only an owner can invite a finance or HR officer.
-- Guardians see fees only when staff allow it for that link.
+- Guardians see fees only when their link allows it. Since 2026-12-23 a new link allows it by default.
 
 ### P3-1 Leave and cover
 - Institutions define their own leave types, days per leave year and the month the leave year starts. TamDan suggests no legal entitlement.

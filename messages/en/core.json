@@ -292,7 +292,7 @@
     "scholarships": "Scholarships",
     "payments": "Payments & receipts",
     "reconciliation": "Reconciliation",
-    "myFees": "Fees",
+    "myFees": "Fees & payments",
     "financeOverview": "Finance overview",
     "myContract": "My contract",
     "services": "Campus services",
@@ -312,7 +312,10 @@
     "messages": "Email & messages",
     "notifications": "Notifications",
     "subscription": "Plan & billing",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "results": "Results",
+    "payFees": "Payments",
+    "childResults": "Results"
   },
   "setup": {
     "title": "Set up {institution}",
@@ -624,5 +627,23 @@
     "seePlans": "See plans",
     "locked": "Not available: this page is view-only on the current plan.",
     "notIncluded": "Not part of your TamDan plan"
+  },
+  "portal": {
+    "mine": "My overview",
+    "schedule": "Schedule",
+    "scheduleAll": "Full schedule",
+    "noClasses": "No classes in the next 7 days.",
+    "scores": "Latest scores",
+    "scoresAll": "All scores",
+    "noScores": "No scores published yet. They appear here when the school publishes them.",
+    "fees": "Payments",
+    "feesAll": "Invoices and receipts",
+    "leftToPay": "Left to pay",
+    "nothingOwed": "Everything is paid",
+    "overdue": "{amount} is overdue",
+    "nextPayment": "Next: {amount} by {date}",
+    "attendance": "Attendance",
+    "attendanceAll": "Attendance history",
+    "notShared": "The school hasn’t shared this with you. Ask the school office if you need it."
   }
 }

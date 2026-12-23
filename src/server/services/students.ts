@@ -614,7 +614,7 @@ const guardianSchema = z.object({
   canViewSchedule: z.coerce.boolean().default(true),
   canViewAnnouncements: z.coerce.boolean().default(true),
   canViewResults: z.coerce.boolean().default(true),
-  canViewFees: z.coerce.boolean().default(false),
+  canViewFees: z.coerce.boolean().default(true),
   studentAuthorized: z.coerce.boolean().default(false),
   expiresAt: z
     .union([z.literal(""), isoDate])

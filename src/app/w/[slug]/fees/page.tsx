@@ -2,13 +2,14 @@
 // are made to the institution, never in TamDan.
 import Link from "next/link";
 import { CheckCircle2, CircleDashed, CircleX, EyeOff, FileText, Hourglass, ReceiptText, type LucideIcon } from "lucide-react";
-import { Alert, Badge, Card, CardHeader, EmptyState, PageHeader, cx, type BadgeTone } from "@/components/ui";
+import { Alert, Badge, Card, CardHeader, EmptyState, PageHeader, type BadgeTone } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { moduleEnabled } from "@/server/access/context";
 import { feeLearners, portalFees } from "@/server/services/payments";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney, sumMinor, type InvoiceState } from "@/lib/money";
+import { LearnerSwitch } from "../learner-switch";
 import { Denied, Money, PaymentStateBadge, firstParam, fmtDate } from "../finance/payments/ui";
 
 export async function generateMetadata() {
@@ -51,29 +52,7 @@ export default async function FeesPage({ params, searchParams }: { params: Promi
   return (
     <>
       <PageHeader title={t("payments.portal.title")} description={t("payments.portal.intro")} />
-      {learners.length > 1 && (
-        <nav aria-label={t("payments.portal.switcher")} className="mb-5">
-          <ul className="flex flex-wrap gap-2">
-            {learners.map((l) => {
-              const active = l.person_id === selected.person_id;
-              return (
-                <li key={l.person_id}>
-                  <Link
-                    href={`${base}/fees?learner=${l.person_id}`}
-                    aria-current={active ? "page" : undefined}
-                    className={cx(
-                      "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium",
-                      active ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white text-ink hover:bg-surface-2",
-                    )}
-                  >
-                    {l.display_name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
+      <LearnerSwitch label={t("payments.portal.switcher")} learners={learners} selected={selected.person_id} href={(id) => `${base}/fees?learner=${id}`} />
 
       <Card className="mb-5">
         <CardHeader title={`${selected.display_name} · ${selected.student_number}`} description={t("payments.portal.owedHint")} />

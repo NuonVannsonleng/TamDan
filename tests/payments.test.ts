@@ -567,8 +567,8 @@ describe("access", () => {
     await expectCode(listPayments(learner, { from: "2026-12-01", to: TODAY }), "forbidden");
 
     const ug = await makeUser("Portal Guardian");
-    const link = await addGuardianLink(owner, { studentPersonId: s, name: "Portal Guardian", email: ug.email });
-    await addGuardianLink(owner, { studentPersonId: sibling, guardianPersonId: link.guardianPersonId });
+    const link = await addGuardianLink(owner, { studentPersonId: s, name: "Portal Guardian", email: ug.email, canViewFees: false });
+    await addGuardianLink(owner, { studentPersonId: sibling, guardianPersonId: link.guardianPersonId, canViewFees: false });
     await member(ug, owner.institution.id, "guardian", null, link.guardianPersonId);
     let g = await ctxFor(ug, SLUG, TODAY);
     expect(await feeLearners(g)).toEqual([]);

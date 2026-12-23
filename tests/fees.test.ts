@@ -556,7 +556,7 @@ describe("access", () => {
     await expectCode(adjustInvoice(learner, id, { kind: "credit", amount: "1", reason: "x", requestKey: key() }), "forbidden");
 
     const g = await member(owner, "Guardian Login", "guardian");
-    const link = await addGuardianLink(owner, { studentPersonId: x, guardianPersonId: g.personId, relationship: "father" });
+    const link = await addGuardianLink(owner, { studentPersonId: x, guardianPersonId: g.personId, relationship: "father", canViewFees: false });
     await expectCode(getInvoice(await g.ctx(), id), "not_found");
     await setGuardianVisibility(owner, link.id, "fees", true);
     expect(await getInvoice(await g.ctx(), id)).toMatchObject({ access: "guardian", staff: null, canRecordPayment: false });

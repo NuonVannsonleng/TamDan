@@ -190,11 +190,11 @@ describe("roles and modules", () => {
 });
 
 describe("guardian visibility", () => {
-  it("shows fees only when staff allow it on the link, from the next request", async () => {
+  it("shows fees unless staff turn them off on the link, from the next request", async () => {
     const g = await makeUser("Guardian Fee");
     const link = await addGuardianLink(a, { studentPersonId: s1, name: "Guardian Fee", email: g.email });
     const [row] = await listGuardianLinks(a, s1);
-    expect(row).toMatchObject({ can_view_fees: false, can_view_results: true });
+    expect(row).toMatchObject({ can_view_fees: true, can_view_results: true });
     await systemQuery("update people set user_id=$2 where id=$1", [link.guardianPersonId, g.id]);
     const [m] = await systemQuery<{ id: string }>("insert into memberships (institution_id, user_id, person_id) values ($1,$2,$3) returning id", [a.institution.id, g.id, link.guardianPersonId]);
     await systemQuery("insert into role_grants (institution_id, membership_id, role, source) values ($1,$2,'guardian','guardian')", [a.institution.id, m.id]);
@@ -202,12 +202,12 @@ describe("guardian visibility", () => {
       const c = await ctxFor(g, "alpha-fin", "2026-12-21");
       return ctxTx(c, (tx) => feeAccess(tx, c, person));
     };
-    expect(await access(s1)).toBeNull();
-    await setGuardianVisibility(a, link.id, "fees", true);
     expect(await access(s1)).toBe("guardian");
     expect(await access(s2)).toBeNull();
     await setGuardianVisibility(a, link.id, "fees", false);
     expect(await access(s1)).toBeNull();
+    await setGuardianVisibility(a, link.id, "fees", true);
+    expect(await access(s1)).toBe("guardian");
     await expectCode(setGuardianVisibility(a, link.id, "attendance", false), "validation");
     await expectCode(setGuardianVisibility(b, link.id, "fees", true), "not_found");
   });

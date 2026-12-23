@@ -8,6 +8,8 @@ import { getLocale, getT } from "@/server/i18n";
 import { moduleEnabled } from "@/server/access/context";
 import { AppError } from "@/server/errors";
 import { learnerResults } from "@/server/services/gradebook";
+import { myLearners } from "@/server/services/students";
+import { LearnerSwitch } from "../../../learner-switch";
 import { learnerAssignmentStatus } from "@/server/services/submissions";
 import { PublishedResults } from "../../../gradebook/published-results";
 import { SubmissionBadge } from "../../../assignments/ui";
@@ -29,6 +31,7 @@ export default async function LearnerResultsPage({ params }: { params: Promise<{
   if (!link && !self) notFound();
   const t = await getT();
   const locale = await getLocale();
+  const shared = (await myLearners(ctx)).filter((l) => ctx.guardianOf.some((g) => g.studentPersonId === l.person_id && g.canViewResults));
   const back = { href: `/w/${slug}/learners?learner=${personId}`, label: t("gradebook.guardian.back") };
 
   if (link && !link.canViewResults && !self) {
@@ -59,6 +62,7 @@ export default async function LearnerResultsPage({ params }: { params: Promise<{
   return (
     <>
       <PageHeader back={back} title={t("gradebook.guardian.titleFor", { name: data.learner.display_name })} description={t("gradebook.guardian.intro")} />
+      <LearnerSwitch label={t("people.learners.switcher")} learners={shared} selected={personId} href={(id) => `/w/${slug}/learners/${id}/results`} />
       <PublishedResults sections={data.sections} t={t} locale={locale} />
       {assignments && assignments.length > 0 && (
         <Card className="mt-5">

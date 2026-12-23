@@ -2,7 +2,7 @@
 // The workspace context is rebuilt on every request, so a revoked link disappears immediately.
 import Link from "next/link";
 import { CalendarDays, EyeOff, HeartHandshake } from "lucide-react";
-import { Badge, Card, CardHeader, EmptyState, PageHeader, cx } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { moduleEnabled } from "@/server/access/context";
@@ -13,6 +13,9 @@ import { personAttendance } from "@/server/services/attendance";
 import { addDays } from "@/lib/dates";
 import { intlLocale } from "@/lib/i18n";
 import { StudentStatusBadge, fmtDate } from "../students/people-ui";
+import { learnerOverviews } from "@/server/services/portal";
+import { LearnerOverview } from "../learner-overview";
+import { LearnerSwitch } from "../learner-switch";
 import { AttendanceHistory } from "../students/attendance-card";
 
 export const metadata = { title: "My learners" };
@@ -45,6 +48,7 @@ export default async function LearnersPage({ params, searchParams }: { params: P
   const from = ctx.today;
   const to = addDays(ctx.today, 6);
 
+  const [overview] = await learnerOverviews(ctx, selected.person_id);
   const [schedule, attendance] = await Promise.all([
     scope.canViewSchedule && moduleEnabled(ctx, "academics")
       ? listEnrollments(ctx, selected.person_id)
@@ -71,29 +75,7 @@ export default async function LearnersPage({ params, searchParams }: { params: P
   return (
     <>
       <PageHeader title={t("people.learners.title")} description={t("people.learners.intro")} />
-      {learners.length > 1 && (
-        <nav aria-label={t("people.learners.switcher")} className="-mx-1 mb-5 overflow-x-auto">
-          <ul className="flex min-w-max gap-2 px-1">
-            {learners.map((l) => {
-              const active = l.person_id === selected.person_id;
-              return (
-                <li key={l.person_id}>
-                  <Link
-                    href={`${base}?learner=${l.person_id}`}
-                    aria-current={active ? "page" : undefined}
-                    className={cx(
-                      "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium",
-                      active ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white text-ink hover:bg-surface-2",
-                    )}
-                  >
-                    {l.display_name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
+      <LearnerSwitch label={t("people.learners.switcher")} learners={learners} selected={selected.person_id} href={(id) => `${base}?learner=${id}`} />
       <Card className="mb-5">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
           <div className="min-w-0">
@@ -102,20 +84,20 @@ export default async function LearnersPage({ params, searchParams }: { params: P
           </div>
           <StudentStatusBadge status={selected.status} t={t} />
         </div>
-        {/* Phase 2: published results (gradebook module, link must allow results). */}
-        {scope.canViewResults && moduleEnabled(ctx, "gradebook") && (
-          <div className="flex flex-wrap gap-x-6 border-t border-line px-4 py-3 sm:px-5">
-            <Link href={`${base}/${selected.person_id}/results`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
-              {t("gradebook.guardian.open")} →
+        {scope.canViewResults && moduleEnabled(ctx, "progression") && (
+          <div className="border-t border-line px-4 sm:px-5">
+            <Link href={`${base}/${selected.person_id}/transcript`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
+              {t("progression.myLink")}
             </Link>
-            {moduleEnabled(ctx, "progression") && (
-              <Link href={`${base}/${selected.person_id}/transcript`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
-                {t("progression.myLink")} →
-              </Link>
-            )}
           </div>
         )}
       </Card>
+
+      {overview && (overview.scores !== "off" || overview.fees !== "off") && (
+        <div className="mb-5">
+          <LearnerOverview base={`/w/${slug}`} today={ctx.today} o={overview} t={t} locale={await getLocale()} parts={["scores", "fees"]} />
+        </div>
+      )}
 
       {!scope.canViewSchedule && !scope.canViewAttendance && (
         <Card>
@@ -124,7 +106,7 @@ export default async function LearnersPage({ params, searchParams }: { params: P
       )}
 
       {scope.canViewSchedule && (
-        <Card className="mb-5">
+        <Card id="schedule" className="mb-5 scroll-mt-20">
           <CardHeader title={t("people.learners.schedule")} description={t("people.learners.scheduleIntro", { from: fmtDate(from, locale), to: fmtDate(to, locale) })} />
           {!schedule || schedule.length === 0 ? (
             <EmptyState icon={CalendarDays} title={t("people.learners.noSessions")} />
@@ -153,7 +135,7 @@ export default async function LearnersPage({ params, searchParams }: { params: P
       )}
 
       {scope.canViewAttendance && (
-        <section aria-labelledby="att-h">
+        <section id="attendance" aria-labelledby="att-h" className="scroll-mt-20">
           <h2 id="att-h" className="mb-3 text-base font-semibold">
             {t("people.learners.attendance")}
           </h2>
