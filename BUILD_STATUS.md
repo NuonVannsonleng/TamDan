@@ -17,7 +17,7 @@ _Last updated: 2026-12-23 (light and dark mode)_
 - The choice is a cookie in that browser (`td_theme`), so pages arrive in the right colours. It isn't stored in the account.
 - Printed pages are always light, and KHQR codes stay black on white.
 
-Checked on a production build in Chrome: about 390 page openings in the dark theme by 12 demo people, with the contrast of every visible text measured (none too low); 102 openings in the light theme; following the device, a choice in another tab, reduced motion, the offline page, printing, scanning a KHQR code from a dark page, and 360 px in English and Khmer. `tests/theme.test.ts` checks the contrast of the colour tokens.
+Checked on a production build in Chrome: about 390 page openings in the dark theme by 11 demo people, with the contrast of every visible text measured (none too low); 102 openings in the light theme; following the device, a choice in another tab, reduced motion, the offline page, printing, scanning a KHQR code from a dark page, and 360 px in English and Khmer. `tests/theme.test.ts` checks the contrast of the colour tokens.
 
 Not checked: Safari, Firefox, real phones. In browsers without view transitions the colours change at once. The offline page can show the device's colours for a moment before the saved choice.
 
