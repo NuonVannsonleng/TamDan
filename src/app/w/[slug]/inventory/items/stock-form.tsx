@@ -46,7 +46,7 @@ export function StockForm({
               key={a}
               className={cx(
                 "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm focus-within:ring-2 focus-within:ring-brand-600",
-                a === action ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                a === action ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-card text-ink hover:bg-surface-2",
               )}
             >
               <input

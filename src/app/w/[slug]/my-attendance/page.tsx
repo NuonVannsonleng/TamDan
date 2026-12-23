@@ -48,7 +48,7 @@ export default async function MyAttendancePage({ params, searchParams }: { param
     <>
       <PageHeader title={t("attendance.my.title")} description={t("attendance.my.intro")} />
 
-      <form method="get" action={`${base}/my-attendance`} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-white p-3">
+      <form method="get" action={`${base}/my-attendance`} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-card p-3">
         <div>
           <label htmlFor="my-from" className="mb-1 block text-sm font-medium text-ink">
             {t("attendance.my.from")}

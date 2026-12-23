@@ -230,7 +230,7 @@ function AudiencePicker({ slug, options, initial }: { slug: string; options: Opt
                   className={cx(inputClass, "pl-9")}
                 />
               </div>
-              <div className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-line bg-white">
+              <div className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-line bg-card">
                 {shown.length === 0 ? (
                   <p className="px-3 py-3 text-sm text-ink-muted">{t("comms.ann.noSectionsMatch")}</p>
                 ) : (
@@ -249,7 +249,7 @@ function AudiencePicker({ slug, options, initial }: { slug: string; options: Opt
               {t("comms.ann.campusesIgnored")}
             </p>
           )}
-          <div className="rounded-lg border border-line bg-white">
+          <div className="rounded-lg border border-line bg-card">
             {options.campuses.map((c) => (
               <CheckRow key={c.id} checked={campusIds.includes(c.id)} onChange={() => toggle(campusIds, setCampusIds, c.id)} label={c.name} />
             ))}
@@ -258,14 +258,14 @@ function AudiencePicker({ slug, options, initial }: { slug: string; options: Opt
         <fieldset className="min-w-0">
           <legend className="text-sm font-medium text-ink">{t("comms.ann.roles")}</legend>
           <p className="mb-2 text-xs text-ink-muted">{t("comms.ann.rolesHint")}</p>
-          <div className="rounded-lg border border-line bg-white">
+          <div className="rounded-lg border border-line bg-card">
             {ROLES.map((r) => (
               <CheckRow key={r} checked={roles.includes(r)} onChange={() => toggle(roles, setRoles, r)} label={t(`role.${r}`)} />
             ))}
           </div>
         </fieldset>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-sm" aria-live="polite" aria-atomic="true">
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-card px-4 py-3 text-sm" aria-live="polite" aria-atomic="true">
         <span className="font-medium text-ink">{t("comms.ann.recipientsLabel")}:</span>
         {count.state === "loading" && (
           <span className="inline-flex items-center gap-2 text-ink-muted">
@@ -414,7 +414,7 @@ export function AttendanceEditor({ slug, eventId, rows }: { slug: string; eventI
           </li>
         ))}
       </ul>
-      <div className="sticky bottom-16 z-10 flex flex-wrap items-center gap-3 border-t border-line bg-white px-4 py-3 sm:px-5 lg:bottom-0">
+      <div className="sticky bottom-16 z-10 flex flex-wrap items-center gap-3 border-t border-line bg-card px-4 py-3 sm:px-5 lg:bottom-0">
         <button type="button" onClick={save} disabled={busy || !dirty} className={buttonClass("primary")}>
           {busy && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
           {t("events.attendance.save")}
@@ -438,7 +438,7 @@ function Choice({ name, checked, onChange, children }: { name: string; checked: 
     <label
       className={cx(
         "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm",
-        checked ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink",
+        checked ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-card text-ink",
       )}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="h-4 w-4 accent-brand-700" />

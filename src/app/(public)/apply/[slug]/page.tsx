@@ -29,7 +29,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
           <School aria-hidden className="h-4 w-4" />
           {pub.institution.name}
         </p>
-        <h1 className="mb-2 text-2xl font-semibold text-navy-900">{t("admissions.public.title", { institution: pub.institution.name })}</h1>
+        <h1 className="mb-2 text-2xl font-semibold text-heading">{t("admissions.public.title", { institution: pub.institution.name })}</h1>
         <p className="mb-6 text-ink-muted">{t("admissions.public.intro")}</p>
         <ul className="space-y-4">
           {pub.cycles.map((c) => (

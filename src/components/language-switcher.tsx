@@ -27,7 +27,7 @@ export function LanguageSwitcher({ dark }: { dark?: boolean }) {
         }}
         className={cx(
           "min-h-9 rounded-md border px-2 py-1 text-sm",
-          dark ? "border-white/20 bg-navy-800 text-white" : "border-line bg-white text-ink",
+          dark ? "border-white/20 bg-navy-800 text-white" : "border-line bg-card text-ink",
         )}
       >
         <option value="en">English</option>

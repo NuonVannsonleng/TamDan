@@ -230,7 +230,7 @@
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent);
+    background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
     animation: shimmer 1.4s ease-in-out infinite;
   }
 
@@ -252,6 +252,18 @@
     animation: grow-x 700ms var(--ease-out) 120ms backwards;
     transition: width 500ms var(--ease-out);
   }
+}
+
+/* Light and dark: the new colours spread from the button that was pressed (src/lib/theme.ts). Single
+   colours must not fade on their own meanwhile, or the page changes in patches. */
+.theme-change,
+.theme-change * {
+  transition: none !important;
+}
+.theme-change::view-transition-old(root),
+.theme-change::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* A spinner fades in instead of blinking when an answer comes back at once. */

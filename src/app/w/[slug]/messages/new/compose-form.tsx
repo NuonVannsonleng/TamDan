@@ -118,7 +118,7 @@ export function ComposeForm({ slug, campuses, sections, roles, limits }: Props) 
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("messaging.compose.searchSections")} placeholder={t("messaging.compose.searchSections")} className={cx(inputClass, "pl-9")} />
         </div>
       )}
-      <div className="max-h-64 overflow-y-auto rounded-lg border border-line bg-white">
+      <div className="max-h-64 overflow-y-auto rounded-lg border border-line bg-card">
         {options.length === 0 && <p className="px-3 py-3 text-sm text-ink-muted">{t("messaging.compose.noSections")}</p>}
         {options.map((o) => (
           <label key={o.id} className="flex min-h-11 cursor-pointer items-center gap-3 border-b border-line px-3 py-2 text-sm text-ink last:border-b-0 hover:bg-surface-2">
@@ -144,7 +144,7 @@ export function ComposeForm({ slug, campuses, sections, roles, limits }: Props) 
             {(["email", "message"] as const).map((c) => {
               const Icon = c === "email" ? Mail : Smartphone;
               return (
-                <label key={c} className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm", channels.includes(c) ? "border-brand-700 bg-brand-50" : "border-line bg-white hover:bg-surface")}>
+                <label key={c} className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm", channels.includes(c) ? "border-brand-700 bg-brand-50" : "border-line bg-card hover:bg-surface")}>
                   <input type="checkbox" checked={channels.includes(c)} onChange={() => setChannels(toggled(channels, c))} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700" />
                   <span className="min-w-0">
                     <span className="flex items-center gap-1.5 font-medium text-ink">
@@ -236,7 +236,7 @@ export function ComposeForm({ slug, campuses, sections, roles, limits }: Props) 
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {preview.channels.map((c) => (
-              <div key={c.channel} className="min-w-0 rounded-lg border border-line bg-white p-3 text-sm">
+              <div key={c.channel} className="min-w-0 rounded-lg border border-line bg-card p-3 text-sm">
                 <h3 className="font-semibold text-ink">{t(`messaging.channel.${c.channel}`)}</h3>
                 <p className="mt-1 text-ink">{t("messaging.compose.reach", { n: c.reachable })}</p>
                 {c.skipped > 0 && <p className="mt-1 text-ink-muted">{t("messaging.compose.notReach", { n: c.skipped })}</p>}

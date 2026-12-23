@@ -96,7 +96,7 @@ export function CodeCard({ slug, id, test, qr, receiver, amount, invoice, until 
         <p className="mt-1 text-sm text-white/80">{invoice}</p>
       </div>
       <div className="px-4 pb-5 pt-4 sm:px-6">
-        <svg role="img" aria-label={t("khqr.code.label", { amount, receiver })} viewBox={`${-BORDER} ${-BORDER} ${box} ${box}`} shapeRendering="crispEdges" className="mx-auto w-full max-w-72 bg-white">
+        <svg role="img" aria-label={t("khqr.code.label", { amount, receiver })} viewBox={`${-BORDER} ${-BORDER} ${box} ${box}`} shapeRendering="crispEdges" className="mx-auto mb-2 w-full max-w-72 rounded-lg bg-white">
           <path d={qr.d} fill="#000" />
         </svg>
         <p className="flex items-center justify-center gap-2 text-sm text-ink-muted">

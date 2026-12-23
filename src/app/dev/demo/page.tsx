@@ -27,7 +27,7 @@ export default async function DemoRoles() {
 
   return (
     <PublicShell wide>
-      <h1 className="mb-2 text-2xl font-semibold text-navy-900">{t("dev.demo")}</h1>
+      <h1 className="mb-2 text-2xl font-semibold text-heading">{t("dev.demo")}</h1>
       <Alert tone="warning" className="mb-4">
         {t("dev.demoIntro")}
       </Alert>

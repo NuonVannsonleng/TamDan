@@ -42,7 +42,7 @@ export default async function EquipmentPage({ params, searchParams }: { params: 
     <>
       <PageHeader title={t("inventory.equipment.title")} description={t("inventory.equipment.intro")} />
       <InventoryTabs slug={slug} active="equipment" mine={ctx.isEmployee} t={t} />
-      <form method="get" action={base} role="search" className="mb-4 grid gap-3 rounded-xl border border-line bg-white p-3 sm:grid-cols-2 lg:grid-cols-4">
+      <form method="get" action={base} role="search" className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-4">
           <label htmlFor="eq-q" className="mb-1 block text-sm font-medium text-ink">
             {t("inventory.equipment.search")}

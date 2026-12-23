@@ -54,14 +54,14 @@ export function WelcomeRoles() {
             aria-controls="role-panel"
             tabIndex={i === at ? 0 : -1}
             onClick={() => setAt(i)}
-            className={cx("relative min-h-12 w-full rounded-xl px-4 text-left font-medium lg:h-14", i === at ? "text-white max-lg:bg-navy-900" : "text-ink hover:text-brand-700 max-lg:bg-white")}
+            className={cx("relative min-h-12 w-full rounded-xl px-4 text-left font-medium lg:h-14", i === at ? "text-white max-lg:bg-navy-900" : "text-ink hover:text-brand-700 max-lg:bg-card")}
           >
             {t(`welcome.roles.${r.key}.name`)}
           </button>
         ))}
       </div>
       <div key={role.key} role="tabpanel" id="role-panel" aria-labelledby={`role-${role.key}`} tabIndex={0} className="animate-fade lg:py-2">
-        <p className="max-w-2xl text-xl font-medium leading-snug tracking-tight text-navy-900 sm:text-2xl">{t(`welcome.roles.${role.key}.line`)}</p>
+        <p className="max-w-2xl text-xl font-medium leading-snug tracking-tight text-heading sm:text-2xl">{t(`welcome.roles.${role.key}.line`)}</p>
         <ul className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2">
           {role.can.map((Icon, i) => (
             <li key={i} className="flex gap-3">

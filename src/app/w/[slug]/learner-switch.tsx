@@ -14,7 +14,7 @@ export function LearnerSwitch({ label, learners, selected, href }: { label: stri
               <Link
                 href={href(l.person_id)}
                 aria-current={active ? "page" : undefined}
-                className={cx("inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium", active ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white text-ink hover:bg-surface-2")}
+                className={cx("inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium", active ? "border-action bg-action text-white" : "border-line bg-card text-ink hover:bg-surface-2")}
               >
                 {l.display_name}
               </Link>

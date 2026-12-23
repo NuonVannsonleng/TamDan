@@ -62,7 +62,7 @@ export default async function LinePage({ params }: { params: Promise<{ slug: str
       {l.flags.length > 0 && (
         <ul className="mb-5 space-y-2">
           {l.flags.map((f) => (
-            <li key={f} className="rounded-lg border border-line bg-white px-4 py-3 text-sm">
+            <li key={f} className="rounded-lg border border-line bg-card px-4 py-3 text-sm">
               <FlagBadge flag={f} t={t} />
               <p className="mt-1 text-ink">{t(`workforce.payroll.flagHelp.${f}`)}</p>
             </li>

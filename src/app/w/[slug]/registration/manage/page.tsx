@@ -230,7 +230,7 @@ export default async function ManageRegistrationPage({ params, searchParams }: {
                       aria-current={w.id === current.id ? "page" : undefined}
                       className={cx(
                         "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-                        w.id === current.id ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                        w.id === current.id ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-card text-ink hover:bg-surface-2",
                       )}
                     >
                       {w.period_name}

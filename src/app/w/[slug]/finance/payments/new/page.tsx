@@ -136,7 +136,7 @@ export default async function NewPaymentPage({ params, searchParams }: { params:
                       aria-current={c.currency === wanted?.currency ? "true" : undefined}
                       className={cx(
                         "inline-flex min-h-11 flex-wrap items-center gap-x-2 rounded-lg border px-4 py-2 text-sm font-medium",
-                        c.currency === wanted?.currency ? "border-brand-700 bg-brand-50 text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                        c.currency === wanted?.currency ? "border-brand-700 bg-brand-50 text-brand-800" : "border-line bg-card text-ink hover:bg-surface-2",
                       )}
                     >
                       {t("payments.new.owes", { amount: formatMoney(c.balanceMinor, c.currency) })}

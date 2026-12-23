@@ -177,7 +177,7 @@ export function SheetEditor({ slug, date, rows }: { slug: string; date: string; 
                 if (el) refs.current.set(id, el);
                 else refs.current.delete(id);
               }}
-              className={cx("scroll-mt-24 scroll-mb-48 rounded-xl border bg-white p-3 sm:p-4", conflict || problem ? "border-warn" : "border-line", !mark.status && "border-l-4 border-l-warn")}
+              className={cx("scroll-mt-24 scroll-mb-48 rounded-xl border bg-card p-3 sm:p-4", conflict || problem ? "border-warn" : "border-line", !mark.status && "border-l-4 border-l-warn")}
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="min-w-0">
@@ -227,7 +227,7 @@ export function SheetEditor({ slug, date, rows }: { slug: string; date: string; 
                         onClick={() => edit(id, { status: k })}
                         className={cx(
                           "flex min-h-12 items-center justify-center gap-1 rounded-lg border-2 px-1 py-1 text-[13px] font-medium leading-tight disabled:opacity-60",
-                          on ? s.on : cx("bg-white", s.off),
+                          on ? s.on : cx("bg-card", s.off),
                         )}
                       >
                         <s.Icon aria-hidden className="h-4 w-4 shrink-0" />
@@ -346,7 +346,7 @@ export function SheetEditor({ slug, date, rows }: { slug: string; date: string; 
       </ul>
 
       {/* Above the mobile bottom navigation, at the bottom on desktop. */}
-      <div className="sticky bottom-[calc(56px_+_env(safe-area-inset-bottom))] z-30 -mx-3 border-t border-line bg-white/95 px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-4">
+      <div className="sticky bottom-[calc(56px_+_env(safe-area-inset-bottom))] z-30 -mx-3 border-t border-line bg-card/95 px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-4">
         <div aria-live="polite">
           {message?.tone === "offline" ? (
             <p className="mb-2 flex items-start gap-2 rounded-lg border border-warn/30 bg-warn-50 px-3 py-2 text-sm text-warn">

@@ -112,7 +112,7 @@ export default async function CompetencyGridPage({ params, searchParams }: { par
                   <tbody>
                     {grid.learners.map((l) => (
                       <tr key={l.person_id}>
-                        <Td className="sticky left-0 z-10 bg-white">
+                        <Td className="sticky left-0 z-10 bg-card">
                           <Link href={`${base}/learner/${l.person_id}`} className="font-medium text-brand-700 hover:underline">
                             {l.display_name}
                           </Link>

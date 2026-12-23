@@ -40,7 +40,7 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
           {t("help.request.movedAway")}
         </Alert>
       )}
-      <form method="get" action={`${base}/queue`} className="mb-4 grid gap-3 rounded-xl border border-line bg-white p-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+      <form method="get" action={`${base}/queue`} className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
         <div className="min-w-0">
           <label htmlFor="hq-q" className={label}>
             {t("help.queue.search")}

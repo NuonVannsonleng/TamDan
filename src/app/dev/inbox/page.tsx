@@ -20,7 +20,7 @@ export default async function DevInbox({ searchParams }: { searchParams: Promise
   );
   return (
     <PublicShell wide>
-      <h1 className="mb-2 text-2xl font-semibold text-navy-900">{t("dev.inbox")}</h1>
+      <h1 className="mb-2 text-2xl font-semibold text-heading">{t("dev.inbox")}</h1>
       <Alert tone="warning" className="mb-4">
         {t("dev.inboxIntro")}
       </Alert>
@@ -29,7 +29,7 @@ export default async function DevInbox({ searchParams }: { searchParams: Promise
           {t("common.email")}
         </label>
         <input id="to" name="to" defaultValue={to} placeholder={t("common.email")} className="min-h-11 flex-1 rounded-lg border border-line px-3 text-sm" />
-        <button className="rounded-lg border border-line bg-white px-4 text-sm">{t("common.filter")}</button>
+        <button className="rounded-lg border border-line bg-card px-4 text-sm">{t("common.filter")}</button>
       </form>
       <Card>
         {msgs.length === 0 ? (

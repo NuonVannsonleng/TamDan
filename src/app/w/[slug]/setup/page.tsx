@@ -67,7 +67,7 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
                   aria-current={current ? "step" : undefined}
                   className={cx(
                     "flex min-h-11 items-center gap-2 rounded-lg border px-2 py-2 text-xs sm:text-sm",
-                    current ? "border-brand-700 bg-brand-50 font-semibold text-brand-800" : "border-line bg-white text-ink hover:border-brand-600",
+                    current ? "border-brand-700 bg-brand-50 font-semibold text-brand-800" : "border-line bg-card text-ink hover:border-brand-600",
                   )}
                 >
                   {done ? <CheckCircle2 aria-hidden className="h-4 w-4 shrink-0 text-ok" /> : <Circle aria-hidden className="h-4 w-4 shrink-0 text-ink-muted" />}

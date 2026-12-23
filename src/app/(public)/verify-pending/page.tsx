@@ -15,7 +15,7 @@ export default async function VerifyPending({ searchParams }: { searchParams: Pr
   if (user?.email_verified_at) redirect(sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/home");
   return (
     <PublicShell>
-      <h1 className="mb-6 text-2xl font-semibold text-navy-900">{t("auth.verifyTitle")}</h1>
+      <h1 className="mb-6 text-2xl font-semibold text-heading">{t("auth.verifyTitle")}</h1>
       <Card className="space-y-4 p-5">
         {user ? <p>{t("auth.verifyBody", { email: user.email })}</p> : <Alert tone="info">{t("auth.signupSent")}</Alert>}
         {user && <ResendVerification />}

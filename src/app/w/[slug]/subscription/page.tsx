@@ -114,14 +114,14 @@ export default async function SubscriptionPage({ params, searchParams }: { param
             <h2 id="plans" className="text-lg font-semibold">
               {t("subscription.plans")}
             </h2>
-            <nav aria-label={t("subscription.billedEvery")} className="flex rounded-lg border border-line bg-white p-1 text-sm">
+            <nav aria-label={t("subscription.billedEvery")} className="flex rounded-lg border border-line bg-card p-1 text-sm">
               {(["month", "year"] as const).map((i) => (
                 <Link
                   key={i}
                   href={`${base}?interval=${i}`}
                   scroll={false}
                   aria-current={i === interval ? "true" : undefined}
-                  className={cx("inline-flex min-h-10 items-center rounded-md px-3", i === interval && "bg-brand-700 font-medium text-white")}
+                  className={cx("inline-flex min-h-10 items-center rounded-md px-3", i === interval && "bg-action font-medium text-white")}
                 >
                   {t(`subscription.interval.${i}`)}
                 </Link>

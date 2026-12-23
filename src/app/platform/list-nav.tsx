@@ -17,9 +17,9 @@ export function ListFilters({ path, q, filter, filters, labelPrefix, searchLabel
           <label htmlFor="q" className="mb-1 block text-sm font-medium">
             {searchLabel}
           </label>
-          <input id="q" name="q" type="search" defaultValue={q} className="block min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 text-base sm:text-sm" />
+          <input id="q" name="q" type="search" defaultValue={q} className="block min-h-11 w-full rounded-lg border border-line bg-card px-3 py-2 text-base sm:text-sm" />
         </div>
-        <button className="min-h-11 rounded-lg border border-line bg-white px-4 text-sm font-medium">{t("common.search")}</button>
+        <button className="min-h-11 rounded-lg border border-line bg-card px-4 text-sm font-medium">{t("common.search")}</button>
       </form>
       <nav aria-label={t("common.filter")} className="flex flex-wrap gap-1 text-sm">
         {filters.map((f) => (
@@ -27,7 +27,7 @@ export function ListFilters({ path, q, filter, filters, labelPrefix, searchLabel
             key={f}
             href={url(path, { filter: f, q })}
             aria-current={f === filter ? "true" : undefined}
-            className={cx("inline-flex min-h-10 items-center rounded-full border px-3", f === filter ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white")}
+            className={cx("inline-flex min-h-10 items-center rounded-full border px-3", f === filter ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-card")}
           >
             {t(`${labelPrefix}.${f}`)}
           </Link>

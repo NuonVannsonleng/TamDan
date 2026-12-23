@@ -65,7 +65,7 @@ export function SubmitForm({ slug, assessmentId, willBeLate, resubmit }: { slug:
           onChange={checkFiles}
           aria-describedby="files-hint"
           aria-invalid={!!fileError}
-          className="block w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-surface-2 file:px-3 file:py-1.5"
+          className="block w-full min-h-11 rounded-lg border border-line bg-card px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-surface-2 file:px-3 file:py-1.5"
         />
         <p id="files-hint" className="mt-1 text-xs text-ink-muted">
           {t("assignments.submit.filesHint", { n: MAX_FILES, mb: String(MAX_FILE_BYTES / 1_000_000) })}

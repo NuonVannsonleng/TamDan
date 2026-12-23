@@ -2,8 +2,30 @@
 @import "./motion.css";
 
 /*
+ * Dark screens: chosen by the person (data-theme on <html>, see src/lib/theme.ts) or, without a
+ * choice, by the device. Only on screens: paper is always light.
+ */
+@custom-variant dark {
+  @media screen {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+      @slot;
+    }
+  }
+  @media screen and (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/*
  * TamDan design tokens, taken from the logo: the navy of the T for structure and headings, the blue
  * to cyan of the D for everything a person can act on, on cool white.
+ *
+ * These are the light values; the dark ones follow below. Use the token for the job, not for the
+ * colour: `card` for a white surface, `heading` for navy text, `action` and the `-solid` colours
+ * behind white text, and `brand-*`, `ok`, `warn`, `danger` for coloured text, icons and outlines.
+ * tests/theme.test.ts checks the contrast of every pairing in both themes.
  */
 @theme {
   --font-sans: "Inter Variable", "Noto Sans Khmer Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -23,6 +45,11 @@
   --color-brand-50: #eaf6fc;
   --color-cyan: #08b1ce; /* the D, bottom: decoration only */
 
+  --color-action: #0a6ea8;
+  --color-action-hover: #075985;
+
+  --color-card: #ffffff;
+  --color-heading: #122746;
   --color-surface: #f7fafd;
   --color-surface-2: #ebf1f7;
   --color-ink: #14233b;
@@ -31,11 +58,68 @@
 
   --color-danger: #b42318;
   --color-danger-50: #fdecea;
+  --color-danger-solid: #b42318;
   --color-warn: #8a5206;
   --color-warn-50: #fdf4e3;
+  --color-warn-solid: #8a5206;
   --color-ok: #0f6b3a;
   --color-ok-50: #e6f4ec;
+  --color-ok-solid: #0f6b3a;
   --color-info-50: #e8f0fb;
+}
+
+:root {
+  color-scheme: light;
+  --logo-t: #122746;
+  --logo-d: #0583c0;
+  --logo-d-end: #08b1ce;
+  --logo-dan: #0583c0;
+  --shimmer: rgb(255 255 255 / 0.75);
+
+  /* The logo's navy turned down low: the page is dark, cards are a step lighter, menus stay darkest. */
+  @variant dark {
+    color-scheme: dark;
+
+    --color-navy-950: #060d18;
+    --color-navy-900: #0a1424;
+    --color-navy-800: #22406b;
+    --color-navy-700: #2f588f;
+    --color-navy-100: #2b4163;
+    --color-navy-50: #132138;
+
+    --color-brand-800: #9ad8f5;
+    --color-brand-700: #67c5ee;
+    --color-brand-600: #35a5da;
+    --color-brand-100: #1f4c6d;
+    --color-brand-50: #15344e;
+    --color-action: #0b74b0;
+    --color-action-hover: #0a659a;
+
+    --color-card: #15233a;
+    --color-heading: #f1f6fc;
+    --color-surface: #0e1829;
+    --color-surface-2: #1e2f4a;
+    --color-ink: #e3ebf5;
+    --color-ink-muted: #a3b4ca;
+    --color-line: #2c4060;
+
+    --color-danger: #ff9d92;
+    --color-danger-50: #3c1d22;
+    --color-danger-solid: #c4362b;
+    --color-warn: #f3c26b;
+    --color-warn-50: #362a14;
+    --color-warn-solid: #94590a;
+    --color-ok: #72d7a2;
+    --color-ok-50: #14362d;
+    --color-ok-solid: #147a45;
+    --color-info-50: #182e4d;
+
+    --logo-t: #ffffff;
+    --logo-d: #1596d6;
+    --logo-d-end: #2cc3e0;
+    --logo-dan: #2cc3e0;
+    --shimmer: rgb(255 255 255 / 0.07);
+  }
 }
 
 html {
@@ -71,7 +155,7 @@ body {
   left: 1rem;
   top: 1rem;
   z-index: 100;
-  background: white;
+  background: var(--color-card);
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
 }

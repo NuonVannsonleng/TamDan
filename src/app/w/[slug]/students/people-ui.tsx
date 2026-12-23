@@ -68,7 +68,7 @@ export function YesNo({ value, t }: { value: boolean; t: TFn }) {
 
 /** Same look as the form kit's inputs, usable in server components (plain GET filter forms). */
 export const fieldCls =
-  "block w-full rounded-lg border border-line bg-white px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-muted/70 min-h-11";
+  "block w-full rounded-lg border border-line bg-card px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-muted/70 min-h-11";
 
 /** Format an ISO date (YYYY-MM-DD) without shifting it across time zones. */
 export function fmtDate(iso: string | null | undefined, locale: string): string {
@@ -107,7 +107,7 @@ export function Pagination({
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
-  const linkCls = "inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-4 text-sm font-medium hover:bg-surface-2";
+  const linkCls = "inline-flex min-h-11 items-center rounded-lg border border-line bg-card px-4 text-sm font-medium hover:bg-surface-2";
   return (
     <nav aria-label={t("people.pagination.label")} className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
       <p className="text-sm text-ink-muted">{t("people.pagination.pageOf", { page, pages })}</p>

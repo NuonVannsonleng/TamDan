@@ -82,7 +82,7 @@ export function LeaveTabs({ ctx, active, t }: { ctx: WorkspaceCtx; active: Tab; 
           aria-current={k === active ? "page" : undefined}
           className={cx(
             "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-            k === active ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
+            k === active ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-card text-ink hover:bg-surface-2",
           )}
         >
           {t(`leave.tabs.${k}`)}

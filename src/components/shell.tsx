@@ -64,6 +64,7 @@ import {
 } from "lucide-react";
 import { Wordmark } from "./brand-client";
 import { LanguageSwitcher } from "./language-switcher";
+import { ThemeChoice, ThemeToggle } from "./theme";
 import { SignOutForm } from "./offline/sign-out";
 import { useT } from "./i18n";
 import { usePresence } from "./use-presence";
@@ -148,7 +149,7 @@ function InstitutionBadge({ name, logoUrl, accent }: { name: string; logoUrl: st
   return (
     <span
       aria-hidden
-      className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-brand-700 text-sm font-semibold text-white"
+      className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-action text-sm font-semibold text-white"
       style={accent ? { background: accent } : undefined}
     >
       {logoUrl ? <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : name.slice(0, 1).toUpperCase()}
@@ -186,7 +187,7 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
         )}
       </button>
       {shown.mounted && (
-        <div role="menu" inert={shown.closing} className={cx("absolute left-0 z-50 mt-1 w-64 origin-top-left rounded-lg border border-line bg-white p-1 text-ink shadow-lg", shown.closing ? "animate-menu-out" : "animate-menu")}>
+        <div role="menu" inert={shown.closing} className={cx("absolute left-0 z-50 mt-1 w-64 origin-top-left rounded-lg border border-line bg-card p-1 text-ink shadow-lg", shown.closing ? "animate-menu-out" : "animate-menu")}>
           <p className="px-3 py-1.5 text-xs font-medium uppercase text-ink-muted">{t("workspaces.switch")}</p>
           {workspaces.map((w) => (
             // Full navigation (not client routing) so no data from the previous workspace survives.
@@ -236,7 +237,7 @@ function NavList({ groups, base, collapsed, onNavigate }: { groups: NavGroup[]; 
                     className={cx(
                       "relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm",
                       // The marker grows beside the page you go to.
-                      "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-100 before:transition-transform before:duration-250 before:ease-out",
+                      "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-400 before:transition-transform before:duration-250 before:ease-out",
                       active ? "before:scale-y-100" : "before:scale-y-0",
                       active ? "bg-white/15 font-medium text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
                     )}
@@ -285,7 +286,7 @@ export function WorkspaceShell(p: ShellProps) {
         {t("app.skip")}
       </a>
       {/* Desktop sidebar */}
-      <aside className={cx("no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-navy-900 text-white lg:flex", collapsed ? "w-[72px]" : "w-64", toggled && "transition-[width] duration-220 ease-out")}>
+      <aside className={cx("no-print sticky top-0 hidden h-dvh shrink-0 flex-col bg-navy-900 text-white lg:flex dark:border-r dark:border-line", collapsed ? "w-[72px]" : "w-64", toggled && "transition-[width] duration-220 ease-out")}>
         <div className={cx("flex items-center px-3 pt-4", collapsed ? "justify-center" : "justify-between")}>
           {!collapsed && (
             <Link href="/home" aria-label="TamDan">
@@ -331,7 +332,8 @@ export function WorkspaceShell(p: ShellProps) {
             <div className="flex-1 overflow-y-auto px-2 py-4 [scrollbar-color:rgb(255_255_255/0.25)_transparent] [scrollbar-width:thin]">
               <NavList groups={p.groups} base={base} collapsed={false} onNavigate={() => setDrawer(false)} />
             </div>
-            <div className="border-t border-white/10 p-3">
+            <div className="space-y-3 border-t border-white/10 p-3">
+              <ThemeChoice onNavy />
               <LanguageSwitcher dark />
             </div>
           </div>
@@ -340,7 +342,7 @@ export function WorkspaceShell(p: ShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur no-print">
+        <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur no-print">
           <div className="flex items-center gap-2 px-3 py-2 sm:px-5">
             <button className="rounded-md p-2 lg:hidden" onClick={() => setDrawer(true)} aria-label={t("nav.menu")}>
               <Menu aria-hidden className="h-5 w-5" />
@@ -374,12 +376,13 @@ export function WorkspaceShell(p: ShellProps) {
               <Link href={`${base}/inbox`} className="relative rounded-md p-2 hover:bg-surface-2" aria-label={`${t("nav.inbox")}${p.unread ? ` (${p.unread})` : ""}`}>
                 <Bell aria-hidden className="h-5 w-5" />
                 {p.unread > 0 && (
-                  <span key={p.unread} className="absolute right-1 top-1 min-w-4 animate-pop rounded-full bg-danger px-1 text-center text-[10px] font-semibold leading-4 text-white">
+                  <span key={p.unread} className="absolute right-1 top-1 min-w-4 animate-pop rounded-full bg-danger-solid px-1 text-center text-[10px] font-semibold leading-4 text-white">
                     {p.unread > 99 ? "99+" : p.unread}
                   </span>
                 )}
               </Link>
-              <div className="hidden sm:block">
+              <div className="hidden items-center gap-1 sm:flex">
+                <ThemeToggle />
                 <LanguageSwitcher />
               </div>
               <div className="relative">
@@ -391,12 +394,12 @@ export function WorkspaceShell(p: ShellProps) {
                   className="flex items-center gap-2 rounded-md p-1.5 hover:bg-surface-2"
                   aria-label={t("auth.account")}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-100 text-sm font-semibold text-navy-900">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-100 text-sm font-semibold text-heading">
                     {p.user.name.slice(0, 1).toUpperCase()}
                   </span>
                 </button>
                 {menuShown.mounted && (
-                  <div role="menu" inert={menuShown.closing} className={cx("absolute right-0 z-50 mt-1 w-60 origin-top-right rounded-lg border border-line bg-white p-1 shadow-lg", menuShown.closing ? "animate-menu-out" : "animate-menu")}>
+                  <div role="menu" inert={menuShown.closing} className={cx("absolute right-0 z-50 mt-1 w-60 origin-top-right rounded-lg border border-line bg-card p-1 shadow-lg", menuShown.closing ? "animate-menu-out" : "animate-menu")}>
                     <div className="px-3 py-2">
                       <p className="truncate text-sm font-medium">{p.user.name}</p>
                       <p className="truncate text-xs text-ink-muted">{p.user.email}</p>
@@ -407,6 +410,9 @@ export function WorkspaceShell(p: ShellProps) {
                     <a role="menuitem" href="/home" className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2">
                       {t("workspaces.title")}
                     </a>
+                    <div className="my-1 border-y border-line px-3 py-2">
+                      <ThemeChoice menu />
+                    </div>
                     <SignOutForm action={p.signOut}>
                       <button role="menuitem" className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-2">
                         {t("common.signOut")}
@@ -430,7 +436,7 @@ export function WorkspaceShell(p: ShellProps) {
         </PlanLock>
 
         {/* Mobile bottom navigation */}
-        <nav aria-label={t("nav.mobileNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden no-print">
+        <nav aria-label={t("nav.mobileNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden no-print">
           <ul className="flex">
             {p.mobile.map((it) => {
               const Icon = ICONS[it.icon];

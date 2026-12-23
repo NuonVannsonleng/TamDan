@@ -42,7 +42,7 @@ export default async function StaysPage({ params, searchParams }: { params: Prom
         }
       />
       <DormitoryTabs slug={slug} active="stays" t={t} />
-      <form method="get" action={`${base}/stays`} className="mb-4 grid gap-3 rounded-xl border border-line bg-white p-3 sm:flex sm:flex-wrap sm:items-end">
+      <form method="get" action={`${base}/stays`} className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:flex sm:flex-wrap sm:items-end">
         <div className="min-w-0 sm:flex-1">
           <label htmlFor="st-q" className="mb-1 block text-sm font-medium text-ink">
             {t("dormitories.filter.search")}

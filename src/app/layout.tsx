@@ -3,9 +3,12 @@ import "@fontsource-variable/inter/opsz.css"; // with the optical size axis: lar
 import "@fontsource-variable/noto-sans-khmer";
 import "./globals.css";
 import { I18nProvider } from "@/components/i18n";
+import { cookies } from "next/headers";
 import { getLocale } from "@/server/i18n";
 import { messagesFor } from "@/lib/i18n";
 import { ServiceWorker } from "@/components/service-worker";
+import { ThemeSync } from "@/components/theme";
+import { THEME_COOKIE, asTheme } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: { default: "TamDan", template: "%s · TamDan" },
@@ -23,12 +26,15 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
+  const theme = asTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={locale} data-scroll-behavior="smooth">
+    // The choice is in the first HTML, so no page flashes in the wrong colours.
+    <html lang={locale} data-scroll-behavior="smooth" data-theme={theme === "system" ? undefined : theme} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
         <I18nProvider locale={locale} messages={messagesFor(locale)}>
           {children}
         </I18nProvider>
+        <ThemeSync />
         <ServiceWorker />
       </body>
     </html>

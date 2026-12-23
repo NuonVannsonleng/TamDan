@@ -2,6 +2,7 @@ import { Monitor } from "lucide-react";
 import { PublicShell } from "@/components/brand";
 import { Badge, Card, CardHeader, DefList, LinkButton } from "@/components/ui";
 import { ActionButton } from "@/components/form";
+import { ThemeChoice } from "@/components/theme";
 import { getT } from "@/server/i18n";
 import { requireUser } from "@/server/auth/session";
 import { listSessions } from "@/server/services/accounts";
@@ -16,7 +17,7 @@ export default async function Account() {
   return (
     <PublicShell wide>
       <div className="mx-auto max-w-2xl space-y-4">
-        <h1 className="text-2xl font-semibold text-navy-900">{t("auth.account")}</h1>
+        <h1 className="text-2xl font-semibold text-heading">{t("auth.account")}</h1>
         <Card className="p-5">
           <DefList
             items={[
@@ -24,6 +25,12 @@ export default async function Account() {
               [t("auth.email"), user.email],
             ]}
           />
+        </Card>
+        <Card>
+          <CardHeader title={t("theme.label")} description={t("theme.hint")} />
+          <div className="max-w-sm p-5">
+            <ThemeChoice labelled />
+          </div>
         </Card>
         <Card>
           <CardHeader

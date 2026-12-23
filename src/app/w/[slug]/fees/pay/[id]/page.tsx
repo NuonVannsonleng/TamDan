@@ -31,8 +31,8 @@ export default async function CodePage({ params }: { params: Promise<{ slug: str
   const amount = formatMoney(p.amount_minor, p.currency);
   const again = `${base}/fees/pay?learner=${p.person_id}`;
   const state =
-    p.state === "paid" ? { Icon: CheckCircle2, tone: "bg-ok", title: t("khqr.done.title", { amount }), body: t("khqr.done.body", { number: p.invoice_number }) }
-    : p.state === "review" || p.state === "resolved" ? { Icon: Hourglass, tone: "bg-warn", title: t("khqr.review.title", { amount }), body: t("khqr.review.body") }
+    p.state === "paid" ? { Icon: CheckCircle2, tone: "bg-ok-solid", title: t("khqr.done.title", { amount }), body: t("khqr.done.body", { number: p.invoice_number }) }
+    : p.state === "review" || p.state === "resolved" ? { Icon: Hourglass, tone: "bg-warn-solid", title: t("khqr.review.title", { amount }), body: t("khqr.review.body") }
     : p.state === "late" || p.state === "expired" ? { Icon: Clock3, tone: "bg-navy-700", title: t("khqr.late.title"), body: t(p.state === "late" ? "khqr.late.body" : "khqr.expired.body") }
     : null;
   return (
@@ -52,7 +52,7 @@ export default async function CodePage({ params }: { params: Promise<{ slug: str
             <span className={`mx-auto flex h-16 w-16 animate-pop items-center justify-center rounded-full text-white ${state.tone}`}>
               <state.Icon aria-hidden className="h-9 w-9" />
             </span>
-            <h2 className="mt-4 text-xl font-semibold text-navy-900">{state.title}</h2>
+            <h2 className="mt-4 text-xl font-semibold text-heading">{state.title}</h2>
             <p className="mt-1 text-ink-muted">{state.body}</p>
             <div className="mt-5 flex flex-col gap-2">
               {p.payment_id && <LinkButton href={`${base}/finance/receipts/${p.payment_id}`}>{t("khqr.done.receipt")}</LinkButton>}

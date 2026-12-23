@@ -255,7 +255,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
                       className={cx(inputClass, "pl-9")}
                     />
                   </div>
-                  <div className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-line bg-white">
+                  <div className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-line bg-card">
                     {filteredSections.length === 0 ? (
                       <p className="px-3 py-3 text-sm text-ink-muted">{t("comms.ann.noSectionsMatch")}</p>
                     ) : (
@@ -278,7 +278,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
                   {t("comms.ann.campusesIgnored")}
                 </p>
               )}
-              <div className="rounded-lg border border-line bg-white">
+              <div className="rounded-lg border border-line bg-card">
                 {campuses.map((c) => (
                   <CheckRow key={c.id} checked={campusIds.includes(c.id)} onChange={() => toggle(campusIds, setCampusIds, c.id)} label={c.name} />
                 ))}
@@ -289,7 +289,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
             <fieldset className="min-w-0">
               <legend className="text-sm font-medium text-ink">{t("comms.ann.roles")}</legend>
               <p className="mb-2 text-xs text-ink-muted">{t("comms.ann.rolesHint")}</p>
-              <div className="rounded-lg border border-line bg-white">
+              <div className="rounded-lg border border-line bg-card">
                 {roles.map((r) => (
                   <CheckRow key={r} checked={roleIds.includes(r)} onChange={() => toggle(roleIds, setRoleIds, r)} label={t(`role.${r}`)} />
                 ))}
@@ -298,7 +298,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
           </div>
 
           {/* Live recipient count */}
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-white px-4 py-3" aria-live="polite" aria-atomic="true">
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-card px-4 py-3" aria-live="polite" aria-atomic="true">
             <span className="text-sm font-medium text-ink">{t("comms.ann.recipientsLabel")}:</span>
             {count.state === "loading" && (
               <span className="inline-flex items-center gap-2 text-sm text-ink-muted">

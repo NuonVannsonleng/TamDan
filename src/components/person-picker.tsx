@@ -112,7 +112,7 @@ export function PersonPicker({
             {error && <p className="mt-2 text-sm text-danger">{error}</p>}
             {rows && rows.length === 0 && <p className="mt-2 text-sm text-ink-muted">{t("picker.none")}</p>}
             {rows && rows.length > 0 && (
-              <ul aria-label={t("picker.results")} className="mt-2 divide-y divide-line rounded-lg border border-line bg-white">
+              <ul aria-label={t("picker.results")} className="mt-2 divide-y divide-line rounded-lg border border-line bg-card">
                 {rows.map((p) => (
                   <li key={p.person_id}>
                     <button type="button" onClick={() => choose(p)} className="flex min-h-11 w-full items-center px-3 py-2 text-left text-sm hover:bg-surface-2">

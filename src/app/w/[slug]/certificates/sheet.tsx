@@ -54,7 +54,7 @@ export function CertificateSheet({
   return (
     <article
       lang={language}
-      className="mx-auto flex w-full max-w-5xl flex-col justify-between gap-6 rounded-sm border-4 border-double border-navy-900 bg-white p-4 text-center text-ink sm:aspect-[277/190] sm:p-10 print:aspect-auto print:min-h-[186mm] print:max-w-none print:border-black print:p-[8mm] print:text-black"
+      className="mx-auto flex w-full max-w-5xl flex-col justify-between gap-6 rounded-sm border-4 border-double border-heading bg-card p-4 text-center text-ink sm:aspect-[277/190] sm:p-10 print:aspect-auto print:min-h-[186mm] print:max-w-none print:border-black print:p-[8mm] print:text-black"
     >
       <div className="min-w-0">
         {revoked && (
@@ -63,7 +63,7 @@ export function CertificateSheet({
             <p className="text-sm">{labels.revokedNote}</p>
           </div>
         )}
-        <p className="break-words text-lg font-semibold text-navy-900 sm:text-xl print:text-black">{institution}</p>
+        <p className="break-words text-lg font-semibold text-heading sm:text-xl print:text-black">{institution}</p>
         <H className={cx("mt-3 text-balance break-words font-semibold", heading.length > 50 ? "text-xl sm:text-2xl" : "text-2xl sm:text-4xl")}>{heading}</H>
       </div>
       <div className="min-w-0">

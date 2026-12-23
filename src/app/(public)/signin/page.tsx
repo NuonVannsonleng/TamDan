@@ -20,7 +20,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
       note={t("auth.simulated")}
       card={
         <>
-          <h1 className="mb-4 text-xl font-semibold tracking-tight text-navy-900">{t("auth.signinTitle")}</h1>
+          <h1 className="mb-4 text-xl font-semibold tracking-tight text-heading">{t("auth.signinTitle")}</h1>
           {sp.reset && (
             <Alert tone="success" className="mb-4">
               {t("auth.resetDone")}

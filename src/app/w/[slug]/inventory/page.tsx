@@ -72,7 +72,7 @@ export default async function InventoryPage({ params, searchParams }: { params: 
         <Stat label={t("inventory.summary.assigned")} value={sum.assigned} href={`${base}/equipment?state=assigned`} />
         <Stat label={t("inventory.summary.repair")} value={sum.repair} href={`${base}/equipment?status=repair`} />
       </div>
-      <form method="get" action={base} role="search" className="mb-4 grid gap-3 rounded-xl border border-line bg-white p-3 sm:grid-cols-2 lg:grid-cols-4">
+      <form method="get" action={base} role="search" className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-4">
           <label htmlFor="iv-q" className="mb-1 block text-sm font-medium text-ink">
             {t("inventory.items.search")}

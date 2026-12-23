@@ -114,7 +114,7 @@ function Facts({ items }: { items: [string, ReactNode][] }) {
 export function ReportCardDocument({ snap, status, t, locale }: { snap: ReportCardSnapshot; status: string; t: TFn; locale: string }) {
   const att = snap.attendance;
   return (
-    <article aria-labelledby="card-title" className="rounded-xl border border-line bg-white p-4 sm:p-6 print:border-0 print:p-0">
+    <article aria-labelledby="card-title" className="rounded-xl border border-line bg-card p-4 sm:p-6 print:border-0 print:p-0">
       <header className="mb-4 border-b border-line pb-3 print:border-black">
         <p className="text-sm font-medium text-ink-muted print:text-black">{snap.institution}</p>
         <h1 id="card-title" className="mt-0.5 break-words text-xl font-semibold tracking-tight sm:text-2xl print:text-lg">
@@ -203,7 +203,7 @@ export function ReportCardDocument({ snap, status, t, locale }: { snap: ReportCa
 /** The printable (unofficial) transcript. */
 export function TranscriptDocument({ tr, t, locale }: { tr: Transcript; t: TFn; locale: string }) {
   return (
-    <article aria-labelledby="tr-title" className="rounded-xl border border-line bg-white p-4 sm:p-6 print:border-0 print:p-0">
+    <article aria-labelledby="tr-title" className="rounded-xl border border-line bg-card p-4 sm:p-6 print:border-0 print:p-0">
       <header className="mb-4 border-b border-line pb-3 print:border-black">
         <p className="text-sm font-medium text-ink-muted print:text-black">{tr.institution}</p>
         <h1 id="tr-title" className="mt-0.5 break-words text-xl font-semibold tracking-tight sm:text-2xl print:text-lg">

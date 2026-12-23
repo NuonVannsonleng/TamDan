@@ -32,7 +32,7 @@ export function AssignCoverForm({ slug, sessionId, absentPersonId, current, note
         <p className="mb-2 text-xs text-ink-muted">{t("leave.cover.chooseHint")}</p>
         <div className="space-y-2">
           {choices.map((c) => (
-            <label key={c.id} className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3", picked === c.id ? "border-brand-700 bg-brand-50" : "border-line bg-white hover:bg-surface")}>
+            <label key={c.id} className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3", picked === c.id ? "border-brand-700 bg-brand-50" : "border-line bg-card hover:bg-surface")}>
               <input type="radio" name="coverPersonId" value={c.id} checked={picked === c.id} onChange={() => setPicked(c.id)} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700" />
               <span className="min-w-0 text-sm">
                 <span className="flex flex-wrap items-center gap-2">

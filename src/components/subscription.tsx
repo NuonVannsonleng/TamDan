@@ -158,7 +158,7 @@ export function InvoiceDocument({
     [t("subscription.invoice.dueOn"), day(v.due_on)],
   ];
   return (
-    <article aria-labelledby="invoice-title" className="rounded-xl border border-line bg-white p-4 sm:p-6 print:border-0 print:p-0">
+    <article aria-labelledby="invoice-title" className="rounded-xl border border-line bg-card p-4 sm:p-6 print:border-0 print:p-0">
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4 print:border-black">
         <div className="min-w-0">
           <p className="break-words font-medium">{v.seller_name}</p>

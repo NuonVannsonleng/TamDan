@@ -34,7 +34,7 @@ export default async function SignUp({ searchParams }: { searchParams: Promise<{
       note={t("auth.simulated")}
       card={
         <>
-          <h1 className="mb-4 text-xl font-semibold tracking-tight text-navy-900">{t("auth.signupTitle")}</h1>
+          <h1 className="mb-4 text-xl font-semibold tracking-tight text-heading">{t("auth.signupTitle")}</h1>
           <SignUpForm next={sp.next} email={await invitedEmailFor(sp.next)} />
           <p className="mt-4 border-t border-line pt-3 text-center text-sm">
             {t("auth.haveAccount")}{" "}

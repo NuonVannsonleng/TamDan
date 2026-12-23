@@ -64,7 +64,7 @@ export default async function CoverPage({ params, searchParams }: { params: Prom
     <>
       <PageHeader title={t("leave.cover.title")} description={t("leave.cover.intro")} />
       <LeaveTabs ctx={ctx} active="cover" t={t} />
-      <form method="get" action={base} className="mb-4 grid gap-3 rounded-xl border border-line bg-white p-3 sm:flex sm:flex-wrap sm:items-end">
+      <form method="get" action={base} className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:flex sm:flex-wrap sm:items-end">
         <div>
           <label htmlFor="cv-days" className="mb-1 block text-sm font-medium text-ink">
             {t("leave.cover.range")}

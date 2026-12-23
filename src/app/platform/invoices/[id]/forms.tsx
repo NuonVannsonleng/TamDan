@@ -30,7 +30,7 @@ export function CreditForm({ invoiceId, currency, requestKey }: { invoiceId: str
   const t = useT();
   const [key] = useState(requestKey);
   return (
-    <details className="rounded-xl border border-line bg-white">
+    <details className="rounded-xl border border-line bg-card">
       <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium sm:px-5">{t("platform.credit")}</summary>
       <ActionForm action={recordCreditAction} className="space-y-4 border-t border-line p-4 sm:p-5">
         <p className="text-sm text-ink-muted">{t("platform.creditHint")}</p>
@@ -47,7 +47,7 @@ export function CreditForm({ invoiceId, currency, requestKey }: { invoiceId: str
 export function VoidForm({ invoiceId, renewal }: { invoiceId: string; renewal: boolean }) {
   const t = useT();
   return (
-    <details className="rounded-xl border border-line bg-white">
+    <details className="rounded-xl border border-line bg-card">
       <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium sm:px-5">{t("platform.void")}</summary>
       <ActionForm action={voidInvoiceAction} confirm={t(renewal ? "platform.voidRenewalConfirm" : "platform.voidConfirm")} className="space-y-4 border-t border-line p-4 sm:p-5">
         <input type="hidden" name="invoiceId" value={invoiceId} />

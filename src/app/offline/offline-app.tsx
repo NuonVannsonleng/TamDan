@@ -114,13 +114,13 @@ function Screen({ onLocale }: { onLocale: (l: Locale) => void }) {
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-line bg-white">
+      <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-3 py-2 sm:px-4">
           <Wordmark />
           <label className="inline-flex items-center gap-1.5 text-sm text-ink-muted">
             <Languages aria-hidden className="h-4 w-4" />
             <span className="sr-only">{t("offline.page.language")}</span>
-            <select value={locale} onChange={(e) => onLocale(e.target.value as Locale)} data-testid="offline-language" className="min-h-11 rounded-md border border-line bg-white px-2 text-sm text-ink">
+            <select value={locale} onChange={(e) => onLocale(e.target.value as Locale)} data-testid="offline-language" className="min-h-11 rounded-md border border-line bg-card px-2 text-sm text-ink">
               <option value="en">English</option>
               <option value="km">ខ្មែរ</option>
             </select>
@@ -362,7 +362,7 @@ function Editor({ vault, session, onBack, onEnded }: { vault: Vault; session: De
                     if (el) rows.current.set(l.personId, el);
                     else rows.current.delete(l.personId);
                   }}
-                  className={cx("scroll-mt-4 scroll-mb-52 rounded-xl border bg-white p-3", mark ? "border-line" : cx("border-l-4 border-l-warn", needAll ? "border-warn bg-warn-50/60" : "border-line"))}
+                  className={cx("scroll-mt-4 scroll-mb-52 rounded-xl border bg-card p-3", mark ? "border-line" : cx("border-l-4 border-l-warn", needAll ? "border-warn bg-warn-50/60" : "border-line"))}
                 >
                   <p className="font-medium break-words text-ink">{l.displayName}</p>
                   {l.localName && (
@@ -391,7 +391,7 @@ function Editor({ vault, session, onBack, onEnded }: { vault: Vault; session: De
                           onClick={() => set({ [l.personId]: k })}
                           className={cx(
                             "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-1 py-1 text-[13px] leading-tight font-medium sm:flex-row sm:gap-1.5 sm:text-sm",
-                            on ? s.on : cx("bg-white", s.off),
+                            on ? s.on : cx("bg-card", s.off),
                           )}
                         >
                           <s.Icon aria-hidden className="h-5 w-5 shrink-0" />
@@ -407,7 +407,7 @@ function Editor({ vault, session, onBack, onEnded }: { vault: Vault; session: De
         </>
       )}
 
-      <div className="sticky bottom-0 z-30 -mx-3 mt-4 border-t border-line bg-white px-3 pt-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] sm:mx-0 sm:rounded-t-xl sm:border-x">
+      <div className="sticky bottom-0 z-30 -mx-3 mt-4 border-t border-line bg-card px-3 pt-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] sm:mx-0 sm:rounded-t-xl sm:border-x">
         <p aria-live="polite" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           {OFFLINE_MARKS.map((k) => {
             const s = MARK_STYLE[k];

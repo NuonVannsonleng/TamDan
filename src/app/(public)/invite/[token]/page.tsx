@@ -27,7 +27,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const roleLabel = t(`role.${p.role}`);
   return (
     <PublicShell>
-      <h1 className="mb-2 text-2xl font-semibold text-navy-900">{t("invite.title", { institution: p.institutionName })}</h1>
+      <h1 className="mb-2 text-2xl font-semibold text-heading">{t("invite.title", { institution: p.institutionName })}</h1>
       <p className="mb-6 text-ink-muted">{t("invite.body", { institution: p.institutionName, role: roleLabel })}</p>
       <Card className="space-y-4 p-5">
         {p.state === "revoked" && <Alert tone="error">{t("invite.revoked")}</Alert>}

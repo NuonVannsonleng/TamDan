@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme";
 import { cx } from "@/components/ui";
 import { getT } from "@/server/i18n";
 import { LOGO_CYAN, LOGO_BLUE, MARK_D } from "@/lib/logo";
@@ -29,7 +30,7 @@ function Doorway({ className }: { className?: string }) {
 export async function AuthScene({ intro, card, note, children, footer }: { intro: React.ReactNode; card: React.ReactNode; note?: React.ReactNode; children?: React.ReactNode; footer?: React.ReactNode }) {
   const t = await getT();
   return (
-    <div className="relative flex min-h-dvh flex-col bg-white">
+    <div className="relative flex min-h-dvh flex-col bg-card dark:bg-surface">
       <a href="#main" className="skip-link text-ink">
         {t("app.skip")}
       </a>
@@ -42,7 +43,10 @@ export async function AuthScene({ intro, card, note, children, footer }: { intro
             <Link href="/pricing" className="hidden min-h-11 items-center text-sm text-white/85 hover:text-white sm:inline-flex">
               {t("subscription.pricing.title")}
             </Link>
-            <LanguageSwitcher dark />
+            <div className="flex items-center gap-1">
+              <ThemeToggle onNavy />
+              <LanguageSwitcher dark />
+            </div>
           </div>
         </div>
       </header>
@@ -52,7 +56,7 @@ export async function AuthScene({ intro, card, note, children, footer }: { intro
             <div className="min-w-0">{intro}</div>
             <div className="relative mx-auto w-full max-w-md lg:max-w-[24rem] lg:justify-self-start">
               <Doorway className="absolute -right-[11.5rem] -top-12 -z-10 h-[calc(100%+8rem)] min-h-[42rem] w-auto max-w-none max-lg:-right-40 max-lg:-top-5 max-lg:h-[calc(100%+6rem)] max-lg:min-h-0" />
-              <div className="door-card rounded-2xl bg-white p-5 text-ink shadow-[0_24px_60px_-12px_rgb(6_16_36/0.55)] sm:p-7">{card}</div>
+              <div className="door-card rounded-2xl bg-card p-5 text-ink shadow-[0_24px_60px_-12px_rgb(6_16_36/0.55)] sm:p-7">{card}</div>
               {note && <div className="mt-3 rounded-lg bg-navy-900/80 px-3 py-2 text-xs text-white/85">{note}</div>}
             </div>
           </div>

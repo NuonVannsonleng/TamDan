@@ -341,7 +341,7 @@ function SessionBlock({ s, ctx, t, base, compact, mark }: { s: SessionRow; ctx: 
       className={cx(
         "h-full overflow-hidden rounded-lg border text-sm",
         cancelled ? "border-line bg-surface-2 text-ink-muted" : "border-brand-100 bg-brand-50",
-        compact ? "px-1.5 py-1" : "flex flex-wrap items-start justify-between gap-2 bg-white p-3",
+        compact ? "px-1.5 py-1" : "flex flex-wrap items-start justify-between gap-2 bg-card p-3",
       )}
     >
       <div className="min-w-0">

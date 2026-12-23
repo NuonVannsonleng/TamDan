@@ -649,5 +649,14 @@
     "attendance": "Attendance",
     "attendanceAll": "Attendance history",
     "notShared": "The school hasn’t shared this with you. Ask the school office if you need it."
+  },
+  "theme": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Device",
+    "toDark": "Use dark mode",
+    "toLight": "Use light mode",
+    "hint": "“Device” follows the setting of your phone or computer. The choice is kept in this browser."
   }
 }

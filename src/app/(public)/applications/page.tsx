@@ -25,7 +25,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
         <Link href="/home" className="mb-1 inline-block text-sm text-brand-700 hover:underline">
           ← {t("admissions.mine.home")}
         </Link>
-        <h1 className="mb-2 text-2xl font-semibold text-navy-900">{t("admissions.mine.title")}</h1>
+        <h1 className="mb-2 text-2xl font-semibold text-heading">{t("admissions.mine.title")}</h1>
         <p className="mb-6 text-ink-muted">{t("admissions.mine.intro")}</p>
         {sp.submitted && (
           <Alert tone="success" className="mb-4">

@@ -48,7 +48,7 @@ export default async function TemplatesPage({ params }: { params: Promise<{ slug
       {edit && (
         <div className="flex flex-wrap gap-2">
           {!x.archived && (
-            <Link href={`${base}/${x.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-surface-2">
+            <Link href={`${base}/${x.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-card px-4 text-sm font-medium text-ink hover:bg-surface-2">
               <Pencil aria-hidden className="h-4 w-4" />
               {t("common.edit")}
               <span className="sr-only">: {x.name}</span>

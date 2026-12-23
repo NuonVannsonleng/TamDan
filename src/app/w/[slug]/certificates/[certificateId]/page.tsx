@@ -51,7 +51,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
         )}
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <PrintCertificate />
-          <a href={path} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-surface-2">
+          <a href={path} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-card px-4 text-sm font-medium text-ink hover:bg-surface-2">
             <ExternalLink aria-hidden className="h-4 w-4" />
             {t("certificates.openCheck")}
           </a>

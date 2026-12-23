@@ -322,7 +322,7 @@ function Conflict({ label, submitted, rows, open, busy, onKeepServer }: { label:
       {rows.length === 0 ? (
         <p className="mt-2 font-medium">{t("offline.conflict.same")}</p>
       ) : (
-        <table className="mt-3 w-full table-fixed rounded-lg border border-line bg-white text-left">
+        <table className="mt-3 w-full table-fixed rounded-lg border border-line bg-card text-left">
           <caption className="sr-only">{t("offline.conflict.caption")}</caption>
           <thead>
             <tr className="border-b border-line bg-surface text-xs text-ink-muted">

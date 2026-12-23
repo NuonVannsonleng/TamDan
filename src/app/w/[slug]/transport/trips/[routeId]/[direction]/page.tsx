@@ -103,7 +103,7 @@ export default async function TripPage({ params, searchParams }: { params: Promi
           />
         )}
         {trip.can_cancel && (
-          <details className="rounded-xl border border-line bg-white">
+          <details className="rounded-xl border border-line bg-card">
             <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-medium text-ink sm:px-5">{t("transport.trip.cancel")}</summary>
             <div className="border-t border-line p-4 sm:p-5">
               <CancelTripForm slug={slug} routeId={trip.route_id} trip={{ date: trip.date, direction: trip.direction, version: trip.version }} />

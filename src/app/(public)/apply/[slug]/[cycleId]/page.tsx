@@ -29,7 +29,7 @@ export default async function ApplyFormPage({ params }: { params: Promise<{ slug
       <Link href={`/apply/${institution.slug}`} className="mb-1 inline-block text-sm text-brand-700 hover:underline">
         ← {institution.name}
       </Link>
-      <h1 className="mb-1 text-2xl font-semibold text-navy-900">{t("admissions.apply.title", { cycle: cycle.name })}</h1>
+      <h1 className="mb-1 text-2xl font-semibold text-heading">{t("admissions.apply.title", { cycle: cycle.name })}</h1>
       <p className="mb-1 text-sm text-ink-muted">{[cycle.program_name, cycle.campus_name].filter(Boolean).join(" · ")}</p>
       <p className="mb-5 text-sm text-ink-muted">{t("admissions.public.closes", { date: fmtDate(cycle.closes_on, locale) })}</p>
       {cycle.instructions && (

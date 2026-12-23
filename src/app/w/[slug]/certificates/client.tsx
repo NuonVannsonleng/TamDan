@@ -288,7 +288,7 @@ export function IssueWizard({ slug, institution, eventsOn, options, sheets }: { 
                   key={k}
                   className={cx(
                     "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm",
-                    target === k ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink",
+                    target === k ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-card text-ink",
                   )}
                 >
                   <input type="radio" name="target" value={k} checked={target === k} onChange={() => setTarget(k)} className="h-4 w-4 accent-brand-700" />

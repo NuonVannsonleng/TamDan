@@ -74,7 +74,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
       <article
         aria-labelledby="receipt-h"
         className={cx(
-          "mx-auto rounded-xl border border-line bg-white p-4 text-ink print:rounded-none print:border-0 print:p-0 print:text-black",
+          "mx-auto rounded-xl border border-line bg-card p-4 text-ink print:rounded-none print:border-0 print:p-0 print:text-black",
           roll ? "max-w-[76mm] text-sm print:max-w-full print:text-[9pt]" : "max-w-2xl sm:p-8 print:max-w-none",
         )}
       >

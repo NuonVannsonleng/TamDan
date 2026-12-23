@@ -32,7 +32,7 @@ export default async function TripsPage({ params, searchParams }: { params: Prom
       <PageHeader title={t("transport.trip.title")} description={t(manager ? "transport.trip.introManager" : "transport.trip.introStaff")} />
       {manager && <TransportTabs slug={slug} active="trips" t={t} />}
       {manager && (
-        <form method="get" action={base} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-white p-3">
+        <form method="get" action={base} className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-line bg-card p-3">
           <div className="min-w-0 flex-1 sm:flex-none">
             <label htmlFor="tp-date" className="mb-1 block text-sm font-medium text-ink">
               {t("transport.trip.date")}
@@ -77,7 +77,7 @@ export default async function TripsPage({ params, searchParams }: { params: Prom
             <ul className="grid gap-3 md:grid-cols-2">
               {rows.map((r) => (
                 <li key={`${r.route_id}-${r.direction}`}>
-                  <Link href={`${base}/${r.route_id}/${r.direction}${date === ctx.today ? "" : `?date=${date}`}`} className="flex h-full items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 hover:border-brand-600">
+                  <Link href={`${base}/${r.route_id}/${r.direction}${date === ctx.today ? "" : `?date=${date}`}`} className="flex h-full items-center justify-between gap-3 rounded-xl border border-line bg-card p-4 hover:border-brand-600">
                     <span className="min-w-0 space-y-1.5 text-sm">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="text-xl font-semibold text-ink tabular-nums">{r.first_time ?? "–"}</span>

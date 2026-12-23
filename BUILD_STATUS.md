@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-23 (KHQR payments in test mode)_
+_Last updated: 2026-12-23 (light and dark mode)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,16 @@ _Last updated: 2026-12-23 (KHQR payments in test mode)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Light and dark mode (2026-12-23)
+
+- Everyone can choose light, dark or the device's setting: a sun or moon button at the top, and all three options in the account menu, the phone menu and on the account page. Without a choice, TamDan follows the device.
+- The choice is a cookie in that browser (`td_theme`), so pages arrive in the right colours. It isn't stored in the account.
+- Printed pages are always light, and KHQR codes stay black on white.
+
+Checked on a production build in Chrome: about 390 page openings in the dark theme by 12 demo people, with the contrast of every visible text measured (none too low); 102 openings in the light theme; following the device, a choice in another tab, reduced motion, the offline page, printing, scanning a KHQR code from a dark page, and 360 px in English and Khmer. `tests/theme.test.ts` checks the contrast of the colour tokens.
+
+Not checked: Safari, Firefox, real phones. In browsers without view transitions the colours change at once. The offline page can show the device's colours for a moment before the saved choice.
 
 ## KHQR payments by families (2026-12-23)
 

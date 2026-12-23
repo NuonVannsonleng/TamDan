@@ -16,7 +16,7 @@ export async function generateMetadata() {
   return { title: { absolute: (await getT())("welcome.metaTitle") } };
 }
 
-const h2 = "max-w-3xl text-balance text-3xl font-semibold leading-tight tracking-tight text-navy-900 sm:text-4xl";
+const h2 = "max-w-3xl text-balance text-3xl font-semibold leading-tight tracking-tight text-heading sm:text-4xl";
 
 export default async function Welcome() {
   const t = await getT();
@@ -43,7 +43,7 @@ export default async function Welcome() {
 
   const card = user ? (
     <>
-      <h2 className="text-xl font-semibold tracking-tight text-navy-900">{t("welcome.back", { name: user.display_name })}</h2>
+      <h2 className="text-xl font-semibold tracking-tight text-heading">{t("welcome.back", { name: user.display_name })}</h2>
       <p className="mt-1 text-sm text-ink-muted">{t("welcome.backBody")}</p>
       <LinkButton href="/home" size="lg" className="mt-5 w-full">
         {t("workspaces.title")}
@@ -54,7 +54,7 @@ export default async function Welcome() {
     </>
   ) : (
     <>
-      <h2 className="mb-4 text-xl font-semibold tracking-tight text-navy-900">{t("auth.signinTitle")}</h2>
+      <h2 className="mb-4 text-xl font-semibold tracking-tight text-heading">{t("auth.signinTitle")}</h2>
       <SignInForm />
       <p className="mt-2 text-center">
         <Link href="/forgot" className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
@@ -128,7 +128,7 @@ export default async function Welcome() {
         <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-3">
           {(["language", "separate", "offline"] as const).map((k) => (
             <div key={k}>
-              <dt className="text-lg font-semibold tracking-tight text-navy-900">{t(`welcome.facts.${k}.name`)}</dt>
+              <dt className="text-lg font-semibold tracking-tight text-heading">{t(`welcome.facts.${k}.name`)}</dt>
               <dd className="mt-2 max-w-[44ch] text-ink-muted">{t(`welcome.facts.${k}.body`)}</dd>
             </div>
           ))}

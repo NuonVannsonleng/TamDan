@@ -76,7 +76,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
             <div className="min-w-0 flex-1">
               <p className="font-medium text-ink">{t("setup.banner", { percent: setup })}</p>
               <div
-                className="mt-2 h-2 w-full max-w-md overflow-hidden rounded-full bg-white"
+                className="mt-2 h-2 w-full max-w-md overflow-hidden rounded-full bg-card"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}

@@ -493,7 +493,7 @@ export function RegisterEditor(props: {
                   else rowRefs.current.delete(r.personId);
                 }}
                 className={cx(
-                  "scroll-mt-24 scroll-mb-48 rounded-xl border bg-white p-3 sm:p-4",
+                  "scroll-mt-24 scroll-mb-48 rounded-xl border bg-card p-3 sm:p-4",
                   unmarked ? (highlightMissing ? "border-warn border-l-4 bg-warn-50/60" : "border-line border-l-4 border-l-warn") : "border-line",
                 )}
               >
@@ -532,7 +532,7 @@ export function RegisterEditor(props: {
                           onClick={() => setStatus(r.personId, k)}
                           className={cx(
                             "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-1 py-1 text-[13px] font-medium leading-tight sm:flex-row sm:gap-1.5 sm:text-sm disabled:opacity-60",
-                            on ? s.on : cx("bg-white", s.off),
+                            on ? s.on : cx("bg-card", s.off),
                           )}
                         >
                           <s.Icon aria-hidden className="h-5 w-5 shrink-0" />
@@ -588,7 +588,7 @@ export function RegisterEditor(props: {
       )}
 
       {/* Sticky action bar: above the mobile bottom navigation, at the bottom on desktop. */}
-      <div className="sticky bottom-[calc(56px_+_env(safe-area-inset-bottom))] z-30 -mx-3 border-t border-line bg-white/95 px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-4">
+      <div className="sticky bottom-[calc(56px_+_env(safe-area-inset-bottom))] z-30 -mx-3 border-t border-line bg-card/95 px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-4">
         {problem?.kind === "offline" && (
           <div role="alert" className="mb-3 rounded-lg border border-warn/30 bg-warn-50 px-3 py-2 text-sm text-warn">
             <p className="flex items-center gap-2 font-semibold">
@@ -704,7 +704,7 @@ function ConflictPanel({
       </p>
       <p className="mt-1">{conflict.submitted ? t("attendance.conflict.submittedBody") : t("attendance.conflict.body")}</p>
       {conflict.diffs.length > 0 && (
-        <div className="mt-3 overflow-x-auto rounded-lg border border-line bg-white">
+        <div className="mt-3 overflow-x-auto rounded-lg border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-line bg-surface text-xs uppercase tracking-wide text-ink-muted">

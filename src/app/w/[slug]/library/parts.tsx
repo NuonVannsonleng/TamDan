@@ -46,7 +46,7 @@ export function PillNav({ label, items, active }: { label: string; items: { key:
           aria-current={i.key === active ? "page" : undefined}
           className={cx(
             "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-            i.key === active ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
+            i.key === active ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-card text-ink hover:bg-surface-2",
           )}
         >
           {i.label}

@@ -26,7 +26,7 @@ export function ReplyForm({ slug, requestId, version, status, statuses, maxLengt
   const [key, setKey] = useState<string>(newRequestKey);
   const [internal, setInternal] = useState(false);
   const option = (value: boolean, label: string, hint?: string) => (
-    <label className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm", internal === value ? "border-brand-700 bg-brand-50" : "border-line bg-white hover:bg-surface")}>
+    <label className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm", internal === value ? "border-brand-700 bg-brand-50" : "border-line bg-card hover:bg-surface")}>
       <input type="radio" name="internal" value={value ? "true" : ""} checked={internal === value} onChange={() => setInternal(value)} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700" />
       <span className="min-w-0">
         <span className="flex items-center gap-1.5 break-words font-medium text-ink">

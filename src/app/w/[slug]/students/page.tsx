@@ -127,11 +127,11 @@ export default async function StudentsPage({ params, searchParams }: { params: P
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input name="q" type="search" defaultValue={f.q} placeholder={t("people.students.searchPlaceholder")} className={`${fieldCls} pl-9`} />
           </label>
-          <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-800">
+          <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-action px-4 text-sm font-medium text-white hover:bg-action-hover">
             {t("common.search")}
           </button>
         </div>
-        <details className="rounded-lg border border-line bg-white" open={!!(f.campus || f.program || f.section || f.period || f.status)}>
+        <details className="rounded-lg border border-line bg-card" open={!!(f.campus || f.program || f.section || f.period || f.status)}>
           <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium">{t("people.students.moreFilters")}</summary>
           <div className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-3">
             <FilterSelect label={t("people.field.campus")} name="campus" value={f.campus} all={t("common.all")} options={campuses.map((c) => ({ value: c.id, label: c.name }))} cls={selectCls} />
@@ -159,7 +159,7 @@ export default async function StudentsPage({ params, searchParams }: { params: P
               cls={selectCls}
             />
             <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-3">
-              <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-800">
+              <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-action px-4 text-sm font-medium text-white hover:bg-action-hover">
                 {t("people.students.applyFilters")}
               </button>
               {filtered && (

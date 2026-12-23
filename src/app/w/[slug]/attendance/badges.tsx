@@ -7,10 +7,10 @@ import { useT } from "@/components/i18n";
 import { pct, type MarkKey } from "./rate";
 
 export const MARK_STYLE: Record<MarkKey, { Icon: LucideIcon; tone: BadgeTone; on: string; off: string }> = {
-  present: { Icon: Check, tone: "ok", on: "bg-ok text-white border-ok", off: "text-ok border-line hover:border-ok" },
-  late: { Icon: Clock, tone: "warn", on: "bg-warn text-white border-warn", off: "text-warn border-line hover:border-warn" },
-  absent: { Icon: X, tone: "danger", on: "bg-danger text-white border-danger", off: "text-danger border-line hover:border-danger" },
-  excused: { Icon: FileCheck2, tone: "navy", on: "bg-navy-800 text-white border-navy-800", off: "text-navy-800 border-line hover:border-navy-800" },
+  present: { Icon: Check, tone: "ok", on: "bg-ok-solid text-white border-ok-solid", off: "text-ok border-line hover:border-ok" },
+  late: { Icon: Clock, tone: "warn", on: "bg-warn-solid text-white border-warn-solid", off: "text-warn border-line hover:border-warn" },
+  absent: { Icon: X, tone: "danger", on: "bg-danger-solid text-white border-danger-solid", off: "text-danger border-line hover:border-danger" },
+  excused: { Icon: FileCheck2, tone: "navy", on: "bg-navy-800 text-white border-navy-800", off: "text-heading border-line hover:border-navy-800" },
 };
 
 export function MarkBadge({ mark }: { mark: MarkKey | null }) {

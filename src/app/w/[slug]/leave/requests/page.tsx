@@ -56,7 +56,7 @@ export default async function LeaveQueuePage({ params, searchParams }: { params:
       />
       <LeaveTabs ctx={ctx} active="queue" t={t} />
 
-      <form method="get" action={base} className="mb-4 grid gap-3 rounded-xl border border-line bg-white p-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
+      <form method="get" action={base} className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
         <div>
           <label htmlFor="lq-q" className="mb-1 block text-sm font-medium text-ink">
             {t("leave.queue.search")}

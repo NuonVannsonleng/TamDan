@@ -17,8 +17,8 @@ type PartName = "schedule" | "scores" | "fees" | "attendance";
 
 function Block({ icon: Icon, title, href, link, children }: { icon: LucideIcon; title: string; href?: string; link?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col bg-white px-4 pb-2 pt-4 sm:px-5">
-      <h3 className="mb-3 flex items-center gap-2 font-semibold text-navy-900">
+    <section className="flex flex-col bg-card px-4 pb-2 pt-4 sm:px-5">
+      <h3 className="mb-3 flex items-center gap-2 font-semibold text-heading">
         <Icon aria-hidden className="h-5 w-5 text-brand-700" />
         {title}
       </h3>
@@ -39,7 +39,7 @@ export function LearnerOverview({ base, today, o, t, locale, parts = ["schedule"
   const show = (p: PartName) => parts.includes(p) && o[p] !== "off";
   return (
     <Card aria-labelledby={`learner-${o.person_id}`} className="overflow-hidden">
-      <h2 id={`learner-${o.person_id}`} className={o.self ? "sr-only" : "flex flex-wrap items-center gap-x-2 border-b border-line bg-navy-50 px-4 py-3 font-semibold text-navy-900 sm:px-5"}>
+      <h2 id={`learner-${o.person_id}`} className={o.self ? "sr-only" : "flex flex-wrap items-center gap-x-2 border-b border-line bg-navy-50 px-4 py-3 font-semibold text-heading sm:px-5"}>
         {!o.self && <UserRound aria-hidden className="h-5 w-5 text-brand-700" />}
         <span className="break-words">{o.self ? t("portal.mine") : o.display_name}</span>
         {!o.self && <span className="text-sm font-normal text-ink-muted">{o.student_number}</span>}

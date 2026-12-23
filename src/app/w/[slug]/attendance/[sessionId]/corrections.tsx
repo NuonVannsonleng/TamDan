@@ -59,7 +59,7 @@ function MarkChoice({ current }: { current: MarkKey }) {
               key={k}
               className={cx(
                 "flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-lg border-2 px-2 text-sm font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-brand-600",
-                on ? s.on : cx("bg-white", s.off),
+                on ? s.on : cx("bg-card", s.off),
               )}
             >
               <input type="radio" name="newStatus" value={k} checked={on} onChange={() => setValue(k)} className="sr-only" />

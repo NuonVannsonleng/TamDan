@@ -10,11 +10,11 @@ export function cx(...c: (string | false | null | undefined)[]) {
 const btnBase =
   "inline-flex items-center justify-center gap-2 rounded-lg font-medium active:not-disabled:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed min-h-11 select-none";
 const btnVariants = {
-  primary: "bg-brand-700 text-white shadow-sm hover:bg-brand-800 hover:shadow-md active:shadow-sm",
-  secondary: "bg-white text-ink border border-line hover:bg-surface-2",
+  primary: "bg-action text-white shadow-sm hover:bg-action-hover hover:shadow-md active:shadow-sm",
+  secondary: "bg-card text-ink border border-line hover:bg-surface-2",
   ghost: "text-ink hover:bg-surface-2",
-  danger: "bg-danger text-white hover:brightness-95",
-  navy: "bg-navy-900 text-white hover:bg-navy-800",
+  danger: "bg-danger-solid text-white hover:brightness-95",
+  navy: "bg-navy-900 text-white hover:bg-navy-800 dark:bg-navy-700 dark:hover:bg-navy-800",
   /* The logo's cyan. Only for the invitation to join, next to a primary button. */
   accent: "bg-cyan font-semibold text-navy-900 shadow-sm hover:brightness-105 hover:shadow-md active:shadow-sm",
 } as const;
@@ -45,7 +45,7 @@ export function LinkButton({
 }
 
 export function Card({ className, ...p }: ComponentProps<"section">) {
-  return <section {...p} className={cx("rounded-xl border border-line bg-white", className)} />;
+  return <section {...p} className={cx("rounded-xl border border-line bg-card", className)} />;
 }
 
 export function CardHeader({ title, description, actions, id }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; id?: string }) {
@@ -111,7 +111,7 @@ export function EmptyState({
 }
 
 const alertStyles = {
-  info: { cls: "bg-info-50 border-navy-100 text-navy-900", Icon: Info },
+  info: { cls: "bg-info-50 border-navy-100 text-heading", Icon: Info },
   success: { cls: "bg-ok-50 border-ok/20 text-ok", Icon: CheckCircle2 },
   warning: { cls: "bg-warn-50 border-warn/20 text-warn", Icon: AlertTriangle },
   error: { cls: "bg-danger-50 border-danger/20 text-danger", Icon: XCircle },
@@ -145,7 +145,7 @@ export function Alert({
 const badgeTones = {
   neutral: "bg-surface-2 text-ink-muted border-line",
   brand: "bg-brand-50 text-brand-800 border-brand-100",
-  navy: "bg-navy-50 text-navy-800 border-navy-100",
+  navy: "bg-navy-50 text-heading border-navy-100",
   ok: "bg-ok-50 text-ok border-ok/20",
   warn: "bg-warn-50 text-warn border-warn/20",
   danger: "bg-danger-50 text-danger border-danger/20",
@@ -184,7 +184,7 @@ export function Stat({ label, value, href, hint, tone }: { label: ReactNode; val
       {hint && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
     </>
   );
-  const cls = "block rounded-xl border border-line bg-white p-4";
+  const cls = "block rounded-xl border border-line bg-card p-4";
   return href ? (
     <Link href={href} className={cx(cls, "hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-md active:translate-y-0")}>
       {inner}

@@ -146,7 +146,7 @@ export default async function AttendanceReportPage({ params, searchParams }: { p
                   {t("reports.attendance.noEligibleBody")}
                 </Alert>
               )}
-              <div className="overflow-x-auto rounded-xl border border-line bg-white print:overflow-visible print:rounded-none print:border-0">
+              <div className="overflow-x-auto rounded-xl border border-line bg-card print:overflow-visible print:rounded-none print:border-0">
                 <table className="w-full min-w-[760px] border-collapse text-sm tabular-nums print:min-w-0">
                   <caption className="sr-only">{t("reports.attendance.tableCaption")}</caption>
                   <thead>

@@ -191,6 +191,12 @@ tests/                    Vitest suites (service level, in-memory database)
 - Colours are tokens in `src/app/globals.css`: `navy` from the T, `brand` from the D. `brand-700` is for buttons and links (5.5:1 on white). The exact logo blue (`brand-600`) and `cyan` are too light for white text: use them for shapes, or cyan with navy text.
 - The welcome, sign-in, sign-up and password pages share `AuthScene` (`src/app/(public)/auth-scene.tsx`).
 
+## Light and dark
+
+- `src/app/globals.css` holds each colour token twice: light in `@theme`, dark under `@variant dark`. Screens use tokens and rarely need `dark:`.
+- Choose a token by its job: `bg-card` for a surface, `text-heading` for navy text, `bg-action` and `bg-*-solid` behind white text, `brand-*`, `ok`, `warn` and `danger` for coloured text and outlines. Don't use `bg-white` or `text-navy-900` for these: they don't change.
+- The choice is the `td_theme` cookie, put on `<html data-theme>` by the root layout. `src/lib/theme.ts` changes it. The dark values apply to screens only, never to paper.
+
 ## Motion
 
 All animation is in `src/app/motion.css`; there is no animation library. Most rules follow the markup (`role="alert"`, `role="alertdialog"`, `aria-pressed`, `<details>`), so a new screen gets them without extra classes.

@@ -31,7 +31,7 @@ function ShowOnce({ title, value, lost, children }: { title: string; value: stri
         aria-labelledby="once-title"
         spellCheck={false}
         onFocus={(e) => e.target.select()}
-        className="block w-full resize-none break-all rounded-lg border border-line bg-white p-3 font-mono text-sm text-ink"
+        className="block w-full resize-none break-all rounded-lg border border-line bg-card p-3 font-mono text-sm text-ink"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button
@@ -64,7 +64,7 @@ function Checks({ name, legend, options, chosen }: { name: string; legend: strin
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1 text-sm font-medium text-ink">{legend}</legend>
-      <div className="rounded-lg border border-line bg-white">
+      <div className="rounded-lg border border-line bg-card">
         {options.map((o) => (
           <label key={o.value} className="flex min-h-11 cursor-pointer items-start gap-3 border-b border-line px-3 py-2.5 text-sm text-ink last:border-b-0 hover:bg-surface-2">
             <input type="checkbox" name={name} value={o.value} defaultChecked={chosen?.includes(o.value)} className="h-5 w-5 shrink-0 accent-brand-700" />

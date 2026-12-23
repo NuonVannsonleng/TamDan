@@ -604,7 +604,7 @@ async function ContactsTab({ slug, s, t, locale, gq }: TabProps & { gq: string }
                     {t("people.guardians.findHint")}
                   </p>
                 </div>
-                <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-medium hover:bg-surface-2 sm:mb-5">
+                <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-card px-4 text-sm font-medium hover:bg-surface-2 sm:mb-5">
                   <Search aria-hidden className="h-4 w-4" />
                   {t("common.search")}
                 </button>

@@ -135,7 +135,7 @@ export function EmployeeForm({
         </div>
         <CampusError />
       </fieldset>
-      {!editing && <p className="rounded-lg bg-info-50 px-4 py-3 text-sm text-navy-900">{t("people.employees.noAccessNote")}</p>}
+      {!editing && <p className="rounded-lg bg-info-50 px-4 py-3 text-sm text-heading">{t("people.employees.noAccessNote")}</p>}
       <SubmitButton>{editing ? t("common.save") : t("people.employees.add")}</SubmitButton>
     </ActionForm>
   );
@@ -200,7 +200,7 @@ function NewDepartment({ slug, onCreated }: { slug: string; onCreated: (d: { id:
           }}
           aria-invalid={!!error}
           aria-describedby={error ? `${uid}-dept-err` : undefined}
-          className="block min-h-11 w-full rounded-lg border border-line bg-white px-3 text-base sm:text-sm"
+          className="block min-h-11 w-full rounded-lg border border-line bg-card px-3 text-base sm:text-sm"
         />
         <button type="button" className={buttonClass("secondary", "md")} onClick={create} disabled={pending || !name.trim()}>
           {pending && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}

@@ -48,7 +48,7 @@ export default async function OnlinePaymentsPage({ params, searchParams }: { par
             key={f}
             href={`${base}/online?show=${f}`}
             aria-current={f === filter ? "page" : undefined}
-            className={cx("inline-flex min-h-10 items-center rounded-full border px-4", f === filter ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white")}
+            className={cx("inline-flex min-h-10 items-center rounded-full border px-4", f === filter ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-card")}
           >
             {t(`khqr.filter.${f}`)}
           </Link>

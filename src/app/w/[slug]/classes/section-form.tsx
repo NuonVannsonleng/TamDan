@@ -46,7 +46,7 @@ export function WeekdayPicker({ value, onChange, workingDays, legend }: { value:
             key={d}
             className={cx(
               "flex min-h-11 min-w-14 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm",
-              value.includes(d) ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white",
+              value.includes(d) ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-card",
             )}
           >
             <input type="checkbox" name="weekdays" value={d} checked={value.includes(d)} onChange={() => toggle(d)} className="h-4 w-4 accent-brand-700" />
@@ -163,7 +163,7 @@ export function SectionForm(p: SectionFormProps) {
               ["none", t("academics.form.teacherLater")],
             ].filter(Boolean) as [typeof teacherMode, string][]
           ).map(([v, label]) => (
-            <label key={v} className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm", teacherMode === v ? "border-brand-700 bg-brand-50" : "border-line bg-white")}>
+            <label key={v} className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm", teacherMode === v ? "border-brand-700 bg-brand-50" : "border-line bg-card")}>
               <input type="radio" name="teacherMode" value={v} checked={teacherMode === v} onChange={() => setTeacherMode(v)} className="h-4 w-4 accent-brand-700" />
               {label}
             </label>

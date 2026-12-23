@@ -13,7 +13,7 @@ export default async function Verify({ searchParams }: { searchParams: Promise<{
   const user = await getCurrentUser();
   return (
     <PublicShell>
-      <h1 className="mb-6 text-2xl font-semibold text-navy-900">{t("auth.verifyTitle")}</h1>
+      <h1 className="mb-6 text-2xl font-semibold text-heading">{t("auth.verifyTitle")}</h1>
       {ok ? <Alert tone="success">{t("auth.verifySuccess")}</Alert> : <Alert tone="error">{t("auth.verifyFailed")}</Alert>}
       <LinkButton href={user ? "/home" : "/signin"} className="mt-6">
         {t("common.continue")}

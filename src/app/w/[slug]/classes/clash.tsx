@@ -88,7 +88,7 @@ export function StudentWarnings({ clashes }: { clashes: ClashView[] }) {
   const t = useT();
   if (!clashes.length) return null;
   return (
-    <div role="status" className="mt-3 rounded-lg border border-navy-100 bg-info-50 p-3 text-navy-900">
+    <div role="status" className="mt-3 rounded-lg border border-navy-100 bg-info-50 p-3 text-heading">
       <p className="mb-1 text-sm font-semibold">{t("academics.clash.studentTitle")}</p>
       <ClashList clashes={clashes} tone="info" />
     </div>

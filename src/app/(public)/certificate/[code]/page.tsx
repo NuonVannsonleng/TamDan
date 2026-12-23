@@ -42,7 +42,7 @@ export default async function CertificateResultPage({ params }: { params: Promis
   const State = c?.valid ? CheckCircle2 : Ban;
   return (
     <PublicShell>
-      <h1 className="mb-5 text-2xl font-semibold text-navy-900">{t("certificates.check.title")}</h1>
+      <h1 className="mb-5 text-2xl font-semibold text-heading">{t("certificates.check.title")}</h1>
       {c ? (
         <Card>
           <div className={cx("flex items-start gap-3 rounded-t-xl border-b px-4 py-4 sm:px-5", c.valid ? "border-ok/20 bg-ok-50 text-ok" : "border-danger/20 bg-danger-50 text-danger")}>

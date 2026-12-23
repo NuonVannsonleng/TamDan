@@ -14,7 +14,7 @@ export default async function Forgot() {
       intro={<SceneLine title={t("welcome.title")} body={t("welcome.body")} />}
       card={
         <>
-          <h1 className="text-xl font-semibold tracking-tight text-navy-900">{t("auth.forgotTitle")}</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-heading">{t("auth.forgotTitle")}</h1>
           <p className="mb-4 mt-1 text-sm text-ink-muted">{t("auth.forgotBody")}</p>
           <ForgotForm />
           <p className="mt-2 text-center">

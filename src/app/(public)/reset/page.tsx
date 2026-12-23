@@ -14,7 +14,7 @@ export default async function Reset({ searchParams }: { searchParams: Promise<{ 
       intro={<SceneLine title={t("welcome.title")} body={t("welcome.body")} />}
       card={
         <>
-          <h1 className="mb-4 text-xl font-semibold tracking-tight text-navy-900">{t("auth.resetTitle")}</h1>
+          <h1 className="mb-4 text-xl font-semibold tracking-tight text-heading">{t("auth.resetTitle")}</h1>
           {token ? (
             <ResetForm token={token} />
           ) : (

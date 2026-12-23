@@ -9,10 +9,10 @@ import { cx } from "@/components/ui";
 
 type Mark = "present" | "late" | "absent" | "excused";
 const MARKS: { key: Mark; Icon: LucideIcon; on: string; off: string; bar: string }[] = [
-  { key: "present", Icon: Check, on: "border-ok bg-ok text-white", off: "border-line text-ok hover:border-ok", bar: "bg-ok" },
-  { key: "late", Icon: Clock, on: "border-warn bg-warn text-white", off: "border-line text-warn hover:border-warn", bar: "bg-warn" },
-  { key: "absent", Icon: X, on: "border-danger bg-danger text-white", off: "border-line text-danger hover:border-danger", bar: "bg-danger" },
-  { key: "excused", Icon: FileCheck2, on: "border-navy-800 bg-navy-800 text-white", off: "border-line text-navy-800 hover:border-navy-800", bar: "bg-navy-700" },
+  { key: "present", Icon: Check, on: "border-ok-solid bg-ok-solid text-white", off: "border-line text-ok hover:border-ok", bar: "bg-ok-solid" },
+  { key: "late", Icon: Clock, on: "border-warn-solid bg-warn-solid text-white", off: "border-line text-warn hover:border-warn", bar: "bg-warn-solid" },
+  { key: "absent", Icon: X, on: "border-danger-solid bg-danger-solid text-white", off: "border-line text-danger hover:border-danger", bar: "bg-danger-solid" },
+  { key: "excused", Icon: FileCheck2, on: "border-navy-800 bg-navy-800 text-white", off: "border-line text-heading hover:border-navy-800", bar: "bg-navy-700" },
 ];
 const LEARNERS = [
   { name: "Chanthy", local: "ចាន់ធី", script: "late" },
@@ -67,7 +67,7 @@ export function WelcomeDemo() {
         <figcaption className="mb-3 text-ink-muted">
           <strong className="font-semibold text-ink">{t("welcome.demo.teacher")}</strong> {t("welcome.demo.teacherDoes")}
         </figcaption>
-        <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_18px_40px_-24px_rgb(18_39_70/0.45)]">
+        <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-[0_18px_40px_-24px_rgb(18_39_70/0.45)]">
           <p className="flex flex-wrap items-baseline justify-between gap-x-4 bg-navy-900 px-4 py-3 text-white sm:px-5">
             <span className="font-semibold">{t("welcome.demo.class")}</span>
             <span className="text-sm tabular-nums text-white/80">{t("welcome.demo.marked", { n: marked, total: LEARNERS.length })}</span>
@@ -95,7 +95,7 @@ export function WelcomeDemo() {
                           touched.current = true;
                           setMarks((m) => m.map((x, j) => (j === i ? key : x)));
                         }}
-                        className={cx("flex h-11 w-11 items-center justify-center rounded-lg border-2 sm:w-auto sm:gap-1.5 sm:px-3", active ? on : cx("bg-white", off))}
+                        className={cx("flex h-11 w-11 items-center justify-center rounded-lg border-2 sm:w-auto sm:gap-1.5 sm:px-3", active ? on : cx("bg-card", off))}
                       >
                         <Icon key={String(active)} aria-hidden className={cx("h-5 w-5 shrink-0 sm:h-4 sm:w-4", active && "animate-pop")} />
                         <span aria-hidden className="hidden text-sm font-medium sm:inline">
@@ -117,7 +117,7 @@ export function WelcomeDemo() {
           <figcaption className="mb-3 text-ink-muted">
             <strong className="font-semibold text-ink">{t("welcome.demo.director")}</strong> {t("welcome.demo.directorSees")}
           </figcaption>
-          <p className="text-4xl font-semibold tracking-tight tabular-nums text-navy-900">
+          <p className="text-4xl font-semibold tracking-tight tabular-nums text-heading">
             <span key={`${here}/${counted}`} className="inline-block animate-pop">
               {counted ? `${Math.round((here / counted) * 100)}%` : "—"}
             </span>
@@ -133,7 +133,7 @@ export function WelcomeDemo() {
           <figcaption className="mb-3 text-ink-muted">
             <strong className="font-semibold text-ink">{t("welcome.demo.parent")}</strong> {t("welcome.demo.parentSees")}
           </figcaption>
-          <p key={child ?? "none"} className="flex animate-reveal items-center gap-3 text-lg font-medium text-navy-900">
+          <p key={child ?? "none"} className="flex animate-reveal items-center gap-3 text-lg font-medium text-heading">
             <span className={cx("flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white", childMark?.bar ?? "bg-line")}>
               {childMark && <childMark.Icon aria-hidden className="h-5 w-5" />}
             </span>

@@ -65,7 +65,7 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
       />
 
       {!teacherOnly && (
-        <form method="get" role="search" aria-label={t("academics.classes.filters")} className="mb-4 grid gap-3 rounded-xl border border-line bg-white p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-4">
+        <form method="get" role="search" aria-label={t("academics.classes.filters")} className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-4">
           <div>
             <label htmlFor="f-q" className="mb-1 block text-sm font-medium">
               {t("common.search")}
