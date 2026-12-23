@@ -244,7 +244,7 @@ export function OfflineCard({ slug, userId, institutionId, timezone, enabled, te
         )}
 
         <details className="text-sm">
-          <summary className="flex min-h-11 cursor-pointer items-center font-medium text-teal-700">{t("offline.about.title")}</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-medium text-brand-700">{t("offline.about.title")}</summary>
           <ul className="list-disc space-y-1 pl-5 text-ink">
             {["what", "howLong", "signOut", "protects"].map((k) => (
               <li key={k}>{t(`offline.about.${k}`)}</li>

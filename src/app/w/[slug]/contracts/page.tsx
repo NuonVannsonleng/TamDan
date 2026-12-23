@@ -64,7 +64,7 @@ export default async function ContractsPage({ params, searchParams }: { params: 
           {person ? (
             <p className="mb-4 text-sm">
               {t("workforce.contracts.onePerson")}{" "}
-              <Link href={base} className="font-medium text-teal-700 hover:underline">
+              <Link href={base} className="font-medium text-brand-700 hover:underline">
                 {t("workforce.contracts.showEveryone")}
               </Link>
             </p>
@@ -91,7 +91,7 @@ export default async function ContractsPage({ params, searchParams }: { params: 
                     <li key={c.id}>
                       <Link href={`${base}/${c.id}`} className="flex flex-col gap-1 px-4 py-3 hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
                         <span className="min-w-0">
-                          <span className="block break-words font-medium text-teal-800">{c.display_name}</span>
+                          <span className="block break-words font-medium text-brand-800">{c.display_name}</span>
                           <span className="block break-words text-sm text-ink-muted">
                             {c.reference} · {c.job_title}
                           </span>

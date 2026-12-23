@@ -45,14 +45,14 @@ export function StockForm({
             <label
               key={a}
               className={cx(
-                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm focus-within:ring-2 focus-within:ring-teal-600",
-                a === action ? "border-teal-700 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm focus-within:ring-2 focus-within:ring-brand-600",
+                a === action ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
               )}
             >
               <input
                 type="radio"
                 name={`stock-action-${itemId}`}
-                className="h-4 w-4 accent-teal-700"
+                className="h-4 w-4 accent-brand-700"
                 checked={a === action}
                 onChange={() => {
                   setAction(a);

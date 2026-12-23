@@ -58,7 +58,7 @@ export default async function HelpPage({ params, searchParams }: { params: Promi
                     <span className="flex flex-wrap items-center gap-1.5">
                       <HelpStatusBadge status={r.status} mine t={t} />
                       {r.answered && r.status !== "resolved" && (
-                        <Badge tone="teal" icon={MessageSquareReply}>
+                        <Badge tone="brand" icon={MessageSquareReply}>
                           {t("help.mine.answered")}
                         </Badge>
                       )}

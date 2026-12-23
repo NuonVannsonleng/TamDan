@@ -105,7 +105,7 @@ export default async function RunPage({ params }: { params: Promise<{ slug: stri
                     <Link href={`${base}/${run.id}/${l.id}`} className="block px-4 py-3 hover:bg-surface-2 sm:px-5">
                       <span className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                         <span className="min-w-0">
-                          <span className="block break-words font-medium text-teal-800">{l.display_name}</span>
+                          <span className="block break-words font-medium text-brand-800">{l.display_name}</span>
                           <span className="block text-xs text-ink-muted">
                             {l.employee_number} · {payText(t, { pay_basis: l.pay_basis, pay_amount_minor: l.rate_minor, currency: run.currency })}
                             {l.units !== null && ` · ${t(`workforce.payroll.units.${l.pay_basis}`, { units: l.units })}`}

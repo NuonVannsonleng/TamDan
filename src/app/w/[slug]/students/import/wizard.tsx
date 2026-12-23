@@ -163,7 +163,7 @@ export function ImportWizard({
             aria-current={i + 1 === stepIndex ? "step" : undefined}
             className={cx(
               "rounded-full border px-3 py-1",
-              i + 1 === stepIndex ? "border-teal-700 bg-teal-50 font-semibold text-teal-800" : i + 1 < stepIndex ? "border-line bg-white text-ink" : "border-line bg-white text-ink-muted",
+              i + 1 === stepIndex ? "border-brand-700 bg-brand-50 font-semibold text-brand-800" : i + 1 < stepIndex ? "border-line bg-white text-ink" : "border-line bg-white text-ink-muted",
             )}
           >
             {i + 1}. {n}
@@ -214,7 +214,7 @@ export function ImportWizard({
                 disabled={pending}
                 aria-describedby={`${uid}-file-hint`}
                 onChange={(e) => onFile(e.target.files?.[0])}
-                className="block min-h-11 w-full rounded-lg border border-line bg-white p-2 text-sm file:mr-3 file:min-h-9 file:rounded-md file:border-0 file:bg-teal-700 file:px-3 file:text-sm file:font-medium file:text-white"
+                className="block min-h-11 w-full rounded-lg border border-line bg-white p-2 text-sm file:mr-3 file:min-h-9 file:rounded-md file:border-0 file:bg-brand-700 file:px-3 file:text-sm file:font-medium file:text-white"
               />
               <p id={`${uid}-file-hint`} className="mt-1 text-xs text-ink-muted">
                 {t("people.import.fileHint")}
@@ -387,7 +387,7 @@ export function ImportWizard({
                           <input
                             id={cbId}
                             type="checkbox"
-                            className="h-5 w-5 accent-teal-700"
+                            className="h-5 w-5 accent-brand-700"
                             disabled={r.status === "error"}
                             checked={selected.has(r.row)}
                             onChange={(e) => toggle(r.row, e.target.checked)}

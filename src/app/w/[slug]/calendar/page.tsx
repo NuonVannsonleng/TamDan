@@ -258,7 +258,7 @@ export default async function CalendarPage({ params, searchParams }: { params: P
                 aria-current={tab === k ? "page" : undefined}
                 className={cx(
                   "inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium",
-                  tab === k ? "border-teal-700 text-teal-800" : "border-transparent text-ink-muted hover:text-ink",
+                  tab === k ? "border-brand-700 text-brand-800" : "border-transparent text-ink-muted hover:text-ink",
                 )}
               >
                 {tabLabel[k]}

@@ -56,7 +56,7 @@ export default async function ScholarshipsPage({ params }: { params: Promise<{ s
                   </div>
                   {canDefine && !s.archived_at && (
                     <details>
-                      <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-teal-800">{t("common.edit")}</summary>
+                      <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-brand-800">{t("common.edit")}</summary>
                       <div className="mt-1 space-y-4 rounded-lg border border-line p-3">
                         <ScholarshipForm
                           slug={slug}

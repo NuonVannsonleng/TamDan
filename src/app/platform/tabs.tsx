@@ -22,7 +22,7 @@ export function PlatformTabs() {
           key={href}
           href={href}
           aria-current={href === active ? "page" : undefined}
-          className={cx("-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm", href === active ? "border-teal-700 font-semibold text-teal-800" : "border-transparent text-ink-muted hover:text-ink")}
+          className={cx("-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm", href === active ? "border-brand-700 font-semibold text-brand-800" : "border-transparent text-ink-muted hover:text-ink")}
         >
           {t(key)}
         </Link>

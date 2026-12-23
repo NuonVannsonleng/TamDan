@@ -36,7 +36,7 @@ export default async function Account() {
                 <Monitor aria-hidden className="h-4 w-4 text-ink-muted" />
                 <span className="min-w-0 flex-1 truncate">{s.user_agent || "—"}</span>
                 {s.id === user.session_id ? (
-                  <Badge tone="teal">{t("auth.thisDevice")}</Badge>
+                  <Badge tone="brand">{t("auth.thisDevice")}</Badge>
                 ) : (
                   <ActionButton action={revokeSessionAction} hidden={{ sessionId: s.id }}>
                     {t("auth.signOutDevice")}

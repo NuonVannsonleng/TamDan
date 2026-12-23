@@ -51,7 +51,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
             {campuses.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-2">
                 <CampusRow slug={slug} id={c.id} name={c.name} />
-                {c.is_default && <Badge tone="teal">{t("settings.defaultCampus")}</Badge>}
+                {c.is_default && <Badge tone="brand">{t("settings.defaultCampus")}</Badge>}
               </li>
             ))}
           </ul>

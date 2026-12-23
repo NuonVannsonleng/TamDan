@@ -193,7 +193,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
             {v.canEdit ? (
               <>
                 <details>
-                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">{t("inventory.items.edit")}</summary>
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">{t("inventory.items.edit")}</summary>
                   <ActionForm action={updateItemAction} successMessage={t("common.saved")} className="space-y-4 pt-2">
                     <input type="hidden" name="slug" value={slug} />
                     <input type="hidden" name="itemId" value={i.id} />

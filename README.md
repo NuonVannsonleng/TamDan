@@ -24,9 +24,9 @@ Only one process can open the embedded database at a time. Stop `npm run dev` be
 
 ### Try the first workflow
 
-1. Open http://localhost:3000 and choose **Create institution**. Sign up with any `@example.test` address.
+1. Open http://localhost:3000 and choose **Create new account**. Sign up with any `@example.test` address.
 2. Open the **local test inbox** at http://localhost:3000/dev/inbox. Email is simulated: messages are stored there and never leave your computer. Click the verification link.
-3. Create a school and follow the six setup steps. Progress is saved after each step, so a reload keeps your place.
+3. Choose **Create an institution** and follow the six setup steps. Progress is saved after each step, so a reload keeps your place.
 4. Under **Settings → Invitations**, invite a teacher. Copy the link, sign out, then open the link and sign up with the invited address. The teacher sees only the classes assigned to them.
 
 ### Demo accounts

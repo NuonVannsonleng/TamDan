@@ -107,7 +107,7 @@ export default async function QueuePage({ params, searchParams }: { params: Prom
                       <HelpStatusBadge status={r.status} t={t} />
                       <RequestFlags urgent={r.urgent} confidential={r.confidential} t={t} />
                       {r.needs_answer && r.status !== "resolved" && (
-                        <Badge tone="teal" icon={MessageCircleQuestion}>
+                        <Badge tone="brand" icon={MessageCircleQuestion}>
                           {t("help.queue.needsAnswer")}
                         </Badge>
                       )}

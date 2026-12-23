@@ -146,7 +146,7 @@ function Screen({ onLocale }: { onLocale: (l: Locale) => void }) {
             <h1 className="text-xl font-semibold text-ink">{t("offline.page.title")}</h1>
             {pack && <p className="mt-0.5 text-sm break-words text-ink-muted">{t("offline.page.for", { name: pack.institutionName, time: fmtMoment(locale, pack.preparedAt, pack.timezone) })}</p>}
 
-            <div role="status" data-testid="offline-connection" className={cx("my-4 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 text-sm", online ? "border-teal-100 bg-teal-50 text-ink" : "border-warn/20 bg-warn-50 text-warn")}>
+            <div role="status" data-testid="offline-connection" className={cx("my-4 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 text-sm", online ? "border-brand-100 bg-brand-50 text-ink" : "border-warn/20 bg-warn-50 text-warn")}>
               {online ? <Wifi aria-hidden className="h-4 w-4 shrink-0" /> : <WifiOff aria-hidden className="h-4 w-4 shrink-0" />}
               <span className="min-w-0 flex-1">{t(online ? "offline.page.maybeOnline" : "offline.page.noConnection")}</span>
               {/* Full navigation, so the server checks who is signed in. */}

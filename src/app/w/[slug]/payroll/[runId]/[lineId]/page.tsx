@@ -86,7 +86,7 @@ export default async function LinePage({ params }: { params: Promise<{ slug: str
                 <div key={i.id} className={`${row} ${i.removedReason ? "text-ink-muted" : ""}`}>
                   <dt className="min-w-0 break-words">
                     <span className={i.removedReason ? "line-through" : undefined}>{i.name}</span>{" "}
-                    <Badge tone={i.kind === "earning" ? "teal" : "navy"}>{t(`workforce.payroll.${i.kind}`)}</Badge>
+                    <Badge tone={i.kind === "earning" ? "brand" : "navy"}>{t(`workforce.payroll.${i.kind}`)}</Badge>
                     {i.percentBp != null && <span className="block text-xs text-ink-muted">{t("workforce.payroll.ofBase", { percent: formatPercentBp(i.percentBp) })}</span>}
                     {i.source === "manual" && <span className="block text-xs text-ink-muted">{t("workforce.payroll.manualReason", { reason: i.reason })}</span>}
                     {i.removedReason && <span className="block text-xs">{t("workforce.payroll.removedReason", { reason: i.removedReason })}</span>}
@@ -118,7 +118,7 @@ export default async function LinePage({ params }: { params: Promise<{ slug: str
                 <AddItemForm slug={slug} runId={v.run.id} lineId={l.id} rev={l.rev} requestKey={randomUUID()} currency={v.run.currency} />
                 {removable.map((i) => (
                   <details key={i.id} className="border-t border-line pt-2">
-                    <summary className="flex min-h-10 cursor-pointer items-center break-words text-sm text-teal-700">{t("workforce.payroll.removeItem", { name: i.name })}</summary>
+                    <summary className="flex min-h-10 cursor-pointer items-center break-words text-sm text-brand-700">{t("workforce.payroll.removeItem", { name: i.name })}</summary>
                     <ActionForm action={removeLineItemAction} className="space-y-3 pt-1">
                       {hidden}
                       <input type="hidden" name="itemId" value={i.id} />
@@ -141,7 +141,7 @@ export default async function LinePage({ params }: { params: Promise<{ slug: str
                 items={[
                   [
                     t("workforce.contracts.contract"),
-                    <Link key="c" href={`/w/${slug}/contracts/${l.contract_id}`} className="inline-flex min-h-11 items-center font-medium text-teal-800 hover:underline">
+                    <Link key="c" href={`/w/${slug}/contracts/${l.contract_id}`} className="inline-flex min-h-11 items-center font-medium text-brand-800 hover:underline">
                       {l.contract_reference}
                     </Link>,
                   ],

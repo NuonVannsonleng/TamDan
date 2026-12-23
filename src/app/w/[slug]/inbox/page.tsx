@@ -36,7 +36,7 @@ export default async function InboxPage({ params }: { params: Promise<{ slug: st
       {items.length > 0 && (
         <p className="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink-muted" aria-live="polite">
           {unread > 0 ? (
-            <Badge tone="teal" icon={Inbox}>
+            <Badge tone="brand" icon={Inbox}>
               {t("comms.inbox.unreadCount", { count: unread })}
             </Badge>
           ) : (

@@ -157,7 +157,7 @@ async function OverviewTab({ slug, s, t, locale }: TabProps) {
             title={t("people.enrollment.current")}
             actions={
               s.access !== "guardian" ? (
-                <Link href={`/w/${slug}/students/${s.person_id}?tab=enrollment`} className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:underline">
+                <Link href={`/w/${slug}/students/${s.person_id}?tab=enrollment`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
                   {t("people.enrollment.manage")}
                 </Link>
               ) : undefined
@@ -184,7 +184,7 @@ async function OverviewTab({ slug, s, t, locale }: TabProps) {
           <Card>
             <CardHeader title={t("people.students.inviteTitle")} description={t("people.students.inviteBody")} />
             <details className="p-4 sm:p-5">
-              <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-teal-700">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-brand-700">
                 <UserPlus aria-hidden className="h-4 w-4" />
                 {t("people.students.inviteAction")}
               </summary>
@@ -284,7 +284,7 @@ async function EnrollmentTab({ slug, s, t, locale }: TabProps) {
   const enrollable = sectionOptions.filter((o) => !openSectionIds.has(o.id));
   const active = s.status === "active";
   const phase = (e: EnrollmentRow) => (e.start_date > ctx.today ? "upcoming" : e.end_date !== null && e.end_date < ctx.today ? "ended" : "current");
-  const phaseTone = { current: "ok", upcoming: "teal", ended: "neutral" } as const;
+  const phaseTone = { current: "ok", upcoming: "brand", ended: "neutral" } as const;
 
   return (
     <div className="space-y-5">
@@ -316,7 +316,7 @@ async function EnrollmentTab({ slug, s, t, locale }: TabProps) {
                     <div className="min-w-0">
                       <p className="font-medium">
                         {can(ctx, "academics.view") ? (
-                          <Link href={`/w/${slug}/classes/${e.section_id}`} className="text-teal-800 hover:underline">
+                          <Link href={`/w/${slug}/classes/${e.section_id}`} className="text-brand-800 hover:underline">
                             {e.course_name ? `${e.course_name} · ${e.section_name}` : e.section_name}
                           </Link>
                         ) : e.course_name ? (
@@ -575,7 +575,7 @@ async function ContactsTab({ slug, s, t, locale, gq }: TabProps & { gq: string }
                     )}
                     {!revoked && manage && canInvite && !l.guardian_has_account && (
                       <details className="rounded-lg border border-line p-3">
-                        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-teal-700">
+                        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-brand-700">
                           <UserPlus aria-hidden className="h-4 w-4" />
                           {t("people.guardians.invite")}
                         </summary>

@@ -8,7 +8,7 @@ import type { TFn } from "@/lib/i18n";
 const STUDENT_STATUS: Record<string, { tone: BadgeTone; icon: LucideIcon }> = {
   active: { tone: "ok", icon: CheckCircle2 },
   withdrawn: { tone: "warn", icon: LogOut },
-  graduated: { tone: "teal", icon: GraduationCap },
+  graduated: { tone: "brand", icon: GraduationCap },
   archived: { tone: "neutral", icon: Archive },
 };
 
@@ -43,7 +43,7 @@ export function AccountBadge({ status, t }: { status: "active" | "invited" | "no
     );
   if (status === "invited")
     return (
-      <Badge tone="teal" icon={Mail}>
+      <Badge tone="brand" icon={Mail}>
         {t("people.account.invited")}
       </Badge>
     );
@@ -149,7 +149,7 @@ export function Tabs({ tabs, current, label }: { tabs: { key: string; label: str
                 aria-current={active ? "page" : undefined}
                 className={cx(
                   "inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium",
-                  active ? "border-teal-700 text-teal-800" : "border-transparent text-ink-muted hover:text-ink",
+                  active ? "border-brand-700 text-brand-800" : "border-transparent text-ink-muted hover:text-ink",
                 )}
               >
                 {tb.label}

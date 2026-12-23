@@ -77,7 +77,7 @@ export default async function TripsPage({ params, searchParams }: { params: Prom
             <ul className="grid gap-3 md:grid-cols-2">
               {rows.map((r) => (
                 <li key={`${r.route_id}-${r.direction}`}>
-                  <Link href={`${base}/${r.route_id}/${r.direction}${date === ctx.today ? "" : `?date=${date}`}`} className="flex h-full items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 hover:border-teal-600">
+                  <Link href={`${base}/${r.route_id}/${r.direction}${date === ctx.today ? "" : `?date=${date}`}`} className="flex h-full items-center justify-between gap-3 rounded-xl border border-line bg-white p-4 hover:border-brand-600">
                     <span className="min-w-0 space-y-1.5 text-sm">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="text-xl font-semibold text-ink tabular-nums">{r.first_time ?? "–"}</span>

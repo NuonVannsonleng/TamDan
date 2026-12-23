@@ -30,7 +30,7 @@ export default async function OperatorPlans() {
             {plans.map((p) => (
               <tr key={p.id}>
                 <Td>
-                  <Link href={`/platform/plans/${p.id}`} className="inline-flex min-h-8 items-center font-medium text-teal-700 underline">
+                  <Link href={`/platform/plans/${p.id}`} className="inline-flex min-h-8 items-center font-medium text-brand-700 underline">
                     {rowName(p, lang)}
                   </Link>
                 </Td>

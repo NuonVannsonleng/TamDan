@@ -288,10 +288,10 @@ export function IssueWizard({ slug, institution, eventsOn, options, sheets }: { 
                   key={k}
                   className={cx(
                     "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm",
-                    target === k ? "border-teal-600 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink",
+                    target === k ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink",
                   )}
                 >
-                  <input type="radio" name="target" value={k} checked={target === k} onChange={() => setTarget(k)} className="h-4 w-4 accent-teal-700" />
+                  <input type="radio" name="target" value={k} checked={target === k} onChange={() => setTarget(k)} className="h-4 w-4 accent-brand-700" />
                   {t(`certificates.issue.target.${k}`)}
                 </label>
               ))}
@@ -387,7 +387,7 @@ function Confirm({ slug, institution, data, sheets, back, onDone }: { slug: stri
               </Pick>
               {preview.rows.length > 1 && (
                 <details className="ml-8">
-                  <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-teal-700 hover:underline">
+                  <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-brand-700 hover:underline">
                     {t("certificates.issue.wording")}
                     <span className="sr-only">: {r.name}</span>
                   </summary>
@@ -434,7 +434,7 @@ function Pick({ checked, disabled, onChange, label, detail, children }: { checke
   const id = useId();
   return (
     <div className="flex min-h-11 items-center gap-3">
-      <input id={id} type="checkbox" checked={checked} disabled={disabled} onChange={onChange} className="h-5 w-5 shrink-0 accent-teal-700" />
+      <input id={id} type="checkbox" checked={checked} disabled={disabled} onChange={onChange} className="h-5 w-5 shrink-0 accent-brand-700" />
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer text-sm text-ink">
         <span className="block break-words font-medium">{label}</span>
         {detail && <span className="block break-words text-xs text-ink-muted">{detail}</span>}

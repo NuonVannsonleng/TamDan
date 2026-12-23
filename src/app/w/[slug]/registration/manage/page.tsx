@@ -127,7 +127,7 @@ export default async function ManageRegistrationPage({ params, searchParams }: {
                               <Badge tone={PHASE_TONE[w.phase]} icon={Clock}>
                                 {t(`registration.phase.${w.phase}`)}
                               </Badge>
-                              <Link href={`?window=${w.id}#roster-title`} className="inline-flex min-h-10 items-center text-sm font-medium text-teal-700 hover:underline">
+                              <Link href={`?window=${w.id}#roster-title`} className="inline-flex min-h-10 items-center text-sm font-medium text-brand-700 hover:underline">
                                 {t("registration.manage.viewRegistrations")}
                               </Link>
                             </>
@@ -137,7 +137,7 @@ export default async function ManageRegistrationPage({ params, searchParams }: {
                         </div>
                       </div>
                       <details className="mt-2">
-                        <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">
+                        <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">
                           {w ? t("registration.manage.edit") : t("registration.manage.create")}
                         </summary>
                         <ActionForm action={saveWindowAction} successMessage={t("registration.manage.saved")} className="mt-3 space-y-4">
@@ -230,7 +230,7 @@ export default async function ManageRegistrationPage({ params, searchParams }: {
                       aria-current={w.id === current.id ? "page" : undefined}
                       className={cx(
                         "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-                        w.id === current.id ? "border-teal-700 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                        w.id === current.id ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
                       )}
                     >
                       {w.period_name}
@@ -260,7 +260,7 @@ export default async function ManageRegistrationPage({ params, searchParams }: {
                             {s.students.map((st) => (
                               <li key={st.enrollment_id} className="rounded-lg border border-line p-3">
                                 <p className="text-sm text-ink">
-                                  <Link href={`/w/${slug}/students/${st.person_id}`} className="font-medium text-teal-700 hover:underline">
+                                  <Link href={`/w/${slug}/students/${st.person_id}`} className="font-medium text-brand-700 hover:underline">
                                     {st.display_name}
                                   </Link>{" "}
                                   <span className="text-ink-muted">

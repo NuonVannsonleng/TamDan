@@ -46,10 +46,10 @@ export function WeekdayPicker({ value, onChange, workingDays, legend }: { value:
             key={d}
             className={cx(
               "flex min-h-11 min-w-14 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm",
-              value.includes(d) ? "border-teal-700 bg-teal-50 font-medium text-teal-800" : "border-line bg-white",
+              value.includes(d) ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white",
             )}
           >
-            <input type="checkbox" name="weekdays" value={d} checked={value.includes(d)} onChange={() => toggle(d)} className="h-4 w-4 accent-teal-700" />
+            <input type="checkbox" name="weekdays" value={d} checked={value.includes(d)} onChange={() => toggle(d)} className="h-4 w-4 accent-brand-700" />
             <span aria-hidden>{t(`weekday.short${d}`)}</span>
             <span className="sr-only">{t(`weekday.${d}`)}</span>
           </label>
@@ -60,7 +60,7 @@ export function WeekdayPicker({ value, onChange, workingDays, legend }: { value:
           type="button"
           onClick={() => onChange(allWorking ? [] : [...workingDays].sort())}
           aria-pressed={allWorking}
-          className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-teal-700 underline-offset-2 hover:underline"
+          className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brand-700 underline-offset-2 hover:underline"
         >
           <CalendarCheck2 aria-hidden className="h-4 w-4" />
           {allWorking ? t("academics.form.clearDays") : t("academics.form.everyWorkingDay")}
@@ -163,8 +163,8 @@ export function SectionForm(p: SectionFormProps) {
               ["none", t("academics.form.teacherLater")],
             ].filter(Boolean) as [typeof teacherMode, string][]
           ).map(([v, label]) => (
-            <label key={v} className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm", teacherMode === v ? "border-teal-700 bg-teal-50" : "border-line bg-white")}>
-              <input type="radio" name="teacherMode" value={v} checked={teacherMode === v} onChange={() => setTeacherMode(v)} className="h-4 w-4 accent-teal-700" />
+            <label key={v} className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm", teacherMode === v ? "border-brand-700 bg-brand-50" : "border-line bg-white")}>
+              <input type="radio" name="teacherMode" value={v} checked={teacherMode === v} onChange={() => setTeacherMode(v)} className="h-4 w-4 accent-brand-700" />
               {label}
             </label>
           ))}

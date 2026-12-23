@@ -33,7 +33,7 @@ export function PageTabs({ label, tabs, active }: { label: string; tabs: { key: 
           aria-current={x.key === active ? "page" : undefined}
           className={cx(
             "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-            x.key === active ? "border-teal-700 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+            x.key === active ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
           )}
         >
           {x.label}
@@ -84,7 +84,7 @@ export const DirectionBadge = ({ d, t }: { d: Directions; t: TFn }) => (
 
 const TRIP: Record<TripStatus, { tone: BadgeTone; icon: LucideIcon }> = {
   not_started: { tone: "neutral", icon: Clock },
-  open: { tone: "teal", icon: Bus },
+  open: { tone: "brand", icon: Bus },
   completed: { tone: "ok", icon: CheckCircle2 },
   cancelled: { tone: "danger", icon: Ban },
 };

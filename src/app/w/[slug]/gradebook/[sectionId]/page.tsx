@@ -100,7 +100,7 @@ export default async function SectionGradebookPage({ params }: { params: Promise
                     </span>
                   </span>
                   <span className="flex flex-wrap gap-1.5">
-                    {a.accepts_submissions && <Badge tone="teal">{t("gradebook.assessment.assignment")}</Badge>}
+                    {a.accepts_submissions && <Badge tone="brand">{t("gradebook.assessment.assignment")}</Badge>}
                     <StatusBadge status={a.results_status} t={t} />
                   </span>
                 </Link>
@@ -147,7 +147,7 @@ export default async function SectionGradebookPage({ params }: { params: Promise
                     <Th>{t("gradebook.section.learner")}</Th>
                     {assessments.map((a) => (
                       <Th key={a.id} className="text-right">
-                        <Link href={`${base}/assessment/${a.id}`} className="normal-case text-teal-700 hover:underline">
+                        <Link href={`${base}/assessment/${a.id}`} className="normal-case text-brand-700 hover:underline">
                           {a.title}
                         </Link>
                         <span className="block font-normal normal-case">/ {fmtNum(a.max_score)}</span>

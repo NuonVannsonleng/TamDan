@@ -37,7 +37,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {m.grants.map((g) => (
                     <li key={g.id} className="flex max-w-full items-center gap-1 *:first:min-w-0 *:first:whitespace-normal">
-                      <Badge tone={g.role === "owner" ? "teal" : "navy"}>
+                      <Badge tone={g.role === "owner" ? "brand" : "navy"}>
                         {t(`role.${g.role}`)} · {g.campus_name ?? t("common.wholeInstitution")}
                       </Badge>
                       {manage && canGrantRole(myGrants, g.role, g.campus_id) && (
@@ -60,7 +60,7 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
             </div>
             {manage && m.status === "active" && grantable.length > 0 && (
               <details className="border-t border-line px-4 py-3">
-                <summary className="cursor-pointer text-sm font-medium text-teal-700">{t("members.grant")}</summary>
+                <summary className="cursor-pointer text-sm font-medium text-brand-700">{t("members.grant")}</summary>
                 <div className="pt-3">
                   <GrantRoleForm slug={slug} membershipId={m.membership_id} roles={grantable} campuses={campuses} />
                 </div>

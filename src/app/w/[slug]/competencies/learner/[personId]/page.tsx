@@ -50,7 +50,7 @@ export default async function LearnerProgressPage({ params }: { params: Promise<
                 actions={
                   <>
                     {!g.active && <Badge>{t("competencies.progress.past")}</Badge>}
-                    <Badge tone={g.competent === g.total ? "ok" : "teal"} icon={Award}>
+                    <Badge tone={g.competent === g.total ? "ok" : "brand"} icon={Award}>
                       {t("competencies.progress.of", { done: g.competent, total: g.total })}
                     </Badge>
                   </>
@@ -58,7 +58,7 @@ export default async function LearnerProgressPage({ params }: { params: Promise<
               />
               <div className="px-4 pt-3 sm:px-5" aria-hidden>
                 <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-                  <div className="bar-fill h-full rounded-full bg-teal-700" style={{ width: `${g.total ? Math.round((g.competent / g.total) * 100) : 0}%` }} />
+                  <div className="bar-fill h-full rounded-full bg-brand-700" style={{ width: `${g.total ? Math.round((g.competent / g.total) * 100) : 0}%` }} />
                 </div>
               </div>
               <ol className="divide-y divide-line">
@@ -82,7 +82,7 @@ export default async function LearnerProgressPage({ params }: { params: Promise<
                     )}
                     {c.history.length > 1 && (
                       <details className="mt-1">
-                        <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">
+                        <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">
                           {t("competencies.progress.history", { n: c.history.length })}
                         </summary>
                         <ol className="mt-1 space-y-2 border-l-2 border-line pl-3">

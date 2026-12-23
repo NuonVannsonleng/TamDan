@@ -75,7 +75,7 @@ export function PersonPicker({
       </label>
       <input type="hidden" name={name} value={picked?.person_id ?? ""} />
       {picked ? (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-teal-100 bg-teal-50 px-3 py-2 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-sm">
           {line(picked)}
           <button type="button" id={id} onClick={() => choose(null)} className={buttonClass("secondary", "sm")}>
             <X aria-hidden className="h-4 w-4" />

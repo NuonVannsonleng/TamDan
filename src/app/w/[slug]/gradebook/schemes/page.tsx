@@ -59,7 +59,7 @@ export default async function SchemesPage({ params }: { params: Promise<{ slug: 
                 <span className="inline-flex flex-wrap items-center gap-2">
                   {s.name}
                   {s.isDefault && (
-                    <Badge tone="teal" icon={Star}>
+                    <Badge tone="brand" icon={Star}>
                       {t("gradebook.schemes.default")}
                     </Badge>
                   )}
@@ -82,7 +82,7 @@ export default async function SchemesPage({ params }: { params: Promise<{ slug: 
               }
             />
             <details className="group">
-              <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium text-teal-700 sm:px-5">{t("gradebook.schemes.edit")}</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium text-brand-700 sm:px-5">{t("gradebook.schemes.edit")}</summary>
               <div className="border-t border-line p-4 sm:p-5">
                 <SchemeEditor slug={slug} scheme={{ id: s.id, name: s.name, passPercent: s.passPercent, isDefault: s.isDefault, bands: s.bands }} />
               </div>

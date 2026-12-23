@@ -62,7 +62,7 @@ export function ReverseForm({ entryId, settled }: { entryId: string; settled: bo
   const t = useT();
   return (
     <details className="no-print mt-1">
-      <summary className="inline-flex min-h-8 cursor-pointer items-center text-sm text-teal-700 underline">{t("platform.reverse")}</summary>
+      <summary className="inline-flex min-h-8 cursor-pointer items-center text-sm text-brand-700 underline">{t("platform.reverse")}</summary>
       <ActionForm action={reverseEntryAction} confirm={t(settled ? "platform.reverseSettledConfirm" : "platform.reverseConfirm")} className="mt-2 max-w-sm space-y-3">
         <input type="hidden" name="entryId" value={entryId} />
         <TextField name="reason" label={t("subscription.reason")} required maxLength={300} />

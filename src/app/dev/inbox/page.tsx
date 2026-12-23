@@ -44,7 +44,7 @@ export default async function DevInbox({ searchParams }: { searchParams: Promise
                 <p className="font-medium">{t(m.subject)}</p>
                 <p className="whitespace-pre-wrap break-words text-sm text-ink-muted">{t(m.body)}</p>
                 {m.link && (
-                  <a href={m.link} className="mt-1 inline-block break-all text-sm text-teal-700 underline">
+                  <a href={m.link} className="mt-1 inline-block break-all text-sm text-brand-700 underline">
                     {t("dev.openLink")}: {m.link}
                   </a>
                 )}

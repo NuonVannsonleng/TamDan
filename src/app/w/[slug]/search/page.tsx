@@ -49,7 +49,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
           <input name="q" type="search" defaultValue={q} placeholder={t("search.placeholder")} className={`${fieldCls} pl-9`} autoFocus={!q} />
         </label>
-        <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">
+        <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-800">
           {t("common.search")}
         </button>
       </form>
@@ -79,7 +79,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                 }
                 actions={
                   can(ctx, "students.view") && students.total > LIMIT ? (
-                    <Link href={`${w}/students?q=${encodeURIComponent(q)}`} className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:underline">
+                    <Link href={`${w}/students?q=${encodeURIComponent(q)}`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
                       {t("people.search.seeAll", { count: students.total })}
                     </Link>
                   ) : undefined
@@ -116,7 +116,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                 }
                 actions={
                   employees.total > LIMIT ? (
-                    <Link href={`${w}/employees?q=${encodeURIComponent(q)}`} className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:underline">
+                    <Link href={`${w}/employees?q=${encodeURIComponent(q)}`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
                       {t("people.search.seeAll", { count: employees.total })}
                     </Link>
                   ) : undefined

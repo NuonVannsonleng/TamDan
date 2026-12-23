@@ -57,14 +57,14 @@ export function InboxList({ slug, items }: { slug: string; items: InboxEntry[] }
           const expanded = open === item.id;
           const panelId = `inbox-panel-${item.id}`;
           return (
-            <li key={item.id} className={cx(!isRead && "bg-teal-50/40")}>
+            <li key={item.id} className={cx(!isRead && "bg-brand-50/40")}>
               <h2>
                 <button
                   type="button"
                   aria-expanded={expanded}
                   aria-controls={panelId}
                   onClick={() => toggle(item)}
-                  className="flex min-h-11 w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-700 sm:px-5"
+                  className="flex min-h-11 w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-700 sm:px-5"
                 >
                   <Megaphone aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-ink-muted" />
                   <span className="min-w-0 flex-1">
@@ -81,7 +81,7 @@ export function InboxList({ slug, items }: { slug: string; items: InboxEntry[] }
                       {t("comms.inbox.read")}
                     </span>
                   ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-teal-100 bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800">
                       <CircleDot aria-hidden className="h-3.5 w-3.5" />
                       {t("comms.inbox.unread")}
                     </span>
@@ -93,7 +93,7 @@ export function InboxList({ slug, items }: { slug: string; items: InboxEntry[] }
               <div id={panelId} hidden={!expanded} className="animate-reveal px-4 pb-4 pl-12 sm:px-5 sm:pl-13">
                 <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{item.body}</p>
                 {item.href && (
-                  <Link href={item.href} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-teal-700 underline">
+                  <Link href={item.href} className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline">
                     {t("comms.inbox.openLink")}
                   </Link>
                 )}

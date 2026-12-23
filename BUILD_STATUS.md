@@ -11,6 +11,14 @@ _Last updated: 2026-12-22, coordinator session 6 (phase 5 complete)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
+## Brand and welcome page (2026-12-23)
+
+- The owner's TD logo replaces the old one in the header, sidebar, browser tab and installed-app icons. It was redrawn as a vector; the overlap with the original picture is 99%.
+- The interface colours come from the logo: navy for structure, blue for actions, cyan as an accent, cool white instead of cream. Every text pairing was calculated to be at least 4.5:1.
+- `/` is now a welcome page with sign-in and "Create new account", a small working register that shows what the director and a parent see, what each role can do, and how to start. Sign-in, sign-up and password pages have the same look. Someone who is signed in gets a link to their workspaces instead of the form.
+- The welcome texts in Khmer are machine-drafted, like the others, and need a native review. The page says that តាមដាន ("to keep track") is where the name comes from: the owner should confirm that.
+- Not checked in Safari or Firefox, or on real phones.
+
 ## Motion (2026-12-22)
 
 One motion system for every screen (`src/app/motion.css`): pages and sections, menus, the phone menu, the sidebar, expanders, messages, marking buttons, progress bars, loading placeholders and button presses. Expanders now also show an arrow; many had no sign that they open. Escape closes the phone menu and the account menu. Fixed: with reduced motion on, spinners flickered; they now fade slowly and everything else is instant.

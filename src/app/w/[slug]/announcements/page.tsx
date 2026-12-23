@@ -91,7 +91,7 @@ export default async function AnnouncementsPage({ params }: { params: Promise<{ 
                     ))}
                   </ul>
                   <details className="mt-2">
-                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">{t("comms.ann.showMessage")}</summary>
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">{t("comms.ann.showMessage")}</summary>
                     <p className="mt-1 whitespace-pre-wrap break-words rounded-lg bg-surface p-3 text-sm text-ink">{a.body}</p>
                   </details>
                 </li>

@@ -83,13 +83,13 @@ export default async function PromotionRunPage({ params }: { params: Promise<{ s
             {decisions.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
                 <span className="min-w-0">
-                  <Link href={`${base}/transcripts/${d.person_id}`} className="block break-words font-medium text-teal-800 hover:underline">
+                  <Link href={`${base}/transcripts/${d.person_id}`} className="block break-words font-medium text-brand-800 hover:underline">
                     {d.display_name}
                   </Link>
                   <span className="font-mono text-xs text-ink-muted">{d.student_number}</span>
                 </span>
                 <span className="flex flex-wrap items-center gap-2 text-sm">
-                  <Badge tone={d.decision === "hold" ? "neutral" : d.decision === "graduate" ? "teal" : d.decision === "withdraw" ? "warn" : "navy"}>{t(`progression.decision.${d.decision}`)}</Badge>
+                  <Badge tone={d.decision === "hold" ? "neutral" : d.decision === "graduate" ? "brand" : d.decision === "withdraw" ? "warn" : "navy"}>{t(`progression.decision.${d.decision}`)}</Badge>
                   {d.target_section_name && <span>→ {d.target_section_name}</span>}
                   {d.target_program_name && <span className="text-ink-muted">({d.target_program_name})</span>}
                 </span>

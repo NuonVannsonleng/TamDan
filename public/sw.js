@@ -5,7 +5,7 @@
 // Everything else (pages, API responses, server actions) always goes to the network. When a page
 // can't be reached at all, the browser is sent to /offline if that page is kept here.
 // The registers themselves are in IndexedDB, encrypted (src/lib/offline/); this file never sees them.
-const STATIC_CACHE = "tamdan-static-v1";
+const STATIC_CACHE = "tamdan-static-v2";
 const STATIC = [/^\/_next\/static\//, /^\/icons\//, /^\/manifest\.webmanifest$/];
 
 // One cache per version of the offline page, named after its content. The page itself is stored

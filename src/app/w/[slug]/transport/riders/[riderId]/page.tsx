@@ -28,7 +28,7 @@ export default async function RiderPage({ params }: { params: Promise<{ slug: st
   const details: [ReactNode, ReactNode][] = [
     [
       t("transport.rider.route"),
-      <Link key="route" href={`${base}/routes/${r.route_id}`} className="inline-flex min-h-10 items-center text-teal-700 hover:underline">
+      <Link key="route" href={`${base}/routes/${r.route_id}`} className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
         {r.route_name}
       </Link>,
     ],

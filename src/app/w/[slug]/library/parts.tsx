@@ -46,7 +46,7 @@ export function PillNav({ label, items, active }: { label: string; items: { key:
           aria-current={i.key === active ? "page" : undefined}
           className={cx(
             "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-            i.key === active ? "border-teal-700 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+            i.key === active ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
           )}
         >
           {i.label}
@@ -59,7 +59,7 @@ export function PillNav({ label, items, active }: { label: string; items: { key:
 const COPY: Record<CopyState, { tone: BadgeTone; icon: LucideIcon }> = {
   available: { tone: "ok", icon: CheckCircle2 },
   on_loan: { tone: "navy", icon: BookOpenCheck },
-  set_aside: { tone: "teal", icon: BookMarked },
+  set_aside: { tone: "brand", icon: BookMarked },
   lost: { tone: "danger", icon: CircleHelp },
   withdrawn: { tone: "neutral", icon: Ban },
 };

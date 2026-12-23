@@ -172,7 +172,7 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
                     return (
                       <tr key={s.id} className="hover:bg-surface">
                         <Td>
-                          <Link href={`${base}/classes/${s.id}`} className="font-medium text-teal-700 hover:underline">
+                          <Link href={`${base}/classes/${s.id}`} className="font-medium text-brand-700 hover:underline">
                             {s.name}
                           </Link>
                           <div className="mt-1 flex flex-wrap gap-1">

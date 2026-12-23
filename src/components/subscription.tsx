@@ -66,7 +66,7 @@ export function PlanLimits({ plan, t }: { plan: Pick<PlanRow, "student_limit" | 
     <ul className="space-y-1.5 text-sm">
       {rows.map((r) => (
         <li key={r} className="flex gap-2">
-          <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+          <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
           <span>{r}</span>
         </li>
       ))}

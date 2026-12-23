@@ -73,7 +73,7 @@ export default async function NewPaymentPage({ params, searchParams }: { params:
                   {found.map((s) => (
                     <li key={s.person_id}>
                       <Link href={`${here}?student=${s.person_id}`} className="block min-h-11 px-4 py-3 hover:bg-surface-2 sm:px-5">
-                        <span className="block break-words font-medium text-teal-800">
+                        <span className="block break-words font-medium text-brand-800">
                           {s.display_name}
                           {s.local_name && s.local_name !== s.display_name && <span className="font-normal text-ink"> · {s.local_name}</span>}
                         </span>
@@ -136,7 +136,7 @@ export default async function NewPaymentPage({ params, searchParams }: { params:
                       aria-current={c.currency === wanted?.currency ? "true" : undefined}
                       className={cx(
                         "inline-flex min-h-11 flex-wrap items-center gap-x-2 rounded-lg border px-4 py-2 text-sm font-medium",
-                        c.currency === wanted?.currency ? "border-teal-700 bg-teal-50 text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                        c.currency === wanted?.currency ? "border-brand-700 bg-brand-50 text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
                       )}
                     >
                       {t("payments.new.owes", { amount: formatMoney(c.balanceMinor, c.currency) })}

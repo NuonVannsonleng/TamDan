@@ -86,7 +86,7 @@ export default async function DormitoryPage({ params, searchParams }: { params: 
             </select>
           </div>
           <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
-            <input type="checkbox" name="free" value="1" defaultChecked={onlyFree} className="h-5 w-5 accent-teal-700" />
+            <input type="checkbox" name="free" value="1" defaultChecked={onlyFree} className="h-5 w-5 accent-brand-700" />
             {t("dormitories.filter.onlyFree")}
           </label>
           <button type="submit" className={buttonClass("secondary")}>
@@ -127,7 +127,7 @@ export default async function DormitoryPage({ params, searchParams }: { params: 
                 {rooms.map((r) => (
                   <li key={r.id} className="px-4 py-3 text-sm sm:px-5">
                     <p className="flex flex-wrap items-center gap-2">
-                      <Link href={`${base}/rooms/${r.id}`} className="inline-flex min-h-10 items-center font-medium break-words text-teal-700 hover:underline">
+                      <Link href={`${base}/rooms/${r.id}`} className="inline-flex min-h-10 items-center font-medium break-words text-brand-700 hover:underline">
                         {r.name}
                       </Link>
                       {r.floor && <span className="break-words text-ink-muted">{r.floor}</span>}

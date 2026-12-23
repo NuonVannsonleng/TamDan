@@ -95,7 +95,7 @@ export default async function RoutePage({ params }: { params: Promise<{ slug: st
           <ol className="divide-y divide-line">
             {r.stops.map((s, i) => (
               <li key={s.id} className="flex items-start gap-3 px-4 py-3 text-sm sm:px-5">
-                <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+                <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
                 <div className="min-w-0">
                   <p className="font-medium break-words text-ink">
                     {i + 1}. {s.name}

@@ -93,7 +93,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
             {p.phone ? (
               <>
                 <details>
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-teal-700 hover:underline">{t("messaging.mine.changeNumber")}</summary>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-brand-700 hover:underline">{t("messaging.mine.changeNumber")}</summary>
                   <p className="mb-3 mt-1 text-ink-muted">{t("messaging.mine.changeHint")}</p>
                   <CodeRequest key={p.phone} slug={slug} label={t("messaging.mine.phone")} t={t} />
                 </details>

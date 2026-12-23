@@ -317,7 +317,7 @@ export function CheckboxField({ name, label, hint, ...p }: Omit<ComponentProps<"
   const id = useId();
   return (
     <div className="flex items-start gap-3">
-      <input id={id} type="checkbox" name={name} className="mt-1 h-5 w-5 accent-teal-700" aria-describedby={hint ? `${id}-hint` : undefined} {...p} />
+      <input id={id} type="checkbox" name={name} className="mt-1 h-5 w-5 accent-brand-700" aria-describedby={hint ? `${id}-hint` : undefined} {...p} />
       <div>
         <label htmlFor={id} className="text-sm font-medium text-ink">
           {label}

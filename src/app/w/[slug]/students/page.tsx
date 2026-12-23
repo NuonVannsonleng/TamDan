@@ -127,7 +127,7 @@ export default async function StudentsPage({ params, searchParams }: { params: P
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input name="q" type="search" defaultValue={f.q} placeholder={t("people.students.searchPlaceholder")} className={`${fieldCls} pl-9`} />
           </label>
-          <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">
+          <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-800">
             {t("common.search")}
           </button>
         </div>
@@ -159,11 +159,11 @@ export default async function StudentsPage({ params, searchParams }: { params: P
               cls={selectCls}
             />
             <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-3">
-              <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">
+              <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-800">
                 {t("people.students.applyFilters")}
               </button>
               {filtered && (
-                <Link href={base} className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-teal-700 hover:underline">
+                <Link href={base} className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-brand-700 hover:underline">
                   {t("common.clearFilters")}
                 </Link>
               )}
@@ -254,7 +254,7 @@ export default async function StudentsPage({ params, searchParams }: { params: P
                   {result.rows.map((r) => (
                     <tr key={r.person_id} className="hover:bg-surface">
                       <Td>
-                        <Link href={`${base}/${r.person_id}`} className="font-medium text-teal-800 hover:underline">
+                        <Link href={`${base}/${r.person_id}`} className="font-medium text-brand-800 hover:underline">
                           {r.display_name}
                         </Link>
                         {r.local_name && <p className="text-sm text-ink-muted" lang="km">{r.local_name}</p>}

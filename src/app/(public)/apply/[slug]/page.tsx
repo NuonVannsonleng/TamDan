@@ -53,7 +53,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
         </ul>
         <p className="mt-6 text-sm text-ink-muted">
           {user ? (
-            <Link href="/applications" className="text-teal-700 underline">
+            <Link href="/applications" className="text-brand-700 underline">
               {t("admissions.public.myApplications")}
             </Link>
           ) : (

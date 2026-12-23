@@ -14,7 +14,7 @@ export default async function CreatePage() {
   const unfinished = await unfinishedSetups(user.id);
   return (
     <PublicShell>
-      <p className="text-sm font-medium text-teal-700">{t("setup.step", { n: 1 })}</p>
+      <p className="text-sm font-medium text-brand-700">{t("setup.step", { n: 1 })}</p>
       <h1 className="mb-2 text-2xl font-semibold text-navy-900">{t("create.title")}</h1>
       <p className="mb-6 text-sm text-ink-muted">{t("create.intro")}</p>
       {unfinished.length > 0 && (

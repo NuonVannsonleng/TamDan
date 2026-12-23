@@ -61,7 +61,7 @@ export default async function StaffMonthPage({ params, searchParams }: { params:
               {s.rows.map((r) => (
                 <li key={r.personId}>
                   <Link href={`${base}/${r.personId}?month=${month}`} className="block px-4 py-3 hover:bg-surface-2">
-                    <span className="block break-words font-medium text-teal-800">{r.displayName}</span>
+                    <span className="block break-words font-medium text-brand-800">{r.displayName}</span>
                     <span className="block text-xs text-ink-muted">
                       {r.employeeNumber} · {r.jobTitle}
                     </span>
@@ -94,7 +94,7 @@ export default async function StaffMonthPage({ params, searchParams }: { params:
                   {s.rows.map((r) => (
                     <tr key={r.personId} className="hover:bg-surface">
                       <Td>
-                        <Link href={`${base}/${r.personId}?month=${month}`} className="font-medium text-teal-800 hover:underline">
+                        <Link href={`${base}/${r.personId}?month=${month}`} className="font-medium text-brand-800 hover:underline">
                           {r.displayName}
                         </Link>
                         <p className="text-xs text-ink-muted">

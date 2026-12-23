@@ -17,9 +17,9 @@ function ShowOnce({ title, value, lost, children }: { title: string; value: stri
   const [copy, setCopy] = useState<"no" | "yes" | "failed">("no");
   useEffect(() => box.current?.focus(), []);
   return (
-    <section ref={box} tabIndex={-1} aria-labelledby="once-title" className="space-y-3 rounded-lg border-2 border-teal-700 bg-teal-50 p-4 outline-none">
+    <section ref={box} tabIndex={-1} aria-labelledby="once-title" className="space-y-3 rounded-lg border-2 border-brand-700 bg-brand-50 p-4 outline-none">
       <h2 id="once-title" className="flex items-center gap-2 font-semibold text-ink">
-        <KeyRound aria-hidden className="h-5 w-5 shrink-0 text-teal-700" />
+        <KeyRound aria-hidden className="h-5 w-5 shrink-0 text-brand-700" />
         {title}
       </h2>
       <p className="text-sm font-medium text-ink">{t("integrations.once.warning")}</p>
@@ -67,7 +67,7 @@ function Checks({ name, legend, options, chosen }: { name: string; legend: strin
       <div className="rounded-lg border border-line bg-white">
         {options.map((o) => (
           <label key={o.value} className="flex min-h-11 cursor-pointer items-start gap-3 border-b border-line px-3 py-2.5 text-sm text-ink last:border-b-0 hover:bg-surface-2">
-            <input type="checkbox" name={name} value={o.value} defaultChecked={chosen?.includes(o.value)} className="h-5 w-5 shrink-0 accent-teal-700" />
+            <input type="checkbox" name={name} value={o.value} defaultChecked={chosen?.includes(o.value)} className="h-5 w-5 shrink-0 accent-brand-700" />
             <span className="min-w-0 flex-1 break-words">
               {o.label}
               {o.hint && <span className="block text-xs text-ink-muted">{o.hint}</span>}

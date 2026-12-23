@@ -28,7 +28,7 @@ export function CoverMark({ coverFor, coveredBy, t, className }: { coverFor?: st
   const text = coverFor?.length ? t("leave.mark.coverFor", { name: coverFor.join(", ") }) : coveredBy?.length ? t("leave.mark.coveredBy", { name: coveredBy.join(", ") }) : null;
   if (!text) return null;
   return (
-    <span className={className ?? "mt-0.5 flex items-start gap-1.5 text-sm font-medium break-words text-teal-800"}>
+    <span className={className ?? "mt-0.5 flex items-start gap-1.5 text-sm font-medium break-words text-brand-800"}>
       <UserRoundCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
       {text}
     </span>

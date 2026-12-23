@@ -169,7 +169,7 @@ export default async function LearnerAccountPage({ params }: { params: Promise<{
                     <Td className="whitespace-nowrap">{fmtDate(e.date, locale)}</Td>
                     <Td>{t(`fees.statement.kind.${e.kind}`)}</Td>
                     <Td>
-                      <Link href={entryHref(e)} className="text-teal-800 hover:underline">
+                      <Link href={entryHref(e)} className="text-brand-800 hover:underline">
                         {e.number}
                       </Link>
                       {e.reference && <span className="text-ink-muted"> → {e.reference}</span>}

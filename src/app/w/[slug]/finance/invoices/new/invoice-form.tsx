@@ -66,7 +66,7 @@ export function InvoiceForm({ slug, personId, currency, today, awards }: { slug:
                   {awards.map((a) => (
                     <li key={a.id}>
                       <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
-                        <input type="checkbox" name="awardIds" value={a.id} className="h-5 w-5 shrink-0 accent-teal-700" />
+                        <input type="checkbox" name="awardIds" value={a.id} className="h-5 w-5 shrink-0 accent-brand-700" />
                         <span className="break-words">{a.label}</span>
                       </label>
                     </li>

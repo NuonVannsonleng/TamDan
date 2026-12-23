@@ -30,7 +30,7 @@ export default async function MyContractPage({ params }: { params: Promise<{ slu
               <li key={c.id}>
                 <Link href={`/w/${slug}/contracts/${c.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface-2 sm:px-5">
                   <span className="min-w-0">
-                    <span className="block break-words font-medium text-teal-800">
+                    <span className="block break-words font-medium text-brand-800">
                       {c.reference} · {c.job_title}
                     </span>
                     <span className="block text-sm">{datesText(t, c, locale)}</span>

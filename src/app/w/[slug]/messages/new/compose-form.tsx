@@ -122,7 +122,7 @@ export function ComposeForm({ slug, campuses, sections, roles, limits }: Props) 
         {options.length === 0 && <p className="px-3 py-3 text-sm text-ink-muted">{t("messaging.compose.noSections")}</p>}
         {options.map((o) => (
           <label key={o.id} className="flex min-h-11 cursor-pointer items-center gap-3 border-b border-line px-3 py-2 text-sm text-ink last:border-b-0 hover:bg-surface-2">
-            <input type="checkbox" checked={chosen.includes(o.id)} onChange={() => set(toggled(chosen, o.id))} className="h-5 w-5 shrink-0 accent-teal-700" />
+            <input type="checkbox" checked={chosen.includes(o.id)} onChange={() => set(toggled(chosen, o.id))} className="h-5 w-5 shrink-0 accent-brand-700" />
             <span className="min-w-0 flex-1 break-words">
               {o.name}
               {o.detail && <span className="block text-xs text-ink-muted">{o.detail}</span>}
@@ -144,8 +144,8 @@ export function ComposeForm({ slug, campuses, sections, roles, limits }: Props) 
             {(["email", "message"] as const).map((c) => {
               const Icon = c === "email" ? Mail : Smartphone;
               return (
-                <label key={c} className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm", channels.includes(c) ? "border-teal-700 bg-teal-50" : "border-line bg-white hover:bg-surface")}>
-                  <input type="checkbox" checked={channels.includes(c)} onChange={() => setChannels(toggled(channels, c))} className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700" />
+                <label key={c} className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm", channels.includes(c) ? "border-brand-700 bg-brand-50" : "border-line bg-white hover:bg-surface")}>
+                  <input type="checkbox" checked={channels.includes(c)} onChange={() => setChannels(toggled(channels, c))} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700" />
                   <span className="min-w-0">
                     <span className="flex items-center gap-1.5 font-medium text-ink">
                       <Icon aria-hidden className="h-4 w-4" />
@@ -227,7 +227,7 @@ export function ComposeForm({ slug, campuses, sections, roles, limits }: Props) 
         </button>
       )}
       {preview && (
-        <section aria-labelledby={`${ids}-check`} className="space-y-4 rounded-lg border border-teal-100 bg-teal-50 p-4">
+        <section aria-labelledby={`${ids}-check`} className="space-y-4 rounded-lg border border-brand-100 bg-brand-50 p-4">
           <h2 id={`${ids}-check`} ref={previewRef} tabIndex={-1} className="text-base font-semibold text-ink outline-none">
             {t("messaging.compose.previewTitle")}
           </h2>

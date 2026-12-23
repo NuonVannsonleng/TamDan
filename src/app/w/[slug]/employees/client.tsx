@@ -158,7 +158,7 @@ function NewDepartment({ slug, onCreated }: { slug: string; onCreated: (d: { id:
   const [pending, start] = useTransition();
   if (!open)
     return (
-      <button type="button" className={cx(buttonClass("ghost", "sm"), "text-teal-700")} onClick={() => setOpen(true)}>
+      <button type="button" className={cx(buttonClass("ghost", "sm"), "text-brand-700")} onClick={() => setOpen(true)}>
         <Plus aria-hidden className="h-4 w-4" />
         {t("people.employees.form.newDepartment")}
       </button>

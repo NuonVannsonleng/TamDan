@@ -40,7 +40,7 @@ export default async function MyReportCardPage({ params }: { params: Promise<{ s
   return (
     <>
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href={back.href} className="inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={back.href} className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {back.label}
         </Link>
         <PrintButton />

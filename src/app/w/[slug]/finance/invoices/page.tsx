@@ -74,7 +74,7 @@ export default async function InvoicesPage({ params, searchParams }: { params: P
               key={f}
               href={href({ filter: f })}
               aria-current={filter === f ? "page" : undefined}
-              className={cx("inline-flex min-h-10 items-center rounded-full border px-3 text-sm", filter === f ? "border-teal-600 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2")}
+              className={cx("inline-flex min-h-10 items-center rounded-full border px-3 text-sm", filter === f ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2")}
             >
               {t(`fees.filter.${f}`)}
             </Link>
@@ -122,7 +122,7 @@ export default async function InvoicesPage({ params, searchParams }: { params: P
                   {data.rows.map((r) => (
                     <tr key={r.id} className="hover:bg-surface">
                       <Td className="whitespace-nowrap">
-                        <Link href={`${base}/invoices/${r.id}`} className="font-medium text-teal-800 hover:underline">
+                        <Link href={`${base}/invoices/${r.id}`} className="font-medium text-brand-800 hover:underline">
                           {r.number}
                         </Link>
                       </Td>

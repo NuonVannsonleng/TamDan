@@ -1,32 +1,37 @@
 @import "tailwindcss";
 @import "./motion.css";
 
-/* TamDan design tokens: deep navy navigation, teal primary actions, warm white surfaces. */
+/*
+ * TamDan design tokens, taken from the logo: the navy of the T for structure and headings, the blue
+ * to cyan of the D for everything a person can act on, on cool white.
+ */
 @theme {
   --font-sans: "Inter Variable", "Noto Sans Khmer Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-navy-950: #0a1b2e;
-  --color-navy-900: #0f2740;
-  --color-navy-800: #17365a;
-  --color-navy-700: #234a75;
-  --color-navy-100: #e6edf5;
-  --color-navy-50: #f2f6fa;
+  --color-navy-950: #0b1930;
+  --color-navy-900: #122746; /* the T */
+  --color-navy-800: #1b3860;
+  --color-navy-700: #2a4f82;
+  --color-navy-100: #e3eaf4;
+  --color-navy-50: #f0f4fa;
 
-  --color-teal-800: #0b5d56;
-  --color-teal-700: #0f766e; /* primary: 5.4:1 on white */
-  --color-teal-600: #12857c;
-  --color-teal-100: #d7efec;
-  --color-teal-50: #ecf7f5;
+  --color-brand-800: #075985;
+  --color-brand-700: #0a6ea8; /* buttons and links: 5.5:1 on white */
+  --color-brand-600: #0583c0; /* the D, top. 4.2:1 on white: large shapes and outlines, not text */
+  --color-brand-400: #2cc3e0; /* on navy */
+  --color-brand-100: #d3ecf8;
+  --color-brand-50: #eaf6fc;
+  --color-cyan: #08b1ce; /* the D, bottom: decoration only */
 
-  --color-surface: #fbfaf7; /* warm white */
-  --color-surface-2: #f4f2ec;
-  --color-ink: #1c2430;
-  --color-ink-muted: #4b5563; /* 7.5:1 on surface */
-  --color-line: #e2ded5;
+  --color-surface: #f7fafd;
+  --color-surface-2: #ebf1f7;
+  --color-ink: #14233b;
+  --color-ink-muted: #4a5b72; /* 6.6:1 on surface */
+  --color-line: #d7e1ec;
 
   --color-danger: #b42318;
   --color-danger-50: #fdecea;
-  --color-warn: #93590a;
+  --color-warn: #8a5206;
   --color-warn-50: #fdf4e3;
   --color-ok: #0f6b3a;
   --color-ok-50: #e6f4ec;
@@ -53,7 +58,7 @@ body {
 
 /* Visible focus for keyboard users everywhere. */
 :focus-visible {
-  outline: 3px solid var(--color-teal-600);
+  outline: 3px solid var(--color-brand-600);
   outline-offset: 2px;
   border-radius: 4px;
 }

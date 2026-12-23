@@ -236,7 +236,7 @@ export function ResultsEditor(props: {
                   )}
                   {r.submission && props.submissionsHref && (
                     <Link href={`${props.submissionsHref}#sub-${r.personId}`} className="inline-flex min-h-9 items-center">
-                      <Badge tone={r.submission.isLate ? "warn" : "teal"} icon={FileText}>
+                      <Badge tone={r.submission.isLate ? "warn" : "brand"} icon={FileText}>
                         {r.submission.isLate ? t("gradebook.entry.submittedLate", { n: r.submission.attempt }) : t("gradebook.entry.submitted", { n: r.submission.attempt })}
                       </Badge>
                     </Link>

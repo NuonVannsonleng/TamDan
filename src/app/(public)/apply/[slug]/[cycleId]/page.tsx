@@ -26,7 +26,7 @@ export default async function ApplyFormPage({ params }: { params: Promise<{ slug
 
   const header = (
     <>
-      <Link href={`/apply/${institution.slug}`} className="mb-1 inline-block text-sm text-teal-700 hover:underline">
+      <Link href={`/apply/${institution.slug}`} className="mb-1 inline-block text-sm text-brand-700 hover:underline">
         ← {institution.name}
       </Link>
       <h1 className="mb-1 text-2xl font-semibold text-navy-900">{t("admissions.apply.title", { cycle: cycle.name })}</h1>

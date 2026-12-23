@@ -248,7 +248,7 @@ export function EnrollPanel({ slug, sectionId, defaultDate, enrolledIds, seatsLe
                           disabled={already}
                           checked={picked.includes(r.personId)}
                           onChange={(e) => setPicked(e.target.checked ? [...picked, r.personId] : picked.filter((x) => x !== r.personId))}
-                          className="h-5 w-5 accent-teal-700"
+                          className="h-5 w-5 accent-brand-700"
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium">{r.name}</span>

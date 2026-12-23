@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PublicShell } from "@/components/brand";
-import { Alert, Card } from "@/components/ui";
+import { Alert, LinkButton } from "@/components/ui";
 import { getT } from "@/server/i18n";
 import { invitedEmailFor } from "../invite-email";
 import { getCurrentUser } from "@/server/auth/session";
+import { AuthScene } from "../auth-scene";
+import { SceneLine } from "../scene-line";
 import { SignInForm } from "../forms";
 
 export const metadata = { title: "Sign in" };
@@ -14,24 +15,30 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const t = await getT();
   if (await getCurrentUser()) redirect(sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/home");
   return (
-    <PublicShell>
-      <h1 className="mb-6 text-2xl font-semibold text-navy-900">{t("auth.signinTitle")}</h1>
-      {sp.reset && <Alert tone="success" className="mb-4">{t("auth.resetDone")}</Alert>}
-      <Card className="p-5">
-        <SignInForm next={sp.next} email={await invitedEmailFor(sp.next)} />
-        <div className="mt-4 flex flex-wrap justify-between gap-2 text-sm">
-          <Link href="/forgot" className="text-teal-700 underline">
-            {t("auth.forgot")}
-          </Link>
-          <span>
-            {t("auth.noAccount")}{" "}
-            <Link href={`/signup${sp.next ? `?next=${encodeURIComponent(sp.next)}` : ""}`} className="text-teal-700 underline">
-              {t("auth.signup")}
+    <AuthScene
+      intro={<SceneLine title={t("welcome.title")} body={t("welcome.body")} />}
+      note={t("auth.simulated")}
+      card={
+        <>
+          <h1 className="mb-4 text-xl font-semibold tracking-tight text-navy-900">{t("auth.signinTitle")}</h1>
+          {sp.reset && (
+            <Alert tone="success" className="mb-4">
+              {t("auth.resetDone")}
+            </Alert>
+          )}
+          <SignInForm next={sp.next} email={await invitedEmailFor(sp.next)} />
+          <p className="mt-2 text-center">
+            <Link href="/forgot" className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
+              {t("auth.forgot")}
             </Link>
-          </span>
-        </div>
-      </Card>
-      <p className="mt-4 text-xs text-ink-muted">{t("auth.simulated")}</p>
-    </PublicShell>
+          </p>
+          <div className="border-t border-line pt-5">
+            <LinkButton href={`/signup${sp.next ? `?next=${encodeURIComponent(sp.next)}` : ""}`} variant="accent" size="lg" className="w-full">
+              {t("welcome.newAccount")}
+            </LinkButton>
+          </div>
+        </>
+      }
+    />
   );
 }

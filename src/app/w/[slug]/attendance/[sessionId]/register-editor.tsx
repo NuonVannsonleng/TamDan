@@ -547,7 +547,7 @@ export function RegisterEditor(props: {
                     type="button"
                     aria-expanded={noteOpen}
                     aria-controls={noteId}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-teal-700 hover:bg-surface-2"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-brand-700 hover:bg-surface-2"
                     onClick={() =>
                       setOpenNotes((s) => {
                         const n = new Set(s);
@@ -617,7 +617,7 @@ export function RegisterEditor(props: {
           </div>
         )}
         {confirming && (
-          <div role="alertdialog" aria-labelledby="confirm-submit-title" aria-describedby="confirm-submit-body" className="mb-3 rounded-lg border border-teal-100 bg-teal-50 px-3 py-2 text-sm text-ink">
+          <div role="alertdialog" aria-labelledby="confirm-submit-title" aria-describedby="confirm-submit-body" className="mb-3 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-sm text-ink">
             <p id="confirm-submit-title" className="font-semibold">
               {t("attendance.register.confirmTitle")}
             </p>
@@ -725,10 +725,10 @@ function ConflictPanel({
                         {conflict.submitted ? (
                           <span>{markText(m)}</span>
                         ) : (
-                          <label className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-2", chosen ? "border-teal-700 bg-teal-50" : "border-line")}>
+                          <label className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-2", chosen ? "border-brand-700 bg-brand-50" : "border-line")}>
                             <input
                               type="radio"
-                              className="h-5 w-5 accent-teal-700"
+                              className="h-5 w-5 accent-brand-700"
                               name={`choice-${d.personId}`}
                               checked={chosen}
                               onChange={() => onChoose(d.personId, side)}

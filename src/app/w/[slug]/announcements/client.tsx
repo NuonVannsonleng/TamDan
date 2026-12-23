@@ -227,7 +227,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
                       <button
                         type="button"
                         onClick={() => toggle(sectionIds, setSectionIds, id)}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-teal-100 bg-teal-50 px-3 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-brand-100 bg-brand-50 px-3 text-xs font-medium text-brand-800 hover:bg-brand-100"
                         aria-label={`${t("common.remove")}: ${nameOf(sections, id)}`}
                       >
                         {nameOf(sections, id)}
@@ -317,7 +317,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
             )}
             {n !== null && n > 0 && (
               <span className="inline-flex items-center gap-2 text-sm text-ink">
-                <Users aria-hidden className="h-4 w-4 text-teal-700" />
+                <Users aria-hidden className="h-4 w-4 text-brand-700" />
                 {n === 1 ? t("comms.ann.recipientsOne") : t("comms.ann.recipients", { count: n })}
               </span>
             )}
@@ -340,7 +340,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
       )}
 
       {step === "confirm" && n !== null && (
-        <div role="alertdialog" aria-labelledby={`${ids}-confirm`} aria-describedby={`${ids}-confirm-body`} className="rounded-lg border border-teal-100 bg-teal-50 p-4">
+        <div role="alertdialog" aria-labelledby={`${ids}-confirm`} aria-describedby={`${ids}-confirm-body`} className="rounded-lg border border-brand-100 bg-brand-50 p-4">
           <h3 id={`${ids}-confirm`} ref={confirmRef} tabIndex={-1} className="text-base font-semibold text-ink outline-none">
             {n === 1 ? t("comms.ann.confirmTitleOne") : t("comms.ann.confirmTitle", { count: n })}
           </h3>
@@ -373,7 +373,7 @@ function CheckRow({ checked, onChange, label, detail }: { checked: boolean; onCh
   const id = useId();
   return (
     <div className="flex min-h-11 items-center gap-3 border-b border-line px-3 py-2 last:border-b-0 hover:bg-surface-2">
-      <input id={id} type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 shrink-0 accent-teal-700" />
+      <input id={id} type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 shrink-0 accent-brand-700" />
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer text-sm text-ink">
         <span className="block break-words">{label}</span>
         {detail && <span className="block text-xs text-ink-muted">{detail}</span>}

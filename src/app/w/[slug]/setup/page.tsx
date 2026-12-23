@@ -67,7 +67,7 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
                   aria-current={current ? "step" : undefined}
                   className={cx(
                     "flex min-h-11 items-center gap-2 rounded-lg border px-2 py-2 text-xs sm:text-sm",
-                    current ? "border-teal-700 bg-teal-50 font-semibold text-teal-800" : "border-line bg-white text-ink hover:border-teal-600",
+                    current ? "border-brand-700 bg-brand-50 font-semibold text-brand-800" : "border-line bg-white text-ink hover:border-brand-600",
                   )}
                 >
                   {done ? <CheckCircle2 aria-hidden className="h-4 w-4 shrink-0 text-ok" /> : <Circle aria-hidden className="h-4 w-4 shrink-0 text-ink-muted" />}
@@ -82,7 +82,7 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
           })}
         </ol>
       </nav>
-      <p className="mb-2 text-sm font-medium text-teal-700">{t("setup.step", { n: step })}</p>
+      <p className="mb-2 text-sm font-medium text-brand-700">{t("setup.step", { n: step })}</p>
       {step === 2 && <Step2 ctx={ctx} t={t} />}
       {step === 3 && <Step3 ctx={ctx} t={t} />}
       {step === 4 && <Step4 ctx={ctx} t={t} />}
@@ -129,7 +129,7 @@ async function Step2({ ctx, t }: { ctx: WorkspaceCtx; t: TFn }) {
             <ol className="flex flex-wrap items-center gap-2" aria-label={t("setup.structurePreview")}>
               {tpl.structure.map((k, i) => (
                 <li key={k} className="flex items-center gap-2">
-                  <Badge tone="teal">{t(k)}</Badge>
+                  <Badge tone="brand">{t(k)}</Badge>
                   {i < tpl.structure.length - 1 && <ArrowRight aria-hidden className="h-3.5 w-3.5 text-ink-muted" />}
                 </li>
               ))}
@@ -254,7 +254,7 @@ async function Step3({ ctx, t }: { ctx: WorkspaceCtx; t: TFn }) {
         <div className="p-4 sm:p-5">
           {tree.length > 0 ? (
             <details>
-              <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-teal-700">
+              <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-brand-700">
                 {intakeBased ? t("academics.setup.addIntake") : t("academics.setup.addPeriod", { period: L.label("year") })}
               </summary>
               <div className="mt-3">{form}</div>
@@ -292,7 +292,7 @@ async function Step4({ ctx, t }: { ctx: WorkspaceCtx; t: TFn }) {
               {sections.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center gap-2 text-sm">
                   <CheckCircle2 aria-hidden className="h-4 w-4 text-ok" />
-                  <Link href={`/w/${slug}/classes/${s.id}`} className="font-medium text-teal-700 hover:underline">
+                  <Link href={`/w/${slug}/classes/${s.id}`} className="font-medium text-brand-700 hover:underline">
                     {s.name}
                   </Link>
                   {s.teachers.length ? (
@@ -316,7 +316,7 @@ async function Step4({ ctx, t }: { ctx: WorkspaceCtx; t: TFn }) {
           )}
           {sections.length > 0 ? (
             <details>
-              <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-teal-700">{t("academics.setup.addAnother", { section: props.labels.section })}</summary>
+              <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-brand-700">{t("academics.setup.addAnother", { section: props.labels.section })}</summary>
               <div className="mt-3">
                 <SectionForm {...props} />
               </div>
@@ -389,7 +389,7 @@ async function Step5({ ctx, t }: { ctx: WorkspaceCtx; t: TFn }) {
                     {e.account_status === "invited" ? (
                       <Badge tone="warn">{t("academics.setup.staffInvited")}</Badge>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-sm font-medium text-teal-700">
+                      <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-700">
                         <UserPlus aria-hidden className="h-4 w-4" />
                         {t("academics.setup.staffInvite")}
                       </span>
@@ -470,7 +470,7 @@ async function Step6({ ctx, t, check }: { ctx: WorkspaceCtx; t: TFn; check: Setu
             <span className="font-medium">{t("setup.banner", { percent })}</span>
           </div>
           <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t("setup.banner", { percent })} className="h-2.5 overflow-hidden rounded-full bg-surface-2">
-            <div className="bar-fill h-full rounded-full bg-teal-700" style={{ width: `${percent}%` }} />
+            <div className="bar-fill h-full rounded-full bg-brand-700" style={{ width: `${percent}%` }} />
           </div>
         </div>
         <ul className="divide-y divide-line rounded-lg border border-line">
@@ -483,7 +483,7 @@ async function Step6({ ctx, t, check }: { ctx: WorkspaceCtx; t: TFn; check: Setu
                 {!i.required && !check[i.key] && <Badge>{t("academics.setup.recommended")}</Badge>}
               </span>
               {!check[i.key] && (
-                <Link href={i.href} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-teal-700 hover:underline">
+                <Link href={i.href} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
                   {t("setup.doIt")}
                   <ArrowRight aria-hidden className="h-4 w-4" />
                 </Link>

@@ -148,7 +148,7 @@ export default async function BatchPage({ params, searchParams }: { params: Prom
                       )}
                       {d.history.length > 0 && (
                         <details className="mt-1">
-                          <summary className="inline-flex min-h-10 cursor-pointer items-center text-xs font-medium text-teal-700 hover:underline">{t("messaging.batch.history")}</summary>
+                          <summary className="inline-flex min-h-10 cursor-pointer items-center text-xs font-medium text-brand-700 hover:underline">{t("messaging.batch.history")}</summary>
                           <ol className="list-decimal space-y-0.5 pl-5 text-xs text-ink-muted">
                             {d.history.map((h, i) => (
                               <li key={i}>{[when(h.at), t(`messaging.batch.attempt.${h.outcome}`), h.reason && t(`messaging.reason.${h.reason}`)].filter(Boolean).join(" · ")}</li>

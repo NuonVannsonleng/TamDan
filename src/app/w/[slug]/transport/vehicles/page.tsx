@@ -63,7 +63,7 @@ export default async function VehiclesPage({ params, searchParams }: { params: P
                   </div>
                 ) : (
                   <details className="mt-1">
-                    <summary className="inline-flex min-h-10 cursor-pointer items-center font-medium text-teal-700">
+                    <summary className="inline-flex min-h-10 cursor-pointer items-center font-medium text-brand-700">
                       {t("transport.vehicle.edit")}
                       <span className="sr-only">: {v.name}</span>
                     </summary>

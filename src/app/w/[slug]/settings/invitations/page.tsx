@@ -14,7 +14,7 @@ import { revokeInviteAction, resendInviteAction } from "../actions";
 
 export const metadata = { title: "Invitations" };
 
-const tone: Record<string, BadgeTone> = { pending: "teal", accepted: "ok", revoked: "danger", expired: "warn" };
+const tone: Record<string, BadgeTone> = { pending: "brand", accepted: "ok", revoked: "danger", expired: "warn" };
 
 export default async function InvitationsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

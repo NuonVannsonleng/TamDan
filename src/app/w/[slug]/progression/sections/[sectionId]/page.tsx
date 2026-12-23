@@ -154,7 +154,7 @@ export default async function SectionFinalizePage({ params }: { params: Promise<
                       {r.note && <p className="mt-0.5 whitespace-pre-line break-words text-xs text-ink-muted">{r.note}</p>}
                       {r.status === "final" && (
                         <details className="mt-1">
-                          <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-teal-700 hover:underline">{t("progression.results.withdraw")}</summary>
+                          <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-brand-700 hover:underline">{t("progression.results.withdraw")}</summary>
                           <ActionForm action={withdrawResultAction} className="mt-2 max-w-md space-y-2" confirm={t("progression.results.withdrawConfirm")}>
                             <input type="hidden" name="slug" value={slug} />
                             <input type="hidden" name="resultId" value={r.id} />

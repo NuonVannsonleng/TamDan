@@ -89,7 +89,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
 
       <div className="space-y-4">
         {setup !== null && (
-          <div className="flex flex-col gap-3 rounded-xl border border-teal-100 bg-teal-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 flex-1">
               <p className="font-medium text-ink">{t("setup.banner", { percent: setup })}</p>
               <div
@@ -100,7 +100,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
                 aria-valuenow={setup}
                 aria-label={t("nav.setup")}
               >
-                <div className="bar-fill h-full rounded-full bg-teal-700" style={{ width: `${setup}%` }} />
+                <div className="bar-fill h-full rounded-full bg-brand-700" style={{ width: `${setup}%` }} />
               </div>
             </div>
             <LinkButton href={`${base}/setup`}>{t("setup.bannerAction")}</LinkButton>
@@ -132,7 +132,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
                   <div className="min-w-0">
                     <p className="flex items-start gap-2 font-medium break-words text-ink">
-                      <UserRoundCheck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" />
+                      <UserRoundCheck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
                       {t("leave.today.cover", { section: c.section_name, time: hhmm(c.start_time) })}
                     </p>
                     <p className="text-sm break-words text-ink-muted">
@@ -402,7 +402,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
                   <Link href={`${base}/inbox`} className="block px-4 py-3 hover:bg-surface sm:px-5">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-medium break-words text-ink">{m.title}</span>
-                      {!m.read_at && <Badge tone="teal">{t("attendance.today.unread")}</Badge>}
+                      {!m.read_at && <Badge tone="brand">{t("attendance.today.unread")}</Badge>}
                     </span>
                     <span className="mt-0.5 block text-xs text-ink-muted">
                       <time dateTime={new Date(m.published_at).toISOString()}>{fmtDateTime(locale, m.published_at, tz)}</time>

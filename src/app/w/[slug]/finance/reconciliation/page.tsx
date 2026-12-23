@@ -56,7 +56,7 @@ export default async function ReconciliationPage({ params, searchParams }: { par
                 <li key={r.id}>
                   <Link href={`${base}/${r.id}`} className="block space-y-1 px-4 py-3 hover:bg-surface-2">
                     <span className="flex flex-wrap items-start justify-between gap-2">
-                      <span className="font-medium text-teal-800">{r.number}</span>
+                      <span className="font-medium text-brand-800">{r.number}</span>
                       {difference(r)}
                     </span>
                     <span className="block text-sm">
@@ -86,7 +86,7 @@ export default async function ReconciliationPage({ params, searchParams }: { par
                   {rows.map((r) => (
                     <tr key={r.id}>
                       <Td>
-                        <Link href={`${base}/${r.id}`} className="font-medium text-teal-800 hover:underline">
+                        <Link href={`${base}/${r.id}`} className="font-medium text-brand-800 hover:underline">
                           {r.number}
                         </Link>
                         <p className="text-xs text-ink-muted">{r.campus_name ?? t("payments.recon.allCampuses")}</p>

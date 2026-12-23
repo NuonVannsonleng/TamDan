@@ -38,7 +38,7 @@ export default async function StayPage({ params }: { params: Promise<{ slug: str
   const details: [ReactNode, ReactNode][] = [
     [
       t("dormitories.stay.room"),
-      <Link key="room" href={`${base}/rooms/${s.room_id}`} className="inline-flex min-h-10 items-center break-words text-teal-700 hover:underline">
+      <Link key="room" href={`${base}/rooms/${s.room_id}`} className="inline-flex min-h-10 items-center break-words text-brand-700 hover:underline">
         {s.dormitory_name}, {s.room_name}
       </Link>,
     ],
@@ -79,7 +79,7 @@ export default async function StayPage({ params }: { params: Promise<{ slug: str
           <DefList items={details} />
           {s.moved_from_stay_id && (
             <p className="text-sm">
-              <Link href={`${base}/stays/${s.moved_from_stay_id}`} className="inline-flex min-h-10 items-center text-teal-700 hover:underline">
+              <Link href={`${base}/stays/${s.moved_from_stay_id}`} className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
                 {t("dormitories.stay.moved")}
               </Link>
             </p>

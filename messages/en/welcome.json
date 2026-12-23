@@ -1,0 +1,121 @@
+{
+  "welcome": {
+    "metaTitle": "TamDan: school management in Khmer and English",
+    "home": "TamDan, welcome page",
+    "title": "Keep track of every school day",
+    "body": "TamDan is one private place for your school’s students, staff, timetable, attendance, grades, fees and messages. For schools, universities, vocational and language centers.",
+    "meaning": "“to keep track” in Khmer. That’s the name.",
+    "seeHow": "See how it works",
+    "newAccount": "Create new account",
+    "haveInvite": "I have an invitation link",
+    "back": "Welcome back, {name}",
+    "backBody": "You are signed in.",
+    "backToSignin": "Back to sign in",
+    "checkCertificate": "Check a certificate",
+    "signupInvited": "Your school is waiting for you",
+    "signupInvitedBody": "Create your account with the email address that was invited. You’ll see exactly what your role needs.",
+    "demo": {
+      "title": "One mark in the classroom, and the right people know",
+      "body": "A teacher takes attendance on a phone. The director sees the class at once. A parent sees their own child, and nobody else’s.",
+      "teacher": "The teacher",
+      "teacherDoes": "marks the class.",
+      "director": "The director",
+      "directorSees": "sees how the class is doing.",
+      "parent": "A parent",
+      "parentSees": "sees only their own child.",
+      "class": "Grade 7A, 07:30",
+      "marked": "{n} of {total} marked",
+      "markFor": "Attendance for {name}",
+      "try": "Try it: change a mark. This is an example and nothing is saved.",
+      "here": "{here} of {counted} counted learners are here",
+      "present": "Present",
+      "late": "Late",
+      "absent": "Absent",
+      "excused": "Excused",
+      "child": {
+        "none": "Chanthy’s class has not started",
+        "present": "Chanthy is at school",
+        "late": "Chanthy arrived late",
+        "absent": "Chanthy is absent today",
+        "excused": "Chanthy is excused today"
+      },
+      "noMarks": "No marks yet"
+    },
+    "roles": {
+      "title": "Everyone signs in to their own work",
+      "leader": {
+        "name": "Owner or director",
+        "line": "See the whole school before the first lesson ends, and decide who can do what.",
+        "can1": "See which classes have not taken attendance yet",
+        "can2": "Invite staff by email and give each person a role",
+        "can3": "Announce something to a class, a campus or everyone",
+        "can4": "Turn on only the parts your school uses"
+      },
+      "teacher": {
+        "name": "Teacher",
+        "line": "Open today’s class, take attendance in under a minute, and get back to teaching.",
+        "can1": "Take attendance on a phone, tablet or computer",
+        "can2": "Keep going without internet and send the marks later",
+        "can3": "Enter grades and collect assignments",
+        "can4": "See your timetable, rooms and changes"
+      },
+      "family": {
+        "name": "Student or parent",
+        "line": "Follow your own learning, or your child’s, without calling the office.",
+        "can1": "See attendance and the timetable",
+        "can2": "Read results once the school has published them",
+        "can3": "See invoices, payments and receipts",
+        "can4": "Parents see only children the school has linked to them"
+      },
+      "office": {
+        "name": "Registrar",
+        "line": "Keep one correct record for every student, from application to graduation.",
+        "can1": "Import a class list from a spreadsheet, with a check first",
+        "can2": "Handle applications, transfers and withdrawals",
+        "can3": "Open registration and manage places",
+        "can4": "Prepare report cards, transcripts and promotion"
+      },
+      "finance": {
+        "name": "HR or finance",
+        "line": "Bill, pay and approve with a record that can’t quietly change.",
+        "can1": "Issue invoices and receipts, and see who still owes",
+        "can2": "Approve leave and arrange cover for the class",
+        "can3": "Keep contracts and staff attendance",
+        "can4": "Prepare a payroll file for your accountant"
+      },
+      "services": {
+        "name": "Campus services",
+        "line": "Run the library, the bus and the dormitory from the same student list.",
+        "can1": "Lend and return books at the desk",
+        "can2": "Give drivers a boarding list for each trip",
+        "can3": "Assign rooms and beds",
+        "can4": "Plan events with registration"
+      }
+    },
+    "facts": {
+      "title": "Built for how schools here work",
+      "language": {
+        "name": "Khmer and English",
+        "body": "Every screen is in both languages, and each person chooses their own. Names can be kept in Khmer and Latin letters."
+      },
+      "separate": {
+        "name": "Your school stays yours",
+        "body": "Each school’s records are kept apart. Nobody gets in without an invitation from you, and you can export your records at any time."
+      },
+      "offline": {
+        "name": "Works when the internet doesn’t",
+        "body": "Teachers can prepare a phone in the morning, take attendance without a connection, and send it when they are back online."
+      }
+    },
+    "start": {
+      "title": "Your school can start this morning",
+      "body": "Everything is free for {days} days. Start with one class and one teacher, and add the rest when you’re ready.",
+      "step1": "Create your account and your school",
+      "step1Body": "Choose school, university, vocational or language center, and TamDan sets up the right structure.",
+      "step2": "Add a class and invite a teacher",
+      "step2Body": "Type in the students or import a list. The teacher gets a link and signs in.",
+      "step3": "Take the first attendance",
+      "step3Body": "The teacher marks the class, and you see it on your dashboard."
+    }
+  }
+}

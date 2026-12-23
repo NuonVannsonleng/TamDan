@@ -106,7 +106,7 @@ export async function Reader({ ctx, base, sp, locale, t }: { ctx: WorkspaceCtx; 
                   </Badge>
                 </div>
                 {r.mine ? (
-                  <Badge tone="teal" icon={BookMarked}>
+                  <Badge tone="brand" icon={BookMarked}>
                     {t(r.mine === "loan" ? "library.search.youHaveIt" : "library.search.youAsked")}
                   </Badge>
                 ) : (

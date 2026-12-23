@@ -52,7 +52,7 @@ export default async function TopicsPage({ params }: { params: Promise<{ slug: s
         {manage && (
           <Card>
             <details open={topics.length === 0}>
-              <summary className="flex min-h-12 cursor-pointer items-center px-4 py-3 text-base font-semibold text-teal-700 sm:px-5">{t("help.topics.add")}</summary>
+              <summary className="flex min-h-12 cursor-pointer items-center px-4 py-3 text-base font-semibold text-brand-700 sm:px-5">{t("help.topics.add")}</summary>
               <ActionForm action={createTopicAction} resetOnSuccess successMessage={t("help.topics.created")} className="max-w-xl space-y-4 border-t border-line p-4 sm:p-5">
                 <input type="hidden" name="slug" value={slug} />
                 <TopicFields t={t} />
@@ -132,7 +132,7 @@ function TopicCard({ topic, slug, manage, t, when }: { topic: Topic; slug: strin
         {manage && !topic.archived_at && <AddAgentForm slug={slug} topicId={topic.id} confidential={topic.confidential} />}
         {manage && (
           <details>
-            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">{t("help.topics.edit")}</summary>
+            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">{t("help.topics.edit")}</summary>
             <ActionForm action={updateTopicAction} successMessage={t("help.topics.saved")} className="mt-2 max-w-xl space-y-4">
               <input type="hidden" name="slug" value={slug} />
               <input type="hidden" name="topicId" value={topic.id} />

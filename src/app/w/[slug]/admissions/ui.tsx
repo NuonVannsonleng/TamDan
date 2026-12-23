@@ -7,7 +7,7 @@ import type { TFn } from "@/lib/i18n";
 const APP_STATUS: Record<string, { tone: BadgeTone; icon: LucideIcon }> = {
   draft: { tone: "neutral", icon: FilePen },
   submitted: { tone: "navy", icon: Send },
-  under_review: { tone: "teal", icon: Eye },
+  under_review: { tone: "brand", icon: Eye },
   accepted: { tone: "ok", icon: CheckCircle2 },
   waitlisted: { tone: "warn", icon: Hourglass },
   rejected: { tone: "danger", icon: XCircle },

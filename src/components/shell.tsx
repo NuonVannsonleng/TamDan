@@ -148,7 +148,7 @@ function InstitutionBadge({ name, logoUrl, accent }: { name: string; logoUrl: st
   return (
     <span
       aria-hidden
-      className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-teal-700 text-sm font-semibold text-white"
+      className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-brand-700 text-sm font-semibold text-white"
       style={accent ? { background: accent } : undefined}
     >
       {logoUrl ? <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : name.slice(0, 1).toUpperCase()}
@@ -195,7 +195,7 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
               role="menuitem"
               href={`/w/${w.slug}`}
               aria-current={w.slug === current.slug ? "true" : undefined}
-              className={cx("block rounded-md px-3 py-2 text-sm hover:bg-surface-2", w.slug === current.slug && "font-semibold text-teal-800")}
+              className={cx("block rounded-md px-3 py-2 text-sm hover:bg-surface-2", w.slug === current.slug && "font-semibold text-brand-800")}
             >
               {w.name}
             </a>
@@ -236,7 +236,7 @@ function NavList({ groups, base, collapsed, onNavigate }: { groups: NavGroup[]; 
                     className={cx(
                       "relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm",
                       // The marker grows beside the page you go to.
-                      "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-teal-100 before:transition-transform before:duration-250 before:ease-out",
+                      "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-100 before:transition-transform before:duration-250 before:ease-out",
                       active ? "before:scale-y-100" : "before:scale-y-0",
                       active ? "bg-white/15 font-medium text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
                     )}
@@ -440,10 +440,10 @@ export function WorkspaceShell(p: ShellProps) {
                   <Link
                     href={it.href}
                     aria-current={active ? "page" : undefined}
-                    className={cx("flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px]", active ? "text-teal-700" : "text-ink-muted")}
+                    className={cx("flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px]", active ? "text-brand-700" : "text-ink-muted")}
                   >
                     <span className="relative flex h-7 w-12 items-center justify-center">
-                      <span aria-hidden className={cx("absolute inset-0 rounded-full bg-teal-100 transition-[scale,opacity] duration-220 ease-out", active ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0")} />
+                      <span aria-hidden className={cx("absolute inset-0 rounded-full bg-brand-100 transition-[scale,opacity] duration-220 ease-out", active ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0")} />
                       <Icon aria-hidden className="relative h-5 w-5" />
                     </span>
                     <span className="max-w-full truncate">{t(it.labelKey)}</span>

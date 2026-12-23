@@ -73,7 +73,7 @@ export default async function AssetPage({ params }: { params: Promise<{ slug: st
                   </div>
                 </ActionForm>
                 <details>
-                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">{t("inventory.assign.theyLostIt")}</summary>
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">{t("inventory.assign.theyLostIt")}</summary>
                   <ActionForm action={assetStatusAction} className="space-y-3 pt-2">
                     <input type="hidden" name="slug" value={slug} />
                     <input type="hidden" name="assetId" value={a.id} />
@@ -115,7 +115,7 @@ export default async function AssetPage({ params }: { params: Promise<{ slug: st
               ]}
             />
             <details>
-              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">{t("inventory.equipment.edit")}</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">{t("inventory.equipment.edit")}</summary>
               <ActionForm action={updateAssetAction} successMessage={t("common.saved")} className="grid gap-4 pt-2 sm:grid-cols-2">
                 <input type="hidden" name="slug" value={slug} />
                 <input type="hidden" name="assetId" value={a.id} />

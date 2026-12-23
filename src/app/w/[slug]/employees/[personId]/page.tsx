@@ -20,7 +20,7 @@ import { updateHrAction } from "../actions";
 
 export const metadata = { title: "Employee" };
 
-const inviteTone: Record<string, BadgeTone> = { pending: "teal", accepted: "ok", revoked: "danger", expired: "warn" };
+const inviteTone: Record<string, BadgeTone> = { pending: "brand", accepted: "ok", revoked: "danger", expired: "warn" };
 
 export default async function EmployeeProfilePage({ params }: { params: Promise<{ slug: string; personId: string }> }) {
   const { slug, personId } = await params;
@@ -65,7 +65,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
       t("people.field.supervisor"),
       e.supervisor_person_id && e.supervisor_name ? (
         can(ctx, "employees.view") ? (
-          <Link key="sup" href={`/w/${slug}/employees/${e.supervisor_person_id}`} className="text-teal-800 hover:underline">
+          <Link key="sup" href={`/w/${slug}/employees/${e.supervisor_person_id}`} className="text-brand-800 hover:underline">
             {e.supervisor_name}
           </Link>
         ) : (
@@ -92,7 +92,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
             <span>{e.job_title}</span>
             <EmployeeStatusBadge status={e.status} t={t} />
             {e.is_educator && (
-              <Badge tone="teal" icon={GraduationCap}>
+              <Badge tone="brand" icon={GraduationCap}>
                 {t("people.employees.educator")}
               </Badge>
             )}
@@ -155,7 +155,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
                       <div className="min-w-0">
                         <p className="font-medium">
                           {showAcademicLinks ? (
-                            <Link href={`/w/${slug}/classes/${a.section_id}`} className="text-teal-800 hover:underline">
+                            <Link href={`/w/${slug}/classes/${a.section_id}`} className="text-brand-800 hover:underline">
                               {a.section_name}
                             </Link>
                           ) : (
@@ -204,7 +204,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
               )}
               {canInvite && grantable.length > 0 && (
                 <details>
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-teal-700">
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-brand-700">
                     <UserPlus aria-hidden className="h-4 w-4" />
                     {t("people.employees.invite")}
                   </summary>

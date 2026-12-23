@@ -103,7 +103,7 @@ export default async function EndpointPage({ params, searchParams }: { params: P
                   {d.status === "failed" && e.status === "active" && <RetryButton slug={slug} endpointId={e.id} deliveryId={d.id} />}
                 </div>
                 <details>
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700">{t("integrations.delivery.payload")}</summary>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700">{t("integrations.delivery.payload")}</summary>
                   <p className="mb-2 break-all text-xs text-ink-muted">
                     {t("integrations.delivery.id")}: <code>{d.id}</code>
                   </p>

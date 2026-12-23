@@ -61,7 +61,7 @@ function Attempt({ a, slug, t, locale, tz }: { a: AttemptView; slug: string; t: 
         <ul className="space-y-1">
           {a.files.map((f) => (
             <li key={f.id}>
-              <a href={`/api/w/${slug}/submissions/${f.id}`} className="inline-flex min-h-11 items-center gap-2 text-sm text-teal-700 hover:underline" download>
+              <a href={`/api/w/${slug}/submissions/${f.id}`} className="inline-flex min-h-11 items-center gap-2 text-sm text-brand-700 hover:underline" download>
                 <Download aria-hidden className="h-4 w-4" />
                 <span className="break-all">{f.filename}</span>
                 <span className="text-ink-muted">({fmtBytes(f.size_bytes)})</span>
@@ -177,7 +177,7 @@ function StaffView({ slug, view, t, locale, tz }: { slug: string; view: Submissi
                     {latest ? <Attempt a={latest} slug={slug} t={t} locale={locale} tz={tz} /> : <p className="text-sm text-ink-muted">{t("assignments.nothingYet")}</p>}
                     {older.length > 0 && (
                       <details className="mt-3">
-                        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700">{t("assignments.earlier", { count: older.length })}</summary>
+                        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700">{t("assignments.earlier", { count: older.length })}</summary>
                         <ol className="mt-2 space-y-3 border-l-2 border-line pl-3">
                           {older.map((x) => (
                             <li key={x.id}>

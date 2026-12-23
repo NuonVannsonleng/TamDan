@@ -15,7 +15,7 @@ export function AwardList({ awards, slug, today, canManage, showLearner, t, loca
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0 flex-1 basis-52 text-sm">
               {showLearner && (
-                <Link href={`/w/${slug}/finance/students/${a.person_id}`} className="block min-h-10 break-words py-2 text-base font-medium text-teal-800 hover:underline">
+                <Link href={`/w/${slug}/finance/students/${a.person_id}`} className="block min-h-10 break-words py-2 text-base font-medium text-brand-800 hover:underline">
                   {a.student_name} <span className="text-xs font-normal text-ink-muted">{a.student_number}</span>
                 </Link>
               )}
@@ -39,7 +39,7 @@ export function AwardList({ awards, slug, today, canManage, showLearner, t, loca
           </div>
           {canManage && a.end_date === null && (
             <details className="mt-1">
-              <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-teal-800">{t("fees.scholarship.end")}</summary>
+              <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-brand-800">{t("fees.scholarship.end")}</summary>
               <div className="mt-1 max-w-md rounded-lg border border-line p-3">
                 <EndAwardForm slug={slug} awardId={a.id} defaultDate={a.start_date > today ? addDays(a.start_date, -1) : today} />
               </div>

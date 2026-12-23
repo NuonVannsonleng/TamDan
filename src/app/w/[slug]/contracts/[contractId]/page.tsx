@@ -93,7 +93,7 @@ export default async function ContractPage({ params }: { params: Promise<{ slug:
               {c.supersedes_id && (
                 <p className="text-sm">
                   {t("workforce.contracts.replaces")}{" "}
-                  <Link href={`${base}/${c.supersedes_id}`} className="font-medium text-teal-800 hover:underline">
+                  <Link href={`${base}/${c.supersedes_id}`} className="font-medium text-brand-800 hover:underline">
                     {c.supersedes_reference}
                   </Link>
                 </p>
@@ -101,7 +101,7 @@ export default async function ContractPage({ params }: { params: Promise<{ slug:
               {c.next_id && (
                 <p className="text-sm">
                   {t(c.next_status === "signed" ? "workforce.contracts.replacedByLink" : "workforce.contracts.amendmentDraft")}{" "}
-                  <Link href={`${base}/${c.next_id}`} className="font-medium text-teal-800 hover:underline">
+                  <Link href={`${base}/${c.next_id}`} className="font-medium text-brand-800 hover:underline">
                     {c.next_reference}
                   </Link>
                 </p>
@@ -116,11 +116,11 @@ export default async function ContractPage({ params }: { params: Promise<{ slug:
           )}
           {manager && (
             <p className="flex flex-wrap gap-x-4 text-sm">
-              <Link href={`${base}?person=${c.person_id}`} className="inline-flex min-h-10 items-center text-teal-700 hover:underline">
+              <Link href={`${base}?person=${c.person_id}`} className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
                 {t("workforce.contracts.allOfPerson")}
               </Link>
               {moduleEnabled(ctx, "employees") && can(ctx, "employees.view") && (
-                <Link href={`/w/${slug}/employees/${c.person_id}`} className="inline-flex min-h-10 items-center text-teal-700 hover:underline">
+                <Link href={`/w/${slug}/employees/${c.person_id}`} className="inline-flex min-h-10 items-center text-brand-700 hover:underline">
                   {t("workforce.contracts.employeeRecord")}
                 </Link>
               )}

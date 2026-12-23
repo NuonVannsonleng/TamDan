@@ -186,7 +186,7 @@ export function DevInboxHint() {
   return (
     <p className="text-sm text-ink-muted">
       {t("auth.devInboxHint")}{" "}
-      <Link className="text-teal-700 underline" href="/dev/inbox">
+      <Link className="text-brand-700 underline" href="/dev/inbox">
         {t("auth.openDevInbox")}
       </Link>
     </p>

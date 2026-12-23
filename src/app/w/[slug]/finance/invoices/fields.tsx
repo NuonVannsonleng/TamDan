@@ -63,7 +63,7 @@ export function ItemRows({ initial, currency, max = 30 }: { initial: ItemRow[]; 
             </div>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <label className="flex min-h-10 items-center gap-2 text-sm text-ink">
-                <input type="checkbox" name={`items.${i}.scholarship`} checked={r.scholarshipApplies} onChange={(e) => set(r.id, { scholarshipApplies: e.target.checked })} className="h-5 w-5 accent-teal-700" />
+                <input type="checkbox" name={`items.${i}.scholarship`} checked={r.scholarshipApplies} onChange={(e) => set(r.id, { scholarshipApplies: e.target.checked })} className="h-5 w-5 accent-brand-700" />
                 {t("fees.items.scholarshipApplies")}
               </label>
               {rows.length > 1 && (

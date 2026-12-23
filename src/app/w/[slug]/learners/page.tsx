@@ -83,7 +83,7 @@ export default async function LearnersPage({ params, searchParams }: { params: P
                     aria-current={active ? "page" : undefined}
                     className={cx(
                       "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium",
-                      active ? "border-teal-700 bg-teal-700 text-white" : "border-line bg-white text-ink hover:bg-surface-2",
+                      active ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white text-ink hover:bg-surface-2",
                     )}
                   >
                     {l.display_name}
@@ -105,11 +105,11 @@ export default async function LearnersPage({ params, searchParams }: { params: P
         {/* Phase 2: published results (gradebook module, link must allow results). */}
         {scope.canViewResults && moduleEnabled(ctx, "gradebook") && (
           <div className="flex flex-wrap gap-x-6 border-t border-line px-4 py-3 sm:px-5">
-            <Link href={`${base}/${selected.person_id}/results`} className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:underline">
+            <Link href={`${base}/${selected.person_id}/results`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
               {t("gradebook.guardian.open")} →
             </Link>
             {moduleEnabled(ctx, "progression") && (
-              <Link href={`${base}/${selected.person_id}/transcript`} className="inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:underline">
+              <Link href={`${base}/${selected.person_id}/transcript`} className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline">
                 {t("progression.myLink")} →
               </Link>
             )}

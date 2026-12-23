@@ -51,7 +51,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link href={back.href} className="inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={back.href} className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {back.label}
         </Link>
         <div className="flex flex-wrap gap-2">
@@ -151,7 +151,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ slug: 
                 {d.payments.map((p) => (
                   <tr key={p.id}>
                     <td className={`${cellTd} break-words`}>
-                      <Link href={`${base}/receipts/${p.id}`} className="inline-flex min-h-11 items-center font-medium text-teal-800 hover:underline print:text-black">
+                      <Link href={`${base}/receipts/${p.id}`} className="inline-flex min-h-11 items-center font-medium text-brand-800 hover:underline print:text-black">
                         {p.receipt_number}
                       </Link>
                       <span className="block text-xs text-ink-muted">
@@ -267,7 +267,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ slug: 
               <div>
                 <dt className="text-xs font-medium text-ink-muted">{t("fees.plan.one")}</dt>
                 <dd className="mt-0.5">
-                  <Link href={`${base}/plans/${inv.fee_plan_id}`} className="inline-flex min-h-10 items-center text-teal-800 hover:underline">
+                  <Link href={`${base}/plans/${inv.fee_plan_id}`} className="inline-flex min-h-10 items-center text-brand-800 hover:underline">
                     {t("fees.invoice.openPlan")}
                   </Link>
                 </dd>

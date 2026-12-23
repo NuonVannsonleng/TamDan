@@ -33,7 +33,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
   const base = `/w/${slug}/certificates`;
   const path = `/certificate/${groupCode(c.verify_code)}`;
   const link = (r: { id: string; number: string }) => (
-    <Link href={`${base}/${r.id}`} className="inline-flex min-h-11 items-center font-medium text-teal-700 underline">
+    <Link href={`${base}/${r.id}`} className="inline-flex min-h-11 items-center font-medium text-brand-700 underline">
       {r.number}
     </Link>
   );
@@ -41,7 +41,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
     <>
       <style>{"@page{size:A4 landscape;margin:10mm}"}</style>
       <div className="no-print">
-        <Link href={m ? base : `${base}/mine`} className="mb-2 inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={m ? base : `${base}/mine`} className="mb-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {t(m ? "certificates.title" : "certificates.mine.title")}
         </Link>
         {c.revoked && (

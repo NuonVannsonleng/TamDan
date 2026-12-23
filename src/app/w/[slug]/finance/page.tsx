@@ -169,7 +169,7 @@ export default async function FinanceOverviewPage({ params, searchParams }: { pa
                     </ul>
                   )}
                   {c.overdueMinor > 0 && (
-                    <Link href={`${base}/invoices?filter=overdue`} className="mt-1 inline-flex min-h-10 items-center text-sm text-teal-800 hover:underline">
+                    <Link href={`${base}/invoices?filter=overdue`} className="mt-1 inline-flex min-h-10 items-center text-sm text-brand-800 hover:underline">
                       {t("fees.overview.allOverdue")}
                     </Link>
                   )}

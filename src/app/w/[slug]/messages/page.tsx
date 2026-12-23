@@ -65,7 +65,7 @@ export default async function MessagesPage({ params, searchParams }: { params: P
           <ul className="divide-y divide-line">
             {list.rows.map((b) => (
               <li key={b.id} className="px-4 py-3 sm:px-5">
-                <Link href={`${base}/${b.id}`} className="inline-flex min-h-11 items-center break-words font-medium text-ink underline-offset-2 hover:text-teal-700 hover:underline">
+                <Link href={`${base}/${b.id}`} className="inline-flex min-h-11 items-center break-words font-medium text-ink underline-offset-2 hover:text-brand-700 hover:underline">
                   {batchTitle(t, b)}
                 </Link>
                 <div className="mb-2 mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">

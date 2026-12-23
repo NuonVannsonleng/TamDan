@@ -72,7 +72,7 @@ export default async function OffboardPage({ params }: { params: Promise<{ slug:
                   <li key={c.assignment_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
                     <span className="min-w-0">
                       {canClasses ? (
-                        <Link href={`/w/${slug}/classes/${c.section_id}`} className="font-medium text-teal-800 hover:underline">
+                        <Link href={`/w/${slug}/classes/${c.section_id}`} className="font-medium text-brand-800 hover:underline">
                           {c.section_name}
                         </Link>
                       ) : (

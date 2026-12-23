@@ -114,7 +114,7 @@ function RadioRow({ name, value, checked, onChange, label, hint }: { name: strin
         checked={checked}
         onChange={() => onChange(value)}
         aria-describedby={`${id}-h`}
-        className="mt-1 h-5 w-5 shrink-0 accent-teal-700"
+        className="mt-1 h-5 w-5 shrink-0 accent-brand-700"
       />
       <div>
         <label htmlFor={id} className="text-sm font-medium text-ink">
@@ -199,7 +199,7 @@ function AudiencePicker({ slug, options, initial }: { slug: string; options: Opt
                   <button
                     type="button"
                     onClick={() => toggle(sectionIds, setSectionIds, id)}
-                    className="inline-flex min-h-10 items-center gap-1 rounded-full border border-teal-100 bg-teal-50 px-3 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                    className="inline-flex min-h-10 items-center gap-1 rounded-full border border-brand-100 bg-brand-50 px-3 text-xs font-medium text-brand-800 hover:bg-brand-100"
                     aria-label={`${t("common.remove")}: ${nameOf(id)}`}
                   >
                     {nameOf(id)}
@@ -284,7 +284,7 @@ function AudiencePicker({ slug, options, initial }: { slug: string; options: Opt
         )}
         {count.state === "ok" && (
           <span className={cx("inline-flex items-center gap-2", count.n === 0 && "text-warn")}>
-            {count.n === 0 ? <AlertTriangle aria-hidden className="h-4 w-4" /> : <Users aria-hidden className="h-4 w-4 text-teal-700" />}
+            {count.n === 0 ? <AlertTriangle aria-hidden className="h-4 w-4" /> : <Users aria-hidden className="h-4 w-4 text-brand-700" />}
             {count.n === 0 ? t("events.audience.nobody") : t("events.audience.count", { count: count.n })}
           </span>
         )}
@@ -297,7 +297,7 @@ function CheckRow({ checked, onChange, label, detail }: { checked: boolean; onCh
   const id = useId();
   return (
     <div className="flex min-h-11 items-center gap-3 border-b border-line px-3 py-2 last:border-b-0 hover:bg-surface-2">
-      <input id={id} type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 shrink-0 accent-teal-700" />
+      <input id={id} type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 shrink-0 accent-brand-700" />
       <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer text-sm text-ink">
         <span className="block break-words">{label}</span>
         {detail && <span className="block break-words text-xs text-ink-muted">{detail}</span>}
@@ -438,10 +438,10 @@ function Choice({ name, checked, onChange, children }: { name: string; checked: 
     <label
       className={cx(
         "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm",
-        checked ? "border-teal-600 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink",
+        checked ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink",
       )}
     >
-      <input type="radio" name={name} checked={checked} onChange={onChange} className="h-4 w-4 accent-teal-700" />
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="h-4 w-4 accent-brand-700" />
       {children}
     </label>
   );

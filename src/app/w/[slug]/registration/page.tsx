@@ -85,7 +85,7 @@ export default async function RegistrationPage({ params, searchParams }: { param
                 aria-current={x.id === w.id ? "page" : undefined}
                 className={cx(
                   "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-                  x.id === w.id ? "border-teal-700 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                  x.id === w.id ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
                 )}
               >
                 {x.period_name}
@@ -173,7 +173,7 @@ export default async function RegistrationPage({ params, searchParams }: { param
                               {t("registration.available.cannotAdd")}
                             </Badge>
                           ) : (
-                            <Badge tone="teal" icon={CheckCircle2}>
+                            <Badge tone="brand" icon={CheckCircle2}>
                               {t("registration.available.canAdd")}
                             </Badge>
                           )}

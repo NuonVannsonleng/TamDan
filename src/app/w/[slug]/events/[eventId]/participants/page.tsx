@@ -92,7 +92,7 @@ export default async function ParticipantsPage({ params, searchParams }: { param
                 aria-current={filter === f ? "page" : undefined}
                 className={cx(
                   "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-                  filter === f ? "border-teal-600 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                  filter === f ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
                 )}
               >
                 {t(f === "unrecorded" ? "events.attendance.unrecorded" : `events.reg.${f}`)}

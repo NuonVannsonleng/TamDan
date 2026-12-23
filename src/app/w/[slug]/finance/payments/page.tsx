@@ -190,7 +190,7 @@ export default async function PaymentsPage({ params, searchParams }: { params: P
                   <Link href={`${base}/receipts/${r.id}`} className="block px-4 py-3 hover:bg-surface-2">
                     <span className="flex items-start justify-between gap-2">
                       <span className="min-w-0">
-                        <span className="block break-words font-medium text-teal-800">{r.receipt_number}</span>
+                        <span className="block break-words font-medium text-brand-800">{r.receipt_number}</span>
                         <span className="block break-words text-sm">
                           {r.learner_name} · {r.student_number}
                         </span>
@@ -232,7 +232,7 @@ export default async function PaymentsPage({ params, searchParams }: { params: P
                     <Fragment key={r.id}>
                       <tr>
                         <Td>
-                          <Link href={`${base}/receipts/${r.id}`} className="font-medium text-teal-800 hover:underline">
+                          <Link href={`${base}/receipts/${r.id}`} className="font-medium text-brand-800 hover:underline">
                             {r.receipt_number}
                           </Link>
                           <p className="text-xs text-ink-muted">{r.invoice_numbers.join(", ")}</p>

@@ -10,11 +10,13 @@ export function cx(...c: (string | false | null | undefined)[]) {
 const btnBase =
   "inline-flex items-center justify-center gap-2 rounded-lg font-medium active:not-disabled:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed min-h-11 select-none";
 const btnVariants = {
-  primary: "bg-teal-700 text-white shadow-sm hover:bg-teal-800 hover:shadow-md active:shadow-sm",
+  primary: "bg-brand-700 text-white shadow-sm hover:bg-brand-800 hover:shadow-md active:shadow-sm",
   secondary: "bg-white text-ink border border-line hover:bg-surface-2",
   ghost: "text-ink hover:bg-surface-2",
   danger: "bg-danger text-white hover:brightness-95",
   navy: "bg-navy-900 text-white hover:bg-navy-800",
+  /* The logo's cyan. Only for the invitation to join, next to a primary button. */
+  accent: "bg-cyan font-semibold text-navy-900 shadow-sm hover:brightness-105 hover:shadow-md active:shadow-sm",
 } as const;
 const btnSizes = { sm: "px-3 text-sm min-h-9", md: "px-4 text-sm", lg: "px-5 text-base" } as const;
 
@@ -75,7 +77,7 @@ export function PageHeader({
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {back && (
-          <Link href={back.href} className="-mt-2 inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+          <Link href={back.href} className="-mt-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
             ← {back.label}
           </Link>
         )}
@@ -142,7 +144,7 @@ export function Alert({
 
 const badgeTones = {
   neutral: "bg-surface-2 text-ink-muted border-line",
-  teal: "bg-teal-50 text-teal-800 border-teal-100",
+  brand: "bg-brand-50 text-brand-800 border-brand-100",
   navy: "bg-navy-50 text-navy-800 border-navy-100",
   ok: "bg-ok-50 text-ok border-ok/20",
   warn: "bg-warn-50 text-warn border-warn/20",
@@ -184,7 +186,7 @@ export function Stat({ label, value, href, hint, tone }: { label: ReactNode; val
   );
   const cls = "block rounded-xl border border-line bg-white p-4";
   return href ? (
-    <Link href={href} className={cx(cls, "hover:-translate-y-0.5 hover:border-teal-600 hover:shadow-md active:translate-y-0")}>
+    <Link href={href} className={cx(cls, "hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-md active:translate-y-0")}>
       {inner}
     </Link>
   ) : (

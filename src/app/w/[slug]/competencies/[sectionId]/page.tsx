@@ -78,7 +78,7 @@ export default async function CompetencyGridPage({ params, searchParams }: { par
                                 <OutcomeBadge outcome={o?.outcome} t={t} />
                                 {o && <span className="text-xs text-ink-muted">{fmtDate(o.assessed_on, locale)}</span>}
                                 {grid.canRecord && (
-                                  <Link href={recordHref(l.person_id, c.id)} className="inline-flex min-h-10 items-center text-sm font-medium text-teal-700 hover:underline">
+                                  <Link href={recordHref(l.person_id, c.id)} className="inline-flex min-h-10 items-center text-sm font-medium text-brand-700 hover:underline">
                                     {t("competencies.grid.record")}
                                   </Link>
                                 )}
@@ -87,7 +87,7 @@ export default async function CompetencyGridPage({ params, searchParams }: { par
                           );
                         })}
                       </ul>
-                      <Link href={`${base}/learner/${l.person_id}`} className="mt-2 inline-flex min-h-10 items-center text-sm text-teal-700 hover:underline">
+                      <Link href={`${base}/learner/${l.person_id}`} className="mt-2 inline-flex min-h-10 items-center text-sm text-brand-700 hover:underline">
                         {t("competencies.grid.progress")}
                       </Link>
                     </details>
@@ -113,7 +113,7 @@ export default async function CompetencyGridPage({ params, searchParams }: { par
                     {grid.learners.map((l) => (
                       <tr key={l.person_id}>
                         <Td className="sticky left-0 z-10 bg-white">
-                          <Link href={`${base}/learner/${l.person_id}`} className="font-medium text-teal-700 hover:underline">
+                          <Link href={`${base}/learner/${l.person_id}`} className="font-medium text-brand-700 hover:underline">
                             {l.display_name}
                           </Link>
                           <span className="block text-xs text-ink-muted">{l.student_number}</span>
@@ -125,7 +125,7 @@ export default async function CompetencyGridPage({ params, searchParams }: { par
                               <OutcomeBadge outcome={o?.outcome} t={t} />
                               {o && <span className="mt-1 block text-xs text-ink-muted">{fmtDate(o.assessed_on, locale)}</span>}
                               {grid.canRecord && (
-                                <Link href={recordHref(l.person_id, c.id)} className="mt-1 inline-flex min-h-10 items-center text-xs font-medium text-teal-700 hover:underline">
+                                <Link href={recordHref(l.person_id, c.id)} className="mt-1 inline-flex min-h-10 items-center text-xs font-medium text-brand-700 hover:underline">
                                   {t("competencies.grid.record")}
                                   <span className="sr-only">
                                     {" "}
@@ -181,8 +181,8 @@ export default async function CompetencyGridPage({ params, searchParams }: { par
                   </legend>
                   <div className="flex flex-wrap gap-3">
                     {(["competent", "not_yet_competent"] as const).map((o) => (
-                      <label key={o} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 text-sm has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50">
-                        <input type="radio" name="outcome" value={o} required className="h-4 w-4 accent-teal-700" />
+                      <label key={o} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 text-sm has-[:checked]:border-brand-700 has-[:checked]:bg-brand-50">
+                        <input type="radio" name="outcome" value={o} required className="h-4 w-4 accent-brand-700" />
                         {t(`competencies.outcome.${o}`)}
                       </label>
                     ))}

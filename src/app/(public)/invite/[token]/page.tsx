@@ -55,7 +55,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
               <>
                 <Alert tone="warning">{t("invite.wrongAccount", { current: user.email, email: p.email })}</Alert>
                 <SignOutForm action={signOutAction}>
-                  <button className="text-sm text-teal-700 underline">{t("common.signOut")}</button>
+                  <button className="text-sm text-brand-700 underline">{t("common.signOut")}</button>
                 </SignOutForm>
               </>
             )}

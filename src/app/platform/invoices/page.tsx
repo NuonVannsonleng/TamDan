@@ -40,7 +40,7 @@ export default async function OperatorInvoices({ searchParams }: { searchParams:
               {list.rows.map((v) => (
                 <tr key={v.id}>
                   <Td>
-                    <Link href={`/platform/invoices/${v.id}`} className="inline-flex min-h-8 items-center text-teal-700 underline">
+                    <Link href={`/platform/invoices/${v.id}`} className="inline-flex min-h-8 items-center text-brand-700 underline">
                       {v.number}
                     </Link>
                   </Td>

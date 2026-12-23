@@ -82,7 +82,7 @@ export function LeaveTabs({ ctx, active, t }: { ctx: WorkspaceCtx; active: Tab; 
           aria-current={k === active ? "page" : undefined}
           className={cx(
             "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-            k === active ? "border-teal-700 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+            k === active ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
           )}
         >
           {t(`leave.tabs.${k}`)}
@@ -119,7 +119,7 @@ export function BalanceItem({ b, t }: { b: LeaveBalance; t: TFn }) {
       <p className="flex flex-wrap items-center gap-2">
         <span className="font-medium break-words text-ink">{b.type_name}</span>
         <Badge>{t(b.is_paid ? "leave.paid" : "leave.unpaid")}</Badge>
-        {b.personal && <Badge tone="teal">{t("leave.balance.personal")}</Badge>}
+        {b.personal && <Badge tone="brand">{t("leave.balance.personal")}</Badge>}
         {b.archived && (
           <Badge icon={Ban}>{t("leave.balance.archived")}</Badge>
         )}

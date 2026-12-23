@@ -207,7 +207,7 @@ export function SheetEditor({ slug, date, rows }: { slug: string; date: string; 
                       </Badge>
                     )}
                     {row.changes > 0 && (
-                      <Link href={`/w/${slug}/staff-attendance/${id}?month=${date.slice(0, 7)}`} className="inline-flex min-h-10 items-center gap-1 text-xs text-teal-700 hover:underline">
+                      <Link href={`/w/${slug}/staff-attendance/${id}?month=${date.slice(0, 7)}`} className="inline-flex min-h-10 items-center gap-1 text-xs text-brand-700 hover:underline">
                         <History aria-hidden className="h-3.5 w-3.5" />
                         {t("workforce.attendance.corrected", { count: row.changes })}
                       </Link>
@@ -296,7 +296,7 @@ export function SheetEditor({ slug, date, rows }: { slug: string; date: string; 
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`more-${id}`}
-                className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-teal-700 hover:bg-surface-2"
+                className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-brand-700 hover:bg-surface-2"
                 onClick={() => toggle(id)}
               >
                 <PencilLine aria-hidden className="h-4 w-4" />

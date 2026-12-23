@@ -185,7 +185,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
                     <span className="w-6 text-right text-xs tabular-nums text-ink-muted">{i + 1}</span>
                     <div className="min-w-0 flex-1">
                       {linkStudents ? (
-                        <Link href={`${base}/students/${r.person_id}`} className="font-medium text-teal-700 hover:underline">
+                        <Link href={`${base}/students/${r.person_id}`} className="font-medium text-brand-700 hover:underline">
                           {r.display_name}
                         </Link>
                       ) : (
@@ -265,7 +265,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
                   <p className="text-sm text-ink-muted">
                     {t("academics.teachers.noneAvailable")}{" "}
                     {can(ctx, "employees.create") && (
-                      <Link href={`${base}/employees/new`} className="font-medium text-teal-700 underline">
+                      <Link href={`${base}/employees/new`} className="font-medium text-brand-700 underline">
                         {t("academics.teachers.addEmployee")}
                       </Link>
                     )}
@@ -324,7 +324,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
               />
               {canManage && !section.archived_at && (
                 <details className="mt-4">
-                  <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-teal-700">{t("common.edit")}</summary>
+                  <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-brand-700">{t("common.edit")}</summary>
                   <div className="mt-2">
                     <EditSectionForm slug={slug} section={section} rooms={campusRooms} />
                   </div>

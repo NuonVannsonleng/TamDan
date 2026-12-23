@@ -93,7 +93,7 @@ export function ReconcileForm({ slug, scope, items }: { slug: string; scope: { m
             return (
               <li key={keyOf(i)}>
                 <label className={cx("flex min-h-11 cursor-pointer items-start gap-3 px-4 py-3 text-sm hover:bg-surface-2 sm:px-5", !on && "text-ink-muted")}>
-                  <input type="checkbox" checked={on} onChange={() => toggle(i)} className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700" />
+                  <input type="checkbox" checked={on} onChange={() => toggle(i)} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700" />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2 font-medium">
                       {i.number}

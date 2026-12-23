@@ -25,7 +25,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             key={i}
             href={`/pricing?interval=${i}`}
             aria-current={i === interval ? "true" : undefined}
-            className={cx("inline-flex min-h-10 items-center rounded-md px-3", i === interval && "bg-teal-700 font-medium text-white")}
+            className={cx("inline-flex min-h-10 items-center rounded-md px-3", i === interval && "bg-brand-700 font-medium text-white")}
           >
             {t(`subscription.interval.${i}`)}
           </Link>

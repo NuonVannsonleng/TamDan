@@ -63,7 +63,7 @@ export default async function FeesPage({ params, searchParams }: { params: Promi
                     aria-current={active ? "page" : undefined}
                     className={cx(
                       "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium",
-                      active ? "border-teal-700 bg-teal-700 text-white" : "border-line bg-white text-ink hover:bg-surface-2",
+                      active ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white text-ink hover:bg-surface-2",
                     )}
                   >
                     {l.display_name}
@@ -110,7 +110,7 @@ export default async function FeesPage({ params, searchParams }: { params: Promi
               <li key={i.id}>
                 <Link href={`${base}/finance/invoices/${i.id}`} className="flex items-start justify-between gap-3 px-4 py-3 text-sm hover:bg-surface-2 sm:px-5">
                   <span className="min-w-0">
-                    <span className="block font-medium text-teal-800">{i.number}</span>
+                    <span className="block font-medium text-brand-800">{i.number}</span>
                     <span className="block break-words">{i.description}</span>
                     <span className="block text-xs text-ink-muted">
                       {t("payments.portal.issued", { date: fmtDate(i.issued_on, locale) })}
@@ -145,7 +145,7 @@ export default async function FeesPage({ params, searchParams }: { params: Promi
               <li key={r.id}>
                 <Link href={`${base}/finance/receipts/${r.id}`} className="flex items-start justify-between gap-3 px-4 py-3 text-sm hover:bg-surface-2 sm:px-5">
                   <span className="min-w-0">
-                    <span className="block font-medium text-teal-800">{r.receipt_number}</span>
+                    <span className="block font-medium text-brand-800">{r.receipt_number}</span>
                     <span className="block text-xs text-ink-muted">{fmtDate(r.received_on, locale)}</span>
                     {r.reversal_number && (
                       <span className="block text-xs text-danger">{t("payments.receipt.reversedOn", { number: r.reversal_number, date: fmtDate(r.reversed_on, locale) })}</span>

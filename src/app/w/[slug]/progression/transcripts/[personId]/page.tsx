@@ -41,7 +41,7 @@ export default async function StaffTranscriptPage({ params }: { params: Promise<
   return (
     <>
       <div className="no-print print:hidden">
-        <Link href={`${base}/transcripts`} className="mb-2 inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={`${base}/transcripts`} className="mb-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {t("progression.transcript.lookup")}
         </Link>
         <div className="mb-4 flex flex-wrap gap-2">

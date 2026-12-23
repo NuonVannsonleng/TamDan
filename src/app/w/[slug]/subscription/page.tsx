@@ -28,7 +28,7 @@ function UsageRow({ label, used, limit, t }: { label: string; used: number; limi
       </div>
       {limit !== null && (
         <div aria-hidden className="mt-1 h-2 overflow-hidden rounded-full bg-surface-2">
-          <div className={cx("bar-fill h-full rounded-full", pct >= 90 ? "bg-warn" : "bg-teal-700")} style={{ width: `${pct}%` }} />
+          <div className={cx("bar-fill h-full rounded-full", pct >= 90 ? "bg-warn" : "bg-brand-700")} style={{ width: `${pct}%` }} />
         </div>
       )}
       {full && <p className="mt-1 text-xs text-ink-muted">{t("subscription.limitReached")}</p>}
@@ -121,7 +121,7 @@ export default async function SubscriptionPage({ params, searchParams }: { param
                   href={`${base}?interval=${i}`}
                   scroll={false}
                   aria-current={i === interval ? "true" : undefined}
-                  className={cx("inline-flex min-h-10 items-center rounded-md px-3", i === interval && "bg-teal-700 font-medium text-white")}
+                  className={cx("inline-flex min-h-10 items-center rounded-md px-3", i === interval && "bg-brand-700 font-medium text-white")}
                 >
                   {t(`subscription.interval.${i}`)}
                 </Link>
@@ -134,9 +134,9 @@ export default async function SubscriptionPage({ params, searchParams }: { param
               const mine = active && p.kind !== "complimentary" && p.planId === pl.id && (free || cur?.billing_interval === interval);
               const settled = mine && o.renews && !o.next && !upcoming;
               return (
-                <Card key={pl.id} className={cx("flex flex-col p-5", mine && "border-teal-700")}>
+                <Card key={pl.id} className={cx("flex flex-col p-5", mine && "border-brand-700")}>
                   <h3 className="flex flex-wrap items-center gap-2 font-semibold">
-                    {rowName(pl, lang)} {mine && <Badge tone="teal">{t("subscription.current")}</Badge>}
+                    {rowName(pl, lang)} {mine && <Badge tone="brand">{t("subscription.current")}</Badge>}
                   </h3>
                   <PlanPrice plan={pl} interval={interval} t={t} />
                   <div className="mb-5 mt-4 flex-1">
@@ -172,7 +172,7 @@ export default async function SubscriptionPage({ params, searchParams }: { param
                 {o.invoices.map((v) => (
                   <tr key={v.id}>
                     <Td>
-                      <Link href={`${base}/invoices/${v.id}`} className="inline-flex min-h-8 items-center text-teal-700 underline">
+                      <Link href={`${base}/invoices/${v.id}`} className="inline-flex min-h-8 items-center text-brand-700 underline">
                         {v.number}
                       </Link>
                     </Td>

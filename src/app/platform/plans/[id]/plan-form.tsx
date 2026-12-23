@@ -8,7 +8,7 @@ import type { PlanRow } from "@/server/services/subscriptions";
 import { savePlanAction } from "../../actions";
 
 const check = "flex min-h-10 items-center gap-2 text-sm";
-const box = "h-5 w-5 shrink-0 accent-teal-700";
+const box = "h-5 w-5 shrink-0 accent-brand-700";
 
 export function PlanForm({ plan: p }: { plan: (PlanRow & { priceMonth: string; priceYear: string }) | null }) {
   const t = useT();

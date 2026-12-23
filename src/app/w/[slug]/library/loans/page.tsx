@@ -77,7 +77,7 @@ export default async function LoansPage({ params, searchParams }: { params: Prom
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="break-words font-semibold text-ink">
-                      <Link href={`/w/${slug}/library/borrowers/${p.person_id}`} className="inline-flex min-h-11 items-center text-teal-800 hover:underline">
+                      <Link href={`/w/${slug}/library/borrowers/${p.person_id}`} className="inline-flex min-h-11 items-center text-brand-800 hover:underline">
                         {p.display_name}
                       </Link>
                     </h2>

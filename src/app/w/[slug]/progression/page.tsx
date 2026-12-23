@@ -85,7 +85,7 @@ export default async function ProgressionPage({ params, searchParams }: { params
             {sections.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                 <div className="min-w-0">
-                  <Link href={`${base}/sections/${s.id}`} className="break-words font-medium text-teal-800 hover:underline">
+                  <Link href={`${base}/sections/${s.id}`} className="break-words font-medium text-brand-800 hover:underline">
                     {s.course_name ? `${s.course_code ? `${s.course_code} · ` : ""}${s.course_name} — ${s.name}` : s.name}
                   </Link>
                   <p className="text-sm text-ink-muted">
@@ -93,7 +93,7 @@ export default async function ProgressionPage({ params, searchParams }: { params
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <Badge tone={s.published ? "teal" : "neutral"}>{t("progression.sections.published", { n: s.published })}</Badge>
+                  <Badge tone={s.published ? "brand" : "neutral"}>{t("progression.sections.published", { n: s.published })}</Badge>
                   {s.unpublished > 0 && <Badge tone="warn">{t("progression.sections.unpublished", { n: s.unpublished })}</Badge>}
                   {s.finals > 0 ? (
                     <Badge tone="ok">{t("progression.sections.finalized", { n: s.finals, when: fmtDateTime(s.last_finalized_at, locale, ctx.institution.timezone) })}</Badge>

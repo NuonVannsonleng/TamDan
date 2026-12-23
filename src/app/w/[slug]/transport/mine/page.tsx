@@ -16,7 +16,7 @@ const LOOK: Record<MyTrip["state"], { tone: BadgeTone; icon: LucideIcon }> = {
   not_started: { tone: "neutral", icon: Clock },
   not_listed: { tone: "warn", icon: CircleHelp },
   unmarked: { tone: "warn", icon: CircleHelp },
-  boarded: { tone: "teal", icon: Check },
+  boarded: { tone: "brand", icon: Check },
   not_boarded: { tone: "neutral", icon: X },
   off: { tone: "ok", icon: LogOut },
   cancelled: { tone: "danger", icon: Ban },

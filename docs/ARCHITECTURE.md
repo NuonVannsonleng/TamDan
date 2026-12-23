@@ -177,6 +177,12 @@ tests/                    Vitest suites (service level, in-memory database)
 - **Dates**: ISO strings `YYYY-MM-DD` in the institution time zone (`ctx.today`). Use `src/lib/dates.ts`.
 - **Privacy**: no personal data in URLs (ids are fine), logs or audit details beyond ids/field names.
 
+## Brand
+
+- The logo is vector paths in `src/lib/logo.ts`, traced from the original artwork. `LogoMark` and `Wordmark` (`src/components/brand-client.tsx`) and the app icons (`src/app/icons`) all use them. `public/icons/icon.svg` is a copy for browser tabs. When an icon changes, raise the cache name in `public/sw.js`.
+- Colours are tokens in `src/app/globals.css`: `navy` from the T, `brand` from the D. `brand-700` is for buttons and links (5.5:1 on white). The exact logo blue (`brand-600`) and `cyan` are too light for white text: use them for shapes, or cyan with navy text.
+- The welcome, sign-in, sign-up and password pages share `AuthScene` (`src/app/(public)/auth-scene.tsx`).
+
 ## Motion
 
 All animation is in `src/app/motion.css`; there is no animation library. Most rules follow the markup (`role="alert"`, `role="alertdialog"`, `aria-pressed`, `<details>`), so a new screen gets them without extra classes.

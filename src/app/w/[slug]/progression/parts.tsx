@@ -60,7 +60,7 @@ export function CardStatusBadge({ status, t }: { status: string; t: TFn }) {
 export function ResultStatusBadge({ status, t }: { status: string; t: TFn }) {
   if (status === "final")
     return (
-      <Badge tone="teal" icon={CheckCircle2}>
+      <Badge tone="brand" icon={CheckCircle2}>
         {t("progression.resultStatus.final")}
       </Badge>
     );

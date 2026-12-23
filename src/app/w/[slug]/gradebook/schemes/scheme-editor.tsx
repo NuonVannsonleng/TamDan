@@ -132,7 +132,7 @@ export function SchemeEditor({
                 <input id={`${idp}-p-${b.key}`} className={inputClass} inputMode="decimal" value={b.gradePoints} onChange={(e) => update(b.key, { gradePoints: e.currentTarget.value })} />
               </div>
               <label className="flex min-h-11 items-center gap-2 text-sm">
-                <input type="checkbox" className="h-5 w-5 accent-teal-700" checked={b.isPassing} onChange={(e) => update(b.key, { isPassing: e.currentTarget.checked })} />
+                <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={b.isPassing} onChange={(e) => update(b.key, { isPassing: e.currentTarget.checked })} />
                 {t("gradebook.schemes.passing")}
               </label>
               <Button
@@ -154,7 +154,7 @@ export function SchemeEditor({
       </fieldset>
 
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" className="h-5 w-5 accent-teal-700" checked={isDefault} onChange={(e) => setIsDefault(e.currentTarget.checked)} disabled={scheme?.isDefault} />
+        <input type="checkbox" className="h-5 w-5 accent-brand-700" checked={isDefault} onChange={(e) => setIsDefault(e.currentTarget.checked)} disabled={scheme?.isDefault} />
         {t("gradebook.schemes.makeDefault")}
       </label>
 

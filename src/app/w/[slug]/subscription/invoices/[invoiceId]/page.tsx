@@ -32,7 +32,7 @@ export default async function SubscriptionInvoicePage({ params }: { params: Prom
   return (
     <div className="mx-auto max-w-3xl">
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link href={`/w/${slug}/subscription`} className="inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={`/w/${slug}/subscription`} className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {t("nav.subscription")}
         </Link>
         <PrintButton />

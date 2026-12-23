@@ -87,7 +87,7 @@ export default async function RequestPage({ params }: { params: Promise<{ slug: 
               {timeline.map(({ m, e }) => {
                 if (m)
                   return (
-                    <li key={m.id} className={cx("rounded-lg border p-3", m.internal ? "border-dashed border-warn/40 bg-warn-50" : m.from_staff ? "border-teal-100 bg-teal-50" : "border-line bg-surface")}>
+                    <li key={m.id} className={cx("rounded-lg border p-3", m.internal ? "border-dashed border-warn/40 bg-warn-50" : m.from_staff ? "border-brand-100 bg-brand-50" : "border-line bg-surface")}>
                       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
                         <span className="break-words text-sm font-medium text-ink">{m.mine ? t("help.request.you") : m.from_staff ? t("help.request.staff", { name: m.author }) : m.author}</span>
                         <time dateTime={new Date(m.created_at).toISOString()}>{when(m.created_at)}</time>

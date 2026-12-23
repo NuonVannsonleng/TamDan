@@ -142,7 +142,7 @@ export function PeriodForm({
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5, 6, 7].map((d) => (
               <label key={d} className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm">
-                <input type="checkbox" name="workingDays" value={d} defaultChecked={workingDays.includes(d)} className="h-5 w-5 accent-teal-700" />
+                <input type="checkbox" name="workingDays" value={d} defaultChecked={workingDays.includes(d)} className="h-5 w-5 accent-brand-700" />
                 <span aria-hidden>{t(`weekday.short${d}`)}</span>
                 <span className="sr-only">{t(`weekday.${d}`)}</span>
               </label>

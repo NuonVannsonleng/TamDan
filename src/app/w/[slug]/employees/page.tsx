@@ -86,7 +86,7 @@ export default async function EmployeesPage({ params, searchParams }: { params: 
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input name="q" type="search" defaultValue={f.q} placeholder={t("people.employees.searchPlaceholder")} className={`${fieldCls} pl-9`} />
           </label>
-          <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">
+          <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-800">
             {t("common.search")}
           </button>
         </div>
@@ -107,16 +107,16 @@ export default async function EmployeesPage({ params, searchParams }: { params: 
             />
             <div className="flex items-end">
               <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-                <input type="checkbox" name="educators" value="1" defaultChecked={f.educators === "1"} className="h-5 w-5 accent-teal-700" />
+                <input type="checkbox" name="educators" value="1" defaultChecked={f.educators === "1"} className="h-5 w-5 accent-brand-700" />
                 {t("people.employees.educatorsOnly")}
               </label>
             </div>
             <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-4">
-              <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800">
+              <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-white hover:bg-brand-800">
                 {t("people.students.applyFilters")}
               </button>
               {filtered && (
-                <Link href={base} className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-teal-700 hover:underline">
+                <Link href={base} className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium text-brand-700 hover:underline">
                   {t("common.clearFilters")}
                 </Link>
               )}
@@ -189,7 +189,7 @@ export default async function EmployeesPage({ params, searchParams }: { params: 
                   {result.rows.map((r) => (
                     <tr key={r.person_id} className="hover:bg-surface">
                       <Td>
-                        <Link href={`${base}/${r.person_id}`} className="font-medium text-teal-800 hover:underline">
+                        <Link href={`${base}/${r.person_id}`} className="font-medium text-brand-800 hover:underline">
                           {r.display_name}
                         </Link>
                         {r.local_name && (
@@ -204,7 +204,7 @@ export default async function EmployeesPage({ params, searchParams }: { params: 
                         {r.department_name && <p className="text-xs text-ink-muted">{r.department_name}</p>}
                         {r.is_educator && (
                           <span className="mt-1 block">
-                            <Badge tone="teal" icon={GraduationCap}>
+                            <Badge tone="brand" icon={GraduationCap}>
                               {t("people.employees.educator")}
                             </Badge>
                           </span>

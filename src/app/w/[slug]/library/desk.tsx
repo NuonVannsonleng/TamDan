@@ -157,7 +157,7 @@ export function LendDesk({ slug, initialPerson, initialCode }: { slug: string; i
             </Alert>
           )}
           {check && !check.refusal && check.dueOn && (
-            <div className="rounded-lg border border-teal-100 bg-teal-50 p-3">
+            <div className="rounded-lg border border-brand-100 bg-brand-50 p-3">
               <ItemLine title={check.title} author={check.author} facts={[check.code, check.campus]} />
               <p className="mt-2 text-base font-semibold text-ink">{t("library.loan.due", { date: fmtDate(locale, check.dueOn) })}</p>
               <button type="button" autoFocus disabled={pending} onClick={lend} className={buttonClass("primary", "md", "mt-3 w-full break-words sm:w-auto")}>
@@ -201,7 +201,7 @@ export function LendDesk({ slug, initialPerson, initialCode }: { slug: string; i
                 ))}
               </ul>
             )}
-            <Link href={`/w/${slug}/library/borrowers/${personId}`} className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-teal-700 hover:underline">
+            <Link href={`/w/${slug}/library/borrowers/${personId}`} className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-brand-700 hover:underline">
               {t("library.desk.openBorrower")}
             </Link>
           </section>

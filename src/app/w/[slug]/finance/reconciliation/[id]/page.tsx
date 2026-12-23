@@ -71,7 +71,7 @@ export default async function ReconciliationDetailPage({ params }: { params: Pro
           {r.items.map((i) => (
             <li key={`${i.kind}-${i.id}`} className="flex items-start justify-between gap-3 px-4 py-3 text-sm sm:px-5">
               <div className="min-w-0">
-                <Link href={`/w/${slug}/finance/receipts/${i.payment_id}`} className="inline-flex min-h-10 items-center font-medium text-teal-800 hover:underline">
+                <Link href={`/w/${slug}/finance/receipts/${i.payment_id}`} className="inline-flex min-h-10 items-center font-medium text-brand-800 hover:underline">
                   {i.number}
                 </Link>
                 <p className="break-words">{i.kind === "reversal" ? t("payments.list.reversalOf", { number: i.receipt_number }) : `${i.learner_name} · ${i.student_number}`}</p>

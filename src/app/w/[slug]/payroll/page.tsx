@@ -51,7 +51,7 @@ export default async function PayrollPage({ params }: { params: Promise<{ slug: 
               <li key={r.id}>
                 <Link href={`${base}/${r.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 hover:bg-surface-2 sm:px-5">
                   <span className="min-w-0">
-                    <span className="block break-words font-medium text-teal-800">{r.name}</span>
+                    <span className="block break-words font-medium text-brand-800">{r.name}</span>
                     <span className="block text-sm">{t("workforce.contracts.range", { from: fmtDate(r.period_start, locale), to: fmtDate(r.period_end, locale) })}</span>
                     <span className="block text-xs text-ink-muted">
                       {t("workforce.payroll.people", { count: r.employees })}

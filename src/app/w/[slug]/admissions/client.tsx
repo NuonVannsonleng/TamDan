@@ -120,8 +120,8 @@ export function DecisionForm({
         <legend className="mb-2 text-sm font-medium text-ink">{t("admissions.decide.choose")}</legend>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           {options.map((o) => (
-            <label key={o} className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm", to === o ? "border-teal-600 bg-teal-50" : "border-line bg-white")}>
-              <input type="radio" name="to" value={o} checked={to === o} onChange={() => setTo(o)} className="h-4 w-4 accent-teal-700" />
+            <label key={o} className={cx("flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm", to === o ? "border-brand-600 bg-brand-50" : "border-line bg-white")}>
+              <input type="radio" name="to" value={o} checked={to === o} onChange={() => setTo(o)} className="h-4 w-4 accent-brand-700" />
               {t(`admissions.decide.to.${o}`)}
             </label>
           ))}

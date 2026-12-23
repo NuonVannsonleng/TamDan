@@ -10,7 +10,7 @@ const STATUS_STYLE: Record<Status, { Icon: LucideIcon; tone: BadgeTone }> = {
   draft: { Icon: CircleDashed, tone: "neutral" },
   in_review: { Icon: Eye, tone: "navy" },
   returned: { Icon: Undo2, tone: "warn" },
-  approved: { Icon: CheckCircle2, tone: "teal" },
+  approved: { Icon: CheckCircle2, tone: "brand" },
   published: { Icon: Send, tone: "ok" },
 };
 

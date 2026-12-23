@@ -29,7 +29,7 @@ export interface ListStop {
 
 const LOOK: Record<Mark, { tone: BadgeTone; icon: LucideIcon }> = {
   unmarked: { tone: "warn", icon: CircleHelp },
-  boarded: { tone: "teal", icon: Check },
+  boarded: { tone: "brand", icon: Check },
   not_boarded: { tone: "neutral", icon: X },
   off: { tone: "ok", icon: LogOut },
 };

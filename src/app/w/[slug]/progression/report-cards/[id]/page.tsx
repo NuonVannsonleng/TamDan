@@ -39,7 +39,7 @@ export default async function ReportCardPage({ params }: { params: Promise<{ slu
   return (
     <>
       <div className="no-print print:hidden">
-        <Link href={`${base}/report-cards?period=${card.period_id}`} className="mb-2 inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={`${base}/report-cards?period=${card.period_id}`} className="mb-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {t("progression.cards.title")}
         </Link>
         <Card className="mb-5">
@@ -71,7 +71,7 @@ export default async function ReportCardPage({ params }: { params: Promise<{ slu
                   </ActionForm>
                 </div>
                 <details>
-                  <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-teal-700 hover:underline">{t("progression.cards.regenerate")}</summary>
+                  <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-brand-700 hover:underline">{t("progression.cards.regenerate")}</summary>
                   <ActionForm action={generateCardAction} className="mt-2 max-w-xl space-y-3" successMessage={t("progression.cards.regenerated")}>
                     <input type="hidden" name="slug" value={slug} />
                     <input type="hidden" name="personId" value={card.person_id} />
@@ -95,7 +95,7 @@ export default async function ReportCardPage({ params }: { params: Promise<{ slu
               </details>
             )}
             {card.status === "withdrawn" && <NewDraftForm slug={slug} personId={card.person_id} periodId={card.period_id} label={t("progression.cards.newDraft")} />}
-            <Link href={`${base}/transcripts/${card.person_id}`} className="inline-flex min-h-10 items-center text-sm text-teal-700 hover:underline">
+            <Link href={`${base}/transcripts/${card.person_id}`} className="inline-flex min-h-10 items-center text-sm text-brand-700 hover:underline">
               {t("progression.transcript.open")}
             </Link>
           </div>

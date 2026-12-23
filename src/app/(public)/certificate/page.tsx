@@ -18,7 +18,7 @@ export default async function CheckCertificatePage({ searchParams }: { searchPar
   return (
     <PublicShell>
       <h1 className="mb-2 flex items-center gap-2 text-2xl font-semibold text-navy-900">
-        <BadgeCheck aria-hidden className="h-6 w-6 shrink-0 text-teal-700" />
+        <BadgeCheck aria-hidden className="h-6 w-6 shrink-0 text-brand-700" />
         {t("certificates.check.title")}
       </h1>
       <p className="mb-5 text-ink-muted">{t("certificates.check.intro")}</p>

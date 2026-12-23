@@ -16,7 +16,7 @@ export function SessionStateBadge({ s }: { s: DeviceSession }) {
   const t = useT();
   if (s.sent) return <Badge tone={s.sent.draft ? "warn" : "ok"} icon={s.sent.draft ? PencilLine : CheckCircle2}>{t(s.sent.draft ? "offline.state.sentDraft" : "offline.state.sent")}</Badge>;
   if (s.unsent && s.problem) return <Badge tone="danger" icon={AlertTriangle}>{t("offline.state.attention")}</Badge>;
-  if (s.unsent) return <Badge tone={s.finished ? "teal" : "warn"} icon={s.finished ? Smartphone : PencilLine}>{t(s.finished ? "offline.state.ready" : "offline.state.started")}</Badge>;
+  if (s.unsent) return <Badge tone={s.finished ? "brand" : "warn"} icon={s.finished ? Smartphone : PencilLine}>{t(s.finished ? "offline.state.ready" : "offline.state.started")}</Badge>;
   return <Badge tone="neutral" icon={CircleDashed}>{t("offline.state.open")}</Badge>;
 }
 

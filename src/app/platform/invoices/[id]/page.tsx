@@ -28,7 +28,7 @@ export default async function OperatorInvoicePage({ params }: { params: Promise<
   return (
     <div className="mx-auto max-w-3xl">
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
-        <Link href={`/platform/institutions/${v.institution_id}`} className="inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={`/platform/institutions/${v.institution_id}`} className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {v.billed_to}
         </Link>
         <PrintButton />

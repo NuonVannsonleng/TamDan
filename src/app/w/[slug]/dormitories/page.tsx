@@ -138,7 +138,7 @@ export default async function DormitoriesPage({ params, searchParams }: { params
               {rows.map((r) => (
                 <li key={r.id} className="px-4 py-3 text-sm sm:px-5">
                   <p className="flex flex-wrap items-center gap-2">
-                    <Link href={withQuery(`${base}/${r.id}`, { date: date === ctx.today ? "" : date })} className="inline-flex min-h-10 items-center font-medium break-words text-teal-700 hover:underline">
+                    <Link href={withQuery(`${base}/${r.id}`, { date: date === ctx.today ? "" : date })} className="inline-flex min-h-10 items-center font-medium break-words text-brand-700 hover:underline">
                       {r.name}
                     </Link>
                     {r.beds > 0 && <FreeBadge b={r} t={t} />}

@@ -56,7 +56,7 @@ export default async function ClassListPage({
 
   return (
     <>
-      <Link href={back.href} className="mb-2 inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline print:hidden">
+      <Link href={back.href} className="mb-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline print:hidden">
         ← {back.label}
       </Link>
 
@@ -70,7 +70,7 @@ export default async function ClassListPage({
           </div>
           {showSensitiveOption && (
             <div className="flex min-h-11 items-start gap-3">
-              <input id="cl-sensitive" name="sensitive" value="1" type="checkbox" defaultChecked={sensitive} aria-describedby="cl-sensitive-hint" className="mt-1 h-5 w-5 accent-teal-700" />
+              <input id="cl-sensitive" name="sensitive" value="1" type="checkbox" defaultChecked={sensitive} aria-describedby="cl-sensitive-hint" className="mt-1 h-5 w-5 accent-brand-700" />
               <div className="max-w-sm">
                 <label htmlFor="cl-sensitive" className="text-sm font-medium text-ink">
                   {t("reports.classList.includeSensitive")}

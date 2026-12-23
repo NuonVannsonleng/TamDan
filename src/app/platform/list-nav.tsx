@@ -27,7 +27,7 @@ export function ListFilters({ path, q, filter, filters, labelPrefix, searchLabel
             key={f}
             href={url(path, { filter: f, q })}
             aria-current={f === filter ? "true" : undefined}
-            className={cx("inline-flex min-h-10 items-center rounded-full border px-3", f === filter ? "border-teal-700 bg-teal-50 font-medium text-teal-800" : "border-line bg-white")}
+            className={cx("inline-flex min-h-10 items-center rounded-full border px-3", f === filter ? "border-brand-700 bg-brand-50 font-medium text-brand-800" : "border-line bg-white")}
           >
             {t(`${labelPrefix}.${f}`)}
           </Link>
@@ -39,7 +39,7 @@ export function ListFilters({ path, q, filter, filters, labelPrefix, searchLabel
 
 export function Pager({ path, q, filter, page, pageSize, total, t }: { path: string; q: string; filter: string; page: number; pageSize: number; total: number; t: TFn }) {
   if (total <= pageSize) return null;
-  const link = "inline-flex min-h-11 items-center text-sm text-teal-700 underline";
+  const link = "inline-flex min-h-11 items-center text-sm text-brand-700 underline";
   return (
     <nav aria-label={t("platform.pages")} className="mt-4 flex gap-4">
       {page > 1 && (

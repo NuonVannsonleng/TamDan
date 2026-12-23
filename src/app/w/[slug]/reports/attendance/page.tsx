@@ -58,7 +58,7 @@ export default async function AttendanceReportPage({ params, searchParams }: { p
 
   return (
     <>
-      <Link href={base} className="mb-2 inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline print:hidden">
+      <Link href={base} className="mb-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline print:hidden">
         ← {t("reports.title")}
       </Link>
 

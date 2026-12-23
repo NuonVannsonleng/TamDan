@@ -63,7 +63,7 @@ export async function PersonMonth({ ctx, personId, month: asked, path, own }: { 
                 {d.note && <p className="mt-1 break-words text-sm text-ink-muted">{d.note}</p>}
                 {d.changes.length > 0 && (
                   <details className="mt-1">
-                    <summary className="flex min-h-10 cursor-pointer items-center text-sm text-teal-700">{t("workforce.attendance.corrected", { count: d.changes.length })}</summary>
+                    <summary className="flex min-h-10 cursor-pointer items-center text-sm text-brand-700">{t("workforce.attendance.corrected", { count: d.changes.length })}</summary>
                     <ol className="space-y-2 border-l-2 border-line pl-3 text-sm">
                       {d.changes.map((c, i) => (
                         <li key={i}>

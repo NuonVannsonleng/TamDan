@@ -36,7 +36,7 @@ export default async function GuardianTranscriptPage({ params }: { params: Promi
   return (
     <>
       <div className="no-print print:hidden">
-        <Link href={`/w/${slug}/learners?learner=${personId}`} className="mb-2 inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={`/w/${slug}/learners?learner=${personId}`} className="mb-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {t("progression.my.backLearners")}
         </Link>
         <Card className="mb-5">

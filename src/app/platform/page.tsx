@@ -39,7 +39,7 @@ export default async function PlatformConsole({ searchParams }: { searchParams: 
               {list.rows.map((i) => (
                 <tr key={i.id}>
                   <Td>
-                    <Link href={`/platform/institutions/${i.id}`} className="inline-flex min-h-8 items-center font-medium text-teal-700 underline">
+                    <Link href={`/platform/institutions/${i.id}`} className="inline-flex min-h-8 items-center font-medium text-brand-700 underline">
                       {i.name}
                     </Link>
                     <p className="flex flex-wrap items-center gap-1 text-xs text-ink-muted">
@@ -52,7 +52,7 @@ export default async function PlatformConsole({ searchParams }: { searchParams: 
                     <PlanStateBadge plan={i} t={t} />
                     {i.plan_name_en && <p className="mt-1 text-xs text-ink-muted">{invoicePlanName(i, lang)}</p>}
                     {i.open_invoice_id && (
-                      <Link href={`/platform/invoices/${i.open_invoice_id}`} className="inline-flex min-h-8 items-center text-xs text-teal-700 underline">
+                      <Link href={`/platform/invoices/${i.open_invoice_id}`} className="inline-flex min-h-8 items-center text-xs text-brand-700 underline">
                         {t("platform.openInvoice")}
                       </Link>
                     )}

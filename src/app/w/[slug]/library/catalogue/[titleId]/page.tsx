@@ -18,7 +18,7 @@ export async function generateMetadata() {
   return { title: (await getT())("library.catalogue.title") };
 }
 
-const summaryCls = "flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline";
+const summaryCls = "flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline";
 
 /** One title for library staff: its copies, where they are, and who is waiting. */
 export default async function TitlePage({ params }: { params: Promise<{ slug: string; titleId: string }> }) {
@@ -60,7 +60,7 @@ export default async function TitlePage({ params }: { params: Promise<{ slug: st
                   </div>
                   {c.loan && (
                     <p className="text-sm">
-                      <Link href={`${base}/borrowers/${c.loan.person_id}`} className="inline-flex min-h-11 items-center font-medium text-teal-800 hover:underline">
+                      <Link href={`${base}/borrowers/${c.loan.person_id}`} className="inline-flex min-h-11 items-center font-medium text-brand-800 hover:underline">
                         {c.loan.name} · {c.loan.number}
                       </Link>{" "}
                       <span className="text-ink-muted">{t("library.loan.due", { date: fmtDate(locale, c.loan.due_on) })}</span>

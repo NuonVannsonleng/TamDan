@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/inter/opsz.css"; // with the optical size axis: large headings get their own drawing
 import "@fontsource-variable/noto-sans-khmer";
 import "./globals.css";
 import { I18nProvider } from "@/components/i18n";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f2740",
+  themeColor: "#122746",
   width: "device-width",
   initialScale: 1,
 };
@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale}>
+    <html lang={locale} data-scroll-behavior="smooth">
       <body className="min-h-dvh antialiased">
         <I18nProvider locale={locale} messages={messagesFor(locale)}>
           {children}

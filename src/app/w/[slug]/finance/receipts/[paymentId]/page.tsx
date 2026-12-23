@@ -48,7 +48,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
       {/* The global print style is A4. For a roll, use the paper chosen in the print window. */}
       {roll && <style>{"@page{size:auto;margin:3mm}"}</style>}
       <div className="print:hidden">
-        <Link href={back.href} className="mb-2 inline-flex min-h-11 items-center text-sm text-teal-700 hover:underline">
+        <Link href={back.href} className="mb-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {back.label}
         </Link>
         {firstParam(sp.issued) === "1" && !r.reversal && (

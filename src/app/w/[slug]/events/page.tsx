@@ -63,7 +63,7 @@ export default async function EventsPage({ params, searchParams }: { params: Pro
               aria-current={view === v ? "page" : undefined}
               className={cx(
                 "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-                view === v ? "border-teal-600 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                view === v ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
               )}
             >
               {t(`events.view.${v}`)}

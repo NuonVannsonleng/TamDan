@@ -345,7 +345,7 @@ function PreviewRow({ row, currency, classes, slug, locale }: { row: BatchRow; c
               {t("fees.bill.outcomeBilled")}
             </Badge>
             {row.existing && (
-              <Link href={`/w/${slug}/finance/invoices/${row.existing.id}`} className="inline-flex min-h-10 items-center text-sm text-teal-800 hover:underline">
+              <Link href={`/w/${slug}/finance/invoices/${row.existing.id}`} className="inline-flex min-h-10 items-center text-sm text-brand-800 hover:underline">
                 {row.existing.number}
               </Link>
             )}
@@ -360,7 +360,7 @@ function PreviewRow({ row, currency, classes, slug, locale }: { row: BatchRow; c
         <>
           {row.skippedAwards.length > 0 && <p className="mt-1 text-sm text-warn">{t("fees.preview.skippedBody", { names: row.skippedAwards.join(", ") })}</p>}
           <details className="mt-1 text-sm">
-            <summary className="flex min-h-10 cursor-pointer items-center text-teal-800">
+            <summary className="flex min-h-10 cursor-pointer items-center text-brand-800">
               {row.lines.some((l) => l.kind === "scholarship") ? t("fees.bill.showLinesScholarship") : t("fees.bill.showLines")}
             </summary>
             <ul className="space-y-1 pb-2">

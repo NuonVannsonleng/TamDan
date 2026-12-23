@@ -50,8 +50,8 @@ export default async function AuditPage({ params, searchParams }: { params: Prom
         )}
       </Card>
       <nav className="mt-4 flex gap-2" aria-label="Pagination">
-        {page > 1 && <a className="text-sm text-teal-700 underline" href={`?page=${page - 1}`}>{t("common.previous")}</a>}
-        {rows.length === 50 && <a className="text-sm text-teal-700 underline" href={`?page=${page + 1}`}>{t("common.next")}</a>}
+        {page > 1 && <a className="text-sm text-brand-700 underline" href={`?page=${page - 1}`}>{t("common.previous")}</a>}
+        {rows.length === 50 && <a className="text-sm text-brand-700 underline" href={`?page=${page + 1}`}>{t("common.next")}</a>}
       </nav>
     </>
   );

@@ -83,7 +83,7 @@ export default async function CompetenciesPage({ params }: { params: Promise<{ s
                 <li key={l.person_id}>
                   <Link href={`${base}/learner/${l.person_id}`} className="flex min-h-12 items-center justify-between gap-2 px-4 py-3 hover:bg-surface sm:px-5">
                     <span className="font-medium text-ink">{l.display_name}</span>
-                    <span className="flex items-center gap-1 text-sm text-teal-700">
+                    <span className="flex items-center gap-1 text-sm text-brand-700">
                       {t("competencies.progress.view")}
                       <ChevronRight aria-hidden className="h-4 w-4" />
                     </span>
@@ -110,7 +110,7 @@ export default async function CompetenciesPage({ params }: { params: Promise<{ s
                       </span>
                       <span className="flex flex-wrap items-center gap-1.5">
                         <Badge icon={Users}>{t("competencies.sections.learners", { n: s.learners })}</Badge>
-                        <Badge tone="teal" icon={Award}>
+                        <Badge tone="brand" icon={Award}>
                           {t("competencies.sections.count", { n: s.competencies })}
                         </Badge>
                         <ChevronRight aria-hidden className="h-4 w-4 text-ink-muted" />
@@ -159,7 +159,7 @@ export default async function CompetenciesPage({ params }: { params: Promise<{ s
                           </div>
                           {!c.archived_at && (
                             <details className="mt-1">
-                              <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">{t("competencies.framework.edit")}</summary>
+                              <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">{t("competencies.framework.edit")}</summary>
                               <ActionForm action={updateCompetencyAction} successMessage={t("competencies.framework.saved")} className="mt-2 space-y-3">
                                 <input type="hidden" name="slug" value={slug} />
                                 <input type="hidden" name="id" value={c.id} />

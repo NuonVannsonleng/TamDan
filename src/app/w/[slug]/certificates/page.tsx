@@ -89,7 +89,7 @@ export default async function CertificatesPage({ params, searchParams }: { param
               aria-current={state === s ? "page" : undefined}
               className={cx(
                 "inline-flex min-h-10 items-center rounded-full border px-3 text-sm",
-                state === s ? "border-teal-600 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                state === s ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
               )}
             >
               {t(s === "all" ? "common.all" : `certificates.state.${s}`)}

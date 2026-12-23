@@ -51,7 +51,7 @@ export default async function ComponentsPage({ params }: { params: Promise<{ slu
                     </div>
                     {!c.archived_at && (
                       <details className="mt-1">
-                        <summary className="flex min-h-10 cursor-pointer items-center text-sm text-teal-700">{t("common.edit")}</summary>
+                        <summary className="flex min-h-10 cursor-pointer items-center text-sm text-brand-700">{t("common.edit")}</summary>
                         <div className="space-y-4 pb-2 pt-1">
                           <ActionForm action={updateComponentAction} successMessage={t("common.saved")} className="space-y-3">
                             <input type="hidden" name="slug" value={slug} />
@@ -102,7 +102,7 @@ export default async function ComponentsPage({ params }: { params: Promise<{ slu
                       <p className="text-sm text-ink-muted">{never ? t("workforce.payroll.neverApplied") : datesText(t, a, locale)}</p>
                       {!over && a.person_id !== ctx.personId && (
                         <details>
-                          <summary className="flex min-h-10 cursor-pointer items-center text-sm text-teal-700">{t("workforce.payroll.endAssignment")}</summary>
+                          <summary className="flex min-h-10 cursor-pointer items-center text-sm text-brand-700">{t("workforce.payroll.endAssignment")}</summary>
                           <ActionForm action={endAssignmentAction} className="flex flex-wrap items-end gap-3 pb-2">
                             <input type="hidden" name="slug" value={slug} />
                             <input type="hidden" name="id" value={a.id} />

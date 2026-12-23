@@ -118,7 +118,7 @@ export default async function CyclePage({ params, searchParams }: { params: Prom
               aria-current={status === s ? "page" : undefined}
               className={cx(
                 "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 text-sm",
-                status === s ? "border-teal-600 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+                status === s ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
               )}
             >
               {s ? t(`admissions.status.${s}`) : t("common.all")}
@@ -166,7 +166,7 @@ export default async function CyclePage({ params, searchParams }: { params: Prom
                   {rows.map((r) => (
                     <tr key={r.id} className="hover:bg-surface">
                       <Td>
-                        <Link href={`${base}/applications/${r.id}`} className="font-medium text-teal-800 hover:underline">
+                        <Link href={`${base}/applications/${r.id}`} className="font-medium text-brand-800 hover:underline">
                           {r.given_name} {r.family_name}
                         </Link>
                         {r.local_name && (

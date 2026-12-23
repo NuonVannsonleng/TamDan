@@ -57,7 +57,7 @@ export default async function LocationsPage({ params }: { params: Promise<{ slug
                   <div className="flex flex-wrap items-start gap-2">
                     {!l.archived_at && (
                       <details className="w-full sm:w-auto">
-                        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700 hover:underline">{t("inventory.locations.rename")}</summary>
+                        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700 hover:underline">{t("inventory.locations.rename")}</summary>
                         <ActionForm action={renameLocationAction} successMessage={t("common.saved")} className="space-y-3 pt-2">
                           <input type="hidden" name="slug" value={slug} />
                           <input type="hidden" name="locationId" value={l.id} />

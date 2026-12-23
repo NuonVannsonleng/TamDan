@@ -76,7 +76,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ s
                   ))}
                 </ul>
                 <details>
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-teal-700">{t("integrations.keys.usage")}</summary>
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700">{t("integrations.keys.usage")}</summary>
                   {k.usage.length === 0 ? (
                     <p className="text-sm text-ink-muted">{t("integrations.keys.noUsage")}</p>
                   ) : (
@@ -130,7 +130,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ s
             {endpoints.map((e) => (
               <li key={e.id} className="px-4 py-3 sm:px-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`${base}/webhooks/${e.id}`} className="inline-flex min-h-11 min-w-0 items-center break-words font-medium text-ink underline underline-offset-2 hover:text-teal-700">
+                  <Link href={`${base}/webhooks/${e.id}`} className="inline-flex min-h-11 min-w-0 items-center break-words font-medium text-ink underline underline-offset-2 hover:text-brand-700">
                     {e.name}
                   </Link>
                   <EndpointBadge status={e.status} t={t} />

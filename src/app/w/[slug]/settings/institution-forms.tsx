@@ -65,7 +65,7 @@ export function BrandingForm({ slug, accent, logoUrl }: { slug: string; accent: 
             }}
           />
           {logo && (
-            <button type="button" className="text-sm text-teal-700 underline" onClick={() => setLogo("")}>
+            <button type="button" className="text-sm text-brand-700 underline" onClick={() => setLogo("")}>
               {t("common.remove")}
             </button>
           )}
@@ -74,7 +74,7 @@ export function BrandingForm({ slug, accent, logoUrl }: { slug: string; accent: 
           {err ?? t("settings.logoHint")}
         </p>
       </div>
-      <TextField name="accentColor" label={t("settings.accent")} hint={t("settings.accentHint")} defaultValue={accent ?? ""} placeholder="#0f766e" />
+      <TextField name="accentColor" label={t("settings.accent")} hint={t("settings.accentHint")} defaultValue={accent ?? ""} placeholder="#0a6ea8" />
       <SubmitButton>{t("common.save")}</SubmitButton>
     </ActionForm>
   );
@@ -145,7 +145,7 @@ export function LabelsModulesForm({
           <div className="flex flex-wrap gap-3">
             {[1, 2, 3, 4, 5, 6, 7].map((d) => (
               <label key={d} className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm">
-                <input type="checkbox" name="workingDays" value={d} defaultChecked={workingDays.includes(d)} className="h-5 w-5 accent-teal-700" />
+                <input type="checkbox" name="workingDays" value={d} defaultChecked={workingDays.includes(d)} className="h-5 w-5 accent-brand-700" />
                 {t(`weekday.short${d}`)}
               </label>
             ))}

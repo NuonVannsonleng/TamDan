@@ -106,7 +106,7 @@ export default async function AdmissionsPage({ params }: { params: Promise<{ slu
                   {cycles.map((c) => (
                     <tr key={c.id} className="hover:bg-surface">
                       <Td>
-                        <Link href={`${base}/${c.id}`} className="font-medium text-teal-800 hover:underline">
+                        <Link href={`${base}/${c.id}`} className="font-medium text-brand-800 hover:underline">
                           {c.name}
                         </Link>
                         {c.program_name && <p className="text-xs text-ink-muted">{c.program_name}</p>}

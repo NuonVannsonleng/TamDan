@@ -44,7 +44,7 @@ export function CertificateTabs({ slug, active, t }: { slug: string; active: "is
           aria-current={active === k ? "page" : undefined}
           className={cx(
             "inline-flex min-h-11 items-center rounded-lg border px-4 text-sm",
-            active === k ? "border-teal-600 bg-teal-50 font-medium text-teal-800" : "border-line bg-white text-ink hover:bg-surface-2",
+            active === k ? "border-brand-600 bg-brand-50 font-medium text-brand-800" : "border-line bg-white text-ink hover:bg-surface-2",
           )}
         >
           {t(`certificates.tabs.${k}`)}

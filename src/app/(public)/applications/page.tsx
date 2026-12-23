@@ -22,7 +22,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
   return (
     <PublicShell wide>
       <div className="mx-auto max-w-2xl">
-        <Link href="/home" className="mb-1 inline-block text-sm text-teal-700 hover:underline">
+        <Link href="/home" className="mb-1 inline-block text-sm text-brand-700 hover:underline">
           ← {t("admissions.mine.home")}
         </Link>
         <h1 className="mb-2 text-2xl font-semibold text-navy-900">{t("admissions.mine.title")}</h1>
