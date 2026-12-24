@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRightLeft, BookOpen, Pencil, Search, ShieldCheck, UserPlus, Users } from "lucide-react";
-import { Alert, Avatar, Badge, Card, CardHeader, DefList, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
+import { ArrowRightLeft, BookOpen, IdCard, MapPin, Pencil, Search, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { Alert, Badge, Card, CardHeader, ClassTile, DefList, EmptyState, LinkButton, Table, Td, Th } from "@/components/ui";
 import { ActionButton, ActionForm, SelectField, SubmitButton, TextField, TextareaField } from "@/components/form";
+import { ProfileCover } from "@/components/person";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { can, inCampusScope, moduleEnabled } from "@/server/access/context";
@@ -71,22 +72,35 @@ export default async function StudentProfilePage({ params, searchParams }: { par
 
   return (
     <>
-      <PageHeader
-        lead={<Avatar name={s.display_name} size="lg" className="animate-pop" />}
-        title={<span className="break-words">{s.display_name}</span>}
-        description={
-          <span className="flex flex-wrap items-center gap-2">
-            {s.local_name && (
-              <span lang="km" className="text-ink">
-                {s.local_name}
+      <ProfileCover
+        kind="student"
+        id={s.person_id}
+        name={s.display_name}
+        localName={s.local_name}
+        facts={
+          <>
+            <span className="inline-flex items-center gap-1.5">
+              <IdCard aria-hidden className="h-4 w-4" />
+              <span className="sr-only">{t("people.field.studentNumber")}</span>
+              {s.student_number}
+            </span>
+            {s.campus_name && (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin aria-hidden className="h-4 w-4" />
+                <span className="sr-only">{t("people.field.campus")}</span>
+                {s.campus_name}
               </span>
             )}
-            <span className="font-mono text-xs">{s.student_number}</span>
-            <StudentStatusBadge status={s.status} t={t} />
-            {!s.has_account && <AccountBadge status="none" t={t} />}
-          </span>
+          </>
         }
-        back={can(ctx, "students.view") ? { href: `/w/${slug}/students`, label: t("people.students.title") } : undefined}
+        badges={s.status !== "active" && <StudentStatusBadge status={s.status} t={t} />}
+        back={
+          can(ctx, "students.view")
+            ? { href: `/w/${slug}/students`, label: t("people.students.title") }
+            : s.access === "limited" && can(ctx, "academics.view")
+              ? { href: `/w/${slug}/classes`, label: t("nav.classes") }
+              : undefined
+        }
         actions={
           <>
             {full && moduleEnabled(ctx, "progression") && can(ctx, "progression.manage") && inCampusScope(ctx, "progression.manage", s.campus_id) && (
@@ -126,13 +140,8 @@ async function OverviewTab({ slug, s, t, locale }: TabProps) {
   const canArchive = full && can(ctx, "students.archive") && inCampusScope(ctx, "students.archive", s.campus_id);
   const sectionNames = new Map(enrollments.map((e) => [e.section_id, e.section_name]));
   const items: [string, ReactNode][] = [
-    [t("people.field.studentNumber"), <span key="n" className="font-mono">{s.student_number}</span>],
-    [t("people.field.displayName"), s.display_name],
-    [t("people.field.localName"), s.local_name ? <span lang="km">{s.local_name}</span> : null],
     [t("people.field.latinName"), s.latin_name],
-    [t("people.field.campus"), s.campus_name],
     [t("people.field.enrollmentDate"), fmtDate(s.enrollment_date, locale)],
-    [t("common.status"), <StudentStatusBadge key="st" status={s.status} t={t} />],
     [t("people.field.account"), <AccountBadge key="acc" status={s.has_account ? "active" : "none"} t={t} />],
   ];
   if (s.access !== "limited" && s.access !== "guardian") items.push([t("people.field.email"), s.email], [t("people.field.phone"), s.phone]);
@@ -142,13 +151,6 @@ async function OverviewTab({ slug, s, t, locale }: TabProps) {
   return (
     <div className="grid gap-5 lg:grid-cols-3">
       <div className="space-y-5 lg:col-span-2">
-        <Card>
-          <CardHeader title={t("people.students.details")} />
-          <div className="p-4 sm:p-5">
-            <DefList items={items} />
-            {!s.has_account && <p className="mt-4 text-sm text-ink-muted">{t("people.students.noAccountNote")}</p>}
-          </div>
-        </Card>
         <Card>
           <CardHeader
             title={t("people.enrollment.current")}
@@ -165,13 +167,23 @@ async function OverviewTab({ slug, s, t, locale }: TabProps) {
           ) : (
             <ul className="divide-y divide-line">
               {current.map((e) => (
-                <li key={e.id} className="px-4 py-3 sm:px-5">
-                  <p className="font-medium">{e.course_name ? `${e.course_name} · ${e.section_name}` : e.section_name}</p>
-                  <p className="text-sm text-ink-muted">{t("people.enrollment.since", { date: fmtDate(e.start_date, locale) })}</p>
+                <li key={e.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+                  <ClassTile name={e.section_name} />
+                  <div className="min-w-0">
+                    <p className="font-medium">{e.course_name ?? e.section_name}</p>
+                    <p className="text-sm text-ink-muted">{t("people.enrollment.since", { date: fmtDate(e.start_date, locale) })}</p>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
+        </Card>
+        <Card>
+          <CardHeader title={t("people.students.details")} />
+          <div className="p-4 sm:p-5">
+            <DefList items={items.filter(([, v]) => v)} />
+            {!s.has_account && <p className="mt-4 text-sm text-ink-muted">{t("people.students.noAccountNote")}</p>}
+          </div>
         </Card>
         {full && <HistoryCard history={history} sectionNames={sectionNames} t={t} locale={locale} tz={ctx.institution.timezone} />}
       </div>
@@ -209,8 +221,8 @@ function StatusCard({ slug, s, t, today }: { slug: string; s: StudentProfile; t:
       <div className="space-y-4 p-4 sm:p-5">
         {s.status === "active" && (
           <>
-            <details className="rounded-lg border border-line p-3">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{t("people.statusActions.withdraw")}</summary>
+            <details className="rounded-xl border border-line px-3 open:pb-3">
+              <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">{t("people.statusActions.withdraw")}</summary>
               <ActionForm action={setStudentStatusAction} confirm={t("people.statusActions.withdrawConfirm")} successMessage={t("people.statusActions.done")} className="mt-2 space-y-3">
                 {hidden}
                 <input type="hidden" name="status" value="withdrawn" />
@@ -221,8 +233,8 @@ function StatusCard({ slug, s, t, today }: { slug: string; s: StudentProfile; t:
                 </SubmitButton>
               </ActionForm>
             </details>
-            <details className="rounded-lg border border-line p-3">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{t("people.statusActions.graduate")}</summary>
+            <details className="rounded-xl border border-line px-3 open:pb-3">
+              <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">{t("people.statusActions.graduate")}</summary>
               <ActionForm action={setStudentStatusAction} confirm={t("people.statusActions.graduateConfirm")} successMessage={t("people.statusActions.done")} className="mt-2 space-y-3">
                 {hidden}
                 <input type="hidden" name="status" value="graduated" />

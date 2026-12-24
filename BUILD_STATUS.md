@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-24 (attendance and timetable, step 3)_
+_Last updated: 2026-12-24 (people and search, step 4)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-24 (attendance and timetable, step 3)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Design plan (step 3 of 6 done, 2026-12-24)
+## Design plan (step 4 of 6 done, 2026-12-24)
 
 The owner asked for all remaining steps, each pushed on its own.
 
@@ -24,9 +24,13 @@ The owner asked for all remaining steps, each pushed on its own.
 3. **Attendance and timetable: done.** The class details are folded, so the first learner is on the screen at once, and a learner takes about 40% less height. A ring at the bottom fills while the teacher marks; when everyone is marked, a short burst of confetti shows it. Submitting and correcting open a panel.
    - Timetable, computers: class names are always readable, only the hours in use are shown, a line marks the time now, and a class opens a panel with its details and links. Phones: a strip with the days of the week, and swiping between days.
    - Fixed: after a refused submit, the message stayed and paused the automatic saving, also when everyone was marked by then.
-4. People, search and a shorter menu: not started.
+4. **People, search and a shorter menu: done.** Lists of students and staff show about twice as many people, and a badge only when something is unusual (withdrawn, invited, no account for staff). Opening someone moves their picture into a profile with a cover in their colour; the cover is on the screen at once while the rest loads.
+   - **Ctrl+K**, or a press on the search box, finds people, classes and pages while you type. It follows the same access rules as the lists: a teacher finds only learners in their own classes, students and parents have no search, and another school is never searched.
+   - The side menu has groups that fold when someone has 13 or more destinations. The browser remembers which groups are open. The class page keeps its forms and long lists folded.
 5. Scores and money: not started.
 6. Final polish: not started.
+
+Checked for step 4: 697 automated tests (3 new for quick search); on a production build in Chrome, the lists, both profiles, the moving picture and tab marker (also at phone size), quick search with the keyboard and in Khmer, the class page, and the contrast of all text on 87 page openings (none too low).
 
 Checked for step 3: 694 automated tests; on a production build in Chrome at phone size, marking, the refused submit, marking all, submitting, a correction panel, real touch swipes between days and reloading on the chosen day; the week view and its panel on a desktop; both themes and Khmer.
 

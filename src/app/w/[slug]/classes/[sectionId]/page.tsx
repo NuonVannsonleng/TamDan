@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Ban, CalendarClock, CheckCircle2, ClipboardCheck, Clock, FileText, Printer, Users } from "lucide-react";
-import { Avatar, Badge, Card, ClassTile, CardHeader, DefList, EmptyState, LinkButton, PageHeader, buttonClass } from "@/components/ui";
+import { Ban, CalendarClock, CheckCircle2, ClipboardCheck, FileText, Printer, Users } from "lucide-react";
+import { Avatar, Badge, Card, ClassTile, CardHeader, DefList, EmptyState, LinkButton, PageHeader, buttonClass, cx } from "@/components/ui";
 import { ActionButton, inputClass } from "@/components/form";
+import { PersonAvatar } from "@/components/person";
+import { PersonLink } from "@/components/person-link";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { AppError } from "@/server/errors";
@@ -16,6 +19,8 @@ import { archiveSectionAction, endAssignmentAction, endRuleAction, restoreSessio
 import { AddMeetingForm, AddOneOffForm, AssignTeacherForm, CancelSessionForm, EditSectionForm, EnrollPanel } from "./client";
 
 export const metadata = { title: "Class" };
+
+const SHORT = 8; // students shown before "more"
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -70,12 +75,12 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
     const label = `${fmtDate(s.date, locale, { weekday: "short", day: "numeric", month: "short" })} ${hm(s.start_time)}`;
     const registerLink = s.status === "scheduled" && s.date <= ctx.today && (canTake || canViewRegisters);
     return (
-      <li key={s.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
+      <li key={s.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3 sm:px-5">
         <div className="min-w-0">
           <p className={s.status === "cancelled" ? "font-medium text-ink-muted line-through" : "font-medium"}>
             {fmtDate(s.date, locale, { weekday: "long", day: "numeric", month: "short" })} · {hm(s.start_time)}–{hm(s.end_time)}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-ink-muted empty:hidden">
             {s.status === "cancelled" ? (
               <Badge tone="danger" icon={Ban}>
                 {t("academics.sessions.cancelled")}
@@ -88,9 +93,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
               <Badge tone="warn" icon={FileText}>
                 {t("academics.sessions.draft")}
               </Badge>
-            ) : (
-              <Badge icon={Clock}>{t("academics.sessions.scheduled")}</Badge>
-            )}
+            ) : null}
             {s.is_one_off && <Badge tone="navy">{t("academics.sessions.oneOff")}</Badge>}
             {s.room_name && <span>{s.room_name}</span>}
             {s.status === "cancelled" && s.cancel_reason && <span>· {s.cancel_reason}</span>}
@@ -113,6 +116,31 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
       </li>
     );
   };
+
+  const rosterItem = (r: NonNullable<typeof roster>[number], i: number) => (
+    <li key={r.person_id} className={cx("relative flex items-center gap-3 px-4 py-2 sm:px-5", linkStudents && "hover:bg-surface-2")}>
+      <span className="w-5 text-right text-xs tabular-nums text-ink-muted">{i + 1}</span>
+      <PersonAvatar kind="student" id={r.person_id} name={r.display_name} size="sm" />
+      <p className="min-w-0 flex-1">
+        {linkStudents ? (
+          <PersonLink person={{ kind: "student", id: r.person_id, name: r.display_name }} href={`${base}/students/${r.person_id}`} className="font-medium text-ink after:absolute after:inset-0">
+            {r.display_name}
+          </PersonLink>
+        ) : (
+          <span className="font-medium">{r.display_name}</span>
+        )}
+        {r.local_name && <span lang="km" className="ml-2 text-sm text-ink-muted">{r.local_name}</span>}
+      </p>
+      <span className="font-mono text-xs text-ink-muted">{r.student_number}</span>
+    </li>
+  );
+  /** Forms wait behind one line until someone needs them. */
+  const fold = (title: string, children: ReactNode) => (
+    <details className="border-t border-line">
+      <summary className="min-h-11 cursor-pointer content-center px-4 text-sm font-medium text-brand-700 sm:px-5">{title}</summary>
+      <div className="px-4 pb-5 pt-1 sm:px-5">{children}</div>
+    </details>
+  );
 
   return (
     <>
@@ -158,7 +186,9 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
               }
               actions={full ? <Badge tone="warn">{t("academics.classes.full")}</Badge> : undefined}
             />
-            <form method="get" className="flex flex-wrap items-end gap-2 border-b border-line px-4 py-3 sm:px-5">
+            <details className="border-b border-line" open={on !== ctx.today}>
+            <summary className="min-h-11 cursor-pointer content-center px-4 text-sm font-medium text-brand-700 sm:px-5">{t("academics.roster.otherDay")}</summary>
+            <form method="get" className="flex flex-wrap items-end gap-2 px-4 pb-4 pt-1 sm:px-5">
               <div>
                 <label htmlFor="roster-on" className="mb-1 block text-sm font-medium">
                   {t("academics.roster.asOf")}
@@ -175,30 +205,23 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
               )}
               <p className="w-full text-xs text-ink-muted">{t("academics.roster.hint")}</p>
             </form>
+            </details>
             {roster === null ? (
               <EmptyState icon={Users} title={t("academics.roster.noAccess")} />
             ) : roster.length === 0 ? (
               <EmptyState icon={Users} title={t("academics.roster.empty")} body={canEnroll ? t("academics.roster.emptyBody") : undefined} />
             ) : (
-              <ol className="divide-y divide-line">
-                {roster.map((r, i) => (
-                  <li key={r.person_id} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
-                    <span className="w-5 text-right text-xs tabular-nums text-ink-muted">{i + 1}</span>
-                    <Avatar name={r.display_name} size="sm" />
-                    <div className="min-w-0 flex-1">
-                      {linkStudents ? (
-                        <Link href={`${base}/students/${r.person_id}`} className="font-medium text-brand-700 hover:underline">
-                          {r.display_name}
-                        </Link>
-                      ) : (
-                        <span className="font-medium">{r.display_name}</span>
-                      )}
-                      {r.local_name && <span className="ml-2 text-sm text-ink-muted">{r.local_name}</span>}
-                    </div>
-                    <span className="font-mono text-xs text-ink-muted">{r.student_number}</span>
-                  </li>
-                ))}
-              </ol>
+              <>
+                <ol className="divide-y divide-line">{roster.slice(0, SHORT).map(rosterItem)}</ol>
+                {roster.length > SHORT && (
+                  <details className="border-t border-line">
+                    <summary className="min-h-11 cursor-pointer content-center px-4 text-sm font-medium text-brand-700 sm:px-5">{t("academics.roster.more", { n: roster.length - SHORT })}</summary>
+                    <ol start={SHORT + 1} className="divide-y divide-line border-t border-line">
+                      {roster.slice(SHORT).map((x, i) => rosterItem(x, i + SHORT))}
+                    </ol>
+                  </details>
+                )}
+              </>
             )}
             {canEnroll && (
               <div className="border-t border-line p-4 sm:p-5">
@@ -218,7 +241,15 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
             {upcoming.length === 0 ? (
               <EmptyState icon={CalendarClock} title={t("academics.sessions.none")} body={rules.length === 0 ? t("academics.sessions.noneBody") : undefined} />
             ) : (
-              <ul className="divide-y divide-line">{upcoming.map(sessionItem)}</ul>
+              <>
+                <ul className="divide-y divide-line">{upcoming.slice(0, 3).map(sessionItem)}</ul>
+                {upcoming.length > 3 && (
+                  <details className="border-t border-line">
+                    <summary className="min-h-11 cursor-pointer content-center px-4 text-sm font-medium text-brand-700 sm:px-5">{t("academics.sessions.more", { n: upcoming.length - 3 })}</summary>
+                    <ul className="divide-y divide-line border-t border-line">{upcoming.slice(3).map(sessionItem)}</ul>
+                  </details>
+                )}
+              </>
             )}
             {recent.length > 0 && (
               <details className="border-t border-line">
@@ -226,12 +257,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
                 <ul className="divide-y divide-line">{recent.map(sessionItem)}</ul>
               </details>
             )}
-            {canManage && !section.archived_at && (
-              <div className="border-t border-line p-4 sm:p-5">
-                <h3 className="mb-2 text-sm font-semibold">{t("academics.sessions.addOneOffTitle")}</h3>
-                <AddOneOffForm slug={slug} sectionId={sectionId} rooms={campusRooms} today={ctx.today} />
-              </div>
-            )}
+            {canManage && !section.archived_at && fold(t("academics.sessions.addOneOffTitle"), <AddOneOffForm slug={slug} sectionId={sectionId} rooms={campusRooms} today={ctx.today} />)}
           </Card>
         </div>
 
@@ -246,7 +272,8 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
               <ul className="divide-y divide-line">
                 {section.teachers.map((x) => (
                   <li key={x.id} className="flex items-center justify-between gap-2 px-4 py-2.5 sm:px-5">
-                    <div>
+                    <Avatar name={x.name} size="sm" />
+                    <div className="min-w-0 flex-1">
                       <p className="font-medium">{x.name}</p>
                       <p className="text-xs text-ink-muted">{t(`academics.teachers.${x.role === "assistant" ? "assistant" : "lead"}`)}</p>
                     </div>
@@ -259,8 +286,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
                 ))}
               </ul>
             )}
-            {canManage && !section.archived_at && (
-              <div className="border-t border-line p-4 sm:p-5">
+            {canManage && !section.archived_at && fold(t("academics.teachers.addTitle"), <>
                 {educators.filter((e) => !assignedIds.has(e.person_id)).length > 0 ? (
                   <AssignTeacherForm slug={slug} sectionId={sectionId} educators={educators.filter((e) => !assignedIds.has(e.person_id))} educatorLabel={L.label("educator")} today={ctx.today} />
                 ) : (
@@ -273,8 +299,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
                     )}
                   </p>
                 )}
-              </div>
-            )}
+              </>)}
           </Card>
 
           <Card aria-labelledby="schedule-h">
@@ -300,11 +325,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
                 ))}
               </ul>
             )}
-            {canManage && !section.archived_at && (
-              <div className="border-t border-line p-4 sm:p-5">
-                <AddMeetingForm slug={slug} sectionId={sectionId} rooms={campusRooms} workingDays={workingDays} />
-              </div>
-            )}
+            {canManage && !section.archived_at && fold(t("academics.schedule.addTitle"), <AddMeetingForm slug={slug} sectionId={sectionId} rooms={campusRooms} workingDays={workingDays} />)}
           </Card>
 
           <Card aria-labelledby="details-h">

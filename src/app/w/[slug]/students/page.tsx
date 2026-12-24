@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Plus, Search, Upload, Users } from "lucide-react";
-import { Avatar, Card, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
+import { Card, ClassChip, EmptyState, LinkButton, PageHeader, Td, Th } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
@@ -8,7 +8,7 @@ import { listStudents, type StudentFilters } from "@/server/services/students";
 import { listCampuses } from "@/server/services/campuses";
 import { listPeriods, listPrograms, listSections } from "@/server/services/academics";
 import { intlLocale } from "@/lib/i18n";
-import { AccountBadge, Pagination, StudentStatusBadge, fieldCls, fmtDate, hrefWith } from "./people-ui";
+import { Pagination, PeopleTable, PersonCell, StudentStatusBadge, fieldCls, fmtDate, hrefWith, personRow, wideOnly } from "./people-ui";
 
 export const metadata = { title: "Students" };
 
@@ -214,73 +214,48 @@ export default async function StudentsPage({ params, searchParams }: { params: P
           )
         ) : (
           <>
-            {/* Phones: a stacked list. */}
-            <ul className="divide-y divide-line sm:hidden">
-              {result.rows.map((r) => (
-                <li key={r.person_id}>
-                  <Link href={`${base}/${r.person_id}`} className="block min-h-11 px-4 py-3 hover:bg-surface-2">
-                    <span className="flex items-start justify-between gap-3">
-                      <Avatar name={r.display_name} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block break-words font-medium text-ink">{r.display_name}</span>
-                        {r.local_name && <span className="block break-words text-sm text-ink-muted" lang="km">{r.local_name}</span>}
-                        <span className="block text-xs text-ink-muted">
-                          {r.student_number}
-                          {r.sections.length > 0 && ` · ${r.sections.join(", ")}`}
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 flex-col items-end gap-1">
-                        <StudentStatusBadge status={r.status} t={t} />
-                        {!r.has_account && <AccountBadge status="none" t={t} />}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {/* Tablets and computers: a sortable table. */}
-            <div className="hidden sm:block">
-              <Table caption={t("people.students.title")}>
-                <thead>
-                  <tr>
-                    {sortHeader("name", t("people.field.displayName"))}
-                    {sortHeader("number", t("people.field.studentNumber"))}
-                    <Th>{t("people.students.currentClasses")}</Th>
-                    <Th>{t("people.field.campus")}</Th>
-                    {sortHeader("enrolled", t("people.field.enrollmentDate"))}
-                    <Th>{t("common.status")}</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.rows.map((r) => (
-                    <tr key={r.person_id} className="hover:bg-surface">
+            <PeopleTable caption={t("people.students.title")}>
+              <thead className="max-sm:sr-only">
+                <tr>
+                  {sortHeader("name", t("people.field.displayName"))}
+                  {sortHeader("number", t("people.field.studentNumber"))}
+                  <Th>{t("people.students.currentClasses")}</Th>
+                  {campuses.length > 1 && <Th>{t("people.field.campus")}</Th>}
+                  {sortHeader("enrolled", t("people.field.enrollmentDate"))}
+                </tr>
+              </thead>
+              <tbody>
+                {result.rows.map((r) => {
+                  const classes = r.sections.length ? r.sections.map((s) => <ClassChip key={s} name={s} />) : r.status === "active" && <span>{t("people.students.notEnrolled")}</span>;
+                  return (
+                    <tr key={r.person_id} className={personRow}>
                       <Td>
-                        <div className="flex items-center gap-3">
-                          <Avatar name={r.display_name} />
-                          <div className="min-w-0">
-                            <Link href={`${base}/${r.person_id}`} className="font-medium text-brand-800 hover:underline">
-                              {r.display_name}
-                            </Link>
-                            {r.local_name && <p className="text-sm text-ink-muted" lang="km">{r.local_name}</p>}
-                            {r.latin_name && r.latin_name !== r.display_name && <p className="text-xs text-ink-muted">{r.latin_name}</p>}
-                          </div>
-                        </div>
+                        <PersonCell
+                          kind="student"
+                          id={r.person_id}
+                          href={`${base}/${r.person_id}`}
+                          name={r.display_name}
+                          localName={r.local_name}
+                          badge={r.status !== "active" && <StudentStatusBadge status={r.status} t={t} />}
+                          small={
+                            <>
+                              <span className="font-mono">{r.student_number}</span>
+                              {classes}
+                            </>
+                          }
+                        />
                       </Td>
-                      <Td className="whitespace-nowrap font-mono text-xs">{r.student_number}</Td>
-                      <Td>{r.sections.length ? r.sections.join(", ") : <span className="text-ink-muted">{t("people.students.notEnrolled")}</span>}</Td>
-                      <Td>{r.campus_name}</Td>
-                      <Td className="whitespace-nowrap">{fmtDate(r.enrollment_date, locale)}</Td>
-                      <Td>
-                        <div className="flex flex-col items-start gap-1">
-                          <StudentStatusBadge status={r.status} t={t} />
-                          {!r.has_account && <AccountBadge status="none" t={t} />}
-                        </div>
+                      <Td className={`${wideOnly} whitespace-nowrap font-mono text-xs`}>{r.student_number}</Td>
+                      <Td className={wideOnly}>
+                        <div className="flex flex-wrap gap-1 text-ink-muted">{classes}</div>
                       </Td>
+                      {campuses.length > 1 && <Td className={wideOnly}>{r.campus_name}</Td>}
+                      <Td className={`${wideOnly} whitespace-nowrap`}>{fmtDate(r.enrollment_date, locale)}</Td>
                     </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </div>
+                  );
+                })}
+              </tbody>
+            </PeopleTable>
             <Pagination page={result.page} pageSize={result.pageSize} total={result.total} t={t} href={(p) => hrefWith(base, { ...state, page: p > 1 ? p : "" })} />
           </>
         )}

@@ -1,8 +1,11 @@
 // Shared presentational helpers for the People area (students, employees, learners, search).
 // Server-safe: no hooks. Statuses always pair text with an icon.
+import { ViewTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { Archive, CheckCircle2, CircleSlash, GraduationCap, LogOut, Mail, UserCheck, UserX, type LucideIcon } from "lucide-react";
 import { Badge, cx, type BadgeTone } from "@/components/ui";
+import { PersonAvatar, type PersonKind } from "@/components/person";
+import { PersonLink } from "@/components/person-link";
 import type { TFn } from "@/lib/i18n";
 
 const STUDENT_STATUS: Record<string, { tone: BadgeTone; icon: LucideIcon }> = {
@@ -65,6 +68,43 @@ export function YesNo({ value, t }: { value: boolean; t: TFn }) {
     </Badge>
   );
 }
+
+/**
+ * The first cell of a row in a list of people. The link covers the whole row (the row is `relative`),
+ * and on phones the line below the name holds what the other columns show on larger screens.
+ */
+export function PersonCell({ kind, id, href, name, localName, badge, small }: { kind: PersonKind; id: string; href: string; name: string; localName: string | null; badge?: ReactNode; small?: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3">
+      <PersonAvatar kind={kind} id={id} name={name} />
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <PersonLink person={{ kind, id, name }} href={href} className="break-words font-medium text-ink after:absolute after:inset-0">
+            {name}
+          </PersonLink>
+          {localName && localName !== name && (
+            <span className="text-ink-muted" lang="km">
+              {localName}
+            </span>
+          )}
+          {badge}
+        </p>
+        {small && <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted sm:hidden">{small}</div>}
+      </div>
+    </div>
+  );
+}
+/** Rows of people: short, and the same markup on every screen. Give extra columns `wideOnly`. */
+export const personRow = "group relative [&>td]:py-2 [&>td]:align-middle last:[&>td]:border-0";
+export const wideOnly = "hidden sm:table-cell";
+export const PeopleTable = ({ caption, children }: { caption: string; children: ReactNode }) => (
+  <div className="overflow-x-auto rounded-t-2xl">
+    <table className="w-full border-collapse text-left text-sm [&_tbody_tr:hover]:bg-surface-2 [&_tbody_tr]:transition-colors">
+      <caption className="sr-only">{caption}</caption>
+      {children}
+    </table>
+  </div>
+);
 
 /** Same look as the form kit's inputs, usable in server components (plain GET filter forms). */
 export const fieldCls =
@@ -147,12 +187,15 @@ export function Tabs({ tabs, current, label }: { tabs: { key: string; label: str
               <Link
                 href={tb.href}
                 aria-current={active ? "page" : undefined}
-                className={cx(
-                  "inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium",
-                  active ? "border-brand-700 text-brand-800" : "border-transparent text-ink-muted hover:text-ink",
-                )}
+                className={cx("relative inline-flex min-h-11 items-center rounded-t-lg px-3 text-sm font-medium", active ? "text-brand-800" : "text-ink-muted hover:bg-surface-2 hover:text-ink")}
               >
                 {tb.label}
+                {active && (
+                  // One marker, so it slides from the old tab to the new one.
+                  <ViewTransition name={`tab ${label}`.replace(/[^\p{L}\p{N}]+/gu, "-")} share="morph" default="none">
+                    <span aria-hidden className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-brand-600" />
+                  </ViewTransition>
+                )}
               </Link>
             </li>
           );

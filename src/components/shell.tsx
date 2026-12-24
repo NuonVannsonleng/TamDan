@@ -1,67 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  Bell,
-  BookOpen,
-  CalendarDays,
-  CalendarRange,
-  ChevronDown,
-  Award,
-  BookOpenCheck,
-  ClipboardCheck,
-  ClipboardList,
-  FileBarChart,
-  FilePlus2,
-  FileText,
-  GraduationCap,
-  Home,
-  Inbox,
-  LayoutDashboard,
-  ListChecks,
-  Mail,
-  Megaphone,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  ScrollText,
-  Search,
-  Settings,
-  ShieldCheck,
-  UserRound,
-  UserRoundPlus,
-  Users,
-  UsersRound,
-  X,
-  Landmark,
-  ReceiptText,
-  Banknote,
-  Scale,
-  Wallet,
-  Layers,
-  HandCoins,
-  Clock,
-  FileSignature,
-  Calculator,
-  CalendarOff,
-  CalendarCheck,
-  UserRoundCheck,
-  LibraryBig,
-  Boxes,
-  Bus,
-  Route,
-  BedDouble,
-  CalendarHeart,
-  BadgeCheck,
-  LifeBuoy,
-  Headset,
-  Send,
-  BellRing,
-  CreditCard,
-  Plug,
-  type LucideIcon,
-} from "lucide-react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Bell, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Wordmark } from "./brand-client";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeChoice, ThemeToggle } from "./theme";
@@ -71,62 +12,10 @@ import { usePresence } from "./use-presence";
 import { PlanBanner, PlanLock, type PlanLockState } from "./plan-lock";
 import { Sheet } from "./sheet";
 import { Avatar, cx } from "./ui";
+import { GROUP_ICONS, NAV_ICONS } from "./nav-icons";
+import { Key, QuickSearch } from "./quick-search";
 import { HUES } from "@/lib/hues";
-import type { IconName, NavGroup, NavItem } from "@/server/nav";
-
-const ICONS: Record<IconName, LucideIcon> = {
-  subscription: CreditCard,
-  integrations: Plug,
-  home: Home,
-  dashboard: LayoutDashboard,
-  checklist: ListChecks,
-  students: Users,
-  employees: UsersRound,
-  guardians: ShieldCheck,
-  classes: BookOpen,
-  calendar: CalendarRange,
-  timetable: CalendarDays,
-  attendance: ClipboardCheck,
-  registers: ClipboardList,
-  inbox: Inbox,
-  megaphone: Megaphone,
-  reports: FileBarChart,
-  settings: Settings,
-  members: ShieldCheck,
-  mail: Mail,
-  audit: ScrollText,
-  learners: UserRound,
-  gradebook: BookOpenCheck,
-  assignments: FileText,
-  progression: GraduationCap,
-  registration: FilePlus2,
-  competencies: Award,
-  admissions: UserRoundPlus,
-  finance: Landmark,
-  invoices: ReceiptText,
-  feePlans: Layers,
-  scholarships: HandCoins,
-  payments: Banknote,
-  reconciliation: Scale,
-  fees: Wallet,
-  staffAttendance: Clock,
-  contracts: FileSignature,
-  payroll: Calculator,
-  leave: CalendarOff,
-  leaveRequests: CalendarCheck,
-  cover: UserRoundCheck,
-  library: LibraryBig,
-  inventory: Boxes,
-  transport: Bus,
-  trips: Route,
-  dormitories: BedDouble,
-  events: CalendarHeart,
-  certificates: BadgeCheck,
-  help: LifeBuoy,
-  helpQueue: Headset,
-  messages: Send,
-  notifications: BellRing,
-};
+import type { NavGroup, NavItem } from "@/server/nav";
 
 export interface ShellProps {
   institution: { name: string; slug: string; logoUrl: string | null; accent: string | null; isDemo: boolean };
@@ -165,7 +54,7 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
   const ref = useRef<HTMLDivElement>(null);
   const shown = usePresence(open, 110);
   useEffect(() => {
-    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const close = (e: globalThis.MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
@@ -216,43 +105,84 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
   );
 }
 
-function NavList({ groups, base, collapsed, onNavigate }: { groups: NavGroup[]; base: string; collapsed: boolean; onNavigate?: () => void }) {
+const FOLD_FROM = 13; // destinations; a shorter menu needs no folding
+const MENU_KEY = "td.menu"; // which groups are open: a preference of this browser, no records
+
+function NavList({ groups, base, collapsed }: { groups: NavGroup[]; base: string; collapsed: boolean }) {
   const t = useT();
-  const pathname = usePathname();
-  const current = activeHref(pathname, groups.flatMap((g) => g.items), base);
+  const id = useId();
+  const all = groups.flatMap((g) => g.items);
+  const current = activeHref(usePathname(), all, base);
+  const [choice, setChoice] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      setChoice(JSON.parse(localStorage.getItem(MENU_KEY) ?? "{}") ?? {});
+    } catch {}
+  }, []);
+  const folds = !collapsed && all.length >= FOLD_FROM;
+
+  const item = (it: NavItem, inside: boolean) => {
+    const Icon = NAV_ICONS[it.icon];
+    const active = it.href === current;
+    return (
+      <li key={it.href}>
+        <Link
+          href={it.href}
+          aria-current={active ? "page" : undefined}
+          title={collapsed ? t(it.labelKey) : undefined}
+          className={cx(
+            "relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm",
+            // The marker grows beside the page you go to.
+            "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-400 before:transition-transform before:duration-250 before:ease-out",
+            active ? "before:scale-y-100" : "before:scale-y-0",
+            active ? "bg-white/15 font-medium text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
+            inside && "pl-[42px]",
+          )}
+        >
+          {!inside && <Icon aria-hidden className="h-[18px] w-[18px] shrink-0" />}
+          {collapsed ? <span className="sr-only">{t(it.labelKey)}</span> : <span className="truncate">{t(it.labelKey)}</span>}
+        </Link>
+      </li>
+    );
+  };
+
   return (
-    <nav aria-label={t("nav.mainNav")} className="space-y-4">
-      {groups.map((g) => (
-        <div key={g.key}>
-          {!collapsed && <p className="px-3 pb-1 text-xs font-medium text-white/65">{t(g.labelKey)}</p>}
-          <ul className="space-y-0.5">
-            {g.items.map((it) => {
-              const Icon = ICONS[it.icon];
-              const active = it.href === current;
-              return (
-                <li key={it.href}>
-                  <Link
-                    href={it.href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    title={collapsed ? t(it.labelKey) : undefined}
-                    className={cx(
-                      "relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm",
-                      // The marker grows beside the page you go to.
-                      "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-400 before:transition-transform before:duration-250 before:ease-out",
-                      active ? "before:scale-y-100" : "before:scale-y-0",
-                      active ? "bg-white/15 font-medium text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
-                    )}
-                  >
-                    <Icon aria-hidden className="h-[18px] w-[18px] shrink-0" />
-                    {collapsed ? <span className="sr-only">{t(it.labelKey)}</span> : <span className="truncate">{t(it.labelKey)}</span>}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+    <nav aria-label={t("nav.mainNav")} className={folds ? "space-y-0.5" : "space-y-4"}>
+      {groups.map((g) => {
+        const here = g.items.some((it) => it.href === current);
+        // The start page and groups of one need no heading to press.
+        if (!folds || g.key === "overview" || g.items.length === 1)
+          return (
+            <div key={g.key}>
+              {!collapsed && !folds && <p className="px-3 pb-1 text-xs font-medium text-white/65">{t(g.labelKey)}</p>}
+              <ul className="space-y-0.5">{g.items.map((it) => item(it, false))}</ul>
+            </div>
+          );
+        const open = choice[g.key] ?? here;
+        const Icon = NAV_ICONS[GROUP_ICONS[g.key] ?? "checklist"];
+        return (
+          <div key={g.key}>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={`${id}-${g.key}`}
+              onClick={() => {
+                const next = { ...choice, [g.key]: !open };
+                setChoice(next);
+                localStorage.setItem(MENU_KEY, JSON.stringify(next));
+              }}
+              className={cx("flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 hover:text-white", here ? "font-medium text-white" : "text-white/80")}
+            >
+              <Icon aria-hidden className="h-[18px] w-[18px] shrink-0" />
+              <span className="min-w-0 flex-1 truncate">{t(g.labelKey)}</span>
+              <ChevronDown aria-hidden className={cx("h-4 w-4 shrink-0 opacity-70 transition-transform duration-200 ease-out", open && "rotate-180")} />
+            </button>
+            <div id={`${id}-${g.key}`} inert={!open} className={cx("grid transition-[grid-template-rows,opacity] duration-200 ease-out", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+              <ul className="relative min-h-0 space-y-0.5 overflow-hidden before:absolute before:inset-y-1 before:left-[21px] before:w-px before:bg-white/15">{g.items.map((it) => item(it, true))}</ul>
+            </div>
+          </div>
+        );
+      })}
     </nav>
   );
 }
@@ -268,7 +198,7 @@ function MenuTiles({ groups, base, onNavigate }: { groups: NavGroup[]; base: str
           <p className="mb-2 text-sm font-semibold text-heading">{t(g.labelKey)}</p>
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {g.items.map((it) => {
-              const Icon = ICONS[it.icon];
+              const Icon = NAV_ICONS[it.icon];
               const active = it.href === current;
               return (
                 <li key={it.href}>
@@ -302,6 +232,25 @@ export function WorkspaceShell(p: ShellProps) {
   const [menu, setMenu] = useState(false);
   const [toggled, setToggled] = useState(false); // only a press animates the sidebar, not a page load
   const menuShown = usePresence(menu, 110);
+  const [search, setSearch] = useState(false);
+  const { canSearch } = p;
+  useEffect(() => {
+    if (!canSearch) return;
+    const press = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearch((s) => !s);
+      }
+    };
+    document.addEventListener("keydown", press);
+    return () => document.removeEventListener("keydown", press);
+  }, [canSearch]);
+  /** Without JavaScript, or in a new tab, the box is a link to the search page. */
+  const openSearch = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    setSearch(true);
+  };
   useEffect(() => {
     if (!menu) return;
     const esc = (e: KeyboardEvent) => {
@@ -363,6 +312,8 @@ export function WorkspaceShell(p: ShellProps) {
         </div>
       </Sheet>
 
+      {p.canSearch && <QuickSearch open={search} onClose={() => setSearch(false)} slug={p.institution.slug} groups={p.groups} suggested={p.mobile} />}
+
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur no-print">
@@ -372,24 +323,25 @@ export function WorkspaceShell(p: ShellProps) {
               <span className="truncate text-sm font-semibold">{p.institution.name}</span>
             </span>
             {p.canSearch ? (
-              <form action={`${base}/search`} role="search" className="ml-auto hidden max-w-md flex-1 sm:block lg:ml-0">
-                <label className="relative block">
-                  <span className="sr-only">{t("common.search")}</span>
-                  <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                  <input
-                    name="q"
-                    type="search"
-                    placeholder={t("search.placeholder")}
-                    className="min-h-10 w-full rounded-lg border border-line bg-surface pl-9 pr-3 text-sm"
-                  />
-                </label>
-              </form>
+              <Link
+                href={`${base}/search`}
+                onClick={openSearch}
+                aria-keyshortcuts="Control+K Meta+K"
+                className="ml-auto hidden min-h-10 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 text-sm text-ink-muted hover:border-brand-600 hover:text-ink sm:flex lg:ml-0"
+              >
+                <Search aria-hidden className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{t("search.placeholder")}</span>
+                <span aria-hidden className="hidden gap-1 md:flex">
+                  <Key>Ctrl</Key>
+                  <Key>K</Key>
+                </span>
+              </Link>
             ) : (
               <div className="flex-1" />
             )}
             <div className="ml-auto flex items-center gap-1">
               {p.canSearch && (
-                <Link href={`${base}/search`} className="rounded-md p-2 sm:hidden" aria-label={t("common.search")}>
+                <Link href={`${base}/search`} onClick={openSearch} className="rounded-md p-2 sm:hidden" aria-label={t("common.search")}>
                   <Search aria-hidden className="h-5 w-5" />
                 </Link>
               )}
@@ -460,7 +412,7 @@ export function WorkspaceShell(p: ShellProps) {
         <nav aria-label={t("nav.mobileNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden no-print">
           <ul className="flex">
             {p.mobile.map((it) => {
-              const Icon = ICONS[it.icon];
+              const Icon = NAV_ICONS[it.icon];
               const active = it.href === activeHref(pathname, p.mobile, base);
               return (
                 <li key={it.href} className="flex-1">

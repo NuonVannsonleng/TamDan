@@ -123,7 +123,9 @@
       "hint": "The roster is decided by dated enrollments: pick a date to see who was in the class then.",
       "noAccess": "You don't have access to this roster.",
       "empty": "No learners on this date",
-      "emptyBody": "Use Enroll students to add learners."
+      "emptyBody": "Use Enroll students to add learners.",
+      "otherDay": "Show the list on another day",
+      "more": "Show {n} more"
     },
     "enroll": {
       "open": "Enroll students",
@@ -152,7 +154,8 @@
       "end": "End",
       "endConfirm": "End {name}'s assignment from today? Their past registers stay on record.",
       "noneAvailable": "No other active employees to assign.",
-      "addEmployee": "Add an employee"
+      "addEmployee": "Add an employee",
+      "addTitle": "Add a teacher"
     },
     "schedule": {
       "title": "Weekly schedule",
@@ -162,7 +165,8 @@
       "added": "Meeting time added.",
       "end": "Stop",
       "endConfirm": "Stop this weekly time from today? Past sessions and registers are kept; future sessions without a register are removed.",
-      "sectionRoom": "Class's usual room"
+      "sectionRoom": "Class's usual room",
+      "addTitle": "Add a weekly class time"
     },
     "sessions": {
       "title": "Sessions",
@@ -187,7 +191,8 @@
       "openToday": "Today's register",
       "addOneOffTitle": "Add a one-off session",
       "addOneOff": "Add session",
-      "oneOffAdded": "Session added."
+      "oneOffAdded": "Session added.",
+      "more": "Show {n} more classes"
     },
     "calendar": {
       "intro": "Academic periods, programs, courses, rooms and holidays.",

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpen, CalendarDays, FileSignature, GraduationCap, Lock, LogOut, Pencil, UserPlus } from "lucide-react";
-import { Alert, Avatar, Badge, Card, CardHeader, DefList, EmptyState, LinkButton, PageHeader, type BadgeTone } from "@/components/ui";
+import { BookOpen, Briefcase, CalendarDays, FileSignature, GraduationCap, IdCard, Lock, LogOut, Pencil, UserPlus } from "lucide-react";
+import { Alert, Badge, Card, CardHeader, ClassTile, DefList, EmptyState, LinkButton, type BadgeTone } from "@/components/ui";
 import { ActionForm, SubmitButton, TextField, TextareaField } from "@/components/form";
+import { ProfileCover } from "@/components/person";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
@@ -51,11 +52,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
   const showAcademicLinks = can(ctx, "academics.view");
 
   const items: [string, ReactNode][] = [
-    [t("people.field.employeeNumber"), <span key="n" className="font-mono">{e.employee_number}</span>],
-    [t("people.field.displayName"), e.display_name],
-    [t("people.field.localName"), e.local_name ? <span lang="km">{e.local_name}</span> : null],
     [t("people.field.latinName"), e.latin_name],
-    [t("people.field.jobTitle"), e.job_title],
     [t("people.field.department"), e.department_name],
     [t("people.field.employmentType"), t(`people.employmentType.${e.employment_type}`)],
     [t("people.field.campuses"), campusNames.join(", ")],
@@ -79,26 +76,34 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
 
   return (
     <>
-      <PageHeader
-        lead={<Avatar name={e.display_name} size="lg" className="animate-pop" />}
-        title={<span className="break-words">{e.display_name}</span>}
-        description={
-          <span className="flex flex-wrap items-center gap-2">
-            {e.local_name && (
-              <span lang="km" className="text-ink">
-                {e.local_name}
-              </span>
-            )}
-            <span className="font-mono text-xs">{e.employee_number}</span>
-            <span>{e.job_title}</span>
-            <EmployeeStatusBadge status={e.status} t={t} />
+      <ProfileCover
+        kind="employee"
+        id={personId}
+        name={e.display_name}
+        localName={e.local_name}
+        facts={
+          <>
+            <span className="inline-flex items-center gap-1.5">
+              <Briefcase aria-hidden className="h-4 w-4" />
+              <span className="sr-only">{t("people.field.jobTitle")}</span>
+              {e.job_title}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <IdCard aria-hidden className="h-4 w-4" />
+              <span className="sr-only">{t("people.field.employeeNumber")}</span>
+              {e.employee_number}
+            </span>
+          </>
+        }
+        badges={
+          <>
+            {e.status !== "active" && <EmployeeStatusBadge status={e.status} t={t} />}
             {e.is_educator && (
               <Badge tone="brand" icon={GraduationCap}>
                 {t("people.employees.educator")}
               </Badge>
             )}
-            <AccountBadge status={accountStatus} t={t} />
-          </span>
+          </>
         }
         back={can(ctx, "employees.view") ? { href: `/w/${slug}/employees`, label: t("people.employees.title") } : undefined}
         actions={
@@ -140,7 +145,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
           <Card>
             <CardHeader title={t("people.employees.details")} />
             <div className="p-4 sm:p-5">
-              <DefList items={items} />
+              <DefList items={items.filter(([, v]) => v)} />
             </div>
           </Card>
           <Card>
@@ -152,8 +157,9 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
                 {[...current, ...past].map((a) => {
                   const isPast = a.end_date !== null && a.end_date < ctx.today;
                   return (
-                    <li key={a.id} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3 sm:px-5">
-                      <div className="min-w-0">
+                    <li key={a.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+                      <ClassTile name={a.section_name} />
+                      <div className="min-w-0 flex-1">
                         <p className="font-medium">
                           {showAcademicLinks ? (
                             <Link href={`/w/${slug}/classes/${a.section_id}`} className="text-brand-800 hover:underline">
@@ -170,7 +176,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
                             : t("people.enrollment.since", { date: fmtDate(a.start_date, locale) })}
                         </p>
                       </div>
-                      <Badge tone={isPast ? "neutral" : "ok"}>{isPast ? t("people.enrollment.phase.ended") : t("people.enrollment.phase.current")}</Badge>
+                      {isPast && <Badge>{t("people.enrollment.phase.ended")}</Badge>}
                     </li>
                   );
                 })}

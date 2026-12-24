@@ -63,7 +63,7 @@ export function CardHeader({ title, description, actions, id }: { title: ReactNo
   );
 }
 
-const avatarSizes = { sm: "h-8 w-8 text-xs", md: "h-10 w-10 text-sm", lg: "h-16 w-16 text-2xl" } as const;
+const avatarSizes = { sm: "h-8 w-8 text-xs", md: "h-10 w-10 text-sm", lg: "h-16 w-16 text-2xl", xl: "h-24 w-24 text-4xl" } as const;
 
 /** A person's initials on their own colour. Decoration: the name always stands next to it. */
 export function Avatar({ name, size = "md", className }: { name: string; size?: keyof typeof avatarSizes; className?: string }) {
@@ -79,6 +79,15 @@ export function ClassTile({ name, size = "md", className }: { name: string; size
   return (
     <span aria-hidden data-hue={hueOf(name)} className={cx("no-print inline-flex shrink-0 select-none items-center justify-center rounded-xl bg-hue-50 font-bold leading-none text-hue-ink", avatarSizes[size], className)}>
       {classMark(name)}
+    </span>
+  );
+}
+
+/** A class name on the class's own colour, for lists where a tile is too much. */
+export function ClassChip({ name }: { name: string }) {
+  return (
+    <span data-hue={hueOf(name)} className="inline-block max-w-full truncate rounded-md bg-hue-50 px-1.5 py-0.5 align-bottom text-xs font-medium text-hue-ink">
+      {name}
     </span>
   );
 }

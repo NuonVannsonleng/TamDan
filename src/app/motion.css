@@ -291,6 +291,43 @@
     }
   }
 
+  /* Quick search (src/components/quick-search.tsx). Its top edge stays put while results come and go. */
+  .palette {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    animation: fade-in 140ms ease-out;
+  }
+  .palette::backdrop {
+    background: rgb(6 14 28 / 0.5);
+    animation: fade-in 160ms ease-out;
+  }
+  .palette[data-closing],
+  .palette[data-closing]::backdrop {
+    animation: fade-out 140ms ease-in forwards;
+  }
+  html:has(.palette[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  @media (width >= 40rem) {
+    .palette {
+      margin: 12dvh auto auto;
+      width: min(38rem, 100% - 2rem);
+      height: fit-content;
+      max-height: 70dvh;
+      border-radius: 1.25rem;
+      box-shadow: 0 24px 60px -12px rgb(6 14 28 / 0.45);
+      transform-origin: top;
+      animation: menu-in 180ms var(--ease-out);
+    }
+  }
+
   /*
    * A page arrives: it fades in, and its sections rise a little, one after the other. This runs when
    * the elements are created, so saving a form or refreshing data moves nothing. Opacity is on the
@@ -316,6 +353,13 @@
   }
   .page-enter > * > :nth-child(n + 4) {
     animation-delay: 90ms;
+  }
+
+  /* A profile's cover is already on screen while the profile loads, so it must not arrive twice. */
+  .page-enter > .cover-still,
+  .page-enter > .cover-still > *,
+  .page-enter > [role="status"] {
+    animation: none;
   }
 
   /* Placeholder while a page loads. It waits a moment, so a fast page shows no flash of grey. */
@@ -452,6 +496,19 @@
   mix-blend-mode: normal;
 }
 
+/*
+ * Moves between two pages (<ViewTransition> in React). A picture with class "morph" travels to its
+ * new place and size; the rest of the page cross-fades quickly behind it.
+ */
+::view-transition-group(.morph) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
 /* A spinner fades in instead of blinking when an answer comes back at once. */
 .animate-spin {
   animation:
@@ -471,6 +528,11 @@
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
   /* Still shows that something is going on, without turning. */
   .animate-spin {

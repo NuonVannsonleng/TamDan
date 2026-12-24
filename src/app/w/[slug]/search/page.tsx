@@ -1,12 +1,15 @@
 // Scoped search: students, employees and classes the caller may see. Each service applies the
 // caller's permissions and campus scope; nothing outside this institution is ever searched.
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
 import { BookOpen, Search, Users, UsersRound } from "lucide-react";
-import { Avatar, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
+import { Card, CardHeader, ClassTile, EmptyState, PageHeader } from "@/components/ui";
+import { PersonAvatar } from "@/components/person";
+import { PersonLink } from "@/components/person-link";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
-import { can, moduleEnabled } from "@/server/access/context";
+import { can } from "@/server/access/context";
+import { searchScope } from "@/server/services/quick-search";
 import { searchStudents } from "@/server/services/students";
 import { listEmployees } from "@/server/services/employees";
 import { listSections } from "@/server/services/academics";
@@ -25,10 +28,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
   const q = ((Array.isArray(sp.q) ? sp.q[0] : sp.q) ?? "").trim().slice(0, 100);
   const w = `/w/${slug}`;
 
-  const canStudents = moduleEnabled(ctx, "students") && (can(ctx, "students.view") || ctx.teachingSectionIds.length > 0);
-  const canEmployees = moduleEnabled(ctx, "employees") && can(ctx, "employees.view");
-  const canSections = moduleEnabled(ctx, "academics") && can(ctx, "academics.view");
-  const studentLinks = can(ctx, "students.view") || ctx.teachingSectionIds.length > 0;
+  const { students: canStudents, employees: canEmployees, classes: canSections } = searchScope(ctx);
 
   const [students, employees, sections] = q
     ? await Promise.all([
@@ -88,8 +88,8 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
               <ul className="divide-y divide-line">
                 {students.rows.map((s) => (
                   <li key={s.person_id}>
-                    <ResultLink href={studentLinks ? `${w}/students/${s.person_id}` : undefined}>
-                      <Avatar name={s.display_name} />
+                    <ResultLink href={`${w}/students/${s.person_id}`} person={{ kind: "student", id: s.person_id, name: s.display_name }}>
+                      <PersonAvatar kind="student" id={s.person_id} name={s.display_name} />
                       <span className="min-w-0 flex-1">
                         <span className="block break-words font-medium">{s.display_name}</span>
                         {s.local_name && (
@@ -99,7 +99,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                         )}
                         <span className="block font-mono text-xs text-ink-muted">{s.student_number}</span>
                       </span>
-                      <StudentStatusBadge status={s.status} t={t} />
+                      {s.status !== "active" && <StudentStatusBadge status={s.status} t={t} />}
                     </ResultLink>
                   </li>
                 ))}
@@ -126,8 +126,8 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
               <ul className="divide-y divide-line">
                 {employees.rows.map((e) => (
                   <li key={e.person_id}>
-                    <ResultLink href={`${w}/employees/${e.person_id}`}>
-                      <Avatar name={e.display_name} />
+                    <ResultLink href={`${w}/employees/${e.person_id}`} person={{ kind: "employee", id: e.person_id, name: e.display_name }}>
+                      <PersonAvatar kind="employee" id={e.person_id} name={e.display_name} />
                       <span className="min-w-0 flex-1">
                         <span className="block break-words font-medium">{e.display_name}</span>
                         {e.local_name && (
@@ -139,7 +139,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                           <span className="font-mono">{e.employee_number}</span> · {e.job_title}
                         </span>
                       </span>
-                      <EmployeeStatusBadge status={e.status} t={t} />
+                      {e.status !== "active" && <EmployeeStatusBadge status={e.status} t={t} />}
                     </ResultLink>
                   </li>
                 ))}
@@ -160,7 +160,8 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                 {sections.slice(0, LIMIT).map((s) => (
                   <li key={s.id}>
                     <ResultLink href={`${w}/classes/${s.id}`}>
-                      <span className="min-w-0">
+                      <ClassTile name={s.name} />
+                      <span className="min-w-0 flex-1">
                         <span className="block font-medium">{s.course_code ? `${s.course_code} · ${s.name}` : s.name}</span>
                         <span className="block text-xs text-ink-muted">
                           {[s.course_name, s.period_name, s.campus_name].filter(Boolean).join(" · ")}
@@ -178,13 +179,15 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
   );
 }
 
-function ResultLink({ href, children }: { href?: string; children: ReactNode }) {
-  const cls = "flex min-h-11 items-start justify-between gap-3 px-4 py-3 sm:px-5";
-  return href ? (
-    <Link href={href} className={`${cls} hover:bg-surface-2`}>
+function ResultLink({ href, person, children }: { href: string; person?: ComponentProps<typeof PersonLink>["person"]; children: ReactNode }) {
+  const cls = "flex min-h-11 items-center gap-3 px-4 py-2.5 hover:bg-surface-2 sm:px-5";
+  return person ? (
+    <PersonLink href={href} person={person} className={cls}>
+      {children}
+    </PersonLink>
+  ) : (
+    <Link href={href} className={cls}>
       {children}
     </Link>
-  ) : (
-    <div className={cls}>{children}</div>
   );
 }

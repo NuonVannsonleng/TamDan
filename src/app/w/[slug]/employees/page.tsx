@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { GraduationCap, Plus, Search, Upload, UsersRound } from "lucide-react";
-import { Avatar, Badge, Card, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
+import { Plus, Search, Upload, UsersRound } from "lucide-react";
+import { Card, EmptyState, LinkButton, PageHeader, Td, Th } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
 import { listDepartments, listEmployees } from "@/server/services/employees";
 import { listCampuses } from "@/server/services/campuses";
-import { AccountBadge, EmployeeStatusBadge, Pagination, fieldCls, hrefWith } from "../students/people-ui";
+import { AccountBadge, EmployeeStatusBadge, Pagination, PeopleTable, PersonCell, fieldCls, hrefWith, personRow, wideOnly } from "../students/people-ui";
 
 export const metadata = { title: "Employees" };
 
@@ -147,88 +147,46 @@ export default async function EmployeesPage({ params, searchParams }: { params: 
           )
         ) : (
           <>
-            <ul className="divide-y divide-line sm:hidden">
-              {result.rows.map((r) => (
-                <li key={r.person_id}>
-                  <Link href={`${base}/${r.person_id}`} className="block min-h-11 px-4 py-3 hover:bg-surface-2">
-                    <span className="flex items-start justify-between gap-3">
-                      <Avatar name={r.display_name} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block break-words font-medium">{r.display_name}</span>
-                        {r.local_name && (
-                          <span className="block text-sm text-ink-muted" lang="km">
-                            {r.local_name}
-                          </span>
-                        )}
-                        <span className="block text-xs text-ink-muted">
-                          {r.employee_number} · {r.job_title}
-                          {r.department_name && ` · ${r.department_name}`}
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 flex-col items-end gap-1">
-                        <EmployeeStatusBadge status={r.status} t={t} />
-                        <AccountBadge status={r.account_status} t={t} />
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="hidden sm:block">
-              <Table caption={t("people.employees.title")}>
-                <thead>
-                  <tr>
-                    <Th>{t("people.field.displayName")}</Th>
-                    <Th>{t("people.field.employeeNumber")}</Th>
-                    <Th>{t("people.field.jobTitle")}</Th>
-                    <Th>{t("people.field.campuses")}</Th>
-                    <Th className="text-right">{t("people.employees.activeClasses")}</Th>
-                    <Th>{t("people.employees.access")}</Th>
+            <PeopleTable caption={t("people.employees.title")}>
+              <thead className="max-sm:sr-only">
+                <tr>
+                  <Th>{t("people.field.displayName")}</Th>
+                  <Th>{t("people.field.jobTitle")}</Th>
+                  <Th>{t("people.field.employeeNumber")}</Th>
+                  {campuses.length > 1 && <Th>{t("people.field.campuses")}</Th>}
+                  <Th className="text-right">{t("people.employees.activeClasses")}</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.rows.map((r) => (
+                  <tr key={r.person_id} className={personRow}>
+                    <Td>
+                      <PersonCell
+                        kind="employee"
+                        id={r.person_id}
+                        href={`${base}/${r.person_id}`}
+                        name={r.display_name}
+                        localName={r.local_name}
+                        badge={r.status !== "active" ? <EmployeeStatusBadge status={r.status} t={t} /> : r.account_status !== "active" && <AccountBadge status={r.account_status} t={t} />}
+                        small={
+                          <>
+                            <span>{r.job_title}</span>
+                            <span className="font-mono">{r.employee_number}</span>
+                          </>
+                        }
+                      />
+                    </Td>
+                    <Td className={wideOnly}>
+                      {r.job_title}
+                      {r.department_name && <p className="text-xs text-ink-muted">{r.department_name}</p>}
+                    </Td>
+                    <Td className={`${wideOnly} whitespace-nowrap font-mono text-xs`}>{r.employee_number}</Td>
+                    {campuses.length > 1 && <Td className={wideOnly}>{r.campuses.join(", ") || <span className="text-ink-muted">{t("common.notSet")}</span>}</Td>}
+                    <Td className={`${wideOnly} text-right tabular-nums`}>{r.active_classes || <span className="text-ink-muted">0</span>}</Td>
                   </tr>
-                </thead>
-                <tbody>
-                  {result.rows.map((r) => (
-                    <tr key={r.person_id} className="hover:bg-surface">
-                      <Td>
-                        <div className="flex items-center gap-3">
-                          <Avatar name={r.display_name} />
-                          <div className="min-w-0">
-                            <Link href={`${base}/${r.person_id}`} className="font-medium text-brand-800 hover:underline">
-                              {r.display_name}
-                            </Link>
-                            {r.local_name && (
-                              <p className="text-sm text-ink-muted" lang="km">
-                                {r.local_name}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </Td>
-                      <Td className="whitespace-nowrap font-mono text-xs">{r.employee_number}</Td>
-                      <Td>
-                        {r.job_title}
-                        {r.department_name && <p className="text-xs text-ink-muted">{r.department_name}</p>}
-                        {r.is_educator && (
-                          <span className="mt-1 block">
-                            <Badge tone="brand" icon={GraduationCap}>
-                              {t("people.employees.educator")}
-                            </Badge>
-                          </span>
-                        )}
-                      </Td>
-                      <Td>{r.campuses.join(", ") || <span className="text-ink-muted">{t("common.notSet")}</span>}</Td>
-                      <Td className="text-right tabular-nums">{r.active_classes}</Td>
-                      <Td>
-                        <div className="flex flex-col items-start gap-1">
-                          <EmployeeStatusBadge status={r.status} t={t} />
-                          <AccountBadge status={r.account_status} t={t} />
-                        </div>
-                      </Td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            </div>
+                ))}
+              </tbody>
+            </PeopleTable>
             <Pagination page={result.page} pageSize={result.pageSize} total={result.total} t={t} href={(p) => hrefWith(base, { ...state, page: p > 1 ? p : "" })} />
           </>
         )}

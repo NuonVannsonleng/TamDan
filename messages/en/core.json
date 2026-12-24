@@ -596,7 +596,19 @@
     "placeholder": "Search people and classes",
     "title": "Search",
     "noResults": "No results for “{q}”.",
-    "hint": "Search by name or ID. Results include only records you are allowed to see."
+    "hint": "Search by name or ID. Results include only records you are allowed to see.",
+    "quickPlaceholder": "Type a name, class or page",
+    "quickLabel": "Search people, classes and pages",
+    "students": "Students",
+    "employees": "Staff",
+    "classes": "Classes",
+    "pages": "Pages",
+    "goTo": "Go to",
+    "all": "See everything for “{q}”",
+    "failed": "The search didn't work. Check your connection and type again.",
+    "keysMove": "choose",
+    "keysOpen": "open",
+    "keysClose": "close"
   },
   "platform": {
     "title": "TamDan platform console",

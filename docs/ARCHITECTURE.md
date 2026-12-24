@@ -213,6 +213,12 @@ tests/                    Vitest suites (service level, in-memory database)
 - `WeekStrip` (`src/components/week-strip.tsx`) is the row of seven days; use it wherever a page shows one day. The timetable's `DayPager` adds swiping with the browser's own scroll snapping.
 - Extra demo content belongs in `src/server/dev/seed-showcase.ts`, not in `seedDemo()`, whose exact contents the tests check.
 
+## People, profiles and quick search
+
+- `src/components/person.tsx` has `PersonAvatar` (its circle travels between pages with React's `<ViewTransition>`; use it at most once per person on a page) and `ProfileCover`. Link to a profile with `PersonLink`, so its `loading.tsx` can show the cover at once. The pressed name stays in memory only.
+- Lists of people use `PeopleTable`, `PersonCell`, `personRow` and `wideOnly` from `students/people-ui.tsx`: one table for all screen sizes.
+- `src/server/services/quick-search.ts` decides what can be searched (`searchScope`), for Ctrl+K and for the search page. Names are sent in an action, so they stay out of addresses and logs.
+
 ## Motion
 
 All animation is in `src/app/motion.css`; there is no animation library. Most rules follow the markup (`role="alert"`, `role="alertdialog"`, `aria-pressed`, `<details>`), so a new screen gets them without extra classes.
