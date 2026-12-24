@@ -9,6 +9,7 @@ import { useT } from "@/components/i18n";
 import { inputClass } from "@/components/form";
 import { Alert, buttonClass, cx } from "@/components/ui";
 import { previewAudienceAction, publishAnnouncementAction, type AudienceInput } from "./actions";
+import { PhotoPicker, type PickedPhoto } from "./photo-picker";
 
 interface Option {
   id: string;
@@ -31,6 +32,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
   const [sectionIds, setSectionIds] = useState<string[]>([]);
   const [roleIds, setRoleIds] = useState<string[]>([]);
   const [query, setQuery] = useState("");
+  const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [publishKey, setPublishKey] = useState<string>(newKey);
   const [count, setCount] = useState<Count>({ state: "loading" });
   const [retryTick, setRetryTick] = useState(0);
@@ -90,7 +92,12 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
     setError(null);
     setOffline(false);
     try {
-      const res = await publishAnnouncementAction(slug, { title, body, audience, publishKey });
+      const files = new FormData();
+      for (const p of photos) {
+        files.append("photo", p.blob, "photo.jpg");
+        files.append("alt", p.alt);
+      }
+      const res = await publishAnnouncementAction(slug, { title, body, audience, publishKey }, files);
       if (!res.ok) {
         setFields(res.error.fields ?? {});
         setError(res.error.message);
@@ -115,6 +122,8 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
     setSectionIds([]);
     setRoleIds([]);
     setQuery("");
+    for (const p of photos) URL.revokeObjectURL(p.url);
+    setPhotos([]);
     setFields({});
     setError(null);
     setOffline(false);
@@ -200,6 +209,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
             </p>
           )}
         </div>
+        <PhotoPicker photos={photos} onChange={setPhotos} error={fields.photos} />
 
         <section aria-labelledby={`${ids}-aud`} className="rounded-lg border border-line bg-surface p-3 sm:p-4">
           <h3 id={`${ids}-aud`} className="text-sm font-semibold text-ink">
@@ -348,6 +358,7 @@ export function ComposeAnnouncement({ slug, campuses, sections, roles }: { slug:
             {t("comms.ann.confirmBody")}
           </p>
           <p className="mt-2 break-words text-sm font-medium text-ink">“{title.trim()}”</p>
+          {photos.length > 0 && <p className="text-sm text-ink-muted">{photos.length === 1 ? t("feed.withPhoto") : t("feed.withPhotos", { count: photos.length })}</p>}
           {offline && (
             <div role="alert" className="mt-3 flex items-center gap-2 rounded-lg border border-warn/30 bg-warn-50 px-3 py-2 text-sm text-warn">
               <WifiOff aria-hidden className="h-4 w-4 shrink-0" />

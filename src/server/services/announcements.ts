@@ -7,6 +7,7 @@ import { assertCan, assertModule, campusScope, ctxTx, inCampusScope, type Worksp
 import { ROLES, type Permission } from "@/lib/permissions";
 import { createT, messagesFor, type Locale } from "@/lib/i18n";
 import { audit } from "./audit";
+import { readPhotos, type PhotoInput } from "./feed";
 
 export async function unreadCount(ctx: WorkspaceCtx): Promise<number> {
   const r = await ctxTx(ctx, (tx) => one<{ n: number }>(tx, "select count(*)::int as n from inbox_items where user_id=$1 and read_at is null", [ctx.user.id]));
@@ -97,12 +98,13 @@ const publishSchema = z.object({
 });
 
 /** Publish once (idempotent per publishKey) and fan out inbox items. */
-export async function publishAnnouncement(ctx: WorkspaceCtx, input: unknown): Promise<{ id: string; recipients: number }> {
+export async function publishAnnouncement(ctx: WorkspaceCtx, input: unknown, photos: PhotoInput[] = []): Promise<{ id: string; recipients: number }> {
   assertModule(ctx, "announcements");
   assertCan(ctx, "announcements.publish");
   const r = publishSchema.safeParse(input);
   if (!r.success) throw invalid(zodFields(r.error.issues));
   const d = r.data;
+  const pictures = readPhotos(photos);
   return ctxTx(ctx, async (tx) => {
     const prior = await one<{ id: string; recipient_count: number }>(tx, "select id, recipient_count from announcements where publish_key=$1", [d.publishKey]);
     if (prior) return { id: prior.id, recipients: prior.recipient_count };
@@ -113,9 +115,12 @@ export async function publishAnnouncement(ctx: WorkspaceCtx, input: unknown): Pr
       "insert into announcements (institution_id, title, body, audience, recipient_count, created_by, published_at, publish_key) values ($1,$2,$3,$4,$5,$6,now(),$7) returning id",
       [ctx.institution.id, d.title, d.body, JSON.stringify(applied), users.length, ctx.user.id, d.publishKey],
     );
+    // Whoever wrote it has read it.
     if (users.length)
-      await tx.query("insert into inbox_items (institution_id, announcement_id, user_id) select $1, $2, unnest($3::uuid[]) on conflict do nothing", [ctx.institution.id, a!.id, users]);
-    await audit(tx, ctx.institution.id, "announcement.published", "announcement", a!.id, { recipients: users.length });
+      await tx.query("insert into inbox_items (institution_id, announcement_id, user_id, read_at) select $1, $2, u, case when u=$4 then now() end from unnest($3::uuid[]) u on conflict do nothing", [ctx.institution.id, a!.id, users, ctx.user.id]);
+    for (const [i, p] of pictures.entries())
+      await tx.query("insert into announcement_photos (institution_id, announcement_id, position, alt, width, height, data) values ($1,$2,$3,$4,$5,$6,$7)", [ctx.institution.id, a!.id, i, p.alt, p.width, p.height, p.data]);
+    await audit(tx, ctx.institution.id, "announcement.published", "announcement", a!.id, { recipients: users.length, photos: pictures.length });
     return { id: a!.id, recipients: users.length };
   });
 }
@@ -123,6 +128,8 @@ export async function publishAnnouncement(ctx: WorkspaceCtx, input: unknown): Pr
 export interface InboxItem {
   id: string;
   announcement_id: string;
+  /** An announcement someone wrote, or a notice about something that happened. */
+  kind: "announcement" | "notice";
   title: string;
   body: string;
   /** null for notices, which come from the institution. */
@@ -138,7 +145,7 @@ export async function listInbox(ctx: WorkspaceCtx, locale?: Locale): Promise<Inb
   const rows = await ctxTx(ctx, (tx) =>
     many<InboxItem & { template_key: string | null; params: Record<string, string> }>(
       tx,
-      `select i.id, a.id as announcement_id, a.title, a.body, case when a.kind='notice' then null else u.display_name end as author,
+      `select i.id, a.id as announcement_id, a.kind, a.title, a.body, case when a.kind='notice' then null else u.display_name end as author,
               a.published_at, i.read_at, a.link_path, a.template_key, a.params
          from inbox_items i join announcements a on a.id=i.announcement_id left join users u on u.id=a.created_by
         where i.user_id=$1 order by a.published_at desc limit 200`,
@@ -174,6 +181,11 @@ export interface PublishedAnnouncement {
   published_at: Date;
   author: string | null;
   read_count: number;
+  photo_count: number;
+  heart_count: number;
+  /** Taken back by the institution: nobody sees it any more. */
+  withdrawn_at: Date | null;
+  can_remove: boolean;
   /** Names of the audience groups (campuses, sections, roles) — never the recipients. */
   audienceLabels: { campuses: string[]; sections: string[]; roles: Audience["roles"] };
 }
@@ -182,9 +194,11 @@ export async function listPublished(ctx: WorkspaceCtx): Promise<PublishedAnnounc
   assertModule(ctx, "announcements");
   assertCan(ctx, "announcements.publish");
   return ctxTx(ctx, async (tx) => {
-    const rows = await many<Omit<PublishedAnnouncement, "audienceLabels">>(
+    const rows = await many<Omit<PublishedAnnouncement, "audienceLabels" | "can_remove"> & { created_by: string }>(
       tx,
-      `select a.id, a.title, a.body, a.audience, a.recipient_count, a.published_at, u.display_name as author,
+      `select a.id, a.title, a.body, a.audience, a.recipient_count, a.published_at, a.withdrawn_at, a.created_by, u.display_name as author,
+              (select count(*)::int from announcement_photos p where p.announcement_id=a.id) as photo_count,
+              (select count(*)::int from announcement_hearts h where h.announcement_id=a.id) as heart_count,
               (select count(*)::int from inbox_items i where i.announcement_id=a.id and i.read_at is not null) as read_count
          from announcements a left join users u on u.id=a.created_by where a.kind='announcement' order by a.published_at desc limit 100`,
     );
@@ -195,8 +209,9 @@ export async function listPublished(ctx: WorkspaceCtx): Promise<PublishedAnnounc
       for (const c of await many<{ id: string; name: string }>(tx, "select id, name from campuses where id = any($1::uuid[])", [campusIds])) names.set(c.id, c.name);
     if (sectionIds.length)
       for (const c of await many<{ id: string; name: string }>(tx, "select id, name from sections where id = any($1::uuid[])", [sectionIds])) names.set(c.id, c.name);
-    return rows.map((r) => ({
+    return rows.map(({ created_by, ...r }) => ({
       ...r,
+      can_remove: !r.withdrawn_at && (created_by === ctx.user.id || campusScope(ctx, "announcements.publish") === null),
       audienceLabels: {
         campuses: (r.audience?.campusIds ?? []).map((id) => names.get(id) ?? "?"),
         sections: (r.audience?.sectionIds ?? []).map((id) => names.get(id) ?? "?"),

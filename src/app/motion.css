@@ -104,6 +104,53 @@
   }
 }
 
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* A number runs up to its value (src/components/figures.tsx). */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes count {
+  from {
+    --count: 0;
+  }
+}
+@keyframes heart-beat {
+  0% {
+    transform: scale(0.4);
+  }
+  45% {
+    transform: scale(1.3);
+  }
+  75% {
+    transform: scale(0.94);
+  }
+}
+@keyframes heart-burst {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
 @layer base {
   /* Links to a place on the same page glide there. */
   html:has(#how) {
@@ -304,6 +351,67 @@
     transform-origin: left;
     animation: grow-x 700ms var(--ease-out) 120ms backwards;
     transition: width 500ms var(--ease-out);
+  }
+}
+
+@layer components {
+  .count-up {
+    --count: var(--n);
+    counter-reset: count var(--count);
+    animation: count 800ms var(--ease-out);
+  }
+  .count-up::after {
+    content: counter(count);
+  }
+  .ring-value {
+    animation: draw 900ms var(--ease-out) 120ms backwards;
+    transition: stroke-dashoffset 500ms var(--ease-out);
+  }
+  .day-bar {
+    transform-origin: bottom;
+    animation: grow-y 500ms var(--ease-out) backwards;
+  }
+
+  /* A heart: it beats once, and eight sparks fly off. Only after a tap, never when a page opens. */
+  .heart-beat {
+    animation: heart-beat 420ms var(--ease-out);
+  }
+  .heart-burst {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px;
+    border-radius: 999px;
+    opacity: 0;
+    box-shadow:
+      0 -20px, 14px -14px, 20px 0, 14px 14px,
+      0 20px, -14px 14px, -20px 0, -14px -14px;
+    animation: heart-burst 520ms var(--ease-out);
+  }
+
+  .photo-viewer {
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+  }
+  .photo-viewer[open] {
+    animation: zoom-in 240ms var(--ease-out);
+  }
+  .photo-viewer::backdrop {
+    background: rgb(3 8 18 / 0.94);
+    animation: fade-in 200ms ease-out;
+  }
+  html:has(.photo-viewer[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
   }
 }
 

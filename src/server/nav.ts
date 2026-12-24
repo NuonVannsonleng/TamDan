@@ -75,8 +75,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   const groups: NavGroup[] = [];
 
   const overview: NavItem[] = [];
-  if (can(ctx, "dashboard.view")) overview.push({ href: `${base}/dashboard`, labelKey: "nav.dashboard", icon: "dashboard" });
-  overview.push({ href: base, labelKey: "nav.today", icon: "home" });
+  overview.push({ href: base, labelKey: "nav.home", icon: "home" });
   if (can(ctx, "institution.manage") && !ctx.institution.setup_completed_at)
     overview.push({ href: `${base}/setup`, labelKey: "nav.setup", icon: "checklist" });
   groups.push({ key: "overview", labelKey: "nav.overview", items: overview });
@@ -117,6 +116,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   const attendance: NavItem[] = [];
   if (m("attendance") && (isTeacher || can(ctx, "attendance.view")))
     attendance.push({ href: `${base}/attendance`, labelKey: "nav.registers", icon: "registers" });
+  if (m("attendance") && can(ctx, "dashboard.view") && can(ctx, "attendance.view")) attendance.push({ href: `${base}/dashboard`, labelKey: "nav.dashboard", icon: "dashboard" });
   if (m("attendance") && ctx.isStudent) attendance.push({ href: `${base}/my-attendance`, labelKey: "nav.myAttendance", icon: "attendance" });
   if (attendance.length) groups.push({ key: "attendance", labelKey: "nav.attendance", items: attendance });
 
@@ -203,7 +203,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   if (settings.length) groups.push({ key: "settings", labelKey: "nav.settings", items: settings });
 
   // Mobile: Today, Schedule, the role's main action, Inbox, More.
-  const mobile: NavItem[] = [{ href: base, labelKey: "nav.today", icon: "home" }];
+  const mobile: NavItem[] = [{ href: base, labelKey: "nav.home", icon: "home" }];
   if (m("academics") && (can(ctx, "academics.view") || ctx.isStudent))
     mobile.push({ href: `${base}/timetable`, labelKey: "nav.schedule", icon: "timetable" });
   if (isTeacher) mobile.push({ href: `${base}/attendance`, labelKey: "nav.takeAttendance", icon: "attendance" });

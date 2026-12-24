@@ -35,7 +35,7 @@ export default async function MyAttendancePage({ params, searchParams }: { param
       <>
         <PageHeader title={t("attendance.my.title")} />
         <Card>
-          <EmptyState icon={Lock} title={t("attendance.my.notStudent")} body={t("attendance.my.notStudentBody")} actions={<LinkButton href={base}>{t("nav.today")}</LinkButton>} />
+          <EmptyState icon={Lock} title={t("attendance.my.notStudent")} body={t("attendance.my.notStudentBody")} actions={<LinkButton href={base}>{t("nav.home")}</LinkButton>} />
         </Card>
       </>
     );

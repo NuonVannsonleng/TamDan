@@ -98,7 +98,7 @@
       "empty": "No learners are enrolled on this date",
       "emptyBody": "Choose another date, or enroll learners in this class.",
       "back": "Reports",
-      "backTeacher": "Today",
+      "backTeacher": "Home",
       "signature": "Notes",
       "col": {
         "num": "#",

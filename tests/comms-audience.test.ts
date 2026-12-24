@@ -88,7 +88,7 @@ describe("announcement audiences", () => {
 
   it("recipients never see other recipients", async () => {
     const [item] = await listInbox(await ctxFor(u.s1, "aud", TODAY));
-    expect(Object.keys(item).sort()).toEqual(["announcement_id", "author", "body", "id", "link_path", "published_at", "read_at", "title"]);
+    expect(Object.keys(item).sort()).toEqual(["announcement_id", "author", "body", "id", "kind", "link_path", "published_at", "read_at", "title"]);
     expect(JSON.stringify(item)).not.toContain("Guardian One");
   });
 

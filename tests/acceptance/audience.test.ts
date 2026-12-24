@@ -30,7 +30,7 @@ describe("acceptance · audience and reports", () => {
       // The demo seed also sends a "Results published" notice to one learner and guardian.
       const inbox = (await listInbox(await demoCtx(who, "sunrise-demo"))).filter((i) => i.author !== null);
       expect(inbox.map((i) => i.title), who).toEqual(["7A field trip"]);
-      expect(Object.keys(inbox[0]).sort()).toEqual(["announcement_id", "author", "body", "id", "link_path", "published_at", "read_at", "title"]); // no recipient list
+      expect(Object.keys(inbox[0]).sort()).toEqual(["announcement_id", "author", "body", "id", "kind", "link_path", "published_at", "read_at", "title"]); // no recipient list
     }
     for (const who of OUT_7A) expect((await listInbox(await demoCtx(who, "sunrise-demo"))).filter((i) => i.author !== null), who).toEqual([]);
     expect(await listInbox(await demoCtx("dara", "mekong-demo"))).toEqual([]);

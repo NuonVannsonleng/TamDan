@@ -43,7 +43,7 @@ export default async function RegistersPage({ params, searchParams }: { params: 
       <>
         <PageHeader title={t("attendance.list.title")} />
         <Card>
-          <EmptyState icon={Lock} title={t("attendance.list.noAccess")} body={t("attendance.list.noAccessBody")} actions={<LinkButton href={base}>{t("nav.today")}</LinkButton>} />
+          <EmptyState icon={Lock} title={t("attendance.list.noAccess")} body={t("attendance.list.noAccessBody")} actions={<LinkButton href={base}>{t("nav.home")}</LinkButton>} />
         </Card>
       </>
     );

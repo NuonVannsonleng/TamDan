@@ -23,7 +23,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
       <>
         <PageHeader title={t("reports.title")} />
         <Card>
-          <EmptyState icon={ShieldOff} title={t("reports.error.noReports")} body={t("reports.error.noReportsBody")} actions={<LinkButton href={`/w/${slug}`}>{t("nav.today")}</LinkButton>} />
+          <EmptyState icon={ShieldOff} title={t("reports.error.noReports")} body={t("reports.error.noReportsBody")} actions={<LinkButton href={`/w/${slug}`}>{t("nav.home")}</LinkButton>} />
         </Card>
       </>
     );

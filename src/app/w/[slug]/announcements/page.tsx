@@ -1,4 +1,4 @@
-import { Eye, Lock, Megaphone, ShieldOff, Users } from "lucide-react";
+import { Eye, Heart, Image as ImageIcon, Lock, Megaphone, ShieldOff, Trash2, Undo2, Users } from "lucide-react";
 import { Badge, Card, CardHeader, EmptyState, LinkButton, PageHeader } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getT, getLocale } from "@/server/i18n";
@@ -8,6 +8,8 @@ import { listCampuses } from "@/server/services/campuses";
 import { listSections } from "@/server/services/academics";
 import { ROLES } from "@/lib/permissions";
 import { intlLocale, type TFn } from "@/lib/i18n";
+import { ActionButton } from "@/components/form";
+import { removePostAction } from "../feed/actions";
 import { ComposeAnnouncement } from "./client";
 
 export const metadata = { title: "Announcements" };
@@ -74,13 +76,30 @@ export default async function AnnouncementsPage({ params }: { params: Promise<{ 
                         {a.author && <> · {t("comms.ann.by", { name: a.author })}</>}
                       </p>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <Badge tone="navy" icon={Users}>
                         {t("comms.ann.recipientCount", { count: a.recipient_count })}
                       </Badge>
-                      <Badge tone={a.recipient_count > 0 && a.read_count === a.recipient_count ? "ok" : "neutral"} icon={Eye}>
-                        {t("comms.ann.readCount", { read: a.read_count, total: a.recipient_count })}
-                      </Badge>
+                      {a.withdrawn_at ? (
+                        <Badge tone="warn" icon={Undo2}>
+                          {t("feed.removedOn", { date: fmt.format(new Date(a.withdrawn_at)) })}
+                        </Badge>
+                      ) : (
+                        <>
+                          <Badge tone={a.recipient_count > 0 && a.read_count === a.recipient_count ? "ok" : "neutral"} icon={Eye}>
+                            {t("comms.ann.readCount", { read: a.read_count, total: a.recipient_count })}
+                          </Badge>
+                          {a.heart_count > 0 && <Badge icon={Heart}>{a.heart_count === 1 ? t("feed.heartOne") : t("feed.heartCount", { count: a.heart_count })}</Badge>}
+                          {a.photo_count > 0 && <Badge icon={ImageIcon}>{a.photo_count === 1 ? t("feed.withPhoto") : t("feed.withPhotos", { count: a.photo_count })}</Badge>}
+                          {a.can_remove && (
+                            <ActionButton always action={removePostAction} hidden={{ slug, postId: a.id }} variant="ghost" confirm={t("feed.removeConfirm")} successMessage={t("feed.removed")}>
+                              <Trash2 aria-hidden className="h-4 w-4" />
+                              {t("feed.remove")}
+                              <span className="sr-only">: {a.title}</span>
+                            </ActionButton>
+                          )}
+                        </>
+                      )}
                     </div>
                   </div>
                   <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">

@@ -10,7 +10,7 @@ import { AppError } from "@/server/errors";
 import { listEnrollments, myLearners } from "@/server/services/students";
 import { listSessions } from "@/server/services/academics";
 import { personAttendance } from "@/server/services/attendance";
-import { addDays } from "@/lib/dates";
+import { addDays, nowTimeInTz } from "@/lib/dates";
 import { intlLocale } from "@/lib/i18n";
 import { StudentStatusBadge, fmtDate } from "../students/people-ui";
 import { learnerOverviews } from "@/server/services/portal";
@@ -95,7 +95,7 @@ export default async function LearnersPage({ params, searchParams }: { params: P
 
       {overview && (overview.scores !== "off" || overview.fees !== "off") && (
         <div className="mb-5">
-          <LearnerOverview base={`/w/${slug}`} today={ctx.today} o={overview} t={t} locale={await getLocale()} parts={["scores", "fees"]} />
+          <LearnerOverview base={`/w/${slug}`} today={ctx.today} now={nowTimeInTz(ctx.institution.timezone)} o={overview} t={t} locale={await getLocale()} parts={["scores", "fees"]} />
         </div>
       )}
 

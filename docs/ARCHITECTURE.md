@@ -204,6 +204,14 @@ tests/                    Vitest suites (service level, in-memory database)
 - `Sheet` (`src/components/sheet.tsx`) is the only panel over a page: from the bottom on phones, a window on larger screens. `confirm` on a form or button uses it.
 - `successMessage` on a form or button, or `useToast()`, shows a short floating message. Only for success: errors stay by the form, where they can be fixed.
 
+## Home, school feed and figures
+
+- The home screen (`src/app/w/[slug]/page.tsx`) is one page for all roles; its parts are in `home-parts.tsx`. `todos()` in `src/server/services/home.ts` counts work through the same services as the pages it links to, so access and numbers always agree. Add a new kind of work there.
+- A post is an announcement. `src/server/services/feed.ts` decides who sees it (`VISIBLE`): people who received it and its author. Use it for anything new about posts.
+- Photos are in `announcement_photos` and are served only by `/api/w/[slug]/photos/[photoId]`, with an access check and `no-store`. `cleanJpeg()` (`src/server/jpeg.ts`) keeps only what is needed to draw the picture; never store a photo without it.
+- `src/components/figures.tsx` has the ring, the day bars and counting numbers. They are plain markup with CSS motion; the number is always written as text too.
+- Extra demo content belongs in `src/server/dev/seed-showcase.ts`, not in `seedDemo()`, whose exact contents the tests check.
+
 ## Motion
 
 All animation is in `src/app/motion.css`; there is no animation library. Most rules follow the markup (`role="alert"`, `role="alertdialog"`, `aria-pressed`, `<details>`), so a new screen gets them without extra classes.

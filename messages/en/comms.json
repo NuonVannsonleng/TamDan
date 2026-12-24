@@ -24,7 +24,7 @@
     },
     "ann": {
       "title": "Announcements",
-      "intro": "Send in-app announcements to campuses, classes or roles. Recipients read them in their inbox.",
+      "intro": "Share news with campuses, classes or roles. Recipients see it on their home screen and in their inbox.",
       "compose": "New announcement",
       "composeIntro": "Write the message, choose the audience, check how many people it reaches, then publish.",
       "fieldTitle": "Title",
@@ -54,7 +54,7 @@
       "review": "Review and publish",
       "confirmTitle": "Publish to {count} people?",
       "confirmTitleOne": "Publish to 1 person?",
-      "confirmBody": "Each recipient gets it in their inbox. Recipients cannot see who else received it. A published announcement cannot be edited or withdrawn.",
+      "confirmBody": "Each recipient gets it in their school news and inbox. Recipients cannot see who else received it. It can't be edited afterwards. You can remove it, but some people may have read it by then.",
       "publish": "Publish now",
       "backToEdit": "Back to editing",
       "published": "Published to {count} people.",

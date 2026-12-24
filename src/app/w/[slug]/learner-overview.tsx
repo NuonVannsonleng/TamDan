@@ -1,14 +1,16 @@
 // The first thing a learner or guardian sees: next classes, newest scores, what is owed, attendance.
 import Link from "next/link";
 import { CalendarDays, CheckCircle2, ClipboardCheck, GraduationCap, QrCode, Wallet, type LucideIcon } from "lucide-react";
-import { Avatar, Badge, Card, LinkButton } from "@/components/ui";
+import { Avatar, Badge, Card, LinkButton, cx } from "@/components/ui";
+import { Ring } from "@/components/figures";
 import { hueOf } from "@/lib/hues";
 import type { Locale, TFn } from "@/lib/i18n";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { hhmm } from "@/lib/dates";
 import type { LearnerOverview as Overview } from "@/server/services/portal";
-import { MarkBadge, RateFigure } from "./attendance/badges";
+import { MarkBadge } from "./attendance/badges";
+import { pct } from "./attendance/rate";
 import { fmtDate, fmtWeekdayDate } from "./attendance/format";
 import { sessionTitle } from "./attendance/session-card";
 import { fmtDate as feeDate } from "./finance/payments/ui";
@@ -33,7 +35,7 @@ function Block({ icon: Icon, title, href, link, children }: { icon: LucideIcon; 
   );
 }
 
-export function LearnerOverview({ base, today, o, t, locale, parts = ["schedule", "scores", "fees", "attendance"] }: { base: string; today: string; o: Overview; t: TFn; locale: Locale; parts?: PartName[] }) {
+export function LearnerOverview({ base, today, now, o, t, locale, parts = ["schedule", "scores", "fees", "attendance"] }: { base: string; today: string; now: string; o: Overview; t: TFn; locale: Locale; parts?: PartName[] }) {
   const child = `${base}/learners?learner=${o.person_id}`;
   const quiet = (key: string) => <p className="text-sm text-ink-muted">{t(key)}</p>;
   const hidden = quiet("portal.notShared");
@@ -58,11 +60,12 @@ export function LearnerOverview({ base, today, o, t, locale, parts = ["schedule"
                 <p className="mb-1 text-sm text-ink-muted">{o.schedule.day === today ? t("nav.today") : fmtWeekdayDate(locale, o.schedule.day)}</p>
                 <ul className="space-y-2">
                   {o.schedule.sessions.map((s) => (
-                    <li key={s.id} data-hue={hueOf(s.section_name)} className="flex gap-3 rounded-xl border-l-4 border-hue bg-hue-50 px-3 py-2">
+                    <li key={s.id} data-hue={hueOf(s.section_name)} className={cx("flex gap-3 rounded-xl border-l-4 px-3 py-2", s.date === today && hhmm(s.end_time) <= now ? "border-line bg-surface-2" : "border-hue bg-hue-50")}>
                       <span className="shrink-0 tabular-nums text-ink-muted">{hhmm(s.start_time)}</span>
                       <span className="min-w-0">
                         <span className={s.status === "cancelled" ? "break-words line-through" : "break-words font-medium"}>{sessionTitle(s)}</span>
                         {s.room_name && <span className="text-ink-muted"> {s.room_name}</span>} {s.status === "cancelled" && <Badge tone="warn">{t("people.learners.cancelled")}</Badge>}
+                        {s.status !== "cancelled" && s.date === today && hhmm(s.start_time) <= now && now < hhmm(s.end_time) && <Badge tone="brand">{t("home.now")}</Badge>}
                       </span>
                     </li>
                   ))}
@@ -78,20 +81,27 @@ export function LearnerOverview({ base, today, o, t, locale, parts = ["schedule"
             ) : !o.scores.length ? (
               quiet("portal.noScores")
             ) : (
-              <ul className="space-y-2">
+              <ul className="space-y-3">
                 {o.scores.map((a) => (
-                  <li key={a.id} className="flex items-start justify-between gap-3">
-                    <span className="min-w-0">
-                      <span className="block break-words font-medium">{a.title}</span>
-                      <span className="block text-sm text-ink-muted">
-                        {sectionTitle({ name: a.section_name, course_name: a.course_name })}
-                        {a.assessment_date && `, ${fmtDate(locale, a.assessment_date)}`}
+                  <li key={a.id}>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block break-words font-medium">{a.title}</span>
+                        <span className="block text-sm text-ink-muted">
+                          {sectionTitle({ name: a.section_name, course_name: a.course_name })}
+                          {a.assessment_date && `, ${fmtDate(locale, a.assessment_date)}`}
+                        </span>
                       </span>
-                    </span>
-                    <span className="shrink-0 text-right tabular-nums">
-                      <strong className="block">{scoreText(t, a, a.max_score)}</strong>
-                      {a.percent !== null && <span className="block text-sm text-ink-muted">{fmtPct(a.percent)}</span>}
-                    </span>
+                      <span className="shrink-0 text-right tabular-nums">
+                        <strong className="block">{scoreText(t, a, a.max_score)}</strong>
+                        {a.percent !== null && <span className="block text-sm text-ink-muted">{fmtPct(a.percent)}</span>}
+                      </span>
+                    </div>
+                    {a.percent !== null && (
+                      <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-2">
+                        <div className="bar-fill h-full rounded-full bg-brand-600" style={{ width: `${Math.min(100, Math.max(0, a.percent))}%` }} />
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -133,7 +143,16 @@ export function LearnerOverview({ base, today, o, t, locale, parts = ["schedule"
               hidden
             ) : (
               <>
-                <RateFigure r={o.attendance.summary} compact showFormula={false} />
+                {o.attendance.summary.rate === null ? (
+                  <p className="text-sm text-ink-muted">{t(o.attendance.rows.length ? "attendance.rate.noEligible" : "attendance.rate.noSubmitted")}</p>
+                ) : (
+                  <div className="flex items-center gap-4">
+                    <Ring size={84} stroke={9} value={o.attendance.summary.rate} label={pct(o.attendance.summary.rate)}>
+                      <span className="font-bold tabular-nums text-heading">{pct(o.attendance.summary.rate)}</span>
+                    </Ring>
+                    <p className="text-sm text-ink">{t("attendance.rate.counts", { attended: o.attendance.summary.attended, eligible: o.attendance.summary.eligible })}</p>
+                  </div>
+                )}
                 {o.attendance.rows[0] && (
                   <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-ink-muted">{fmtWeekdayDate(locale, o.attendance.rows[0].date)}</span>

@@ -40,7 +40,7 @@ export default async function SetupPage({ params, searchParams }: { params: Prom
       <>
         <PageHeader title={t("setup.title", { institution: ctx.institution.name })} />
         <Card>
-          <EmptyState icon={Lock} title={t("academics.setup.ownerOnly")} body={t("academics.setup.ownerOnlyBody")} actions={<LinkButton href={base} variant="secondary">{t("nav.today")}</LinkButton>} />
+          <EmptyState icon={Lock} title={t("academics.setup.ownerOnly")} body={t("academics.setup.ownerOnlyBody")} actions={<LinkButton href={base} variant="secondary">{t("nav.home")}</LinkButton>} />
         </Card>
       </>
     );
@@ -460,7 +460,7 @@ async function Step6({ ctx, t, check }: { ctx: WorkspaceCtx; t: TFn; check: Setu
   const percent = Math.round((done / items.length) * 100);
   const ready = items.filter((i) => i.required).every((i) => check[i.key]);
   const finished = !!ctx.institution.setup_completed_at;
-  const dest = can(ctx, "dashboard.view") ? `${base}/dashboard` : base;
+  const dest = base;
   return (
     <Card>
       <CardHeader title={t("setup.s6")} description={t("setup.progress", { done, total: items.length })} />

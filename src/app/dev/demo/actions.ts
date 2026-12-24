@@ -7,6 +7,7 @@ import { devToolsEnabled } from "@/server/auth/mail";
 import { getSessionToken, setSessionCookie } from "@/server/auth/session";
 import { createSession, revokeSessionToken } from "@/server/services/accounts";
 import { demoOperatorAccount, listDemoAccounts, seedDemo } from "@/server/dev/seed";
+import { seedShowcase } from "@/server/dev/seed-showcase";
 import { run } from "@/server/action";
 import { AppError } from "@/server/errors";
 
@@ -37,6 +38,7 @@ export async function loadDemoData() {
   return run(async () => {
     if (!devToolsEnabled()) throw new AppError("forbidden", "dev.disabled");
     const r = await seedDemo();
+    await seedShowcase();
     return { created: r.created, accounts: r.accounts.length };
   });
 }

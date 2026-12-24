@@ -338,6 +338,7 @@ export function ActionButton({
   hidden,
   successMessage,
   redirectTo,
+  onSuccess,
   always,
 }: {
   action: AnyAction;
@@ -348,10 +349,11 @@ export function ActionButton({
   hidden?: Record<string, string>;
   successMessage?: string;
   redirectTo?: string;
+  onSuccess?: () => void;
   always?: boolean;
 }) {
   return (
-    <ActionForm action={action} always={always} confirm={confirm} className="inline-block" successMessage={successMessage} redirectTo={redirectTo}>
+    <ActionForm action={action} always={always} confirm={confirm} className="inline-block" successMessage={successMessage} redirectTo={redirectTo} onSuccess={onSuccess}>
       {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <SubmitButton variant={variant} size={size}>
         {children}

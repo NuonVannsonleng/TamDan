@@ -32,7 +32,7 @@ export default async function MyTranscriptPage({ params }: { params: Promise<{ s
       <>
         <PageHeader title={t("progression.transcript.title")} />
         <Card>
-          <EmptyState icon={Lock} title={t("progression.my.notStudent")} body={t("progression.my.notStudentBody")} actions={<LinkButton href={`/w/${slug}`}>{t("nav.today")}</LinkButton>} />
+          <EmptyState icon={Lock} title={t("progression.my.notStudent")} body={t("progression.my.notStudentBody")} actions={<LinkButton href={`/w/${slug}`}>{t("nav.home")}</LinkButton>} />
         </Card>
       </>
     );

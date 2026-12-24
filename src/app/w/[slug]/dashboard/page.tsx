@@ -68,9 +68,7 @@ export default async function DashboardPage({ params, searchParams }: { params: 
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label={t("attendance.dashboard.activeStudents")} value={d.activeStudents} href={`${base}/students?status=active`} hint={t("attendance.dashboard.distinct")} />
-        <Stat label={t("attendance.dashboard.activeEmployees")} value={d.activeEmployees} href={`${base}/employees?status=active`} hint={t("attendance.dashboard.distinct")} />
+      <div className="grid grid-cols-2 gap-3 empty:hidden">
         {attendanceOn && (
           <>
             <Stat

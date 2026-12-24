@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-24 (new look, step 1)_
+_Last updated: 2026-12-24 (home and school feed, step 2)_
 
 ## Milestones (phase 1)
 
@@ -11,18 +11,24 @@ _Last updated: 2026-12-24 (new look, step 1)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Design plan: new look (step 1 of 6 done, 2026-12-24)
+## Design plan (step 2 of 6 done, 2026-12-24)
 
-The owner decides after each step whether the next one starts.
+The owner asked for all remaining steps, each pushed on its own.
 
 1. **New look: done.** People have a coloured circle with their initials, and each class has its own colour, also in the timetable. Cards are rounder and softer, headings are bigger. On phones, "More" is a panel with coloured tiles that slides up and can be dragged down to close; questions such as "Archive this student record?" use the same kind of panel. "Saved" messages float above the page; errors stay next to the form.
-2. Home screens and school feed: not started.
+2. **Home and school feed: done.** One home screen for every role. It starts with what waits for that person: the next class with one big button, late work first for the office, or the schedule, scores, payments and attendance of a learner. Below it, announcements are posts with up to four photos and a heart. There are no comments, and hearts are only counted: nobody sees who gave them.
+   - Photos are made smaller in the browser, and hidden data such as the place is cut out there and again on the server. Only people who got the post, and its author, can open its photos, also with a direct link. The composer asks staff to share photos of learners only when the family agreed; TamDan can't check that.
+   - The author, or someone who may publish to the whole institution, can remove a post. Its photos are deleted for good; the text stays in the publisher's list, marked as removed.
+   - The old "Dashboard" is now "Attendance overview", because its other numbers are on the home screen.
+   - `npm run db:seed` and the button at `/dev/demo` also add three posts with drawn pictures and two weeks of attendance to the Sunrise demo school. This only adds, and only once.
 3. Attendance and timetable: not started. Class names are still cut short in the week view.
 4. People, search and a shorter menu: not started.
 5. Scores and money: not started.
 6. Final polish: not started.
 
-Checked: 682 automated tests; on a production build in Chrome, the main lists, profiles, timetable, phone panel, a confirmation and a "Saved" message in both themes; the contrast of all visible text on 102 page openings (none too low); 360 px in English and Khmer. Fixed on the way: closing a panel puts the keyboard focus back where it was.
+Checked for step 2: 694 automated tests; on a production build in Chrome, the home screen of five roles on desktop and phone, in both themes and in Khmer; writing a post with photos, the heart, the photo viewer by keyboard, removing a post, and that another school gets "not found" for a photo.
+
+Checked for step 1: 682 automated tests; on a production build in Chrome, the main lists, profiles, timetable, phone panel, a confirmation and a "Saved" message in both themes; the contrast of all visible text on 102 page openings (none too low); 360 px in English and Khmer. Fixed on the way: closing a panel puts the keyboard focus back where it was.
 
 Not checked: Safari, Firefox, real phones.
 

@@ -51,14 +51,14 @@ export function Card({ className, ...p }: ComponentProps<"section">) {
 
 export function CardHeader({ title, description, actions, id }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; id?: string }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
       <div className="min-w-0">
         <h2 id={id} className="text-base font-semibold text-ink">
           {title}
         </h2>
         {description && <p className="mt-0.5 text-sm text-ink-muted">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="-my-1 flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }

@@ -185,8 +185,8 @@
       "registersProgress": "{submitted} of {total} registers submitted"
     },
     "dashboard": {
-      "title": "Dashboard",
-      "intro": "Operational summary. Each figure opens the list it counts.",
+      "title": "Attendance overview",
+      "intro": "Registers and rates for one day. Each figure opens the list it counts.",
       "date": "Date",
       "show": "Show",
       "activeStudents": "Active students",
@@ -210,10 +210,10 @@
       "registersLine": "{submitted} of {total} submitted",
       "missingLine": "{count} not submitted",
       "openRegisters": "Open registers",
-      "noAccess": "The dashboard is not part of your role",
-      "noAccessBody": "Open Today to see what needs your attention.",
+      "noAccess": "The attendance overview is not part of your role",
+      "noAccessBody": "Your home screen shows what needs your attention.",
       "attendanceOff": "The attendance module is turned off, so attendance figures are hidden.",
-      "goToday": "Go to Today"
+      "goToday": "Go to home"
     },
     "my": {
       "title": "My attendance",
