@@ -223,6 +223,10 @@ tests/                    Vitest suites (service level, in-memory database)
 
 All animation is in `src/app/motion.css`; there is no animation library. Most rules follow the markup (`role="alert"`, `role="alertdialog"`, `aria-pressed`, `<details>`), so a new screen gets them without extra classes.
 
+- **Loading:** `src/components/page-shape.tsx` picks a shape from the path (`shapeOf`). Every first-level folder with pages below it has a one-line `loading.tsx`; without it, moving inside that folder gives no feedback. Add a new area to `shapeOf` if `list` or `detail` doesn't fit.
+- **Direction and progress:** `src/components/nav-motion.tsx` sets `data-nav` on `<html>` and shows the line at the top. A link that opens a panel instead of a page needs `data-opens`.
+- **Drawings:** `EmptyState` turns its icon into a drawing (`src/components/art.tsx`). Icons without a drawing are shown on a tile.
+
 - Keep it under about 250 ms, and animate opacity and transforms only. Never delay something a person is waiting for.
 - `animate-reveal` for a panel or message that appears, `animate-pop` for a small confirmation, `bar-fill` for progress, `skeleton` for loading.
 - To animate something that closes, keep it mounted with `usePresence()` and make it `inert` while it leaves.

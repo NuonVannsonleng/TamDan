@@ -20,15 +20,15 @@ export default async function Home() {
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold text-heading">{t("workspaces.title")}</h1>
-          <div className="flex items-center gap-3 text-sm">
-            <Link href="/applications" className="text-brand-700 underline">
+          <div className="flex flex-wrap items-center gap-x-4 text-sm">
+            <Link href="/applications" className="inline-flex min-h-11 items-center text-brand-700 underline">
               {t("nav.myApplications")}
             </Link>
-            <Link href="/account" className="text-brand-700 underline">
+            <Link href="/account" className="inline-flex min-h-11 items-center text-brand-700 underline">
               {user.display_name}
             </Link>
             <SignOutForm action={signOutAction}>
-              <button className="text-ink-muted underline">{t("common.signOut")}</button>
+              <button className="min-h-11 text-ink-muted underline">{t("common.signOut")}</button>
             </SignOutForm>
           </div>
         </div>

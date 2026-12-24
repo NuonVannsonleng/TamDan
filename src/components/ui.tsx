@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideIcon } from "lucide-react";
+import { EmptyArt } from "./art";
 import { classMark, hueOf, initials } from "@/lib/hues";
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -140,8 +141,8 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
-      {Icon && <Icon aria-hidden className="mb-3 h-8 w-8 text-ink-muted" />}
-      <p className="font-medium text-ink">{title}</p>
+      {Icon && <EmptyArt icon={Icon} className="mb-4" />}
+      <p className="text-balance text-base font-semibold text-heading">{title}</p>
       {body && <p className="mt-1 max-w-md text-sm text-ink-muted">{body}</p>}
       {actions && <div className="mt-4 flex flex-wrap justify-center gap-2">{actions}</div>}
     </div>

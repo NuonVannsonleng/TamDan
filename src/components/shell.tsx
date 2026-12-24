@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Bell, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Wordmark } from "./brand-client";
 import { LanguageSwitcher } from "./language-switcher";
@@ -10,6 +10,7 @@ import { SignOutForm } from "./offline/sign-out";
 import { useT } from "./i18n";
 import { usePresence } from "./use-presence";
 import { PlanBanner, PlanLock, type PlanLockState } from "./plan-lock";
+import { NavMotion } from "./nav-motion";
 import { Sheet } from "./sheet";
 import { Avatar, cx } from "./ui";
 import { GROUP_ICONS, NAV_ICONS } from "./nav-icons";
@@ -267,6 +268,9 @@ export function WorkspaceShell(p: ShellProps) {
 
   return (
     <div className="flex min-h-dvh">
+      <Suspense>
+        <NavMotion />
+      </Suspense>
       <a href="#main" className="skip-link">
         {t("app.skip")}
       </a>
@@ -326,6 +330,7 @@ export function WorkspaceShell(p: ShellProps) {
               <Link
                 href={`${base}/search`}
                 onClick={openSearch}
+                data-opens
                 aria-keyshortcuts="Control+K Meta+K"
                 className="ml-auto hidden min-h-10 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 text-sm text-ink-muted hover:border-brand-600 hover:text-ink sm:flex lg:ml-0"
               >
@@ -341,7 +346,7 @@ export function WorkspaceShell(p: ShellProps) {
             )}
             <div className="ml-auto flex items-center gap-1">
               {p.canSearch && (
-                <Link href={`${base}/search`} onClick={openSearch} className="rounded-md p-2 sm:hidden" aria-label={t("common.search")}>
+                <Link href={`${base}/search`} onClick={openSearch} data-opens className="rounded-md p-2 sm:hidden" aria-label={t("common.search")}>
                   <Search aria-hidden className="h-5 w-5" />
                 </Link>
               )}

@@ -45,9 +45,27 @@
     transform: translateY(-6px);
   }
 }
+/* --enter-x and --enter-y: where a new page comes from (src/components/nav-motion.tsx). */
 @keyframes rise {
   from {
-    transform: translateY(10px);
+    transform: translate(var(--enter-x, 0), var(--enter-y, 10px));
+  }
+}
+@keyframes nav-line {
+  from {
+    transform: scaleX(0);
+  }
+  12% {
+    transform: scaleX(0.35);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+@keyframes sprout {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
   }
 }
 @keyframes pop {
@@ -358,6 +376,49 @@
   }
   .page-enter > * > :nth-child(n + 4) {
     animation-delay: 90ms;
+  }
+
+  @media (width < 40rem) {
+    /* A page that comes in from the side must not make the screen wider. */
+    #main {
+      overflow-x: clip;
+    }
+    [data-nav="in"] .page-enter {
+      --enter-x: 28px;
+      --enter-y: 0;
+    }
+    [data-nav="out"] .page-enter {
+      --enter-x: -28px;
+      --enter-y: 0;
+    }
+    /* The whole page moves as one piece, so its parts do not move again on their own. */
+    :is([data-nav="in"], [data-nav="out"]) .page-enter > * {
+      animation:
+        fade-in 220ms ease-out,
+        rise 300ms var(--ease-out) backwards;
+    }
+    :is([data-nav="in"], [data-nav="out"]) .page-enter > * > :is(section, ul, ol, article) {
+      animation: none;
+    }
+  }
+  /* The new page is on its way. Shown only when it takes longer than a moment. */
+  .nav-line {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-brand-600), var(--color-cyan));
+    transform-origin: left;
+    transform: scaleX(0.92);
+    animation:
+      nav-line 6s cubic-bezier(0.1, 0.7, 0.2, 1) 140ms backwards,
+      fade-in 120ms 140ms backwards;
+  }
+  /* A drawing on an empty page grows from the ground, once. */
+  .empty-art > g {
+    transform-origin: 80px 88px;
+    transform-box: view-box;
+    animation: sprout 420ms var(--ease-spring) 60ms backwards;
   }
 
   /* A profile's cover is already on screen while the profile loads, so it must not arrive twice. */

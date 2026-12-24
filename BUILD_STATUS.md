@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-24 (scores and money, step 5)_
+_Last updated: 2026-12-24 (final polish, step 6)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-24 (scores and money, step 5)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Design plan (step 5 of 6 done, 2026-12-24)
+## Design plan (all 6 steps done, 2026-12-24)
 
 The owner asked for all remaining steps, each pushed on its own.
 
@@ -32,7 +32,11 @@ The owner asked for all remaining steps, each pushed on its own.
    - The finance overview has a ring for the received share and bars for the last eight weeks; each bar opens the payments of that week. Currencies stay separate everywhere.
    - `npm run db:seed` also adds five older published tests to the Sunrise class 7A, so there is progress to see.
    - Test receipts no longer say that money was received. The finance overview no longer says that families can't pay in TamDan.
-6. Final polish: not started.
+6. **Final polish: done.** Empty pages, refused pages, "not found" and error pages have a small drawing made of the shapes of the logo, in both themes.
+   - While a page loads, grey shapes show the layout of that page: a list of people, a form, a week, a register, scores, or a payment card. Moving inside an area, for example from Finance to Invoices, now also shows them at once.
+   - If the answer takes longer than a moment, a thin line runs along the top. On phones, a deeper page comes from the right and the way back comes from the left. With reduced motion, nothing moves.
+
+Checked for step 6: 710 automated tests (13 new for the loading shapes); on a production build in Chrome, the drawings and empty pages in both themes, on desktop and phone and in Khmer; loading shapes and the line with the server's answer held back; both directions on a phone, without the page getting wider; and the contrast of all text on 85 page openings (nothing too low on workspace pages; the tool misreads two texts on the welcome page and the figures above bars, which were checked by eye). The error page was not opened in the browser.
 
 Checked for step 5: 697 automated tests; on a production build in Chrome, results, fees and the finance overview on desktop and phone in both themes, and a whole test payment from the amount to the receipt. One older test of the read-only API could fail by chance (a random id containing "555"); it now ignores ids.
 
