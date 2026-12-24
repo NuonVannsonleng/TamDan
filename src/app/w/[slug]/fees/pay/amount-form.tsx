@@ -23,12 +23,17 @@ export function AmountForm({ slug, personId, requestKey, invoice: i }: { slug: s
       <input type="hidden" name="requestKey" value={key} />
       <input type="hidden" name="amount.full" value={i.full.value} />
       {i.due && <input type="hidden" name="amount.due" value={i.due.value} />}
+      <p aria-live="polite" className="py-3 text-center text-4xl font-bold tracking-tight tabular-nums text-heading">
+        <span key={choice} className="inline-block animate-reveal">
+          {options.find((o) => o.id === choice)?.amount || i.currency}
+        </span>
+      </p>
       <fieldset>
         <legend className="mb-2 font-medium">{t("khqr.pay.howMuch")}</legend>
         <div className="space-y-2">
           {options.map((o) => (
-            <label key={o.id} className={cx("flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 px-4 py-2", choice === o.id ? "border-brand-700 bg-brand-50" : "border-line hover:border-brand-600")}>
-              <input type="radio" name="choice" value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} className="h-5 w-5 accent-brand-700" />
+            <label key={o.id} className={cx("flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-2", choice === o.id ? "border-brand-700 bg-brand-50" : "border-line hover:border-brand-600")}>
+              <input type="radio" name="choice" value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} className="h-5 w-5 shrink-0 accent-brand-700" />
               <span className="min-w-0 flex-1">{o.text}</span>
               <strong className="tabular-nums">{o.amount}</strong>
             </label>

@@ -121,6 +121,12 @@
       "cantRetry": "This payment can’t be recorded automatically. Check with your bank."
     },
     "receiptTest": "Test payment by KHQR. No money was moved.",
-    "payOther": "Or pay the institution directly."
+    "payOther": "Or pay the institution directly.",
+    "steps": {
+      "label": "Steps to pay",
+      "amount": "Amount",
+      "scan": "Scan",
+      "done": "Done"
+    }
   }
 }

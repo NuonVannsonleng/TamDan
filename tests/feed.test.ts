@@ -135,14 +135,15 @@ describe("home screen numbers", () => {
 
   it("fills the demo school once, however often it runs", async () => {
     const count = async () =>
-      (await systemQuery<{ posts: number; photos: number; regs: number }>(
-        "select (select count(*)::int from announcements where publish_key like 'showcase-%') posts, (select count(*)::int from announcement_photos) photos, (select count(*)::int from attendance_registers where status='submitted') regs",
+      (await systemQuery<{ posts: number; photos: number; regs: number; scores: number }>(
+        "select (select count(*)::int from announcements where publish_key like 'showcase-%') posts, (select count(*)::int from announcement_photos) photos, (select count(*)::int from attendance_registers where status='submitted') regs, (select count(*)::int from assessment_results) scores",
       ))[0]!;
     const before = await count();
     await seedShowcase({ today: TODAY });
     const first = await count();
     expect(first).toMatchObject({ posts: 3, photos: 4 });
     expect(first.regs).toBeGreaterThan(before.regs);
+    expect(first.scores).toBeGreaterThan(before.scores);
     await seedShowcase({ today: TODAY });
     expect(await count()).toEqual(first);
     const trend = await attendanceTrend(await demoCtx("sunrise.owner", "sunrise-demo"));

@@ -218,7 +218,9 @@
       "noInvoices": "No invoices yet",
       "issued": "Issued {date}",
       "receipts": "Receipts",
-      "noReceipts": "No receipts yet"
+      "noReceipts": "No receipts yet",
+      "paidOf": "{paid} of {total} paid",
+      "left": "{amount} left"
     },
     "error": {
       "amount": "Enter an amount like 120.00, with no more decimals than the currency allows.",

@@ -104,6 +104,11 @@
   }
 }
 
+@keyframes line-draw {
+  from {
+    clip-path: inset(-10px 100% -10px 0);
+  }
+}
 @keyframes grow-y {
   from {
     transform: scaleY(0);
@@ -410,6 +415,20 @@
   .ring-value {
     animation: draw 900ms var(--ease-out) 120ms backwards;
     transition: stroke-dashoffset 500ms var(--ease-out);
+  }
+  /* A line chart is drawn from left to right. */
+  .line-draw {
+    clip-path: inset(-10px -10px -10px 0);
+    animation: line-draw 900ms var(--ease-out) 120ms backwards;
+  }
+  /* A payment arrived: the circle closes, then the tick is drawn. */
+  .paid-mark circle,
+  .paid-mark path {
+    stroke-dasharray: 1 1;
+    animation: draw 520ms var(--ease-out) backwards;
+  }
+  .paid-mark path {
+    animation: draw 320ms var(--ease-out) 380ms backwards;
   }
   .day-bar {
     transform-origin: bottom;

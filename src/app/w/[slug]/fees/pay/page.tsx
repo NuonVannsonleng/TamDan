@@ -1,7 +1,7 @@
 // Choose what to pay: one invoice, and how much of it.
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, ChevronRight, FileText } from "lucide-react";
 import { Alert, Card, CardHeader, EmptyState, LinkButton, PageHeader } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
@@ -11,6 +11,7 @@ import { payable } from "@/server/services/online-payments";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney, minorToDecimal } from "@/lib/money";
 import { Denied, firstParam, fmtDate } from "../../finance/payments/ui";
+import { PaySteps } from "./steps";
 import { AmountForm } from "./amount-form";
 
 export async function generateMetadata() {
@@ -46,6 +47,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
           {t("khqr.testMode")}
         </Alert>
       )}
+      {invoices.length > 0 && <PaySteps at={1} t={t} />}
       {!invoices.length ? (
         <Card>
           <EmptyState icon={CheckCircle2} title={t("portal.nothingOwed")} actions={<LinkButton href={back.href}>{t("portal.feesAll")}</LinkButton>} />
@@ -56,8 +58,11 @@ export default async function PayPage({ params, searchParams }: { params: Promis
           <ul className="divide-y divide-line">
             {invoices.map((i) => (
               <li key={i.id}>
-                <Link href={`/w/${slug}/fees/pay?learner=${learner.person_id}&invoice=${i.id}`} className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 hover:bg-surface sm:px-5">
-                  <span className="min-w-0">
+                <Link href={`/w/${slug}/fees/pay?learner=${learner.person_id}&invoice=${i.id}`} className="group flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-surface-2 sm:px-5">
+                  <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-800">
+                    <FileText className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
                     <span className="block break-words font-medium">{i.description}</span>
                     <span className="block text-sm text-ink-muted">
                       {i.number}
@@ -65,6 +70,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                     </span>
                   </span>
                   <strong className="shrink-0 tabular-nums">{formatMoney(i.balance_minor, i.currency)}</strong>
+                  <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </li>
             ))}

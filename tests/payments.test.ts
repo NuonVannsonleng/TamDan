@@ -20,6 +20,7 @@ import {
   paymentsCsv,
   portalFees,
   previewPayment,
+  receivedByWeek,
   reconciliationItems,
   recordPayment,
   reversePayment,
@@ -622,6 +623,17 @@ describe("demo seed and messages", () => {
     const first = rows.find((r) => r.person_id === ids[0])!;
     expect((await getReceipt(ctx, first.id)).snapshot).toMatchObject({ amountMinor: 12000, remainingMinor: 18000 });
     expect(rows.filter((r) => r.reversal_number)).toHaveLength(1);
+
+    // The weekly chart adds up to the list, without the reversed payment.
+    const weekly = await receivedByWeek(ctx);
+    for (const c of weekly) {
+      expect(c.weeks).toHaveLength(8);
+      expect(c.weeks.at(-1)).toMatchObject({ from: "2026-12-21", to: "2026-12-27" });
+      const listed = rows.filter((r) => r.currency === c.currency && !r.reversal_number);
+      expect(c.weeks.reduce((n, w) => n + w.payments, 0)).toBe(listed.length);
+      expect(c.weeks.reduce((n, w) => n + w.minor, 0)).toBe(listed.reduce((n, r) => n + r.amount_minor, 0));
+    }
+    expect(weekly.length).toBeGreaterThan(0);
   });
 
   it("has a Khmer draft with the same placeholders for every message", () => {

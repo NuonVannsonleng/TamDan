@@ -26,7 +26,7 @@ export function StatusBadge({ status, t }: { status: Status; t: TFn }) {
 /** "85%" / "72.5%" / "—". */
 export function fmtPct(p: number | null | undefined): string {
   if (p === null || p === undefined) return "—";
-  return `${Number.isInteger(p) ? p : p.toFixed(2).replace(/0$/, "")}%`;
+  return `${Number(p.toFixed(2))}%`;
 }
 
 export function fmtNum(n: number | null | undefined): string {

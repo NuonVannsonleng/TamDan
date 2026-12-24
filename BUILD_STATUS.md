@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-24 (people and search, step 4)_
+_Last updated: 2026-12-24 (scores and money, step 5)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-24 (people and search, step 4)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Design plan (step 4 of 6 done, 2026-12-24)
+## Design plan (step 5 of 6 done, 2026-12-24)
 
 The owner asked for all remaining steps, each pushed on its own.
 
@@ -27,8 +27,14 @@ The owner asked for all remaining steps, each pushed on its own.
 4. **People, search and a shorter menu: done.** Lists of students and staff show about twice as many people, and a badge only when something is unusual (withdrawn, invited, no account for staff). Opening someone moves their picture into a profile with a cover in their colour; the cover is on the screen at once while the rest loads.
    - **Ctrl+K**, or a press on the search box, finds people, classes and pages while you type. It follows the same access rules as the lists: a teacher finds only learners in their own classes, students and parents have no search, and another school is never searched.
    - The side menu has groups that fold when someone has 13 or more destinations. The browser remembers which groups are open. The class page keeps its forms and long lists folded.
-5. Scores and money: not started.
+5. **Scores and money: done.** Results show a ring with the weighted percentage and a line with the newest scores and the pass mark, newest result first. A learner sees only their own progress: no class average and no ranking.
+   - Fees look like a bank app: a card with what is left to pay, how much is paid, the next date and "Pay now", then invoices and receipts. Paying shows its three steps, the time left as a bar, and a tick that is drawn when the payment arrives.
+   - The finance overview has a ring for the received share and bars for the last eight weeks; each bar opens the payments of that week. Currencies stay separate everywhere.
+   - `npm run db:seed` also adds five older published tests to the Sunrise class 7A, so there is progress to see.
+   - Test receipts no longer say that money was received. The finance overview no longer says that families can't pay in TamDan.
 6. Final polish: not started.
+
+Checked for step 5: 697 automated tests; on a production build in Chrome, results, fees and the finance overview on desktop and phone in both themes, and a whole test payment from the amount to the receipt. One older test of the read-only API could fail by chance (a random id containing "555"); it now ignores ids.
 
 Checked for step 4: 697 automated tests (3 new for quick search); on a production build in Chrome, the lists, both profiles, the moving picture and tab marker (also at phone size), quick search with the keyboard and in Khmer, the class page, and the contrast of all text on 87 page openings (none too low).
 

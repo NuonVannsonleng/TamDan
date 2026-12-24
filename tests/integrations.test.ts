@@ -280,8 +280,8 @@ describe("read-only API", () => {
         .map(([k, v]) => (shape(v) ? `${k} ${shape(v)}${k === "course" ? " | null" : ""}` : k))
         .join(", ");
       expect(page, scope).toContain(`${scope}: "${fields}"`);
-      // Values and field names that must never leave.
-      expect(r.text).not.toMatch(/2012-03-04|555|@example|Emergency|private|Secret job|birth|phone|email|address|contact|note|reason|guardian|job|_after/i);
+      // Values and field names that must never leave. Random ids are taken out first: they can contain "555" by chance.
+      expect(r.text.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, "")).not.toMatch(/2012-03-04|555|@example|Emergency|private|Secret job|birth|phone|email|address|contact|note|reason|guardian|job|_after/i);
     }
     const s = (await get("students", key)).body.data.find((x) => x.id === learners[0])!;
     expect(s).toEqual({ id: learners[0], name: "Learner 1", local_name: "សុខា", number: "S-1", status: "active", campus: { id: campusId, name: expect.any(String) }, classes: [{ id: sectionId, name: "ថ្នាក់ទី៧ក" }] });

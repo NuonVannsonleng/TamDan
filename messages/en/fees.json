@@ -73,7 +73,7 @@
     },
     "overview": {
       "title": "Finance overview",
-      "intro": "What learners owe and what has been received. TamDan records money received elsewhere; it never moves money.",
+      "intro": "What learners owe and what has been received.",
       "asOf": "As of {date}",
       "noInstructions": "Invoices don't say how to pay yet.",
       "export": "Export outstanding balances (CSV)",
@@ -89,7 +89,11 @@
       "largest": "Largest overdue balances",
       "noOverdue": "Nothing is overdue.",
       "since": "{number} · since {date}",
-      "allOverdue": "Show all overdue invoices"
+      "allOverdue": "Show all overdue invoices",
+      "receivedShare": "{percent} of what was invoiced has been received",
+      "byWeek": "Received per week",
+      "week": "{from} to {to}: {amount} in {count} payments",
+      "weekOne": "{from} to {to}: {amount} in 1 payment"
     },
     "settings": {
       "title": "Finance settings",

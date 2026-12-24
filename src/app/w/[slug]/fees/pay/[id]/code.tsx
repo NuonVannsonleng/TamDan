@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Download, Loader2, WifiOff } from "lucide-react";
 import { ActionButton } from "@/components/form";
 import { useT } from "@/components/i18n";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, cx } from "@/components/ui";
 import { checkPaymentAction, pretendToPayAction } from "../actions";
 
 /** Asks every few seconds while the page is open and visible, and shows the result when it changes. */
@@ -50,6 +50,7 @@ export function Watch({ slug, id, until, state }: { slug: string; id: string; un
   ) : null;
 }
 
+const LASTS = 600; // seconds a code can be used
 const BORDER = 4; // light modules a scanner needs around the code
 
 export function CodeCard({ slug, id, test, qr, receiver, amount, invoice, until }: { slug: string; id: string; test: boolean; qr: { d: string; size: number }; receiver: string; amount: string; invoice: string; until: number }) {
@@ -92,8 +93,12 @@ export function CodeCard({ slug, id, test, qr, receiver, amount, invoice, until 
     <Card className="overflow-hidden text-center">
       <div className="bg-navy-900 px-4 py-4 text-white">
         <p className="break-words font-medium">{receiver}</p>
-        <p className="mt-1 text-3xl font-semibold tabular-nums">{amount}</p>
+        <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">{amount}</p>
         <p className="mt-1 text-sm text-white/80">{invoice}</p>
+      </div>
+      {/* The time that is left; the same is written below the code. */}
+      <div aria-hidden className="h-1.5 bg-surface-2">
+        <div className={cx("h-full transition-[width] duration-1000 ease-linear", left !== null && left < 60 ? "bg-danger-solid" : "bg-cyan")} style={{ width: `${left === null ? 100 : Math.min(100, (left / LASTS) * 100)}%` }} />
       </div>
       <div className="px-4 pb-5 pt-4 sm:px-6">
         <svg role="img" aria-label={t("khqr.code.label", { amount, receiver })} viewBox={`${-BORDER} ${-BORDER} ${box} ${box}`} shapeRendering="crispEdges" className="mx-auto mb-2 w-full max-w-72 rounded-lg bg-white">

@@ -10,7 +10,7 @@ import { many, one, type Queryable } from "../db";
 import { AppError, conflict, invalid, isUniqueViolation, notFound, zodFields } from "../errors";
 import { assertCan, assertModule, campusScope, can, ctxTx, inCampusScope, type WorkspaceCtx } from "../access/context";
 import { toCsv } from "@/lib/csv";
-import { addDays, isIsoDate } from "@/lib/dates";
+import { addDays, isIsoDate, isoWeekday } from "@/lib/dates";
 import { minorToDecimal, parseMoney, sumMinor } from "@/lib/money";
 import { audit } from "./audit";
 import { billingStudent, feeAccess, financeScope, invoiceBalances, lockInvoices, nextDocumentNumber, type BillingStudent, type InvoiceBalance } from "./finance-core";
@@ -642,6 +642,35 @@ export async function listPayments(ctx: WorkspaceCtx, f: PaymentFilters): Promis
       params,
     );
     return { rows, total: totals.reduce((n, r) => n + r.payments, 0), page, totals };
+  });
+}
+
+export interface MoneyWeek {
+  from: string;
+  to: string;
+  minor: number;
+  payments: number;
+}
+
+/** What came in per week (Monday to Sunday), without reversed payments. The last week is the current one. */
+export async function receivedByWeek(ctx: WorkspaceCtx, weeks = 8): Promise<{ currency: string; weeks: MoneyWeek[] }[]> {
+  assertFinance(ctx);
+  const monday = addDays(ctx.today, 1 - isoWeekday(ctx.today));
+  const starts = Array.from({ length: weeks }, (_, i) => addDays(monday, (i - weeks + 1) * 7));
+  return ctxTx(ctx, async (tx) => {
+    const rows = await many<{ currency: string; week: string; minor: number; payments: number }>(
+      tx,
+      `select p.currency, date_trunc('week', p.received_on)::date::text as week, sum(p.amount_minor)::bigint as minor, count(*)::int as payments
+       ${LIST_FROM} and r.id is null group by 1, 2 order by 1`,
+      [financeScope(ctx), starts[0], ctx.today, null, null, null],
+    );
+    return [...new Set(rows.map((r) => r.currency))].map((currency) => ({
+      currency,
+      weeks: starts.map((from) => {
+        const r = rows.find((x) => x.currency === currency && x.week === from);
+        return { from, to: addDays(from, 6), minor: r?.minor ?? 0, payments: r?.payments ?? 0 };
+      }),
+    }));
   });
 }
 

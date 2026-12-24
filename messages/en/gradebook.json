@@ -223,7 +223,9 @@
       "emptyBody": "You will see results here, and get an inbox notice, when they are published.",
       "noScheme": "Percentages only",
       "overall": "Weighted percentage",
-      "formula": "Weighted percentage of published results. Excused results are left out; absent and missing count as 0."
+      "formula": "Weighted percentage of published results. Excused results are left out; absent and missing count as 0.",
+      "line": "{name}, scores from oldest to newest: {scores}",
+      "passLine": "Pass {percent}"
     },
     "guardian": {
       "title": "Results",

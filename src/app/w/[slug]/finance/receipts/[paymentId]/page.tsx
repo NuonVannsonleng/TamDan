@@ -135,7 +135,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
         <footer className="mt-3 space-y-2 border-t border-line pt-3 text-sm print:border-black">
           <p>{s.method === "khqr" ? t(s.reference?.startsWith(TEST_REFERENCE) ? "khqr.receiptTest" : "khqr.receipt") : t("payments.receipt.cashier", { name: s.cashierName })}</p>
           {s.receiptNote && <p className="whitespace-pre-line break-words">{s.receiptNote}</p>}
-          <p className="text-ink-muted print:text-black">{t("payments.receipt.statement")}</p>
+          {!s.reference?.startsWith(TEST_REFERENCE) && <p className="text-ink-muted print:text-black">{t("payments.receipt.statement")}</p>}
         </footer>
       </article>
 

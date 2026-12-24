@@ -74,10 +74,48 @@ async function seedAttendance(today: string) {
   }
 }
 
+const SCORES = [
+  { title: "Reading and writing 1", kind: "quiz", max: 20, base: 9, daysAgo: 84 },
+  { title: "Homework project: my family", kind: "assignment", max: 40, base: 22, daysAgo: 70 },
+  { title: "Vocabulary test", kind: "test", max: 30, base: 15, daysAgo: 56 },
+  { title: "Reading and writing 2", kind: "quiz", max: 20, base: 13, daysAgo: 42 },
+  { title: "Presentation", kind: "assignment", max: 50, base: 34, daysAgo: 28 },
+] as const;
+
+/** Older published scores of one class, so a learner's progress has something to draw. */
+async function seedScores(today: string) {
+  const [section] = await systemQuery<{ id: string; institution_id: string }>("select s.id, s.institution_id from sections s join institutions i on i.id=s.institution_id where i.slug=$1 and s.name='Grade 7A'", [SLUG]);
+  if (!section) return;
+  const [teacher] = await systemQuery<{ user_id: string }>("select id as user_id from users where lower(email)=$1", [`dara@${DEMO_EMAIL_DOMAIN}`]);
+  for (const [n, x] of SCORES.entries()) {
+    const [known] = await systemQuery("select 1 as x from assessments where section_id=$1 and title=$2", [section.id, x.title]);
+    if (known) continue;
+    const day = addDays(today, -x.daysAgo);
+    const [a] = await systemQuery<{ id: string }>(
+      `insert into assessments (institution_id, section_id, title, kind, max_score, weight, assessment_date, results_status, created_by, published_at)
+       values ($1,$2,$3,$4,$5,1,$6,'published',$7,$6::date + interval '3 days') returning id`,
+      [section.institution_id, section.id, x.title, x.kind, x.max, day, teacher?.user_id ?? null],
+    );
+    const learners = await systemQuery<{ person_id: string }>(
+      "select e.person_id from enrollments e join student_profiles sp on sp.person_id=e.person_id where e.section_id=$1 and e.start_date <= $2 and (e.end_date is null or e.end_date >= $2) order by sp.student_number",
+      [section.id, day],
+    );
+    for (const [i, l] of learners.entries())
+      await systemQuery("insert into assessment_results (institution_id, assessment_id, person_id, score, mark, entered_by) values ($1,$2,$3,$4,'graded',$5)", [
+        section.institution_id,
+        a!.id,
+        l.person_id,
+        Math.min(x.max, x.base + ((i * 7 + n * 3) % Math.ceil(x.max / 3))),
+        teacher?.user_id ?? null,
+      ]);
+  }
+}
+
 export async function seedShowcase(opts: { today?: string } = {}): Promise<void> {
   if (process.env.NODE_ENV === "production") throw new Error("Demo data is for local development only.");
   const today = opts.today ?? todayInTz("Asia/Phnom_Penh");
   if (!(await ctxOf("sunrise.owner", today))) return;
   await seedPosts(today);
   await seedAttendance(today);
+  await seedScores(today);
 }
