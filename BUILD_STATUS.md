@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-23 (light and dark mode)_
+_Last updated: 2026-12-24 (new look, step 1)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,21 @@ _Last updated: 2026-12-23 (light and dark mode)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Design plan: new look (step 1 of 6 done, 2026-12-24)
+
+The owner decides after each step whether the next one starts.
+
+1. **New look: done.** People have a coloured circle with their initials, and each class has its own colour, also in the timetable. Cards are rounder and softer, headings are bigger. On phones, "More" is a panel with coloured tiles that slides up and can be dragged down to close; questions such as "Archive this student record?" use the same kind of panel. "Saved" messages float above the page; errors stay next to the form.
+2. Home screens and school feed: not started.
+3. Attendance and timetable: not started. Class names are still cut short in the week view.
+4. People, search and a shorter menu: not started.
+5. Scores and money: not started.
+6. Final polish: not started.
+
+Checked: 682 automated tests; on a production build in Chrome, the main lists, profiles, timetable, phone panel, a confirmation and a "Saved" message in both themes; the contrast of all visible text on 102 page openings (none too low); 360 px in English and Khmer. Fixed on the way: closing a panel puts the keyboard focus back where it was.
+
+Not checked: Safari, Firefox, real phones.
 
 ## Light and dark mode (2026-12-23)
 

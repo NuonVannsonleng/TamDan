@@ -197,6 +197,13 @@ tests/                    Vitest suites (service level, in-memory database)
 - Choose a token by its job: `bg-card` for a surface, `text-heading` for navy text, `bg-action` and `bg-*-solid` behind white text, `brand-*`, `ok`, `warn` and `danger` for coloured text and outlines. Don't use `bg-white` or `text-navy-900` for these: they don't change.
 - The choice is the `td_theme` cookie, put on `<html data-theme>` by the root layout. `src/lib/theme.ts` changes it. The dark values apply to screens only, never to paper.
 
+## People, classes, panels and messages
+
+- `src/lib/hues.ts` picks one of eight colours from a name, so a person or class looks the same everywhere without storing anything. The colours are in `src/app/hues.css` and leave out green, amber and red, which mean ok, warning and problem. Colour is only a help to recognise something: the name is always there too.
+- Use `Avatar` for people and `ClassTile` for classes (`src/components/ui.tsx`). For anything else, put `data-hue={hueOf(name)}` on the element and use `bg-hue-50`, `text-hue-ink`, `border-hue`.
+- `Sheet` (`src/components/sheet.tsx`) is the only panel over a page: from the bottom on phones, a window on larger screens. `confirm` on a form or button uses it.
+- `successMessage` on a form or button, or `useToast()`, shows a short floating message. Only for success: errors stay by the form, where they can be fixed.
+
 ## Motion
 
 All animation is in `src/app/motion.css`; there is no animation library. Most rules follow the markup (`role="alert"`, `role="alertdialog"`, `aria-pressed`, `<details>`), so a new screen gets them without extra classes.

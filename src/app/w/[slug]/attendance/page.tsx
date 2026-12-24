@@ -95,7 +95,7 @@ export default async function RegistersPage({ params, searchParams }: { params: 
       </nav>
 
       {/* Filters (plain GET form: works without JavaScript) */}
-      <form method="get" action={`${base}/attendance`} aria-label={t("attendance.list.filters")} className="mb-4 grid grid-cols-1 gap-3 rounded-xl border border-line bg-card p-3 sm:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_1fr_auto] lg:items-end">
+      <form method="get" action={`${base}/attendance`} aria-label={t("attendance.list.filters")} className="mb-4 grid grid-cols-1 gap-3 rounded-2xl border border-line bg-card card-shadow p-3 sm:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_1fr_auto] lg:items-end">
         <div>
           <label htmlFor="f-date" className="mb-1 block text-sm font-medium text-ink">
             {t("attendance.list.date")}

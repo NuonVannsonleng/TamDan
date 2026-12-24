@@ -104,7 +104,7 @@ export function BoardingList({ slug, tripId, version, open, stops, timeZone }: {
   return (
     <>
       {open && all.length > 0 && (
-        <p aria-live="polite" className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl border border-line bg-card px-4 py-3 text-base font-medium text-ink tabular-nums">
+        <p aria-live="polite" className="flex flex-wrap gap-x-4 gap-y-1 rounded-2xl border border-line bg-card card-shadow px-4 py-3 text-base font-medium text-ink tabular-nums">
           <span className={count("unmarked") ? "text-warn" : undefined}>{t("transport.trip.unmarked", { n: count("unmarked") })}</span>
           <span>{t("transport.trip.onBoard", { n: onBoard })}</span>
           <span>{t("transport.trip.off", { n: count("off") })}</span>

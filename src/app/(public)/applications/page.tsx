@@ -63,7 +63,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                     <p className="text-sm text-ink-muted">{t(`admissions.mine.next.${a.status}`)}</p>
                     {decided && a.decision_note && (
                       <div className="rounded-lg border border-line bg-surface p-3">
-                        <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{t("admissions.mine.message")}</p>
+                        <p className="text-xs font-medium text-ink-muted">{t("admissions.mine.message")}</p>
                         <p className="mt-0.5 whitespace-pre-line break-words text-sm text-ink">{a.decision_note}</p>
                       </div>
                     )}

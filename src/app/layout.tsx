@@ -8,6 +8,7 @@ import { getLocale } from "@/server/i18n";
 import { messagesFor } from "@/lib/i18n";
 import { ServiceWorker } from "@/components/service-worker";
 import { ThemeSync } from "@/components/theme";
+import { ToastProvider } from "@/components/toast";
 import { THEME_COOKIE, asTheme } from "@/lib/theme";
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} data-scroll-behavior="smooth" data-theme={theme === "system" ? undefined : theme} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
         <I18nProvider locale={locale} messages={messagesFor(locale)}>
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </I18nProvider>
         <ThemeSync />
         <ServiceWorker />

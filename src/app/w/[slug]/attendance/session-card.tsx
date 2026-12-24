@@ -1,6 +1,6 @@
 // Server-rendered row for a class session with its register state and the next action.
 import { ClipboardCheck, Eye, MapPin, UserRoundCheck, Users } from "lucide-react";
-import { LinkButton } from "@/components/ui";
+import { ClassTile, LinkButton } from "@/components/ui";
 import type { TFn } from "@/lib/i18n";
 import { hhmm } from "@/lib/dates";
 import { RegisterBadge } from "./badges";
@@ -44,30 +44,33 @@ export function SessionCard({ s, base, t, showCampus, prominent }: { s: SessionL
   const takeable = !!s.can_take && s.status === "scheduled" && s.register_status !== "submitted";
   return (
     <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold tabular-nums text-ink">
-            {hhmm(s.start_time)}–{hhmm(s.end_time)}
-          </span>
-          <RegisterBadge sessionStatus={s.status} registerStatus={s.register_status} />
-        </p>
-        <p className="mt-0.5 font-medium break-words text-ink">{sessionTitle(s)}</p>
-        <CoverMark coverFor={s.cover_for} coveredBy={s.covered_by} t={t} />
-        <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-ink-muted">
-          <span>{s.teachers.length ? s.teachers.join(", ") : t("attendance.list.noTeacher")}</span>
-          {(s.room_name || showCampus) && (
-            <span className="inline-flex items-center gap-1">
-              <MapPin aria-hidden className="h-3.5 w-3.5" />
-              {[s.room_name, showCampus ? s.campus_name : null].filter(Boolean).join(" · ")}
+      <div className="flex min-w-0 gap-3">
+        <ClassTile name={s.section_name} className="mt-0.5" />
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold tabular-nums text-ink">
+              {hhmm(s.start_time)}–{hhmm(s.end_time)}
             </span>
-          )}
-          {s.roster_size !== undefined && (
-            <span className="inline-flex items-center gap-1">
-              <Users aria-hidden className="h-3.5 w-3.5" />
-              {t("attendance.list.learners", { count: s.roster_size })}
-            </span>
-          )}
-        </p>
+            <RegisterBadge sessionStatus={s.status} registerStatus={s.register_status} />
+          </p>
+          <p className="mt-0.5 font-medium break-words text-ink">{sessionTitle(s)}</p>
+          <CoverMark coverFor={s.cover_for} coveredBy={s.covered_by} t={t} />
+          <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-ink-muted">
+            <span>{s.teachers.length ? s.teachers.join(", ") : t("attendance.list.noTeacher")}</span>
+            {(s.room_name || showCampus) && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin aria-hidden className="h-3.5 w-3.5" />
+                {[s.room_name, showCampus ? s.campus_name : null].filter(Boolean).join(" · ")}
+              </span>
+            )}
+            {s.roster_size !== undefined && (
+              <span className="inline-flex items-center gap-1">
+                <Users aria-hidden className="h-3.5 w-3.5" />
+                {t("attendance.list.learners", { count: s.roster_size })}
+              </span>
+            )}
+          </p>
+        </div>
       </div>
       {s.status === "scheduled" &&
         (takeable ? (

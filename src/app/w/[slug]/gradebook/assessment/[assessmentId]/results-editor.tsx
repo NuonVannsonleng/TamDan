@@ -210,7 +210,7 @@ export function ResultsEditor(props: {
         </div>
       )}
 
-      <ul className="divide-y divide-line rounded-xl border border-line bg-card">
+      <ul className="divide-y divide-line rounded-2xl border border-line bg-card card-shadow">
         {props.rows.map((r) => {
           const v = values[r.personId];
           const bad = invalid[r.personId] || !!(problem?.kind === "error" && problem.fields?.[`score.${r.personId}`]);

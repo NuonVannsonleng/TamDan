@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Ban, CalendarClock, CheckCircle2, ClipboardCheck, Clock, FileText, Printer, Users } from "lucide-react";
-import { Badge, Card, CardHeader, DefList, EmptyState, LinkButton, PageHeader, buttonClass } from "@/components/ui";
+import { Avatar, Badge, Card, ClassTile, CardHeader, DefList, EmptyState, LinkButton, PageHeader, buttonClass } from "@/components/ui";
 import { ActionButton, inputClass } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
@@ -117,6 +117,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
   return (
     <>
       <PageHeader
+        lead={<ClassTile name={section.name} size="lg" className="animate-pop" />}
         title={section.name}
         back={{ href: `${base}/classes`, label: t("nav.classes") }}
         description={[sectionWord, section.course_code && section.course_name ? `${section.course_code} · ${section.course_name}` : section.course_name, section.period_name, section.campus_name].filter(Boolean).join(" · ")}
@@ -182,7 +183,8 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
               <ol className="divide-y divide-line">
                 {roster.map((r, i) => (
                   <li key={r.person_id} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
-                    <span className="w-6 text-right text-xs tabular-nums text-ink-muted">{i + 1}</span>
+                    <span className="w-5 text-right text-xs tabular-nums text-ink-muted">{i + 1}</span>
+                    <Avatar name={r.display_name} size="sm" />
                     <div className="min-w-0 flex-1">
                       {linkStudents ? (
                         <Link href={`${base}/students/${r.person_id}`} className="font-medium text-brand-700 hover:underline">

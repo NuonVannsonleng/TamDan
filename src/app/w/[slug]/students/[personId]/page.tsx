@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRightLeft, BookOpen, Pencil, Search, ShieldCheck, UserPlus, Users } from "lucide-react";
-import { Alert, Badge, Card, CardHeader, DefList, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
+import { Alert, Avatar, Badge, Card, CardHeader, DefList, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
 import { ActionButton, ActionForm, SelectField, SubmitButton, TextField, TextareaField } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
@@ -72,11 +72,8 @@ export default async function StudentProfilePage({ params, searchParams }: { par
   return (
     <>
       <PageHeader
-        title={
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="break-words">{s.display_name}</span>
-          </span>
-        }
+        lead={<Avatar name={s.display_name} size="lg" className="animate-pop" />}
+        title={<span className="break-words">{s.display_name}</span>}
         description={
           <span className="flex flex-wrap items-center gap-2">
             {s.local_name && (

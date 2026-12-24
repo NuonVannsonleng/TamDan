@@ -1,7 +1,8 @@
 // The first thing a learner or guardian sees: next classes, newest scores, what is owed, attendance.
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, ClipboardCheck, GraduationCap, QrCode, UserRound, Wallet, type LucideIcon } from "lucide-react";
-import { Badge, Card, LinkButton } from "@/components/ui";
+import { CalendarDays, CheckCircle2, ClipboardCheck, GraduationCap, QrCode, Wallet, type LucideIcon } from "lucide-react";
+import { Avatar, Badge, Card, LinkButton } from "@/components/ui";
+import { hueOf } from "@/lib/hues";
 import type { Locale, TFn } from "@/lib/i18n";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
@@ -40,7 +41,7 @@ export function LearnerOverview({ base, today, o, t, locale, parts = ["schedule"
   return (
     <Card aria-labelledby={`learner-${o.person_id}`} className="overflow-hidden">
       <h2 id={`learner-${o.person_id}`} className={o.self ? "sr-only" : "flex flex-wrap items-center gap-x-2 border-b border-line bg-navy-50 px-4 py-3 font-semibold text-heading sm:px-5"}>
-        {!o.self && <UserRound aria-hidden className="h-5 w-5 text-brand-700" />}
+        {!o.self && <Avatar name={o.display_name} size="sm" />}
         <span className="break-words">{o.self ? t("portal.mine") : o.display_name}</span>
         {!o.self && <span className="text-sm font-normal text-ink-muted">{o.student_number}</span>}
       </h2>
@@ -57,7 +58,7 @@ export function LearnerOverview({ base, today, o, t, locale, parts = ["schedule"
                 <p className="mb-1 text-sm text-ink-muted">{o.schedule.day === today ? t("nav.today") : fmtWeekdayDate(locale, o.schedule.day)}</p>
                 <ul className="space-y-2">
                   {o.schedule.sessions.map((s) => (
-                    <li key={s.id} className="flex gap-3">
+                    <li key={s.id} data-hue={hueOf(s.section_name)} className="flex gap-3 rounded-xl border-l-4 border-hue bg-hue-50 px-3 py-2">
                       <span className="shrink-0 tabular-nums text-ink-muted">{hhmm(s.start_time)}</span>
                       <span className="min-w-0">
                         <span className={s.status === "cancelled" ? "break-words line-through" : "break-words font-medium"}>{sessionTitle(s)}</span>

@@ -77,7 +77,7 @@ export default async function TransportPage({ params, searchParams }: { params: 
         </Card>
       )}
 
-      <form method="get" action={base} className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:flex sm:flex-wrap sm:items-end">
+      <form method="get" action={base} className="mb-4 grid gap-3 rounded-2xl border border-line bg-card card-shadow p-3 sm:flex sm:flex-wrap sm:items-end">
         <div className="sm:flex-1">
           <label htmlFor="tr-q" className="mb-1 block text-sm font-medium text-ink">
             {t("transport.filter.search")}

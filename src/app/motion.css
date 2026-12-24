@@ -24,8 +24,8 @@
   --animate-menu-out: menu-out 110ms var(--ease-in) forwards;
   --animate-fade: fade-in 200ms ease-out;
   --animate-fade-out: fade-out 180ms ease-in forwards;
-  --animate-drawer: drawer-in 260ms var(--ease-out);
-  --animate-drawer-out: drawer-out 180ms var(--ease-in) forwards;
+  --animate-toast: toast-in 380ms var(--ease-spring);
+  --animate-toast-out: menu-out 180ms var(--ease-in) forwards;
 }
 
 @keyframes fade-in {
@@ -67,14 +67,20 @@
     transform: scale(0.97);
   }
 }
-@keyframes drawer-in {
+@keyframes sheet-in {
   from {
-    transform: translateX(-100%);
+    transform: translateY(100%);
   }
 }
-@keyframes drawer-out {
+@keyframes sheet-out {
   to {
-    transform: translateX(-100%);
+    transform: translateY(100%);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--toast-from, -1.5rem)) scale(0.92);
   }
 }
 @keyframes grow-x {
@@ -191,6 +197,53 @@
 }
 
 @layer components {
+  /* Panels (src/components/sheet.tsx): from the bottom on phones, a window on larger screens. While
+     a finger drags one, `translate` moves it and `transform` stays free for these animations. */
+  .sheet {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    border-radius: 1.5rem 1.5rem 0 0;
+    animation: sheet-in 340ms var(--ease-out);
+    transition: translate 220ms var(--ease-out);
+  }
+  .sheet[data-closing] {
+    animation: sheet-out 200ms var(--ease-in) forwards;
+  }
+  .sheet::backdrop {
+    background: rgb(6 14 28 / 0.5);
+    animation: fade-in 200ms ease-out;
+  }
+  .sheet[data-closing]::backdrop {
+    animation: fade-out 200ms ease-in forwards;
+  }
+  /* The page behind stays where it is. */
+  html:has(.sheet[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  @media (width >= 40rem) {
+    .sheet {
+      margin: auto;
+      width: min(28rem, 100% - 2rem);
+      border-radius: 1.25rem;
+      transform-origin: center;
+      animation: menu-in 200ms var(--ease-out);
+    }
+    .sheet[data-closing] {
+      animation: menu-out 200ms var(--ease-in) forwards;
+    }
+  }
+  @media (width >= 64rem) {
+    .animate-toast {
+      --toast-from: 1.5rem;
+    }
+  }
+
   /*
    * A page arrives: it fades in, and its sections rise a little, one after the other. This runs when
    * the elements are created, so saving a form or refreshing data moves nothing. Opacity is on the
@@ -277,6 +330,7 @@
   *,
   *::before,
   *::after,
+  *::backdrop,
   *::details-content {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;

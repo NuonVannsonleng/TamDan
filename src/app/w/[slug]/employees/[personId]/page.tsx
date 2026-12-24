@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen, CalendarDays, FileSignature, GraduationCap, Lock, LogOut, Pencil, UserPlus } from "lucide-react";
-import { Alert, Badge, Card, CardHeader, DefList, EmptyState, LinkButton, PageHeader, type BadgeTone } from "@/components/ui";
+import { Alert, Avatar, Badge, Card, CardHeader, DefList, EmptyState, LinkButton, PageHeader, type BadgeTone } from "@/components/ui";
 import { ActionForm, SubmitButton, TextField, TextareaField } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
@@ -80,6 +80,7 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
   return (
     <>
       <PageHeader
+        lead={<Avatar name={e.display_name} size="lg" className="animate-pop" />}
         title={<span className="break-words">{e.display_name}</span>}
         description={
           <span className="flex flex-wrap items-center gap-2">

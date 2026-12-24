@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GraduationCap, Plus, Search, Upload, UsersRound } from "lucide-react";
-import { Badge, Card, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
+import { Avatar, Badge, Card, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
@@ -151,8 +151,9 @@ export default async function EmployeesPage({ params, searchParams }: { params: 
               {result.rows.map((r) => (
                 <li key={r.person_id}>
                   <Link href={`${base}/${r.person_id}`} className="block min-h-11 px-4 py-3 hover:bg-surface-2">
-                    <span className="flex items-start justify-between gap-2">
-                      <span className="min-w-0">
+                    <span className="flex items-start justify-between gap-3">
+                      <Avatar name={r.display_name} />
+                      <span className="min-w-0 flex-1">
                         <span className="block break-words font-medium">{r.display_name}</span>
                         {r.local_name && (
                           <span className="block text-sm text-ink-muted" lang="km">
@@ -189,14 +190,19 @@ export default async function EmployeesPage({ params, searchParams }: { params: 
                   {result.rows.map((r) => (
                     <tr key={r.person_id} className="hover:bg-surface">
                       <Td>
-                        <Link href={`${base}/${r.person_id}`} className="font-medium text-brand-800 hover:underline">
-                          {r.display_name}
-                        </Link>
-                        {r.local_name && (
-                          <p className="text-sm text-ink-muted" lang="km">
-                            {r.local_name}
-                          </p>
-                        )}
+                        <div className="flex items-center gap-3">
+                          <Avatar name={r.display_name} />
+                          <div className="min-w-0">
+                            <Link href={`${base}/${r.person_id}`} className="font-medium text-brand-800 hover:underline">
+                              {r.display_name}
+                            </Link>
+                            {r.local_name && (
+                              <p className="text-sm text-ink-muted" lang="km">
+                                {r.local_name}
+                              </p>
+                            )}
+                          </div>
+                        </div>
                       </Td>
                       <Td className="whitespace-nowrap font-mono text-xs">{r.employee_number}</Td>
                       <Td>

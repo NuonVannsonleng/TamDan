@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cx } from "@/components/ui";
+import { Avatar, cx } from "@/components/ui";
 
 /** Choose one of several linked learners. Shows nothing when there is only one. */
 export function LearnerSwitch({ label, learners, selected, href }: { label: string; learners: { person_id: string; display_name: string }[]; selected: string; href: (personId: string) => string }) {
@@ -14,8 +14,9 @@ export function LearnerSwitch({ label, learners, selected, href }: { label: stri
               <Link
                 href={href(l.person_id)}
                 aria-current={active ? "page" : undefined}
-                className={cx("inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium", active ? "border-action bg-action text-white" : "border-line bg-card text-ink hover:bg-surface-2")}
+                className={cx("inline-flex min-h-11 items-center gap-2 rounded-full border py-1 pl-1.5 pr-4 text-sm font-medium", active ? "border-action bg-action text-white" : "border-line bg-card text-ink hover:bg-surface-2")}
               >
+                <Avatar name={l.display_name} size="sm" />
                 {l.display_name}
               </Link>
             </li>

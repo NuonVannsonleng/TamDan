@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { BookOpen, Search, Users, UsersRound } from "lucide-react";
-import { Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
+import { Avatar, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
@@ -89,7 +89,8 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                 {students.rows.map((s) => (
                   <li key={s.person_id}>
                     <ResultLink href={studentLinks ? `${w}/students/${s.person_id}` : undefined}>
-                      <span className="min-w-0">
+                      <Avatar name={s.display_name} />
+                      <span className="min-w-0 flex-1">
                         <span className="block break-words font-medium">{s.display_name}</span>
                         {s.local_name && (
                           <span className="block text-sm text-ink-muted" lang="km">
@@ -126,7 +127,8 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
                 {employees.rows.map((e) => (
                   <li key={e.person_id}>
                     <ResultLink href={`${w}/employees/${e.person_id}`}>
-                      <span className="min-w-0">
+                      <Avatar name={e.display_name} />
+                      <span className="min-w-0 flex-1">
                         <span className="block break-words font-medium">{e.display_name}</span>
                         {e.local_name && (
                           <span className="block text-sm text-ink-muted" lang="km">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Ban, CalendarOff, CalendarPlus, CalendarX2, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Clock, FileText, MapPin } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader, buttonClass, cx } from "@/components/ui";
+import { hueOf } from "@/lib/hues";
 import { inputClass } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
@@ -338,10 +339,11 @@ function SessionBlock({ s, ctx, t, base, compact, mark }: { s: SessionRow; ctx: 
   ) : null;
   return (
     <div
+      data-hue={hueOf(s.section_name)}
       className={cx(
-        "h-full overflow-hidden rounded-lg border text-sm",
-        cancelled ? "border-line bg-surface-2 text-ink-muted" : "border-brand-100 bg-brand-50",
-        compact ? "px-1.5 py-1" : "flex flex-wrap items-start justify-between gap-2 bg-card p-3",
+        "h-full overflow-hidden rounded-xl border-l-4 text-sm",
+        cancelled ? "border-line bg-surface-2 text-ink-muted" : "border-hue bg-hue-50",
+        compact ? "px-1.5 py-1" : "flex flex-wrap items-start justify-between gap-2 px-4 py-3",
       )}
     >
       <div className="min-w-0">
@@ -350,7 +352,7 @@ function SessionBlock({ s, ctx, t, base, compact, mark }: { s: SessionRow; ctx: 
           {hm(s.start_time)}–{hm(s.end_time)}
         </p>
         {canOpenSection ? (
-          <Link href={`${base}/classes/${s.section_id}`} className={cx("block min-h-6 truncate font-medium leading-6 hover:underline", cancelled ? "line-through" : "text-brand-800")}>
+          <Link href={`${base}/classes/${s.section_id}`} className={cx("block min-h-6 truncate font-medium leading-6 hover:underline", cancelled ? "line-through" : "text-hue-ink")}>
             {title}
           </Link>
         ) : (
@@ -362,7 +364,7 @@ function SessionBlock({ s, ctx, t, base, compact, mark }: { s: SessionRow; ctx: 
             coverFor={mark.forName ? [mark.forName] : undefined}
             coveredBy={mark.by}
             t={t}
-            className={cx("flex items-start gap-1 font-medium text-brand-800", compact ? "text-[11px]" : "text-xs")}
+            className={cx("flex items-start gap-1 font-medium text-hue-ink", compact ? "text-[11px]" : "text-xs")}
           />
         )}
         <p className={cx("truncate text-ink-muted", compact ? "text-[11px]" : "text-xs")}>
@@ -381,7 +383,7 @@ function SessionBlock({ s, ctx, t, base, compact, mark }: { s: SessionRow; ctx: 
       {attendance && (
         <Link
           href={`${base}/attendance/${s.id}`}
-          className={compact ? "mt-1 inline-flex min-h-6 items-center gap-1 text-[11px] font-medium text-brand-700 underline" : buttonClass(mine && s.register_status !== "submitted" ? "primary" : "secondary", "sm")}
+          className={compact ? "mt-1 inline-flex min-h-6 items-center gap-1 text-[11px] font-medium text-hue-ink underline" : buttonClass(mine && s.register_status !== "submitted" ? "primary" : "secondary", "sm")}
         >
           <ClipboardCheck aria-hidden className={compact ? "h-3 w-3" : "h-4 w-4"} />
           {mine && s.register_status !== "submitted" ? t("academics.sessions.takeAttendance") : t("academics.sessions.openRegister")}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BookOpen, Plus, Search, Users } from "lucide-react";
-import { Badge, Card, EmptyState, LinkButton, PageHeader, Table, Td, Th, buttonClass } from "@/components/ui";
+import { Badge, Card, ClassTile, EmptyState, LinkButton, PageHeader, Table, Td, Th, buttonClass } from "@/components/ui";
 import { inputClass } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getT } from "@/server/i18n";
@@ -65,7 +65,7 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
       />
 
       {!teacherOnly && (
-        <form method="get" role="search" aria-label={t("academics.classes.filters")} className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-4">
+        <form method="get" role="search" aria-label={t("academics.classes.filters")} className="mb-4 grid gap-3 rounded-2xl border border-line bg-card card-shadow p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end sm:p-4">
           <div>
             <label htmlFor="f-q" className="mb-1 block text-sm font-medium">
               {t("common.search")}
@@ -137,8 +137,9 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
               {sections.map((s) => (
                 <li key={s.id}>
                   <Link href={`${base}/classes/${s.id}`} className="block px-4 py-3 hover:bg-surface">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-3">
+                      <ClassTile name={s.name} />
+                      <div className="min-w-0 flex-1">
                         <p className="font-medium text-ink">{s.name}</p>
                         {s.course_name && <p className="text-sm text-ink-muted">{[s.course_code, s.course_name].filter(Boolean).join(" · ")}</p>}
                       </div>
@@ -172,12 +173,17 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
                     return (
                       <tr key={s.id} className="hover:bg-surface">
                         <Td>
-                          <Link href={`${base}/classes/${s.id}`} className="font-medium text-brand-700 hover:underline">
-                            {s.name}
-                          </Link>
-                          <div className="mt-1 flex flex-wrap gap-1">
-                            <Badge tone="navy">{L.kind(s.kind)}</Badge>
-                            {campuses.length > 1 && <Badge>{s.campus_name}</Badge>}
+                          <div className="flex items-center gap-3">
+                            <ClassTile name={s.name} />
+                            <div>
+                              <Link href={`${base}/classes/${s.id}`} className="font-medium text-brand-700 hover:underline">
+                                {s.name}
+                              </Link>
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                <Badge tone="navy">{L.kind(s.kind)}</Badge>
+                                {campuses.length > 1 && <Badge>{s.campus_name}</Badge>}
+                              </div>
+                            </div>
                           </div>
                         </Td>
                         <Td>

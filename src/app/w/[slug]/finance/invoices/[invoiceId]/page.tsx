@@ -65,7 +65,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
 
-      <article aria-labelledby="invoice-title" className="rounded-xl border border-line bg-card p-4 sm:p-6 print:border-0 print:p-0">
+      <article aria-labelledby="invoice-title" className="rounded-2xl border border-line bg-card card-shadow p-4 sm:p-6 print:border-0 print:p-0">
         <header className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4 print:border-black">
           <div className="min-w-0">
             <p className="break-words text-sm font-medium text-ink-muted print:text-black">{ctx.institution.name}</p>

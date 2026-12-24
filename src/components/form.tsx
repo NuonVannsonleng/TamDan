@@ -8,6 +8,8 @@ import type { ActionResult } from "@/server/errors";
 import { Alert, buttonClass, cx, type ButtonVariant } from "./ui";
 import { useT } from "./i18n";
 import { useWriteLocked } from "./plan-lock";
+import { Sheet } from "./sheet";
+import { useToast } from "./toast";
 
 type AnyAction = (fd: FormData) => Promise<ActionResult<unknown>>;
 
@@ -45,14 +47,13 @@ export function ActionForm({
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
-  const [ok, setOk] = useState<string | null>(null);
+  const toast = useToast();
   const [confirming, setConfirming] = useState(false);
   const lastFd = useRef<FormData | null>(null);
 
   const submit = (fd: FormData) => {
     lastFd.current = fd;
     setError(null);
-    setOk(null);
     setOffline(false);
     start(async () => {
       let res: ActionResult<unknown>;
@@ -70,7 +71,7 @@ export function ActionForm({
       }
       setFields({});
       if (resetOnSuccess) formRef.current?.reset();
-      if (successMessage) setOk(successMessage);
+      if (successMessage) toast(successMessage);
       onSuccess?.(res.data);
       const dest = typeof redirectTo === "function" ? redirectTo(res.data) : redirectTo;
       if (dest) router.push(dest);
@@ -110,24 +111,19 @@ export function ActionForm({
             </button>
           </div>
         )}
-        {ok && (
-          <Alert tone="success" className="mb-4">
-            {ok}
-          </Alert>
-        )}
         {children}
-        {confirming && confirm && (
-          <div role="alertdialog" aria-label={confirm} className="mt-3 rounded-lg border border-warn/30 bg-warn-50 p-3 text-sm text-ink">
-            <p className="mb-2 font-medium">{confirm}</p>
-            <div className="flex flex-wrap gap-2">
-              <button type="submit" className={buttonClass("danger", "sm")} autoFocus>
+        {confirm && (
+          <Sheet open={confirming} onClose={() => setConfirming(false)} label={confirm} role="alertdialog">
+            <p className="mb-5 text-pretty text-lg font-semibold leading-snug text-heading">{confirm}</p>
+            <div className="flex flex-col gap-2 sm:flex-row-reverse">
+              <button type="submit" className={buttonClass("danger", "md", "sm:min-w-28")}>
                 {t("common.confirm")}
               </button>
-              <button type="button" className={buttonClass("secondary", "sm")} onClick={() => setConfirming(false)}>
+              <button type="button" className={buttonClass("secondary", "md", "sm:min-w-28")} onClick={() => setConfirming(false)}>
                 {t("common.cancel")}
               </button>
             </div>
-          </div>
+          </Sheet>
         )}
       </form>
     </FormCtx.Provider>
@@ -218,7 +214,7 @@ function FieldShell({
 }
 
 export const inputClass =
-  "block w-full rounded-lg border border-line bg-card px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-muted/70 min-h-11 aria-[invalid=true]:border-danger";
+  "block w-full rounded-xl border border-line bg-card px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-muted/70 min-h-11 aria-[invalid=true]:border-danger";
 
 export function TextField({
   name,

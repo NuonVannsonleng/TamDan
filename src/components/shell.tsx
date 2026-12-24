@@ -69,7 +69,9 @@ import { SignOutForm } from "./offline/sign-out";
 import { useT } from "./i18n";
 import { usePresence } from "./use-presence";
 import { PlanBanner, PlanLock, type PlanLockState } from "./plan-lock";
-import { cx } from "./ui";
+import { Sheet } from "./sheet";
+import { Avatar, cx } from "./ui";
+import { HUES } from "@/lib/hues";
 import type { IconName, NavGroup, NavItem } from "@/server/nav";
 
 const ICONS: Record<IconName, LucideIcon> = {
@@ -187,8 +189,8 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
         )}
       </button>
       {shown.mounted && (
-        <div role="menu" inert={shown.closing} className={cx("absolute left-0 z-50 mt-1 w-64 origin-top-left rounded-lg border border-line bg-card p-1 text-ink shadow-lg", shown.closing ? "animate-menu-out" : "animate-menu")}>
-          <p className="px-3 py-1.5 text-xs font-medium uppercase text-ink-muted">{t("workspaces.switch")}</p>
+        <div role="menu" inert={shown.closing} className={cx("absolute left-0 z-50 mt-1 w-64 origin-top-left rounded-2xl border border-line bg-card p-1.5 text-ink shadow-xl", shown.closing ? "animate-menu-out" : "animate-menu")}>
+          <p className="px-3 py-1.5 text-xs font-medium text-ink-muted">{t("workspaces.switch")}</p>
           {workspaces.map((w) => (
             // Full navigation (not client routing) so no data from the previous workspace survives.
             <a
@@ -222,7 +224,7 @@ function NavList({ groups, base, collapsed, onNavigate }: { groups: NavGroup[]; 
     <nav aria-label={t("nav.mainNav")} className="space-y-4">
       {groups.map((g) => (
         <div key={g.key}>
-          {!collapsed && <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/55">{t(g.labelKey)}</p>}
+          {!collapsed && <p className="px-3 pb-1 text-xs font-medium text-white/65">{t(g.labelKey)}</p>}
           <ul className="space-y-0.5">
             {g.items.map((it) => {
               const Icon = ICONS[it.icon];
@@ -255,6 +257,42 @@ function NavList({ groups, base, collapsed, onNavigate }: { groups: NavGroup[]; 
   );
 }
 
+/** The whole menu as tiles for a thumb. Each group has its own colour. */
+function MenuTiles({ groups, base, onNavigate }: { groups: NavGroup[]; base: string; onNavigate: () => void }) {
+  const t = useT();
+  const current = activeHref(usePathname(), groups.flatMap((g) => g.items), base);
+  return (
+    <nav aria-label={t("nav.mainNav")} className="space-y-5">
+      {groups.map((g, i) => (
+        <div key={g.labelKey} data-hue={i % HUES}>
+          <p className="mb-2 text-sm font-semibold text-heading">{t(g.labelKey)}</p>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {g.items.map((it) => {
+              const Icon = ICONS[it.icon];
+              const active = it.href === current;
+              return (
+                <li key={it.href}>
+                  <Link
+                    href={it.href}
+                    onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
+                    className={cx("flex h-full min-h-24 flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center text-xs leading-tight active:scale-95", active ? "bg-hue-50 font-semibold text-hue-ink" : "text-ink hover:bg-surface-2")}
+                  >
+                    <span className={cx("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", active ? "avatar text-white" : "bg-hue-50 text-hue-ink")}>
+                      <Icon aria-hidden className="h-6 w-6" />
+                    </span>
+                    <span className="hyphens-auto break-words">{t(it.labelKey)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
 export function WorkspaceShell(p: ShellProps) {
   const t = useT();
   const pathname = usePathname();
@@ -263,18 +301,16 @@ export function WorkspaceShell(p: ShellProps) {
   const [drawer, setDrawer] = useState(false);
   const [menu, setMenu] = useState(false);
   const [toggled, setToggled] = useState(false); // only a press animates the sidebar, not a page load
-  const drawerShown = usePresence(drawer, 180);
   const menuShown = usePresence(menu, 110);
   useEffect(() => {
-    if (!drawer && !menu) return;
+    if (!menu) return;
     const esc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setDrawer(false);
       setMenu(false);
     };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
-  }, [drawer, menu]);
+  }, [menu]);
   useEffect(() => {
     setCollapsed(localStorage.getItem("td.sidebar") === "collapsed");
   }, []);
@@ -315,38 +351,22 @@ export function WorkspaceShell(p: ShellProps) {
         </div>
       </aside>
 
-      {/* Mobile drawer ("More") */}
-      {drawerShown.mounted && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.menu")} inert={drawerShown.closing}>
-          <button className={cx("absolute inset-0 bg-black/40", drawerShown.closing ? "animate-fade-out" : "animate-fade")} aria-label={t("common.close")} onClick={() => setDrawer(false)} />
-          <div className={cx("absolute inset-y-0 left-0 flex w-[85%] max-w-xs flex-col bg-navy-900 text-white shadow-2xl", drawerShown.closing ? "animate-drawer-out" : "animate-drawer")}>
-            <div className="flex items-center justify-between px-3 pt-4">
-              <Wordmark light />
-              <button className="rounded-md p-2 hover:bg-white/10" onClick={() => setDrawer(false)} aria-label={t("common.close")}>
-                <X aria-hidden className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="px-2 pt-3">
-              <WorkspaceSwitcher current={p.institution} workspaces={p.workspaces} collapsed={false} />
-            </div>
-            <div className="flex-1 overflow-y-auto px-2 py-4 [scrollbar-color:rgb(255_255_255/0.25)_transparent] [scrollbar-width:thin]">
-              <NavList groups={p.groups} base={base} collapsed={false} onNavigate={() => setDrawer(false)} />
-            </div>
-            <div className="space-y-3 border-t border-white/10 p-3">
-              <ThemeChoice onNavy />
-              <LanguageSwitcher dark />
-            </div>
-          </div>
+      {/* Phones: everything else, opened with "More" */}
+      <Sheet open={drawer} onClose={() => setDrawer(false)} label={t("nav.menu")} className="sm:w-[36rem]">
+        <div className="mb-5 rounded-2xl bg-navy-900 p-1 dark:bg-navy-800">
+          <WorkspaceSwitcher current={p.institution} workspaces={p.workspaces} collapsed={false} />
         </div>
-      )}
+        <MenuTiles groups={p.groups} base={base} onNavigate={() => setDrawer(false)} />
+        <div className="mt-6 space-y-4 border-t border-line pt-4">
+          <ThemeChoice />
+          <LanguageSwitcher />
+        </div>
+      </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur no-print">
           <div className="flex items-center gap-2 px-3 py-2 sm:px-5">
-            <button className="rounded-md p-2 lg:hidden" onClick={() => setDrawer(true)} aria-label={t("nav.menu")}>
-              <Menu aria-hidden className="h-5 w-5" />
-            </button>
             <span className="flex min-w-0 items-center gap-2 lg:hidden">
               <InstitutionBadge name={p.institution.name} logoUrl={p.institution.logoUrl} accent={p.institution.accent} />
               <span className="truncate text-sm font-semibold">{p.institution.name}</span>
@@ -394,15 +414,16 @@ export function WorkspaceShell(p: ShellProps) {
                   className="flex items-center gap-2 rounded-md p-1.5 hover:bg-surface-2"
                   aria-label={t("auth.account")}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-100 text-sm font-semibold text-heading">
-                    {p.user.name.slice(0, 1).toUpperCase()}
-                  </span>
+                  <Avatar name={p.user.name} size="sm" />
                 </button>
                 {menuShown.mounted && (
-                  <div role="menu" inert={menuShown.closing} className={cx("absolute right-0 z-50 mt-1 w-60 origin-top-right rounded-lg border border-line bg-card p-1 shadow-lg", menuShown.closing ? "animate-menu-out" : "animate-menu")}>
-                    <div className="px-3 py-2">
-                      <p className="truncate text-sm font-medium">{p.user.name}</p>
-                      <p className="truncate text-xs text-ink-muted">{p.user.email}</p>
+                  <div role="menu" inert={menuShown.closing} className={cx("absolute right-0 z-50 mt-1 w-72 origin-top-right rounded-2xl border border-line bg-card p-1.5 shadow-xl", menuShown.closing ? "animate-menu-out" : "animate-menu")}>
+                    <div className="flex items-center gap-3 px-3 py-2">
+                      <Avatar name={p.user.name} />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{p.user.name}</p>
+                        <p className="truncate text-xs text-ink-muted">{p.user.email}</p>
+                      </div>
                     </div>
                     <a role="menuitem" href="/account" className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2">
                       {t("auth.account")}

@@ -2,13 +2,14 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideIcon } from "lucide-react";
+import { classMark, hueOf, initials } from "@/lib/hues";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
 const btnBase =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium active:not-disabled:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed min-h-11 select-none";
+  "inline-flex items-center justify-center gap-2 rounded-xl font-medium active:not-disabled:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed min-h-11 select-none";
 const btnVariants = {
   primary: "bg-action text-white shadow-sm hover:bg-action-hover hover:shadow-md active:shadow-sm",
   secondary: "bg-card text-ink border border-line hover:bg-surface-2",
@@ -45,7 +46,7 @@ export function LinkButton({
 }
 
 export function Card({ className, ...p }: ComponentProps<"section">) {
-  return <section {...p} className={cx("rounded-xl border border-line bg-card", className)} />;
+  return <section {...p} className={cx("rounded-2xl border border-line bg-card card-shadow", className)} />;
 }
 
 export function CardHeader({ title, description, actions, id }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; id?: string }) {
@@ -62,16 +63,39 @@ export function CardHeader({ title, description, actions, id }: { title: ReactNo
   );
 }
 
+const avatarSizes = { sm: "h-8 w-8 text-xs", md: "h-10 w-10 text-sm", lg: "h-16 w-16 text-2xl" } as const;
+
+/** A person's initials on their own colour. Decoration: the name always stands next to it. */
+export function Avatar({ name, size = "md", className }: { name: string; size?: keyof typeof avatarSizes; className?: string }) {
+  return (
+    <span aria-hidden data-hue={hueOf(name)} className={cx("avatar no-print inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold leading-none text-white", avatarSizes[size], className)}>
+      {initials(name)}
+    </span>
+  );
+}
+
+/** The square mark of a class, such as 7A. Its colour is the same in lists and in the timetable. */
+export function ClassTile({ name, size = "md", className }: { name: string; size?: keyof typeof avatarSizes; className?: string }) {
+  return (
+    <span aria-hidden data-hue={hueOf(name)} className={cx("no-print inline-flex shrink-0 select-none items-center justify-center rounded-xl bg-hue-50 font-bold leading-none text-hue-ink", avatarSizes[size], className)}>
+      {classMark(name)}
+    </span>
+  );
+}
+
 export function PageHeader({
   title,
   description,
   actions,
   back,
+  lead,
 }: {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   back?: { href: string; label: string };
+  /** An Avatar or ClassTile in front of the title. */
+  lead?: ReactNode;
 }) {
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -81,8 +105,13 @@ export function PageHeader({
             ← {back.label}
           </Link>
         )}
-        <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p>}
+        <div className="flex items-center gap-4">
+          {lead}
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-heading sm:text-[1.75rem] sm:leading-9">{title}</h1>
+            {description && <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p>}
+          </div>
+        </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -163,7 +192,7 @@ export function Badge({ tone = "neutral", icon: Icon, children }: { tone?: Badge
 
 export function Table({ children, caption }: { children: ReactNode; caption?: string }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-2xl">
       <table className="w-full min-w-[560px] border-collapse text-left text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-surface">
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}
@@ -172,7 +201,7 @@ export function Table({ children, caption }: { children: ReactNode; caption?: st
   );
 }
 export const Th = ({ className, ...p }: ComponentProps<"th">) => (
-  <th scope="col" {...p} className={cx("border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-muted", className)} />
+  <th scope="col" {...p} className={cx("border-b border-line px-4 py-3 text-xs font-semibold text-ink-muted", className)} />
 );
 export const Td = ({ className, ...p }: ComponentProps<"td">) => <td {...p} className={cx("border-b border-line px-4 py-3 align-top", className)} />;
 
@@ -184,7 +213,7 @@ export function Stat({ label, value, href, hint, tone }: { label: ReactNode; val
       {hint && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
     </>
   );
-  const cls = "block rounded-xl border border-line bg-card p-4";
+  const cls = "block rounded-2xl border border-line bg-card card-shadow p-4";
   return href ? (
     <Link href={href} className={cx(cls, "hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-md active:translate-y-0")}>
       {inner}
@@ -199,7 +228,7 @@ export function DefList({ items }: { items: [ReactNode, ReactNode][] }) {
     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
       {items.map(([k, v], i) => (
         <div key={i} className="min-w-0">
-          <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{k}</dt>
+          <dt className="text-xs font-medium text-ink-muted">{k}</dt>
           <dd className="mt-0.5 break-words text-sm text-ink">{v || "—"}</dd>
         </div>
       ))}

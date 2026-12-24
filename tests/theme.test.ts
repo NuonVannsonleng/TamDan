@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { asTheme } from "@/lib/theme";
+import { HUES, classMark, hueOf, initials } from "@/lib/hues";
 
 const css = readFileSync("src/app/globals.css", "utf8");
 const tokens = (block: string) => Object.fromEntries([...block.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
@@ -45,6 +46,29 @@ describe("dark theme", () => {
   it("changes every colour that depends on the background", () => {
     const same = Object.keys(light).filter((k) => !(k in darkOnly));
     expect(same.sort()).toEqual(["brand-400", "cyan"]); // only used on navy, or with navy text
+  });
+});
+
+describe("recognition colours", () => {
+  const file = readFileSync("src/app/hues.css", "utf8");
+  const vars = (b: string) => Object.fromEntries([...b.matchAll(/--(hue[\w-]*):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1]!, m[2]!]));
+  it.each([...Array(HUES).keys()])("colour %i is readable in both themes", (i) => {
+    const block = file.slice(file.indexOf(`[data-hue="${i}"]`)).split("\n}")[0]!;
+    const [day, night] = block.split("@variant dark") as [string, string];
+    for (const [theme, h] of [["light", vars(day)], ["dark", { ...vars(day), ...vars(night) }]] as const) {
+      const c = themes[theme]!;
+      for (const solid of [h.hue!, h["hue-deep"]!]) expect(contrast("#ffffff", solid), `${theme} white on ${solid}`).toBeGreaterThanOrEqual(4.5);
+      for (const text of [h["hue-ink"]!, c.ink!, c["ink-muted"]!]) expect(contrast(text, h["hue-50"]!), `${theme} ${text} on tint`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(h["hue-ink"]!, c.card!), `${theme} ink on card`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it("keeps a colour for the same name and separates neighbouring classes", () => {
+    expect(hueOf(" grade 7a ")).toBe(hueOf("Grade 7A"));
+    expect(new Set(["A", "B", "C", "D", "E", "F"].map((x) => hueOf("Grade 7" + x))).size).toBe(6);
+  });
+  it("shortens names in both scripts", () => {
+    expect(["Bopha Keo", "Dara", "កែវ បុប្ផា", "", "  (demo)"].map(initials)).toEqual(["BK", "D", "ក", "?", "D"]);
+    expect(["Grade 7A", "Grade 10", "English Evening", "ថ្នាក់ទី ៧"].map(classMark)).toEqual(["7A", "10", "EE", "៧"]);
   });
 });
 

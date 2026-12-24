@@ -76,7 +76,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ sl
               />
               {a.statement && (
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{t("admissions.field.statement")}</p>
+                  <p className="text-xs font-medium text-ink-muted">{t("admissions.field.statement")}</p>
                   <p className="mt-0.5 whitespace-pre-line break-words text-sm text-ink">{a.statement}</p>
                 </div>
               )}

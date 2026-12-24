@@ -122,7 +122,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
 function Info({ label, value, wide }: { label: string; value: string; wide?: boolean }) {
   return (
     <div className={wide ? "col-span-2 min-w-0 sm:col-span-1 lg:col-span-1" : "min-w-0"}>
-      <dt className="text-xs font-medium uppercase tracking-wide text-ink-muted">{label}</dt>
+      <dt className="text-xs font-medium text-ink-muted">{label}</dt>
       <dd className="mt-0.5 break-words text-ink">{value}</dd>
     </div>
   );

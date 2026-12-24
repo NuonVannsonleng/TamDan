@@ -123,7 +123,7 @@ export default async function ClassListPage({
             <EmptyState icon={Users} title={t("reports.classList.empty")} body={t("reports.classList.emptyBody")} />
           </Card>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-line bg-card print:overflow-visible print:rounded-none print:border-0">
+          <div className="overflow-x-auto rounded-2xl border border-line bg-card card-shadow print:overflow-visible print:rounded-none print:border-0">
             <table className="w-full min-w-[600px] border-collapse text-sm print:min-w-0">
               <caption className="sr-only">{t("reports.classList.tableCaption")}</caption>
               <thead>

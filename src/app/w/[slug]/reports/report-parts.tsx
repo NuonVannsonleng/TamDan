@@ -57,5 +57,5 @@ export function ReportActions({ exportHref, exportLabel, canExport, exportHint, 
   );
 }
 
-export const reportTh = "border-b border-line bg-surface px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted print:border-black print:bg-white print:px-1.5 print:py-1 print:text-[9pt] print:text-black";
+export const reportTh = "border-b border-line bg-surface px-3 py-2 text-left text-xs font-semibold text-ink-muted print:border-black print:bg-white print:px-1.5 print:py-1 print:text-[9pt] print:text-black";
 export const reportTd = "border-b border-line px-3 py-2 align-top print:border-gray-400 print:px-1.5 print:py-1 print:text-[9.5pt]";

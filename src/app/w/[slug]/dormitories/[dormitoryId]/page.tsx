@@ -63,7 +63,7 @@ export default async function DormitoryPage({ params, searchParams }: { params: 
         </p>
       )}
       <div className="space-y-5">
-        <form method="get" action={here} className="grid gap-3 rounded-xl border border-line bg-card p-3 sm:flex sm:flex-wrap sm:items-end">
+        <form method="get" action={here} className="grid gap-3 rounded-2xl border border-line bg-card card-shadow p-3 sm:flex sm:flex-wrap sm:items-end">
           <div>
             <label htmlFor="dr-date" className="mb-1 block text-sm font-medium text-ink">
               {t("dormitories.filter.date")}

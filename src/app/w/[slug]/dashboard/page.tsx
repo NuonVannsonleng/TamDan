@@ -168,13 +168,13 @@ export default async function DashboardPage({ params, searchParams }: { params: 
                 <caption className="sr-only">{t("attendance.dashboard.byCampus")}</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    <th scope="col" className="border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold text-ink-muted">
                       {t("attendance.dashboard.campus")}
                     </th>
-                    <th scope="col" className="border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    <th scope="col" className="border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold text-ink-muted">
                       {t("attendance.dashboard.daily")}
                     </th>
-                    <th scope="col" className="border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                    <th scope="col" className="border-b border-line bg-surface px-4 py-2.5 text-xs font-semibold text-ink-muted">
                       {t("attendance.dashboard.sessions")}
                     </th>
                   </tr>

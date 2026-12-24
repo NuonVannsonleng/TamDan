@@ -44,7 +44,7 @@ export default async function LoansPage({ params, searchParams }: { params: Prom
           { key: "open", href: `${base}?state=open`, label: t("library.loans.open") },
         ]}
       />
-      <form method="get" action={base} role="search" className="mb-4 grid gap-3 rounded-xl border border-line bg-card p-3 sm:flex sm:flex-wrap sm:items-end">
+      <form method="get" action={base} role="search" className="mb-4 grid gap-3 rounded-2xl border border-line bg-card card-shadow p-3 sm:flex sm:flex-wrap sm:items-end">
         {f.state && <input type="hidden" name="state" value={f.state} />}
         <div className="min-w-0 flex-1 basis-60">
           <label htmlFor="ln-q" className="mb-1 block text-sm font-medium text-ink">
