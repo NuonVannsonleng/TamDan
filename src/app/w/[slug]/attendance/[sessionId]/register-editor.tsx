@@ -8,8 +8,10 @@
 // - Conflicts are routed to the teacher for review; nothing is silently overwritten.
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, CircleDashed, GitCompareArrows, ListChecks, Loader2, RefreshCw, StickyNote, WifiOff } from "lucide-react";
-import { Alert, Badge, Button, cx } from "@/components/ui";
+import { Check, ChevronDown, GitCompareArrows, ListChecks, Loader2, RefreshCw, StickyNote, WifiOff } from "lucide-react";
+import { Alert, Avatar, Button, cx } from "@/components/ui";
+import { Ring } from "@/components/figures";
+import { Sheet } from "@/components/sheet";
 import { useLocale, useT } from "@/components/i18n";
 import { inputClass } from "@/components/form";
 import type { ActionResult } from "@/server/errors";
@@ -97,6 +99,7 @@ export function RegisterEditor(props: {
 
   const dirty = seq !== savedSeq;
   const busy = phase !== "idle";
+  const [party, setParty] = useState(false);
   const totals = useMemo(() => liveRate(rows.map((r) => marks[r.personId]?.status ?? null)), [rows, marks]);
   const unmarkedIds = useMemo(() => rows.filter((r) => !marks[r.personId]?.status).map((r) => r.personId), [rows, marks]);
 
@@ -123,6 +126,14 @@ export function RegisterEditor(props: {
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty, submittedAt]);
 
+  // Everyone is marked, by a tap just now: not when a finished draft is opened.
+  const complete = rows.length > 0 && !unmarkedIds.length;
+  const wasComplete = useRef(complete);
+  useEffect(() => {
+    if (complete !== wasComplete.current) setParty(complete);
+    wasComplete.current = complete;
+  }, [complete]);
+
   useEffect(() => {
     if (conflict) conflictRef.current?.focus();
   }, [conflict]);
@@ -132,6 +143,7 @@ export function RegisterEditor(props: {
     setSeq((s) => s + 1);
     setFlash(null);
     setConfirming(false);
+    setProblem((p) => (p?.kind === "error" ? null : p)); // answered, or shown again by the next try
   };
 
   const setStatus = (pid: string, status: MarkKey) => {
@@ -454,7 +466,7 @@ export function RegisterEditor(props: {
 
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="secondary" onClick={markAllPresent} disabled={!unmarkedIds.length || !!conflict} aria-describedby="mark-all-hint">
+        <Button variant="secondary" onClick={markAllPresent} disabled={!unmarkedIds.length || !!conflict} title={t("attendance.register.markAllHint")} aria-describedby="mark-all-hint">
           <ListChecks aria-hidden className="h-4 w-4" />
           {t("attendance.register.markAll")}
         </Button>
@@ -462,7 +474,7 @@ export function RegisterEditor(props: {
           <ChevronDown aria-hidden className="h-4 w-4" />
           {t("attendance.register.jumpNext")}
         </Button>
-        <span className="text-sm text-ink-muted" id="mark-all-hint">
+        <span className="text-sm text-ink-muted max-sm:sr-only" id="mark-all-hint">
           {t("attendance.register.markAllHint")}
         </span>
       </div>
@@ -478,7 +490,7 @@ export function RegisterEditor(props: {
           {t("attendance.register.emptyRosterBody")}
         </Alert>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-2.5">
           {rows.map((r) => {
             const m = marks[r.personId] ?? { status: null, note: null };
             const unmarked = !m.status;
@@ -492,34 +504,46 @@ export function RegisterEditor(props: {
                   if (el) rowRefs.current.set(r.personId, el);
                   else rowRefs.current.delete(r.personId);
                 }}
-                className={cx(
-                  "scroll-mt-24 scroll-mb-48 rounded-xl border bg-card p-3 sm:p-4",
-                  unmarked ? (highlightMissing ? "border-warn border-l-4 bg-warn-50/60" : "border-line border-l-4 border-l-warn") : "border-line",
-                )}
+                className={cx("scroll-mb-40 scroll-mt-24 rounded-2xl border bg-card p-3 card-shadow", unmarked && highlightMissing ? "border-warn bg-warn-50" : "border-line")}
               >
-                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                  <div className="min-w-0">
-                    <p className="font-medium break-words text-ink">{r.displayName}</p>
-                    {r.localName && (
-                      <p className="break-words text-sm text-ink" lang={hasKhmer(r.localName) ? "km" : undefined}>
-                        {r.localName}
+                <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-4">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="relative shrink-0">
+                      <Avatar name={r.displayName} />
+                      {m.status && <MarkDot key={m.status} mark={m.status} />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-semibold leading-snug text-ink">{r.displayName}</p>
+                      <p className="flex flex-wrap items-center gap-x-2 text-sm leading-snug text-ink-muted">
+                        {r.localName && (
+                          <span className="break-words" lang={hasKhmer(r.localName) ? "km" : undefined}>
+                            {r.localName}
+                          </span>
+                        )}
+                        <span>{r.studentNumber}</span>
                       </p>
-                    )}
-                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                      <span>{t("attendance.register.id", { id: r.studentNumber })}</span>
-                      {unmarked && (
-                        <Badge tone="warn" icon={CircleDashed}>
-                          {t("attendance.status.unmarked")}
-                        </Badge>
-                      )}
-                      {m.note && !noteOpen && (
-                        <Badge tone="neutral" icon={StickyNote}>
-                          {t("attendance.register.hasNote")}
-                        </Badge>
-                      )}
-                    </p>
+                      {unmarked && <span className={highlightMissing ? "text-sm font-medium text-warn" : "sr-only"}>{t("attendance.status.unmarked")}</span>}
+                    </div>
+                    <button
+                      type="button"
+                      aria-expanded={noteOpen}
+                      aria-controls={noteId}
+                      aria-label={`${noteOpen ? t("attendance.register.hideNote") : m.note ? t("attendance.register.editNote") : t("attendance.register.addNote")}: ${r.displayName}`}
+                      title={m.note ? t("attendance.register.hasNote") : t("attendance.register.addNote")}
+                      className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-surface-2", m.note || noteOpen ? "bg-brand-50 text-brand-700" : "text-ink-muted")}
+                      onClick={() =>
+                        setOpenNotes((s) => {
+                          const n = new Set(s);
+                          if (n.has(r.personId)) n.delete(r.personId);
+                          else n.add(r.personId);
+                          return n;
+                        })
+                      }
+                    >
+                      <StickyNote aria-hidden className="h-5 w-5" />
+                    </button>
                   </div>
-                  <div role="group" aria-label={t("attendance.register.rowLabel", { name: r.displayName })} className="grid grid-cols-4 gap-1.5 md:w-[26rem] md:shrink-0">
+                  <div role="group" aria-label={t("attendance.register.rowLabel", { name: r.displayName })} className="grid grid-cols-4 gap-1.5 md:w-[25rem] md:shrink-0">
                     {MARK_KEYS.map((k) => {
                       const s = MARK_STYLE[k];
                       const on = m.status === k;
@@ -531,7 +555,7 @@ export function RegisterEditor(props: {
                           disabled={!!conflict}
                           onClick={() => setStatus(r.personId, k)}
                           className={cx(
-                            "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-1 py-1 text-[13px] font-medium leading-tight sm:flex-row sm:gap-1.5 sm:text-sm disabled:opacity-60",
+                            "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-[13px] font-medium leading-tight disabled:opacity-60 sm:flex-row sm:gap-1.5 sm:text-sm",
                             on ? s.on : cx("bg-card", s.off),
                           )}
                         >
@@ -542,45 +566,26 @@ export function RegisterEditor(props: {
                     })}
                   </div>
                 </div>
-                <div className="mt-2">
-                  <button
-                    type="button"
-                    aria-expanded={noteOpen}
-                    aria-controls={noteId}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-brand-700 hover:bg-surface-2"
-                    onClick={() =>
-                      setOpenNotes((s) => {
-                        const n = new Set(s);
-                        if (n.has(r.personId)) n.delete(r.personId);
-                        else n.add(r.personId);
-                        return n;
-                      })
-                    }
-                  >
-                    <StickyNote aria-hidden className="h-4 w-4" />
-                    {noteOpen ? t("attendance.register.hideNote") : m.note ? t("attendance.register.editNote") : t("attendance.register.addNote")}
-                  </button>
-                  {noteOpen && (
-                    <div id={noteId} className="mt-1 animate-reveal">
-                      <label htmlFor={`${noteId}-input`} className="mb-1 block text-sm font-medium text-ink">
-                        {t("attendance.register.noteLabel", { name: r.displayName })}
-                      </label>
-                      <textarea
-                        id={`${noteId}-input`}
-                        maxLength={500}
-                        rows={2}
-                        value={m.note ?? ""}
-                        disabled={!!conflict}
-                        aria-describedby={`${noteId}-hint`}
-                        onChange={(e) => setNote(r.personId, e.target.value)}
-                        className={cx(inputClass, "min-h-16")}
-                      />
-                      <p id={`${noteId}-hint`} className="mt-1 text-xs text-ink-muted">
-                        {t("attendance.register.noteHint")}
-                      </p>
-                    </div>
-                  )}
-                </div>
+                {noteOpen && (
+                  <div id={noteId} className="mt-3 animate-reveal">
+                    <label htmlFor={`${noteId}-input`} className="mb-1 block text-sm font-medium text-ink">
+                      {t("attendance.register.noteLabel", { name: r.displayName })}
+                    </label>
+                    <textarea
+                      id={`${noteId}-input`}
+                      maxLength={500}
+                      rows={2}
+                      value={m.note ?? ""}
+                      disabled={!!conflict}
+                      aria-describedby={`${noteId}-hint`}
+                      onChange={(e) => setNote(r.personId, e.target.value)}
+                      className={cx(inputClass, "min-h-16")}
+                    />
+                    <p id={`${noteId}-hint`} className="mt-1 text-xs text-ink-muted">
+                      {t("attendance.register.noteHint")}
+                    </p>
+                  </div>
+                )}
               </li>
             );
           })}
@@ -588,7 +593,7 @@ export function RegisterEditor(props: {
       )}
 
       {/* Sticky action bar: above the mobile bottom navigation, at the bottom on desktop. */}
-      <div className="sticky bottom-[calc(56px_+_env(safe-area-inset-bottom))] z-30 -mx-3 border-t border-line bg-card/95 px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-4">
+      <div className="sticky bottom-[calc(56px_+_env(safe-area-inset-bottom))] z-30 -mx-3 border-t border-line bg-card px-3 py-2.5 shadow-[0_-4px_16px_rgba(6,14,28,0.08)] sm:mx-0 sm:rounded-2xl sm:border sm:px-4 lg:bottom-4">
         {problem?.kind === "offline" && (
           <div role="alert" className="mb-3 rounded-lg border border-warn/30 bg-warn-50 px-3 py-2 text-sm text-warn">
             <p className="flex items-center gap-2 font-semibold">
@@ -616,64 +621,88 @@ export function RegisterEditor(props: {
             </Button>
           </div>
         )}
-        {confirming && (
-          <div role="alertdialog" aria-labelledby="confirm-submit-title" aria-describedby="confirm-submit-body" className="mb-3 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-sm text-ink">
-            <p id="confirm-submit-title" className="font-semibold">
-              {t("attendance.register.confirmTitle")}
-            </p>
-            <p id="confirm-submit-body" className="mt-0.5">
-              {t("attendance.register.confirmBody")}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button onClick={() => void doSubmit()} autoFocus>
-                {t("attendance.register.confirmSubmit")}
-              </Button>
-              <Button variant="secondary" onClick={() => setConfirming(false)}>
-                {t("common.cancel")}
-              </Button>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
+            <span className="relative shrink-0">
+              <Ring value={rows.length ? (rows.length - unmarkedIds.length) / rows.length : 0} label={t("attendance.register.marked", { marked: rows.length - unmarkedIds.length, total: rows.length })} size={52} stroke={6} tone={complete ? "ok" : "brand"}>
+                {complete ? <Check key="done" className={cx("h-6 w-6 text-ok", party && "animate-pop")} /> : <span className="text-sm font-bold tabular-nums text-ink">{unmarkedIds.length}</span>}
+              </Ring>
+              {party && <span aria-hidden className="confetti" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p role="status" className="truncate font-semibold leading-snug text-ink">
+                {complete ? t("attendance.register.allMarked") : t("attendance.register.unmarkedCount", { count: unmarkedIds.length })}
+              </p>
+              <p className="flex flex-wrap gap-x-3 text-sm tabular-nums text-ink-muted">
+                {MARK_KEYS.map((k) => {
+                  const s = MARK_STYLE[k];
+                  return (
+                    <span key={k} className="inline-flex items-center gap-1" title={t(`attendance.mark.${k}`)}>
+                      <s.Icon aria-hidden className={cx("h-4 w-4", s.off.split(" ")[0])} />
+                      <span className="sr-only">{t(`attendance.mark.${k}`)}</span>
+                      {totals[k]}
+                    </span>
+                  );
+                })}
+              </p>
             </div>
+            <p role="status" className="max-w-28 text-right text-xs leading-snug text-ink-muted sm:max-w-none">
+              {busy && <Loader2 aria-hidden className="mr-1 inline h-3.5 w-3.5 animate-spin" />}
+              {saveStatus}
+            </p>
           </div>
-        )}
+          <div className="flex flex-1 gap-2 sm:flex-none">
+            <Button variant="secondary" onClick={() => void doSave(false)} disabled={busy || !!conflict || (!dirty && problem?.kind !== "offline")} className="max-sm:flex-1">
+              {t("attendance.register.saveDraft")}
+            </Button>
+            <Button onClick={askSubmit} disabled={busy || !!conflict} className="px-5 max-sm:flex-1">
+              {phase === "submitting" || phase === "checking" ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
+              {t("attendance.register.submit")}
+            </Button>
+          </div>
+        </div>
+      </div>
 
-        <div aria-live="polite" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="sr-only">{t("attendance.register.totals")}:</span>
+      <Sheet open={confirming} onClose={() => setConfirming(false)} role="alertdialog" label={t("attendance.register.confirmTitle")}>
+        <h2 className="text-lg font-semibold text-heading">{t("attendance.register.confirmTitle")}</h2>
+        <ul className="mt-4 grid grid-cols-4 gap-2 text-center">
           {MARK_KEYS.map((k) => {
             const s = MARK_STYLE[k];
             return (
-              <span key={k} className="inline-flex items-center gap-1 tabular-nums">
-                <s.Icon aria-hidden className={cx("h-4 w-4", s.off.split(" ")[0])} />
-                {t(`attendance.mark.${k}`)} <strong>{totals[k]}</strong>
-              </span>
+              <li key={k} className="rounded-xl bg-surface-2 px-1 py-2.5">
+                <s.Icon aria-hidden className={cx("mx-auto h-5 w-5", s.off.split(" ")[0])} />
+                <strong className="block text-xl tabular-nums text-ink">{totals[k]}</strong>
+                <span className="block break-words text-xs text-ink-muted">{t(`attendance.mark.${k}`)}</span>
+              </li>
             );
           })}
-          <span className={cx("inline-flex items-center gap-1 tabular-nums", totals.unmarked ? "font-semibold text-warn" : "text-ink-muted")}>
-            <CircleDashed aria-hidden className="h-4 w-4" />
-            {t("attendance.status.unmarked")} <strong>{totals.unmarked}</strong>
-          </span>
-        </div>
-        <p className="mt-1 text-xs text-ink-muted">
+        </ul>
+        <p className="mt-3 text-sm text-ink-muted">
           {t("attendance.rate.label")}:{" "}
-          <strong className="text-ink">
-            {totals.eligible ? t("attendance.rate.calc", { attended: totals.attended, eligible: totals.eligible, rate: pct(totals.rate) }) : t("attendance.rate.noEligible")}
-          </strong>{" "}
-          · {t("attendance.rate.formula")}
+          <strong className="text-ink">{totals.eligible ? t("attendance.rate.calc", { attended: totals.attended, eligible: totals.eligible, rate: pct(totals.rate) }) : t("attendance.rate.noEligible")}</strong>{" "}
+          ({t("attendance.rate.formula")})
         </p>
-
-        <div className="mt-2 flex items-center gap-2">
-          <p role="status" aria-live="polite" className="min-w-0 flex-1 truncate text-xs text-ink-muted">
-            {busy && <Loader2 aria-hidden className="mr-1 inline h-3.5 w-3.5 animate-spin" />}
-            {saveStatus}
-          </p>
-          <Button variant="secondary" onClick={() => void doSave(false)} disabled={busy || !!conflict || (!dirty && problem?.kind !== "offline")}>
-            {t("attendance.register.saveDraft")}
+        <p className="mt-3 text-ink">{t("attendance.register.confirmBody")}</p>
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="secondary" onClick={() => setConfirming(false)}>
+            {t("common.cancel")}
           </Button>
-          <Button onClick={askSubmit} disabled={busy || !!conflict} className="px-5">
-            {phase === "submitting" || phase === "checking" ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-            {t("attendance.register.submit")}
+          <Button onClick={() => void doSubmit()} autoFocus>
+            {t("attendance.register.confirmSubmit")}
           </Button>
         </div>
-      </div>
+      </Sheet>
     </div>
+  );
+}
+
+/** The chosen mark as a small sign on the person's picture. The buttons say it in words. */
+function MarkDot({ mark }: { mark: MarkKey }) {
+  const s = MARK_STYLE[mark];
+  return (
+    <span aria-hidden className={cx("absolute -bottom-0.5 -right-0.5 flex h-[1.125rem] w-[1.125rem] animate-pop items-center justify-center rounded-full ring-2 ring-card", s.on.split(" ")[0])}>
+      <s.Icon className="h-3 w-3 text-white" strokeWidth={3} />
+    </span>
   );
 }
 
@@ -707,7 +736,7 @@ function ConflictPanel({
         <div className="mt-3 overflow-x-auto rounded-lg border border-line bg-card">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-line bg-surface text-xs uppercase tracking-wide text-ink-muted">
+              <tr className="border-b border-line bg-surface text-xs text-ink-muted">
                 <th scope="col" className="px-3 py-2">{t("attendance.conflict.learner")}</th>
                 <th scope="col" className="px-3 py-2">{t("attendance.conflict.mine")}</th>
                 <th scope="col" className="px-3 py-2">{t("attendance.conflict.server")}</th>

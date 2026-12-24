@@ -112,7 +112,9 @@
       "rosterUpdated": "Class list updated. Your marks were kept; check any new learners.",
       "totals": "Totals",
       "id": "ID {id}",
-      "leave": "You have unsaved marks."
+      "leave": "You have unsaved marks.",
+      "details": "Class details",
+      "marked": "{marked} of {total} marked"
     },
     "conflict": {
       "title": "Someone else changed this register",

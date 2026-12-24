@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Ban, CalendarOff, CalendarPlus, CalendarX2, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Clock, FileText, MapPin } from "lucide-react";
-import { Badge, Card, EmptyState, PageHeader, buttonClass, cx } from "@/components/ui";
-import { hueOf } from "@/lib/hues";
+import { Ban, BookOpen, CalendarOff, CalendarPlus, CalendarX2, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, FileText, MapPin, UserRound, UserRoundCheck } from "lucide-react";
+import { Badge, Card, ClassTile, EmptyState, PageHeader, buttonClass, cx } from "@/components/ui";
+import { classMark, hueOf } from "@/lib/hues";
 import { inputClass } from "@/components/form";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
@@ -10,10 +10,12 @@ import { listHolidays, listScheduleManagers, listSessions, onlyTeacherAcademics,
 import { hasOwnTimetable } from "@/server/services/calendar-feed";
 import { listCampuses } from "@/server/services/campuses";
 import { myCoverSessions, visibleCovers } from "@/server/services/cover";
-import { addDays, isIsoDate, isoWeekday, startOfWeek } from "@/lib/dates";
+import { addDays, isIsoDate, isoWeekday, nowTimeInTz, startOfWeek } from "@/lib/dates";
 import { intlLocale, type TFn } from "@/lib/i18n";
 import { fmtDate, firstParam, hm, labeler } from "../classes/labels";
-import { CoverMark } from "../attendance/session-card";
+import { CoverMark, sessionTitle } from "../attendance/session-card";
+import { DayPager } from "./day-pager";
+import { Peek } from "./peek";
 
 export const metadata = { title: "Timetable" };
 
@@ -110,10 +112,13 @@ export default async function TimetablePage({ params, searchParams }: { params: 
   const L = labeler(ctx.institution, t);
   const managers = !staffView && sessions.length === 0 && ctx.roles.has("teacher") ? await listScheduleManagers(ctx) : [];
 
-  const startMin = Math.min(7 * 60, ...sessions.map((s) => Math.floor(minutes(s.start_time) / 60) * 60));
-  const endMin = Math.max(17 * 60, ...sessions.map((s) => Math.ceil(minutes(s.end_time) / 60) * 60));
-  const PX = 1.2; // pixels per minute
-  const hours = Array.from({ length: (endMin - startMin) / 60 + 1 }, (_, i) => startMin / 60 + i);
+  // Only the hours that are used, and at least five of them, so a short day isn't mostly empty.
+  const startMin = Math.min(...sessions.map((s) => Math.floor(minutes(s.start_time) / 60) * 60));
+  const endMin = Math.max(startMin + 5 * 60, ...sessions.map((s) => Math.ceil(minutes(s.end_time) / 60) * 60));
+  const PX = Math.min(2, Math.max(1.2, 600 / (endMin - startMin))); // pixels per minute
+  const hours = sessions.length ? Array.from({ length: (endMin - startMin) / 60 }, (_, i) => startMin / 60 + i) : [];
+  const now = nowTimeInTz(ctx.institution.timezone);
+  const nowMin = minutes(now);
 
   const todayLink = (
     <Link href={`${base}/timetable${campusId ? `?campus=${campusId}` : ""}`} className={buttonClass("secondary", "sm")} aria-current={date === ctx.today ? "date" : undefined}>
@@ -232,8 +237,8 @@ export default async function TimetablePage({ params, searchParams }: { params: 
                 );
               })}
               <div className="relative" style={{ height: (endMin - startMin) * PX }} aria-hidden>
-                {hours.slice(0, -1).map((h) => (
-                  <span key={h} className="absolute right-1 -translate-y-1/2 text-[11px] tabular-nums text-ink-muted" style={{ top: (h * 60 - startMin) * PX }}>
+                {hours.map((h, i) => (
+                  <span key={h} className={cx("absolute right-1.5 text-xs tabular-nums text-ink-muted", i ? "-translate-y-1/2" : "top-1")} style={i ? { top: (h * 60 - startMin) * PX } : undefined}>
                     {String(h).padStart(2, "0")}:00
                   </span>
                 ))}
@@ -241,19 +246,20 @@ export default async function TimetablePage({ params, searchParams }: { params: 
               {visibleDays.map((d) => {
                 const list = sessions.filter((s) => s.date === d);
                 return (
-                  <div key={d} className="relative border-l border-line" style={{ height: (endMin - startMin) * PX }}>
-                    {hours.slice(1, -1).map((h) => (
+                  <div key={d} className={cx("relative border-l border-line", d === ctx.today && "bg-brand-50/40")} style={{ height: (endMin - startMin) * PX }}>
+                    {hours.slice(1).map((h) => (
                       <div key={h} aria-hidden className="absolute inset-x-0 border-t border-dashed border-line" style={{ top: (h * 60 - startMin) * PX }} />
                     ))}
+                    {d === ctx.today && nowMin >= startMin && nowMin <= endMin && (
+                      <div aria-hidden className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-brand-600" style={{ top: (nowMin - startMin) * PX }}>
+                        <span className="absolute -left-1 -top-[5px] h-2 w-2 rounded-full bg-brand-600" />
+                      </div>
+                    )}
                     <h3 className="sr-only">{fmtDate(d, locale, { weekday: "long", day: "numeric", month: "long" })}</h3>
                     <ul>
                       {lanes(list).map(({ s, lane, lanes: n }) => (
-                        <li
-                          key={s.id}
-                          className="absolute p-0.5"
-                          style={{ top: (minutes(s.start_time) - startMin) * PX, height: Math.max(blockMin(s, ctx, markOf(s.id)), (minutes(s.end_time) - minutes(s.start_time)) * PX), left: `${(lane / n) * 100}%`, width: `${100 / n}%` }}
-                        >
-                          <SessionBlock s={s} ctx={ctx} t={t} base={base} mark={markOf(s.id)} compact />
+                        <li key={s.id} className="absolute p-0.5" style={{ top: (minutes(s.start_time) - startMin) * PX, height: Math.max(48, (minutes(s.end_time) - minutes(s.start_time)) * PX), left: `${(lane / n) * 100}%`, width: `${100 / n}%` }}>
+                          <WeekBlock s={s} ctx={ctx} t={t} base={base} locale={locale} mark={markOf(s.id)} narrow={n > 2} />
                         </li>
                       ))}
                     </ul>
@@ -265,130 +271,215 @@ export default async function TimetablePage({ params, searchParams }: { params: 
         )}
       </section>
 
-      {/* ── Phones and tablets: daily agenda ── */}
-      <section className="lg:hidden" aria-labelledby="day-h">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <Link href={q(addDays(date, -1))} className={buttonClass("secondary", "sm")} aria-label={t("academics.timetable.prevDay")}>
-            <ChevronLeft aria-hidden className="h-4 w-4" />
-          </Link>
-          <h2 id="day-h" className="text-center text-base font-semibold">
-            {fmtDate(date, locale, { weekday: "long", day: "numeric", month: "long" })}
-          </h2>
-          <Link href={q(addDays(date, 1))} className={buttonClass("secondary", "sm")} aria-label={t("academics.timetable.nextDay")}>
-            <ChevronRight aria-hidden className="h-4 w-4" />
-          </Link>
-        </div>
-        {date !== ctx.today && <div className="mb-3 flex justify-center">{todayLink}</div>}
-        {weekHolidays
-          .filter((h) => h.date === date)
-          .map((h) => (
-            <p key={h.id} className="mb-3">
-              <Badge tone="warn" icon={CalendarOff}>
-                {t("academics.timetable.holiday", { name: h.name })}
-              </Badge>
-            </p>
-          ))}
-        {empty ? (
-          <Card>{empty}</Card>
-        ) : sessions.filter((s) => s.date === date).length === 0 ? (
-          <Card>
-            <EmptyState icon={CalendarOff} title={t("academics.timetable.noneThisDay")} />
-          </Card>
-        ) : (
-          <ul className="space-y-2">
-            {sessions
-              .filter((s) => s.date === date)
-              .map((s) => (
-                <li key={s.id}>
-                  <SessionBlock s={s} ctx={ctx} t={t} base={base} mark={markOf(s.id)} />
-                </li>
-              ))}
-          </ul>
-        )}
+      {/* ── Phones and tablets: one day at a time, swipe for the next ── */}
+      <section className="lg:hidden" aria-label={t("nav.timetable")}>
+        <DayPager
+          key={`${weekStart} ${date} ${campusId ?? ""}`}
+          today={ctx.today}
+          start={date}
+          label={t("nav.timetable")}
+          prev={{ href: q(addDays(date, -7)), label: t("academics.timetable.prevWeek") }}
+          next={{ href: q(addDays(date, 7)), label: t("academics.timetable.nextWeek") }}
+          days={days.map((d) => ({
+            date: d,
+            short: fmtDate(d, locale, { weekday: "short" }),
+            full: fmtDate(d, locale, { weekday: "long", day: "numeric", month: "long" }),
+            href: q(d),
+            busy: sessions.some((s) => s.date === d && s.status !== "cancelled"),
+          }))}
+          panels={days.map((d) => {
+            const list = sessions.filter((s) => s.date === d);
+            return (
+              <div key={d}>
+                {weekHolidays
+                  .filter((h) => h.date === d)
+                  .map((h) => (
+                    <p key={h.id} className="mb-3">
+                      <Badge tone="warn" icon={CalendarOff}>
+                        {t("academics.timetable.holiday", { name: h.name })}
+                      </Badge>
+                    </p>
+                  ))}
+                {empty ? (
+                  <Card>{empty}</Card>
+                ) : list.length === 0 ? (
+                  <Card>
+                    <EmptyState icon={CalendarOff} title={t("academics.timetable.noneThisDay")} />
+                  </Card>
+                ) : (
+                  <ul className="space-y-3">
+                    {list.map((s) => (
+                      <li key={s.id}>
+                        <DayCard s={s} ctx={ctx} t={t} base={base} mark={markOf(s.id)} current={d === ctx.today && s.status !== "cancelled" && hm(s.start_time) <= now && now < hm(s.end_time)} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        />
+        {!days.includes(ctx.today) && <div className="mt-4 flex justify-center">{todayLink}</div>}
       </section>
     </>
   );
 }
 
-/** Short sessions still get room for time, name, status and the register link. */
-function blockMin(s: SessionRow, ctx: WorkspaceCtx, mark?: Mark) {
-  const hasLink = s.status !== "cancelled" && s.date <= ctx.today && (mark?.open || (ctx.teachingSectionIds.includes(s.section_id) && can(ctx, "attendance.take")) || can(ctx, "attendance.view"));
-  return (hasLink ? 86 : 58) + (s.register_status || s.status === "cancelled" ? 24 : 0) + (mark ? 26 : 0);
+interface SessionProps {
+  s: SessionRow;
+  ctx: WorkspaceCtx;
+  t: TFn;
+  base: string;
+  mark?: Mark;
 }
 
-function SessionBlock({ s, ctx, t, base, compact, mark }: { s: SessionRow; ctx: WorkspaceCtx; t: TFn; base: string; compact?: boolean; mark?: Mark }) {
-  const cancelled = s.status === "cancelled";
-  const mine = (ctx.teachingSectionIds.includes(s.section_id) && can(ctx, "attendance.take")) || !!mark?.open;
-  const canOpenSection = can(ctx, "academics.view") && !mark?.coverOnly;
+const titleOf = (s: SessionRow) => sessionTitle({ section_name: s.section_name, course_name: s.course_code ?? s.course_name });
+
+function SessionStatus({ s, t }: Pick<SessionProps, "s" | "t">) {
+  if (s.status === "cancelled")
+    return (
+      <Badge tone="danger" icon={Ban}>
+        {t("academics.sessions.cancelled")}
+      </Badge>
+    );
+  if (s.register_status === "submitted")
+    return (
+      <Badge tone="ok" icon={CheckCircle2}>
+        {t("academics.sessions.submitted")}
+      </Badge>
+    );
+  if (s.register_status === "draft")
+    return (
+      <Badge tone="warn" icon={FileText}>
+        {t("academics.sessions.draft")}
+      </Badge>
+    );
+  return null;
+}
+
+/** Who, where and why, one line each. */
+function SessionFacts({ s, t, mark }: Pick<SessionProps, "s" | "t" | "mark">) {
   // "Cover for …" already names the absent teacher.
   const teachers = mark?.coverOnly ? [] : s.teachers;
-  const attendance = !cancelled && s.date <= ctx.today && (mine || (can(ctx, "attendance.view") && !mark?.coverOnly));
-  const title = s.course_code ? `${s.section_name} · ${s.course_code}` : s.section_name;
-  const status = cancelled ? (
-    <Badge tone="danger" icon={Ban}>
-      {t("academics.sessions.cancelled")}
-    </Badge>
-  ) : s.register_status === "submitted" ? (
-    <Badge tone="ok" icon={CheckCircle2}>
-      {t("academics.sessions.submitted")}
-    </Badge>
-  ) : s.register_status === "draft" ? (
-    <Badge tone="warn" icon={FileText}>
-      {t("academics.sessions.draft")}
-    </Badge>
-  ) : null;
+  const line = "flex items-start gap-2 break-words text-sm text-ink-muted";
   return (
-    <div
-      data-hue={hueOf(s.section_name)}
-      className={cx(
-        "h-full overflow-hidden rounded-xl border-l-4 text-sm",
-        cancelled ? "border-line bg-surface-2 text-ink-muted" : "border-hue bg-hue-50",
-        compact ? "px-1.5 py-1" : "flex flex-wrap items-start justify-between gap-2 px-4 py-3",
-      )}
-    >
-      <div className="min-w-0">
-        <p className={cx("tabular-nums", compact ? "text-[11px]" : "text-xs text-ink-muted", cancelled && "line-through")}>
-          <Clock aria-hidden className="mr-1 inline h-3 w-3" />
-          {hm(s.start_time)}–{hm(s.end_time)}
-        </p>
-        {canOpenSection ? (
-          <Link href={`${base}/classes/${s.section_id}`} className={cx("block min-h-6 truncate font-medium leading-6 hover:underline", cancelled ? "line-through" : "text-hue-ink")}>
-            {title}
-          </Link>
-        ) : (
-          <p className={cx("truncate font-medium", cancelled && "line-through")}>{title}</p>
-        )}
-        {!compact && s.course_name && <p className="text-xs text-ink-muted">{s.course_name}</p>}
-        {mark && (
-          <CoverMark
-            coverFor={mark.forName ? [mark.forName] : undefined}
-            coveredBy={mark.by}
-            t={t}
-            className={cx("flex items-start gap-1 font-medium text-hue-ink", compact ? "text-[11px]" : "text-xs")}
-          />
-        )}
-        <p className={cx("truncate text-ink-muted", compact ? "text-[11px]" : "text-xs")}>
-          {s.room_name && (
-            <>
-              <MapPin aria-hidden className="mr-0.5 inline h-3 w-3" />
-              {s.room_name}
-              {teachers.length > 0 && " · "}
-            </>
-          )}
+    <>
+      {mark && <CoverMark coverFor={mark.forName ? [mark.forName] : undefined} coveredBy={mark.by} t={t} className="flex items-start gap-2 break-words text-sm font-medium text-brand-800" />}
+      {teachers.length > 0 && (
+        <p className={line}>
+          <UserRound aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           {teachers.join(", ")}
         </p>
-        {cancelled && s.cancel_reason && <p className={cx("text-ink-muted", compact ? "truncate text-[11px]" : "text-xs")}>{t("academics.timetable.reason", { reason: s.cancel_reason })}</p>}
-        {status && <div className="mt-1">{status}</div>}
-      </div>
-      {attendance && (
-        <Link
-          href={`${base}/attendance/${s.id}`}
-          className={compact ? "mt-1 inline-flex min-h-6 items-center gap-1 text-[11px] font-medium text-hue-ink underline" : buttonClass(mine && s.register_status !== "submitted" ? "primary" : "secondary", "sm")}
-        >
-          <ClipboardCheck aria-hidden className={compact ? "h-3 w-3" : "h-4 w-4"} />
-          {mine && s.register_status !== "submitted" ? t("academics.sessions.takeAttendance") : t("academics.sessions.openRegister")}
+      )}
+      {s.room_name && (
+        <p className={line}>
+          <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          {s.room_name}
+        </p>
+      )}
+      {s.status === "cancelled" && s.cancel_reason && <p className="break-words text-sm text-ink-muted">{t("academics.timetable.reason", { reason: s.cancel_reason })}</p>}
+    </>
+  );
+}
+
+const canOpenClass = (ctx: WorkspaceCtx, mark?: Mark) => can(ctx, "academics.view") && !mark?.coverOnly;
+
+/** The register and the class page, for people who may open them. */
+function SessionActions({ s, ctx, t, base, mark, className, registerOnly }: SessionProps & { className?: string; registerOnly?: boolean }) {
+  const mine = (ctx.teachingSectionIds.includes(s.section_id) && can(ctx, "attendance.take")) || !!mark?.open;
+  const register = s.status !== "cancelled" && s.date <= ctx.today && (mine || (can(ctx, "attendance.view") && !mark?.coverOnly));
+  const take = mine && s.register_status !== "submitted";
+  const section = !registerOnly && canOpenClass(ctx, mark);
+  if (!register && !section) return null;
+  return (
+    <div className={cx("flex flex-wrap gap-2", className)}>
+      {register && (
+        <Link href={`${base}/attendance/${s.id}`} className={buttonClass(take ? "primary" : "secondary", "sm", "min-h-11 flex-1 whitespace-nowrap")}>
+          <ClipboardCheck aria-hidden className="h-4 w-4" />
+          {t(take ? "academics.sessions.takeAttendance" : "academics.sessions.openRegister")}
+        </Link>
+      )}
+      {section && (
+        <Link href={`${base}/classes/${s.section_id}`} className={buttonClass("secondary", "sm", "min-h-11 flex-1 whitespace-nowrap")}>
+          <BookOpen aria-hidden className="h-4 w-4" />
+          {t("academics.timetable.openClass")}
         </Link>
       )}
     </div>
+  );
+}
+
+/** Week view: the name and the time. Everything else is in the panel it opens. */
+function WeekBlock({ locale, narrow, ...p }: SessionProps & { locale: string; narrow: boolean }) {
+  const { s, t, mark } = p;
+  const cancelled = s.status === "cancelled";
+  const Icon = cancelled ? Ban : s.register_status === "submitted" ? CheckCircle2 : mark ? UserRoundCheck : null;
+  const time = `${hm(s.start_time)}–${hm(s.end_time)}`;
+  return (
+    <Peek
+      label={[titleOf(s), time, cancelled && t("academics.sessions.cancelled"), s.register_status === "submitted" && t("academics.sessions.submitted")].filter(Boolean).join(", ")}
+      className="block h-full w-full rounded-lg text-left"
+      block={
+        <span
+          data-hue={hueOf(s.section_name)}
+          className={cx("flex h-full flex-col overflow-hidden rounded-lg border-l-4 px-1.5 py-1 hover:brightness-95 dark:hover:brightness-125", cancelled ? "border-line bg-surface-2 text-ink-muted line-through" : "border-hue bg-hue-50 text-hue-ink")}
+        >
+          <span className="break-words text-[13px] font-semibold leading-tight">{narrow ? classMark(s.section_name) : titleOf(s)}</span>
+          <span className="flex items-center gap-1 text-xs leading-tight tabular-nums">
+            {hm(s.start_time)}
+            {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
+          </span>
+        </span>
+      }
+    >
+      <div className="flex items-start gap-4">
+        <ClassTile name={s.section_name} size="lg" />
+        <div className="min-w-0 space-y-1">
+          <h2 className="break-words text-lg font-semibold leading-snug text-heading">{titleOf(s)}</h2>
+          <p className="tabular-nums text-ink">
+            {fmtDate(s.date, locale, { weekday: "long", day: "numeric", month: "long" })}, {time}
+          </p>
+          <SessionStatus s={s} t={t} />
+        </div>
+      </div>
+      <div className="mt-4 space-y-2">
+        <SessionFacts s={s} t={t} mark={mark} />
+      </div>
+      <SessionActions {...p} className="mt-5" />
+    </Peek>
+  );
+}
+
+/** Phones: a card with the time beside it. */
+function DayCard({ current, ...p }: SessionProps & { current: boolean }) {
+  const { s, t, mark, ctx, base } = p;
+  const cancelled = s.status === "cancelled";
+  return (
+    <article className="flex gap-3">
+      <p className={cx("w-12 shrink-0 pt-3 text-right tabular-nums", cancelled && "line-through")}>
+        <span className="block font-semibold leading-tight text-ink">{hm(s.start_time)}</span>
+        <span className="block text-sm text-ink-muted">{hm(s.end_time)}</span>
+      </p>
+      <div data-hue={hueOf(s.section_name)} className={cx("min-w-0 flex-1 rounded-2xl border-l-4 px-4 py-3", cancelled ? "border-line bg-surface-2" : "border-hue bg-hue-50", current && "ring-2 ring-hue")}>
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className={cx("break-words text-lg font-semibold leading-snug", cancelled ? "text-ink-muted line-through" : "text-hue-ink")}>
+            {canOpenClass(ctx, mark) ? (
+              <Link href={`${base}/classes/${s.section_id}`} className="inline-flex min-h-8 items-center gap-1 hover:underline">
+                {titleOf(s)}
+                <ChevronRight aria-hidden className="h-4 w-4 shrink-0" />
+              </Link>
+            ) : (
+              titleOf(s)
+            )}
+          </h3>
+          {current && <Badge tone="brand">{t("home.now")}</Badge>}
+          <SessionStatus s={s} t={t} />
+        </div>
+        <div className="mt-1 space-y-1">
+          <SessionFacts s={s} t={t} mark={mark} />
+        </div>
+        <SessionActions {...p} registerOnly className="mt-3" />
+      </div>
+    </article>
   );
 }

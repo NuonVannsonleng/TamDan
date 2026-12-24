@@ -259,7 +259,7 @@
       "removeConfirm": "Remove this holiday? Sessions it cancelled will be scheduled again."
     },
     "timetable": {
-      "staffIntro": "Sessions for the campuses you can see. Weekly view on larger screens, daily agenda on phones.",
+      "staffIntro": "Classes on the campuses you can see. Choose a class for its details.",
       "mineIntro": "Your classes this week.",
       "weekOf": "{from} – {to}",
       "prevWeek": "Previous week",
@@ -274,7 +274,8 @@
       "whoCanAssign": "People who can assign classes:",
       "staffEmpty": "Create classes and add weekly meeting times to fill the timetable.",
       "staffEmptyView": "No classes are scheduled for this week.",
-      "selfEmpty": "Nothing is scheduled for you this week."
+      "selfEmpty": "Nothing is scheduled for you this week.",
+      "openClass": "Open class"
     },
     "setup": {
       "ownerOnly": "Only the institution owner can run setup",

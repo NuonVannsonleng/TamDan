@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Ban, CalendarClock, History } from "lucide-react";
-import { Alert, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
+import { Alert, Avatar, Card, CardHeader, ClassTile, EmptyState, PageHeader } from "@/components/ui";
+import { Ring } from "@/components/figures";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { AppError } from "@/server/errors";
@@ -8,7 +9,7 @@ import { getRegister, type RegisterView } from "@/server/services/attendance";
 import { COVER_GRACE_DAYS } from "@/server/services/cover";
 import { addDays, hhmm } from "@/lib/dates";
 import { MarkBadge, RateFigure, RegisterBadge, FormulaNote } from "../badges";
-import { fmtDate, fmtDateTime, isUuid } from "../format";
+import { fmtDate, fmtDateTime, fmtWeekdayDate, isUuid } from "../format";
 import { RegisterEditor } from "./register-editor";
 import { CorrectEntry } from "./corrections";
 
@@ -45,24 +46,31 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
     <>
       <PageHeader
         back={{ href: `${base}/attendance?date=${s.date}`, label: t("attendance.register.back") }}
+        lead={<ClassTile name={s.section_name} size="lg" />}
         title={title}
-        actions={<RegisterBadge sessionStatus={s.status} registerStatus={reg?.status ?? null} />}
+        description={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-base tabular-nums text-ink">
+              {fmtWeekdayDate(locale, s.date)}, {hhmm(s.start_time)}–{hhmm(s.end_time)}
+            </span>
+            <RegisterBadge sessionStatus={s.status} registerStatus={reg?.status ?? null} />
+          </span>
+        }
       />
 
-      <Card className="mb-4">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-3 text-sm sm:grid-cols-3 sm:px-5 lg:grid-cols-6">
-          <Info label={t("attendance.register.date")} value={fmtDate(locale, s.date, "full")} wide />
-          <Info label={t("attendance.register.time")} value={`${hhmm(s.start_time)}–${hhmm(s.end_time)}`} />
-          <Info label={t("attendance.register.group")} value={s.section_name} />
-          <Info label={t("attendance.register.instructors")} value={s.teachers.length ? s.teachers.map((x) => x.name).join(", ") : t("attendance.list.noTeacher")} />
-          <Info label={t("attendance.register.room")} value={s.room_name ?? t("attendance.register.noRoom")} />
-          <Info label={t("attendance.register.campus")} value={s.campus_name} />
-        </dl>
-        <p className="border-t border-line px-4 py-2 text-sm text-ink-muted sm:px-5">
-          {t(submitted ? "attendance.submitted.snapshot" : "attendance.register.roster", { date: fmtDate(locale, s.date), count: entries.length })}
-          {submitted ? ` · ${t("attendance.list.learners", { count: entries.length })}` : ""}
-        </p>
-      </Card>
+      {/* Folded, so the first learner is on the screen at once, also on a phone. */}
+      <details className="-mt-3 mb-3">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-lg text-sm font-medium text-brand-700">{t("attendance.register.details")}</summary>
+        <Card className="mt-1">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-4 py-3 text-sm sm:grid-cols-4 sm:px-5">
+            <Info label={t("attendance.register.group")} value={s.section_name} />
+            <Info label={t("attendance.register.instructors")} value={s.teachers.length ? s.teachers.map((x) => x.name).join(", ") : t("attendance.list.noTeacher")} />
+            <Info label={t("attendance.register.room")} value={s.room_name ?? t("attendance.register.noRoom")} />
+            <Info label={t("attendance.register.campus")} value={s.campus_name} />
+          </dl>
+          <p className="border-t border-line px-4 py-2 text-sm text-ink-muted sm:px-5">{t(submitted ? "attendance.submitted.snapshot" : "attendance.register.roster", { date: fmtDate(locale, s.date), count: entries.length })}</p>
+        </Card>
+      </details>
 
       {covers.map((c, i) => (
         <Alert key={i} tone="info" className="mb-4">
@@ -119,9 +127,9 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
   );
 }
 
-function Info({ label, value, wide }: { label: string; value: string; wide?: boolean }) {
+function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className={wide ? "col-span-2 min-w-0 sm:col-span-1 lg:col-span-1" : "min-w-0"}>
+    <div className="min-w-0">
       <dt className="text-xs font-medium text-ink-muted">{label}</dt>
       <dd className="mt-0.5 break-words text-ink">{value}</dd>
     </div>
@@ -150,23 +158,30 @@ function SubmittedView({
       </Alert>
 
       <Card>
-        <CardHeader title={t("attendance.register.totals")} />
-        <div className="grid gap-4 p-4 sm:grid-cols-[1fr_auto] sm:p-5">
-          <ul className="flex flex-wrap gap-2 text-sm">
+        <h2 className="sr-only">{t("attendance.register.totals")}</h2>
+        <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:p-5">
+          <div className="flex items-center gap-4">
+            {summary.rate !== null && (
+              <Ring value={summary.rate} label={t("attendance.rate.counts", { attended: summary.attended, eligible: summary.eligible })} size={88} stroke={9}>
+                <span className="text-lg font-bold tabular-nums text-ink">{Math.round(summary.rate * 100)}%</span>
+              </Ring>
+            )}
+            <div>
+              <p className="text-sm text-ink-muted">{t("attendance.rate.label")}</p>
+              <RateFigure r={summary} showFormula={false} />
+            </div>
+          </div>
+          <ul className="grid flex-1 grid-cols-4 gap-2 text-center">
             {(["present", "late", "absent", "excused"] as const).map((k) => (
-              <li key={k} className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 tabular-nums">
-                <MarkBadge mark={k} />
-                <strong>{summary[k]}</strong>
+              <li key={k} className="rounded-xl bg-surface-2 px-1 py-3">
+                <strong className="block text-2xl tabular-nums text-ink">{summary[k]}</strong>
+                <span className="block break-words text-xs text-ink-muted">{t(`attendance.mark.${k}`)}</span>
               </li>
             ))}
           </ul>
-          <div aria-label={t("attendance.rate.label")}>
-            <p className="text-sm text-ink-muted">{t("attendance.rate.label")}</p>
-            <RateFigure r={summary} showFormula={false} />
-          </div>
-          <div className="sm:col-span-2">
-            <FormulaNote />
-          </div>
+        </div>
+        <div className="border-t border-line px-4 py-2.5 sm:px-5">
+          <FormulaNote />
         </div>
       </Card>
 
@@ -174,8 +189,9 @@ function SubmittedView({
         <CardHeader title={t("attendance.list.learners", { count: entries.length })} />
         <ul className="divide-y divide-line">
           {entries.map((e) => (
-            <li key={e.person_id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:px-5">
-              <div className="min-w-0">
+            <li key={e.person_id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
+              <Avatar name={e.display_name} />
+              <div className="min-w-0 flex-1">
                 <p className="font-medium break-words text-ink">{e.display_name}</p>
                 {e.local_name && (
                   <p className="text-sm break-words text-ink" lang={hasKhmer(e.local_name) ? "km" : undefined}>
@@ -189,8 +205,8 @@ function SubmittedView({
                   </p>
                 )}
               </div>
-              <div className="flex flex-col items-start gap-1 sm:items-end">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="flex max-w-[45%] flex-col items-end gap-1 text-right">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   <MarkBadge mark={e.status} />
                   {e.corrected && e.original_status && (
                     <span className="text-xs text-ink-muted">

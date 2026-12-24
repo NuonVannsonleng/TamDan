@@ -210,6 +210,7 @@ tests/                    Vitest suites (service level, in-memory database)
 - A post is an announcement. `src/server/services/feed.ts` decides who sees it (`VISIBLE`): people who received it and its author. Use it for anything new about posts.
 - Photos are in `announcement_photos` and are served only by `/api/w/[slug]/photos/[photoId]`, with an access check and `no-store`. `cleanJpeg()` (`src/server/jpeg.ts`) keeps only what is needed to draw the picture; never store a photo without it.
 - `src/components/figures.tsx` has the ring, the day bars and counting numbers. They are plain markup with CSS motion; the number is always written as text too.
+- `WeekStrip` (`src/components/week-strip.tsx`) is the row of seven days; use it wherever a page shows one day. The timetable's `DayPager` adds swiping with the browser's own scroll snapping.
 - Extra demo content belongs in `src/server/dev/seed-showcase.ts`, not in `seedDemo()`, whose exact contents the tests check.
 
 ## Motion

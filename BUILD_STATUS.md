@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-24 (home and school feed, step 2)_
+_Last updated: 2026-12-24 (attendance and timetable, step 3)_
 
 ## Milestones (phase 1)
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-24 (home and school feed, step 2)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
-## Design plan (step 2 of 6 done, 2026-12-24)
+## Design plan (step 3 of 6 done, 2026-12-24)
 
 The owner asked for all remaining steps, each pushed on its own.
 
@@ -21,10 +21,14 @@ The owner asked for all remaining steps, each pushed on its own.
    - The author, or someone who may publish to the whole institution, can remove a post. Its photos are deleted for good; the text stays in the publisher's list, marked as removed.
    - The old "Dashboard" is now "Attendance overview", because its other numbers are on the home screen.
    - `npm run db:seed` and the button at `/dev/demo` also add three posts with drawn pictures and two weeks of attendance to the Sunrise demo school. This only adds, and only once.
-3. Attendance and timetable: not started. Class names are still cut short in the week view.
+3. **Attendance and timetable: done.** The class details are folded, so the first learner is on the screen at once, and a learner takes about 40% less height. A ring at the bottom fills while the teacher marks; when everyone is marked, a short burst of confetti shows it. Submitting and correcting open a panel.
+   - Timetable, computers: class names are always readable, only the hours in use are shown, a line marks the time now, and a class opens a panel with its details and links. Phones: a strip with the days of the week, and swiping between days.
+   - Fixed: after a refused submit, the message stayed and paused the automatic saving, also when everyone was marked by then.
 4. People, search and a shorter menu: not started.
 5. Scores and money: not started.
 6. Final polish: not started.
+
+Checked for step 3: 694 automated tests; on a production build in Chrome at phone size, marking, the refused submit, marking all, submitting, a correction panel, real touch swipes between days and reloading on the chosen day; the week view and its panel on a desktop; both themes and Khmer.
 
 Checked for step 2: 694 automated tests; on a production build in Chrome, the home screen of five roles on desktop and phone, in both themes and in Khmer; writing a post with photos, the heart, the photo viewer by keyboard, removing a post, and that another school gets "not found" for a photo.
 
