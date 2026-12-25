@@ -71,9 +71,11 @@ export function ActionForm({
       }
       setFields({});
       if (resetOnSuccess) formRef.current?.reset();
-      if (successMessage) toast(successMessage);
-      onSuccess?.(res.data);
       const dest = typeof redirectTo === "function" ? redirectTo(res.data) : redirectTo;
+      // Nobody should wonder whether a button worked: without its own answer, a form says "Done".
+      if (successMessage) toast(successMessage);
+      else if (!dest && !onSuccess) toast(t("common.done"));
+      onSuccess?.(res.data);
       if (dest) router.push(dest);
       else if (refresh) router.refresh();
     });

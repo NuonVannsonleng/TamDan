@@ -382,14 +382,16 @@ function SessionFacts({ s, t, mark }: Pick<SessionProps, "s" | "t" | "mark">) {
   );
 }
 
-const canOpenClass = (ctx: WorkspaceCtx, mark?: Mark) => can(ctx, "academics.view") && !mark?.coverOnly;
+// A teacher opens the classes they teach; their own child's class is only shown.
+const canOpenClass = (ctx: WorkspaceCtx, sectionId: string, mark?: Mark) =>
+  can(ctx, "academics.view") && !mark?.coverOnly && (!onlyTeacherAcademics(ctx) || ctx.teachingSectionIds.includes(sectionId));
 
 /** The register and the class page, for people who may open them. */
 function SessionActions({ s, ctx, t, base, mark, className, registerOnly }: SessionProps & { className?: string; registerOnly?: boolean }) {
   const mine = (ctx.teachingSectionIds.includes(s.section_id) && can(ctx, "attendance.take")) || !!mark?.open;
   const register = s.status !== "cancelled" && s.date <= ctx.today && (mine || (can(ctx, "attendance.view") && !mark?.coverOnly));
   const take = mine && s.register_status !== "submitted";
-  const section = !registerOnly && canOpenClass(ctx, mark);
+  const section = !registerOnly && canOpenClass(ctx, s.section_id, mark);
   if (!register && !section) return null;
   return (
     <div className={cx("flex flex-wrap gap-2", className)}>
@@ -463,7 +465,7 @@ function DayCard({ current, ...p }: SessionProps & { current: boolean }) {
       <div data-hue={hueOf(s.section_name)} className={cx("min-w-0 flex-1 rounded-2xl border-l-4 px-4 py-3", cancelled ? "border-line bg-surface-2" : "border-hue bg-hue-50", current && "ring-2 ring-hue")}>
         <div className="flex flex-wrap items-center gap-2">
           <h3 className={cx("break-words text-lg font-semibold leading-snug", cancelled ? "text-ink-muted line-through" : "text-hue-ink")}>
-            {canOpenClass(ctx, mark) ? (
+            {canOpenClass(ctx, s.section_id, mark) ? (
               <Link href={`${base}/classes/${s.section_id}`} className="inline-flex min-h-8 items-center gap-1 hover:underline">
                 {titleOf(s)}
                 <ChevronRight aria-hidden className="h-4 w-4 shrink-0" />

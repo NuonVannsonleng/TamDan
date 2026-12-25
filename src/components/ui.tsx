@@ -133,7 +133,10 @@ export function EmptyState({
   title,
   body,
   actions,
+  as: Title = "p",
 }: {
+  /** "h1" when this is the whole page. */
+  as?: "p" | "h1";
   icon?: LucideIcon;
   title: ReactNode;
   body?: ReactNode;
@@ -142,7 +145,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
       {Icon && <EmptyArt icon={Icon} className="mb-4" />}
-      <p className="text-balance text-base font-semibold text-heading">{title}</p>
+      <Title className="text-balance text-base font-semibold text-heading">{title}</Title>
       {body && <p className="mt-1 max-w-md text-sm text-ink-muted">{body}</p>}
       {actions && <div className="mt-4 flex flex-wrap justify-center gap-2">{actions}</div>}
     </div>

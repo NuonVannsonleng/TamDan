@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-24 (final polish, step 6)_
+_Last updated: 2026-12-25 (role test)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,17 @@ _Last updated: 2026-12-24 (final polish, step 6)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Role test (2026-12-25)
+
+Every page, form and main job was tested as all 11 school roles, the platform operator and a visitor, on a production build with a separate copy of the demo data. Nobody could open records they shouldn't. **14 problems were found and fixed**, including a crash in the contract list, a teacher who couldn't be taken off a class after its period was closed, and import headers that weren't recognised. The plan, results, bugs and gaps are in [docs/ROLE_TESTS.md](docs/ROLE_TESTS.md).
+
+| Command | Result (2026-12-25) |
+|---|---|
+| `npx tsc --noEmit` | Clean |
+| `npm test` | 55 files, 718 tests passed |
+
+Not tested: Safari, Firefox, real phones, a real bank app or messages, many people at once, and the Khmer text by a native speaker.
 
 ## Design plan (all 6 steps done, 2026-12-24)
 

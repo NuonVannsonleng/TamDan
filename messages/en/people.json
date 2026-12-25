@@ -218,27 +218,7 @@
       "effective": "effective {date}",
       "until": "until {date}",
       "viaImport": "via spreadsheet import",
-      "reason": "Reason: {reason}",
-      "actions": {
-        "student_created": "Student record created",
-        "student_updated": "Student details changed",
-        "student_status_active": "Restored as active",
-        "student_status_withdrawn": "Withdrawn",
-        "student_status_graduated": "Graduated",
-        "student_status_archived": "Archived",
-        "enrollment_created": "Enrolled in a class",
-        "enrollment_transferred": "Transferred between classes",
-        "enrollment_ended": "Enrollment ended",
-        "program_enrolled": "Enrolled in a program",
-        "guardian_linked": "Guardian link verified",
-        "guardian_revoked": "Guardian link revoked",
-        "guardian_authorized_by_student": "Learner authorisation recorded",
-        "guardian_authorization_withdrawn": "Learner authorisation withdrawn",
-        "employee_created": "Employee record created",
-        "employee_updated": "Employee details changed",
-        "employee_hr_updated": "Private HR record updated",
-        "employee_offboarded": "Offboarded"
-      }
+      "reason": "Reason: {reason}"
     },
     "attendance": {
       "rate": "Attendance rate",

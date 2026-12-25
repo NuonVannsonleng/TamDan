@@ -7,7 +7,7 @@ export default function WorkspaceError({ reset }: { error: Error; reset: () => v
   const t = useT();
   return (
     <div role="alert">
-      <EmptyState icon={CloudAlert} title={t("error.boundaryTitle")} body={t("error.boundaryBody")} actions={<Button onClick={reset}>{t("common.retry")}</Button>} />
+      <EmptyState as="h1" icon={CloudAlert} title={t("error.boundaryTitle")} body={t("error.boundaryBody")} actions={<Button onClick={reset}>{t("common.retry")}</Button>} />
     </div>
   );
 }

@@ -73,7 +73,8 @@ export async function createPeriod(ctx: WorkspaceCtx, input: unknown): Promise<{
     if (d.parentId) {
       const p = await one<PeriodRow>(tx, "select * from academic_periods where id=$1", [d.parentId]);
       if (!p) throw invalid({ parentId: "v.invalid" });
-      if (d.startDate < p.start_date || d.endDate > p.end_date) throw invalid({ startDate: "v.invalid" });
+      if (d.startDate < p.start_date) throw invalid({ startDate: "academics.error.outsideParent" });
+      if (d.endDate > p.end_date) throw invalid({ endDate: "academics.error.outsideParent" });
     }
     const row = await one<{ id: string }>(
       tx,
@@ -551,13 +552,14 @@ export async function endTeachingAssignment(ctx: WorkspaceCtx, assignmentId: str
   await ctxTx(ctx, async (tx) => {
     const a = await one<{ id: string; section_id: string; start_date: string; campus_id: string }>(
       tx,
-      "select ta.id, ta.section_id, ta.start_date, s.campus_id from teaching_assignments ta join sections s on s.id=ta.section_id where ta.id=$1 and ta.end_date is null",
-      [assignmentId],
+      "select ta.id, ta.section_id, ta.start_date, s.campus_id from teaching_assignments ta join sections s on s.id=ta.section_id where ta.id=$1 and (ta.end_date is null or ta.end_date >= $2)",
+      // A planned end (a closed period, for example) can still be brought forward.
+      [assignmentId, ctx.today],
     );
     if (!a) throw notFound();
     assertCampus(ctx, "academics.manage", a.campus_id);
     const end = endDate && isIsoDate(endDate) ? endDate : addDays(ctx.today, -1);
-    await tx.query("update teaching_assignments set end_date = greatest(start_date - 1, $2::date), ended_reason='ended' where id=$1", [assignmentId, end]);
+    await tx.query("update teaching_assignments set end_date = least(end_date, greatest(start_date - 1, $2::date)), ended_reason='ended' where id=$1", [assignmentId, end]);
     await audit(tx, ctx.institution.id, "teaching.ended", "section", a.section_id, { assignmentId });
   });
 }

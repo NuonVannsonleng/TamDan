@@ -87,14 +87,15 @@ async function seedScores(today: string) {
   const [section] = await systemQuery<{ id: string; institution_id: string }>("select s.id, s.institution_id from sections s join institutions i on i.id=s.institution_id where i.slug=$1 and s.name='Grade 7A'", [SLUG]);
   if (!section) return;
   const [teacher] = await systemQuery<{ user_id: string }>("select id as user_id from users where lower(email)=$1", [`dara@${DEMO_EMAIL_DOMAIN}`]);
+  const [registrar] = await systemQuery<{ user_id: string }>("select id as user_id from users where lower(email)=$1", [`sunrise.registrar@${DEMO_EMAIL_DOMAIN}`]);
   for (const [n, x] of SCORES.entries()) {
     const [known] = await systemQuery("select 1 as x from assessments where section_id=$1 and title=$2", [section.id, x.title]);
     if (known) continue;
     const day = addDays(today, -x.daysAgo);
     const [a] = await systemQuery<{ id: string }>(
-      `insert into assessments (institution_id, section_id, title, kind, max_score, weight, assessment_date, results_status, created_by, published_at)
-       values ($1,$2,$3,$4,$5,1,$6,'published',$7,$6::date + interval '3 days') returning id`,
-      [section.institution_id, section.id, x.title, x.kind, x.max, day, teacher?.user_id ?? null],
+      `insert into assessments (institution_id, section_id, title, kind, max_score, weight, assessment_date, results_status, created_by, published_at, published_by)
+       values ($1,$2,$3,$4,$5,1,$6,'published',$7,$6::date + interval '3 days',$8) returning id`,
+      [section.institution_id, section.id, x.title, x.kind, x.max, day, teacher?.user_id ?? null, registrar?.user_id ?? null],
     );
     const learners = await systemQuery<{ person_id: string }>(
       "select e.person_id from enrollments e join student_profiles sp on sp.person_id=e.person_id where e.section_id=$1 and e.start_date <= $2 and (e.end_date is null or e.end_date >= $2) order by sp.student_number",

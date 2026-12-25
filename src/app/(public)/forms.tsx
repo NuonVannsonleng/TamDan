@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ActionForm, SubmitButton, TextField, SelectField } from "@/components/form";
 import { useT } from "@/components/i18n";
-import { buttonClass } from "@/components/ui";
+import { Alert, buttonClass } from "@/components/ui";
 import {
   signInAction,
   signUpAction,
@@ -51,8 +51,15 @@ export function SignUpForm({ next, email }: { next?: string; email?: string }) {
 
 export function ForgotForm() {
   const t = useT();
+  const [sent, setSent] = useState(false);
+  // Stays on the page: a short pop-up is easy to miss when the next step is in another app.
   return (
-    <ActionForm action={forgotAction} successMessage={t("auth.resetSent")} className="space-y-4" refresh={false}>
+    <ActionForm action={forgotAction} onSuccess={() => setSent(true)} className="space-y-4" refresh={false}>
+      {sent && (
+        <Alert tone="success" role="status">
+          {t("auth.resetSent")}
+        </Alert>
+      )}
       <TextField name="email" type="email" autoComplete="email" label={t("auth.email")} required />
       <SubmitButton className="w-full">{t("auth.sendReset")}</SubmitButton>
     </ActionForm>

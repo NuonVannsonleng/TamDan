@@ -122,7 +122,8 @@ export function PeriodForm({
                       <span className="font-medium">
                         {subLabels[subKind]} {i + 1}
                       </span>
-                      <span className="text-ink-muted">
+                      {/* Browsers and the server can abbreviate Khmer months differently. */}
+                      <span className="text-ink-muted" suppressHydrationWarning>
                         {fmtDate(p.s, locale)} – {fmtDate(p.e, locale)}
                       </span>
                     </li>

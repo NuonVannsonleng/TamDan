@@ -140,6 +140,15 @@ export async function listMyWorkspaces(userId: string): Promise<WorkspaceSummary
   );
 }
 
+/** The user's institutions that TamDan has paused. They can't be opened, but people should know why they are gone. */
+export async function listSuspendedWorkspaces(userId: string) {
+  return systemQuery<{ id: string; name: string }>(
+    `select i.id, i.name from memberships m join institutions i on i.id = m.institution_id
+      where m.user_id = $1 and m.status = 'active' and i.status = 'suspended' order by i.name`,
+    [userId],
+  );
+}
+
 /** Institutions this user started but has not finished setting up (resume instead of duplicating). */
 export async function unfinishedSetups(userId: string) {
   return systemQuery<{ slug: string; name: string }>(

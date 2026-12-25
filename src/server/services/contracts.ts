@@ -88,7 +88,7 @@ export async function listContracts(ctx: WorkspaceCtx, f: { filter?: ContractFil
     current: "c.status='signed' and c.start_date <= $1 and (c.end_date is null or c.end_date >= $1)",
     starting: "c.status='signed' and c.start_date > $1",
     ending: "c.status='signed' and c.start_date <= $1 and c.end_date between $1::date and $1::date + 60",
-    drafts: "c.status='draft'",
+    drafts: "c.status='draft' and $1::date is not null",
     ended: "c.status='signed' and c.end_date < $1",
     all: "$1::date is not null",
   };

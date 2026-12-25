@@ -4,7 +4,7 @@ import { PublicShell } from "@/components/brand";
 import { Alert, Badge, Card, EmptyState, LinkButton } from "@/components/ui";
 import { getT } from "@/server/i18n";
 import { requireUser } from "@/server/auth/session";
-import { listMyWorkspaces } from "@/server/services/institutions";
+import { listMyWorkspaces, listSuspendedWorkspaces } from "@/server/services/institutions";
 import { signOutAction } from "../actions";
 import { SignOutForm } from "@/components/offline/sign-out";
 import { OfflineGuard } from "@/components/offline/guard";
@@ -14,7 +14,7 @@ export const metadata = { title: "Your workspaces" };
 export default async function Home() {
   const user = await requireUser("/home");
   const t = await getT();
-  const ws = await listMyWorkspaces(user.id);
+  const [ws, paused] = await Promise.all([listMyWorkspaces(user.id), listSuspendedWorkspaces(user.id)]);
   return (
     <PublicShell wide>
       <div className="mx-auto max-w-2xl">
@@ -38,7 +38,12 @@ export default async function Home() {
             {t("auth.verifyRequired")} <Link href="/verify-pending" className="underline">{t("auth.verifyResend")}</Link>
           </Alert>
         )}
-        <Card>
+        {paused.map((p) => (
+          <Alert key={p.id} tone="warning" className="mb-4" title={t("workspaces.suspended", { name: p.name })}>
+            {t("workspaces.suspendedBody")}
+          </Alert>
+        ))}
+        {(ws.length > 0 || paused.length === 0) && <Card>
           {ws.length === 0 ? (
             <EmptyState
               icon={Building2}
@@ -75,7 +80,7 @@ export default async function Home() {
               ))}
             </ul>
           )}
-        </Card>
+        </Card>}
         {ws.length > 0 && (
           <LinkButton href="/create" variant="ghost" className="mt-4">
             <Plus aria-hidden className="h-4 w-4" /> {t("workspaces.createAnother")}

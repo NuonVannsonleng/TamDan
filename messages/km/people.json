@@ -221,27 +221,7 @@
       "effective": "ចូលជាធរមាន {date}",
       "until": "រហូតដល់ {date}",
       "viaImport": "តាមរយៈការនាំចូលសៀវភៅបញ្ជី",
-      "reason": "មូលហេតុ៖ {reason}",
-      "actions": {
-        "student_created": "បានបង្កើតកំណត់ត្រាសិស្ស",
-        "student_updated": "បានផ្លាស់ប្តូរព័ត៌មានសិស្ស",
-        "student_status_active": "បានស្តារជាសកម្មវិញ",
-        "student_status_withdrawn": "បានឈប់រៀន",
-        "student_status_graduated": "បានបញ្ចប់ការសិក្សា",
-        "student_status_archived": "បានទុកក្នុងបណ្ណសារ",
-        "enrollment_created": "បានចុះឈ្មោះចូលថ្នាក់",
-        "enrollment_transferred": "បានផ្ទេររវាងថ្នាក់",
-        "enrollment_ended": "បានបញ្ចប់ការចុះឈ្មោះ",
-        "program_enrolled": "បានចុះឈ្មោះក្នុងកម្មវិធីសិក្សា",
-        "guardian_linked": "បានផ្ទៀងផ្ទាត់ការភ្ជាប់អាណាព្យាបាល",
-        "guardian_revoked": "បានដកហូតការភ្ជាប់អាណាព្យាបាល",
-        "guardian_authorized_by_student": "បានកត់ត្រាការអនុញ្ញាតរបស់សិស្ស",
-        "guardian_authorization_withdrawn": "បានដកការអនុញ្ញាតរបស់សិស្ស",
-        "employee_created": "បានបង្កើតកំណត់ត្រាបុគ្គលិក",
-        "employee_updated": "បានផ្លាស់ប្តូរព័ត៌មានបុគ្គលិក",
-        "employee_hr_updated": "បានធ្វើបច្ចុប្បន្នភាពកំណត់ត្រាធនធានមនុស្សឯកជន",
-        "employee_offboarded": "បានបញ្ចប់ការងារ"
-      }
+      "reason": "មូលហេតុ៖ {reason}"
     },
     "attendance": {
       "rate": "អត្រាវត្តមាន",

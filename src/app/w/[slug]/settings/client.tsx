@@ -92,15 +92,15 @@ export function InviteForm({
 
 export function GrantRoleForm({ slug, membershipId, roles, campuses }: { slug: string; membershipId: string; roles: string[]; campuses: { id: string; name: string }[] }) {
   const t = useT();
-  const [role, setRole] = useState(roles[0]);
+  const [role, setRole] = useState("") /* nobody becomes an owner by leaving the first choice as it is */;
   const [campus, setCampus] = useState("");
   const scope = campus ? campuses.find((c) => c.id === campus)?.name : t("common.wholeInstitution");
   return (
-    <ActionForm action={grantRoleAction} successMessage={t("members.granted")} className="space-y-3">
+    <ActionForm action={grantRoleAction} confirm={role === "owner" ? t("members.grantOwnerConfirm") : undefined} successMessage={t("members.granted")} className="space-y-3">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="membershipId" value={membershipId} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <SelectField name="role" label={t("members.role")} required value={role} onChange={(e) => setRole(e.target.value)} options={roles.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
+        <SelectField name="role" label={t("members.role")} required placeholder={t("members.chooseRole")} value={role} onChange={(e) => setRole(e.target.value)} options={roles.map((r) => ({ value: r, label: t(`role.${r}`) }))} />
         <SelectField
           name="campusId"
           label={t("members.scope")}
@@ -111,7 +111,7 @@ export function GrantRoleForm({ slug, membershipId, roles, campuses }: { slug: s
       </div>
       {/* Show the scope of the grant before saving. */}
       <p className="rounded-md bg-surface-2 px-3 py-2 text-sm" aria-live="polite">
-        {t("members.grantScope", { role: t(`role.${role}`), scope: scope ?? "" })}
+        {role ? t("members.grantScope", { role: t(`role.${role}`), scope: scope ?? "" }) : t("members.chooseRoleFirst")}
       </p>
       <SubmitButton size="sm">{t("members.grant")}</SubmitButton>
     </ActionForm>

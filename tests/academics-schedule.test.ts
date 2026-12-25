@@ -5,6 +5,8 @@ import {
   addMeetingRule,
   addOneOffSession,
   addWeeklyMeetings,
+  assignTeacher,
+  endTeachingAssignment,
   createCourse,
   createPeriod,
   createRoom,
@@ -37,6 +39,12 @@ describe("academics: setup step 4 and scheduling", () => {
     await createPeriod(o, { name: "2026–2027", kind: "year", startDate: "2026-09-01", endDate: "2027-07-31", termCount: 3, subKind: "term", subLabel: "Trimester" });
     const periods = await listPeriods(o);
     expect(periods.filter((p) => p.parent_id).map((p) => p.name).sort()).toEqual(["Trimester 1", "Trimester 2", "Trimester 3"]);
+    // A term outside its year is refused on the date that is wrong.
+    const year = periods.find((p) => !p.parent_id)!;
+    const outside = (startDate: string, endDate: string) =>
+      expectCode(createPeriod(o, { name: "Late", kind: "term", parentId: year.id, startDate, endDate }), "validation");
+    expect(await outside("2026-08-01", "2026-10-01")).toMatchObject({ fields: { startDate: "academics.error.outsideParent" } });
+    expect(await outside("2027-05-01", "2027-08-31")).toMatchObject({ fields: { endDate: "academics.error.outsideParent" } });
 
     // Setup mode requires a meeting time.
     await expectCode(createSectionWithSchedule(o, { name: "Grade 7A", kind: "homeroom", campusId: campus.id, requireMeeting: true, weekdays: [] }), "validation");
@@ -142,8 +150,17 @@ describe("academics: setup step 4 and scheduling", () => {
     await removeHoliday(o, h.id);
     expect((await listSessions(o, { from: next, to: next, sectionIds: [g.id] }))[0].status).toBe("scheduled");
 
+    const trainer = await createEmployee(o, { employeeNumber: "E-CLOSE", displayName: "Leaving Trainer", jobTitle: "Trainer", isEducator: true });
+    const { id: assignment } = await assignTeacher(o, { sectionId: g.id, personId: trainer.personId, startDate: "2026-12-01" });
+
     await closePeriod(o, intake.id);
     expect((await listPeriods(o))[0].status).toBe("closed");
+    // Closing plans the teacher's last day. They can still be taken off the class before it.
+    const lastDay = async () => (await systemQuery<{ d: string }>("select end_date as d from teaching_assignments where id=$1", [assignment]))[0].d;
+    expect(await lastDay()).toBe("2027-02-28");
+    await endTeachingAssignment(o, assignment);
+    expect(await lastDay()).toBe("2026-12-20");
+    await expectCode(endTeachingAssignment(o, assignment), "not_found");
     const [{ n }] = await systemQuery<{ n: number }>("select count(*)::int as n from sections where id=$1", [g.id]);
     expect(n).toBe(1);
   });

@@ -5,6 +5,7 @@ import { getT, getLocale } from "@/server/i18n";
 import { can } from "@/server/access/context";
 import { SettingsNoAccess } from "../no-access";
 import { listAudit } from "@/server/services/members";
+import { historyLabel } from "../../students/history-card";
 import { intlLocale } from "@/lib/i18n";
 
 export const metadata = { title: "Audit log" };
@@ -37,10 +38,13 @@ export default async function AuditPage({ params, searchParams }: { params: Prom
                 <tr key={r.id}>
                   <Td className="whitespace-nowrap">{fmt.format(new Date(r.created_at))}</Td>
                   <Td>
-                    <code className="text-xs">{r.action}</code>
-                    {Object.keys(r.details).length > 0 && (
-                      <p className="mt-0.5 break-all text-xs text-ink-muted">{JSON.stringify(r.details)}</p>
-                    )}
+                    <p className="font-medium text-ink">{historyLabel(t, r.action)}</p>
+                    <details className="text-xs text-ink-muted">
+                      <summary className="inline-flex min-h-8 cursor-pointer items-center">{t("audit.details")}</summary>
+                      <code className="break-all">
+                        {r.action} {Object.keys(r.details).length > 0 && JSON.stringify(r.details)}
+                      </code>
+                    </details>
                   </Td>
                   <Td>{r.actor_name ?? "—"}</Td>
                 </tr>
@@ -49,7 +53,7 @@ export default async function AuditPage({ params, searchParams }: { params: Prom
           </Table>
         )}
       </Card>
-      <nav className="mt-4 flex gap-2" aria-label="Pagination">
+      <nav className="mt-4 flex gap-2" aria-label={t("common.pages")}>
         {page > 1 && <a className="text-sm text-brand-700 underline" href={`?page=${page - 1}`}>{t("common.previous")}</a>}
         {rows.length === 50 && <a className="text-sm text-brand-700 underline" href={`?page=${page + 1}`}>{t("common.next")}</a>}
       </nav>

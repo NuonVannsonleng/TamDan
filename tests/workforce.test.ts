@@ -10,6 +10,7 @@ import { createEmployee, offboardEmployee, updateHrRecord } from "@/server/servi
 import { addCampus, listCampuses } from "@/server/services/campuses";
 import { getStaffSheet, saveStaffSheet, staffMonthCsv, staffMonthSummary, staffPersonMonth } from "@/server/services/staff-attendance";
 import {
+  CONTRACT_FILTERS,
   amendContract,
   cancelContract,
   createContract,
@@ -368,6 +369,11 @@ describe("contracts", () => {
     const { id } = await createContract(o, { ...terms("C-OWN"), personId: pid.hr });
     await expectCode(signContract(hr, id, { version: 1, signedOn: T }), "forbidden");
     await signContract(o, id, { version: 1, signedOn: "2026-01-02" });
+  });
+
+  it("opens every filter of the contract list", async () => {
+    const hr = await as("hr");
+    for (const filter of CONTRACT_FILTERS) expect((await listContracts(hr, { filter })).rows, filter).toBeInstanceOf(Array);
   });
 
   it("is isolated between institutions and off when the module is off", async () => {

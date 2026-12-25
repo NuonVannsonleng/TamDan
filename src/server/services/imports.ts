@@ -16,7 +16,7 @@ export type ImportKind = "students" | "employees";
 
 export const IMPORT_FIELDS: Record<ImportKind, { key: string; required: boolean; aliases: string[] }[]> = {
   students: [
-    { key: "studentNumber", required: true, aliases: ["student id", "student_id", "id", "student number", "លេខសម្គាល់"] },
+    { key: "studentNumber", required: true, aliases: ["student id", "id", "student number", "លេខសម្គាល់"] },
     { key: "displayName", required: true, aliases: ["name", "full name", "display name", "ឈ្មោះ"] },
     { key: "localName", required: false, aliases: ["local name", "khmer name", "ឈ្មោះខ្មែរ"] },
     { key: "latinName", required: false, aliases: ["latin name", "english name"] },
@@ -30,7 +30,7 @@ export const IMPORT_FIELDS: Record<ImportKind, { key: string; required: boolean;
     { key: "emergencyContactPhone", required: false, aliases: ["emergency phone", "emergency contact phone", "guardian phone"] },
   ],
   employees: [
-    { key: "employeeNumber", required: true, aliases: ["employee id", "employee_id", "id", "staff id"] },
+    { key: "employeeNumber", required: true, aliases: ["employee id", "id", "staff id", "employee number", "staff number"] },
     { key: "displayName", required: true, aliases: ["name", "full name", "display name", "ឈ្មោះ"] },
     { key: "localName", required: false, aliases: ["local name", "khmer name"] },
     { key: "email", required: false, aliases: ["email", "e-mail"] },
@@ -59,13 +59,14 @@ export function csvTemplate(kind: ImportKind): string {
   return toCsv(headers, sample);
 }
 
+/** "Student_Number", "student-number" and "studentNumber" all mean the same column. */
+const headerKey = (s: string) => s.normalize("NFC").toLowerCase().replace(/[\s_.-]+/g, "");
+
 export function guessMapping(kind: ImportKind, headers: string[]): Record<string, string> {
   const map: Record<string, string> = {};
   for (const f of IMPORT_FIELDS[kind]) {
-    const h = headers.find((x) => {
-      const n = x.trim().toLowerCase();
-      return n === f.key.toLowerCase() || f.aliases.includes(n);
-    });
+    const names = [f.key, ...f.aliases].map(headerKey);
+    const h = headers.find((x) => names.includes(headerKey(x)));
     if (h) map[f.key] = h;
   }
   return map;

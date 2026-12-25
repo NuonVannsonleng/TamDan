@@ -10,7 +10,8 @@
       "overlap": "This time overlaps with other bookings.",
       "sessionHasRegister": "Attendance has already been submitted for this session, so it can't be cancelled.",
       "sameSectionOverlap": "This class already meets at an overlapping time on that day.",
-      "employeeIdTaken": "That employee ID is already in use."
+      "employeeIdTaken": "That employee ID is already in use.",
+      "outsideParent": "This date is outside the period it belongs to."
     },
     "v": {
       "weekdays": "Choose at least one day.",

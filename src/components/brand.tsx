@@ -15,7 +15,7 @@ export async function PublicShell({ children, wide }: { children: React.ReactNod
       </a>
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" aria-label="TamDan home">
+          <Link href="/" aria-label="TamDan">
             <Wordmark />
           </Link>
           <div className="flex items-center gap-1">

@@ -16,11 +16,20 @@ import {
   setStudentAuthorization,
 } from "@/server/services/students";
 import { createEmployee, employeeInvitations, listEmployees, updateEmployee } from "@/server/services/employees";
-import { commitImport, errorListCsv, getImportJob, inspectImport, previewImport } from "@/server/services/imports";
+import { commitImport, errorListCsv, getImportJob, guessMapping, inspectImport, previewImport } from "@/server/services/imports";
 import { addCampus, listCampuses } from "@/server/services/campuses";
 import { systemQuery } from "@/server/db";
 
 const TODAY = "2026-12-21";
+
+describe("import columns", () => {
+  it("matches headers however they are written", () => {
+    for (const h of ["Student Number", "student_number", "studentNumber", "STUDENT-ID"]) expect(guessMapping("students", [h]).studentNumber, h).toBe(h);
+    expect(guessMapping("students", ["display_name", "local_name", "birth_date"])).toEqual({ displayName: "display_name", localName: "local_name", birthDate: "birth_date" });
+    expect(guessMapping("employees", ["employee_number", "Job_Title"])).toEqual({ employeeNumber: "employee_number", jobTitle: "Job_Title" });
+    expect(guessMapping("students", ["Favourite colour"])).toEqual({});
+  });
+});
 
 describe("people services", () => {
   let o: Awaited<ReturnType<typeof ctxFor>>;

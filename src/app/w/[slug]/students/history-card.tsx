@@ -40,8 +40,8 @@ export function HistoryCard({
   );
 }
 
-function historyLabel(t: TFn, action: string) {
-  const k = `people.history.actions.${action.replace(/\./g, "_")}`;
+export function historyLabel(t: TFn, action: string) {
+  const k = `audit.actions.${action.replace(/\./g, "_")}`;
   const v = t(k);
   return v === k ? action : v;
 }

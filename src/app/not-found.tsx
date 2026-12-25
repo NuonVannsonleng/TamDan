@@ -7,7 +7,7 @@ export default async function NotFound() {
   const t = await getT();
   return (
     <PublicShell>
-      <EmptyState icon={SearchX} title={t("error.pageNotFound")} body={t("error.pageNotFoundBody")} actions={<LinkButton href="/home">{t("error.goHome")}</LinkButton>} />
+      <EmptyState as="h1" icon={SearchX} title={t("error.pageNotFound")} body={t("error.pageNotFoundBody")} actions={<LinkButton href="/home">{t("error.goHome")}</LinkButton>} />
     </PublicShell>
   );
 }

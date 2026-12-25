@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { freshDb, makeUser, ctxFor, tryCtx, makeInstitution, latestLinkTo, tokenOf, expectCode } from "./helpers";
 import { createInvitation, acceptInvitation, revokeInvitation, resendInvitation, previewInvitation } from "@/server/services/invitations";
-import { createInstitution, listMyWorkspaces, transferOwnership, markSetupStep, unfinishedSetups, setupChecklist } from "@/server/services/institutions";
+import { createInstitution, listMyWorkspaces, listSuspendedWorkspaces, transferOwnership, markSetupStep, unfinishedSetups, setupChecklist } from "@/server/services/institutions";
 import { listMembers, revokeGrant, grantRole, listAudit } from "@/server/services/members";
 import { signIn, verifyEmail, signUp, requestPasswordReset, resetPassword, userForSessionToken } from "@/server/services/accounts";
 import { systemQuery, tenantTx } from "@/server/db";
@@ -50,6 +50,16 @@ describe("milestone 1 — workspace foundation", () => {
     const otherInst = await createInstitution(other, { ...input, slug: "sunrise-2", creationKey: "other-key-789" });
     expect(otherInst.id).not.toBe(a.id);
     expect(await tryCtx(other, "sunrise")).toBeNull();
+  });
+
+  it("a paused institution can't be opened, and its members are told why", async () => {
+    const owner = await makeUser("Paused Owner");
+    const inst = await makeInstitution(owner, "paused-school");
+    await systemQuery("update institutions set status='suspended' where id=$1", [inst.id]);
+    expect(await tryCtx(owner, "paused-school")).toBeNull();
+    expect(await listMyWorkspaces(owner.id)).toEqual([]);
+    expect((await listSuspendedWorkspaces(owner.id)).map((w) => w.id)).toEqual([inst.id]);
+    expect(await listSuspendedWorkspaces((await makeUser("Stranger")).id)).toEqual([]);
   });
 
   it("setup progress survives reload and resume does not duplicate", async () => {
