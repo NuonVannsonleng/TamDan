@@ -1,6 +1,7 @@
 // TamDan platform console (spec section 4: platform operator). Operators manage institution
 // status and see service health; plans and billing are in platform-billing.ts. They get NO routine
 // access to student or employee records.
+import { databaseUrl } from "../db/connection";
 import { systemQuery, systemTx, one } from "../db";
 import { AppError, forbidden, notFound } from "../errors";
 import { audit } from "./audit";
@@ -24,5 +25,5 @@ export async function serviceHealth(user: UserRow | null) {
   const t0 = Date.now();
   const [r] = await systemQuery<{ now: Date; migrations: number }>("select now(), (select count(*)::int from schema_migrations) as migrations");
   if (!r) throw new AppError("conflict", "error.unexpected");
-  return { dbLatencyMs: Date.now() - t0, migrations: r.migrations, engine: process.env.DATABASE_URL ? "postgres" : "pglite" };
+  return { dbLatencyMs: Date.now() - t0, migrations: r.migrations, engine: databaseUrl() ? "postgres" : "pglite" };
 }

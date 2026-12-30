@@ -16,7 +16,7 @@ The owner approved a **demo site on Vercel with synthetic data** on 2026-12-30 (
 
 | Variable (Production only) | Value |
 | --- | --- |
-| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Set by the connected Neon PostgreSQL database |
+| `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING` | Set by the connected **Supabase** database. A Neon database sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` instead; both work |
 | `CRON_SECRET` | A long random text. Without it `/api/cron` answers 404 |
 | `TAMDAN_DEMO_SITE` | `1`: sign-up and password reset are closed, the sign-in form lists the demo people, search engines are told to stay away |
 | `APP_URL` | Optional. The project's address on Vercel is used when it is empty |
@@ -26,6 +26,11 @@ Load the demo data once, from a computer, with a strong demo password. Put `DATA
 ```bash
 TAMDAN_DEMO_PASSWORD='...' DATABASE_URL='...' npm run db:seed
 ```
+
+**Supabase.** TamDan uses only its PostgreSQL database, not its sign-in, storage or web API.
+- Supabase publishes the `public` schema through a web API. Migration `0012` takes every right away from the roles of that API and turns on row-level security for every table. Also switch the Data API off in the Supabase dashboard; TamDan doesn't need it.
+- The connection is encrypted and the server is verified with Supabase's root certificate (`src/server/db/connection.ts`), which is valid until April 2031.
+- The free plan pauses a project after about a week without activity, holds 500 MB and has no automatic backups. The daily `/api/cron` call should keep it active. Use a paid plan with backups before storing real data.
 
 Differences from a normal server:
 - Nothing keeps running between requests. Due messages, webhooks and payment checks run after people's actions and once a day; subscription notices run at least daily. Vercel's free plan allows no more than a daily schedule.

@@ -1,11 +1,12 @@
 // Database access. Two engines behind one small interface:
 //  - PGlite (embedded PostgreSQL 17, default for local development and tests)
-//  - node-postgres when DATABASE_URL is set
+//  - node-postgres when a database address is set (connection.ts)
 // All workspace data access goes through tenantTx(), which switches to the non-privileged
 // role tamdan_app and sets app.institution_id so row-level security filters every statement.
 import fs from "node:fs";
 import path from "node:path";
 import { AppError } from "../errors";
+import { connectionOptions, databaseUrl } from "./connection";
 
 export type Row = Record<string, unknown>;
 export interface Queryable {
@@ -69,7 +70,7 @@ async function createPostgres(url: string): Promise<Database> {
   pgLib.types.setTypeParser(DATE_OID, (v: string) => v);
   pgLib.types.setTypeParser(TIME_OID, (v: string) => v);
   pgLib.types.setTypeParser(INT8_OID, parseInt8);
-  const pool = new pgLib.Pool({ connectionString: url, max: process.env.VERCEL ? 5 : 10, idleTimeoutMillis: process.env.VERCEL ? 5_000 : 30_000 });
+  const pool = new pgLib.Pool({ ...connectionOptions(url), max: process.env.VERCEL ? 5 : 10, idleTimeoutMillis: process.env.VERCEL ? 5_000 : 30_000 });
   // The server may close an idle connection. Without a listener that would end the whole process.
   pool.on("error", (e) => console.error("[db] idle connection lost:", e.name));
   return {
@@ -146,9 +147,9 @@ const g = globalThis as unknown as GlobalDb;
 export function getDb(): Promise<Database> {
   if (!g.__tamdanDb) {
     g.__tamdanDb = (async () => {
-      const url = process.env.DATABASE_URL;
+      const url = databaseUrl();
       const onVercel = !!process.env.VERCEL && !!process.env.NEXT_RUNTIME;
-      if (onVercel && !url) throw new Error("DATABASE_URL is missing: connect a PostgreSQL database to this Vercel project.");
+      if (onVercel && !url) throw new Error("No database address found: connect a PostgreSQL database to this Vercel project.");
       const db =
         url && url.length > 0
           ? await createPostgres(url)

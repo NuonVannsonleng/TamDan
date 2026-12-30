@@ -8,6 +8,6 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     testTimeout: 60_000,
     hookTimeout: 120_000,
-    env: { TAMDAN_DB: "memory", DATABASE_URL: "", NODE_ENV: "test" },
+    env: { TAMDAN_DB: "memory", DATABASE_URL: "", POSTGRES_URL: "", NODE_ENV: "test" },
   },
 });

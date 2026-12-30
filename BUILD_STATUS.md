@@ -19,7 +19,8 @@ The owner asked to put TamDan online on Vercel. The site holds synthetic data on
 - Added: `TAMDAN_DEMO_SITE=1` for a public demo. Sign-up and password reset are closed, because no real email is sent. The sign-in form lists the demo people; the password is still needed.
 - **First check on a real PostgreSQL server** (version 18, limited owner account): all migrations, the demo data, the switch to the restricted role, and 1,821 page openings by every demo person on a Vercel-style build, without an error. Several people writing at once is still not tested.
 - Fixed: three assignment tests failed after 25 December because their deadline had passed. The whole suite was also run with the clock 100 days ahead.
-- 56 files, 721 automated tests. How to deploy: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), section 1a.
+- The owner chose **Supabase** for the database. Supabase shows the tables of `public` through a web API, and a test with its default rights could read the accounts table. Migration `0012` closes this. The connection checks Supabase's certificate; both were tested, the certificate against a real Supabase server.
+- 56 files, 724 automated tests. How to deploy: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), section 1a.
 
 ## Role test (2026-12-25)
 
