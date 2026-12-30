@@ -147,8 +147,8 @@ export default async function Welcome() {
             </h2>
             <p className="mt-4 max-w-[48ch] text-white/85">{t("welcome.start.body", { days: trialDays })}</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <LinkButton href={user ? "/create" : "/signup"} variant="accent" size="lg">
-                {t(user ? "landing.create" : "welcome.newAccount")}
+              <LinkButton href={user ? "/create" : isDemoSite() ? "/signin" : "/signup"} variant="accent" size="lg">
+                {t(user ? "landing.create" : isDemoSite() ? "demoSite.try" : "welcome.newAccount")}
               </LinkButton>
               <Link href="/pricing" className="inline-flex min-h-11 items-center px-3 font-medium underline-offset-4 hover:underline">
                 {t("subscription.pricing.title")}

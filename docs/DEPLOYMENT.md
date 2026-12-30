@@ -12,7 +12,7 @@ The owner approved a **demo site on Vercel with synthetic data** on 2026-12-30 (
 
 ## 1a. Demo site on Vercel
 
-`vercel.json` holds the setup: functions in Singapore, a build that applies new migrations first (`npm run db:deploy`), and a daily call to `/api/cron`. Every push to `main` builds and publishes a new version. Preview builds never touch the database.
+The demo is at https://tamdan-six.vercel.app (Vercel project `tamdan`, Supabase database `tamdan-db`). `vercel.json` holds the setup: functions in Singapore, a build that applies new migrations first (`npm run db:deploy`), and a daily call to `/api/cron`. Every push to `main` builds and publishes a new version. Preview builds never touch the database.
 
 | Variable (Production only) | Value |
 | --- | --- |

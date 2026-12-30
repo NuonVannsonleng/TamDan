@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-30 (ready for Vercel)_
+_Last updated: 2026-12-30 (demo online)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,26 @@ _Last updated: 2026-12-30 (ready for Vercel)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Demo online (2026-12-30)
+
+**https://tamdan-six.vercel.app** runs on Vercel's free plan with a free Supabase database in Singapore. It holds synthetic data only. Every push to `main` publishes it again.
+
+| Checked on the live site | Result |
+|---|---|
+| Migrations during the build, four demo schools loaded | Done |
+| Sign-in through the real form | 20 demo people |
+| Every page type each person can reach, by following links | 1,647 openings, no server error |
+| Another school's address, and pages without signing in | Refused |
+| `/dev/demo`, `/dev/inbox`, `/api/cron` without its secret | 404 |
+| Supabase's public web API | Refuses the tables tried, with the public and the service key |
+| Saving a heart, publishing and removing news, uploading a photo | Works, also after a reload |
+| Page speed from the owner's connection | About 0.2 to 0.4 seconds |
+
+- Fixed: on the demo site the last button on the welcome page led to the closed sign-up form. It now says "Try the demo".
+- Simulated: email, messages, KHQR payments and webhooks. Nothing leaves the site.
+- Not tested: the daily job's first scheduled run, a load of many people at once, Safari, Firefox, real phones, and the Khmer text by a native speaker.
+- Free plans: 500 MB, no automatic backups, and a Supabase project can pause after about a week without use. Vercel's free plan is for non-commercial use. **Don't put real student records here.**
 
 ## Ready for Vercel (2026-12-30)
 
