@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarRange, School } from "lucide-react";
+import { CalendarRange } from "lucide-react";
 import { PublicShell } from "@/components/brand";
 import { Card, LinkButton } from "@/components/ui";
+import { InstitutionLine, schoolView } from "@/components/institution";
+import { verifiedKindKey } from "@/lib/verified";
 import { getLocale, getT } from "@/server/i18n";
 import { getCurrentUser } from "@/server/auth/session";
 import { listOpenCycles } from "@/server/services/admissions";
@@ -19,16 +21,16 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const pub = await listOpenCycles(slug);
   if (!pub) notFound();
+  const school = schoolView(pub.institution, await getLocale());
   const t = await getT();
   const locale = intlLocale(await getLocale());
   const user = await getCurrentUser();
   return (
     <PublicShell wide>
       <div className="mx-auto max-w-2xl">
-        <p className="mb-1 flex items-center gap-2 text-sm text-ink-muted">
-          <School aria-hidden className="h-4 w-4" />
-          {pub.institution.name}
-        </p>
+        <div className="mb-5">
+          <InstitutionLine school={school}>{school.verifiedOn && t(verifiedKindKey(school.type))}</InstitutionLine>
+        </div>
         <h1 className="mb-2 text-2xl font-semibold text-heading">{t("admissions.public.title", { institution: pub.institution.name })}</h1>
         <p className="mb-6 text-ink-muted">{t("admissions.public.intro")}</p>
         <ul className="space-y-4">

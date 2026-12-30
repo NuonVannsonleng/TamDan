@@ -122,12 +122,13 @@ export interface WorkspaceSummary {
   roles: string[];
   setup_completed_at: Date | null;
   is_owner: boolean;
+  verified: boolean;
 }
 
 /** Institutions where the signed-in user holds an active membership (their own memberships only). */
 export async function listMyWorkspaces(userId: string): Promise<WorkspaceSummary[]> {
   return systemQuery<WorkspaceSummary>(
-    `select i.id, i.slug, i.name, i.type, i.logo_url, i.accent_color, i.setup_completed_at,
+    `select i.id, i.slug, i.name, i.type, i.logo_url, i.accent_color, i.setup_completed_at, institution_verified_at(i.id) is not null as verified,
             coalesce(array_agg(distinct g.role) filter (where g.id is not null), '{}') as roles,
             bool_or(g.role = 'owner') is true as is_owner
        from memberships m

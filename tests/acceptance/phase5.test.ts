@@ -125,6 +125,7 @@ describe("acceptance · phase 5", () => {
     expect(open).toEqual(
       [
         "api_key_usage", "audit_events", "contact_consent_events", "contact_preferences", "contact_verifications", "inbox_items", "message_attempts", "subscription_entries",
+        "institution_verifications", // about who the institution is, not about its plan
         "custom_plan_requests", "plans", // choosing a plan must work in a read-only workspace
         "subscription_events", "subscription_invoices", "subscription_periods", "subscriptions", "webhook_deliveries", "webhook_events",
       ].sort(),

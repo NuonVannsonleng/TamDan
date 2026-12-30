@@ -6,7 +6,8 @@ import { ChevronLeft, ChevronRight, Heart, Loader2, Trash2, X } from "lucide-rea
 import { useT } from "@/components/i18n";
 import { ActionButton } from "@/components/form";
 import { useWriteLocked } from "@/components/plan-lock";
-import { Avatar, buttonClass, cx } from "@/components/ui";
+import { InstitutionLine, type SchoolView } from "@/components/institution";
+import { buttonClass, cx } from "@/components/ui";
 import { markReadAction } from "../inbox/actions";
 import { heartAction, moreNewsAction, removePostAction } from "./actions";
 import type { PostView } from "./posts";
@@ -14,7 +15,7 @@ import type { PostView } from "./posts";
 const READ_AFTER = 1500; // milliseconds
 const LONG = 320; // characters
 
-export function Feed({ slug, first, more: firstMore }: { slug: string; first: PostView[]; more: boolean }) {
+export function Feed({ slug, school, first, more: firstMore }: { slug: string; school: SchoolView; first: PostView[]; more: boolean }) {
   const t = useT();
   const router = useRouter();
   const [older, setOlder] = useState<PostView[]>([]);
@@ -49,7 +50,7 @@ export function Feed({ slug, first, more: firstMore }: { slug: string; first: Po
   return (
     <div className="space-y-4">
       {posts.map((p) => (
-        <Post key={p.id} slug={slug} p={p} onSeen={seen} onRemoved={() => setOlder((o) => o.filter((x) => x.id !== p.id))} />
+        <Post key={p.id} slug={slug} school={school} p={p} onSeen={seen} onRemoved={() => setOlder((o) => o.filter((x) => x.id !== p.id))} />
       ))}
       {more && (
         <div className="text-center">
@@ -68,7 +69,7 @@ export function Feed({ slug, first, more: firstMore }: { slug: string; first: Po
   );
 }
 
-function Post({ slug, p, onSeen, onRemoved }: { slug: string; p: PostView; onSeen: (inboxId: string) => void; onRemoved: () => void }) {
+function Post({ slug, school, p, onSeen, onRemoved }: { slug: string; school: SchoolView; p: PostView; onSeen: (inboxId: string) => void; onRemoved: () => void }) {
   const t = useT();
   const long = p.body.length > LONG || p.body.split("\n").length > 6;
   const [whole, setWhole] = useState(!long);
@@ -102,15 +103,16 @@ function Post({ slug, p, onSeen, onRemoved }: { slug: string; p: PostView; onSee
   return (
     <article aria-labelledby={`post-${p.id}`} className="overflow-hidden rounded-2xl border border-line bg-card card-shadow">
       <div className="flex items-center gap-3 px-4 pt-4 sm:px-5">
-        <Avatar name={p.author} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-ink">{p.author}</p>
-          <p className="flex items-center gap-2 text-sm text-ink-muted">
-            <time dateTime={p.iso} title={p.exact}>
-              {p.ago}
-            </time>
-            {isNew && <span className="rounded-full bg-action px-2 py-0.5 text-xs font-semibold text-white">{t("feed.new")}</span>}
-          </p>
+          <InstitutionLine school={school}>
+            <p className="flex flex-wrap items-center gap-x-1">
+              {p.author && <span className="min-w-0 break-words">{t("feed.postedBy", { name: p.author })}</span>}
+              <time dateTime={p.iso} title={p.exact}>
+                {p.ago}
+              </time>
+              {isNew && <span className="ml-1 rounded-full bg-action px-2 py-0.5 text-xs font-semibold text-white">{t("feed.new")}</span>}
+            </p>
+          </InstitutionLine>
         </div>
         {p.canRemove && (
           <ActionButton always action={removePostAction} hidden={{ slug, postId: p.id }} variant="ghost" confirm={t("feed.removeConfirm")} successMessage={t("feed.removed")} onSuccess={onRemoved}>

@@ -7,6 +7,8 @@ import { getLocale, getT } from "@/server/i18n";
 import { intlLocale } from "@/lib/i18n";
 import { serviceHealth } from "@/server/services/platform";
 import { INSTITUTION_FILTERS, operatorInstitutionList, type InstitutionFilter } from "@/server/services/platform-billing";
+import { Tick } from "@/components/verified";
+import { verifiedKindKey } from "@/lib/verified";
 import { ListFilters, Pager } from "./list-nav";
 
 export default async function PlatformConsole({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string; page?: string }> }) {
@@ -42,6 +44,12 @@ export default async function PlatformConsole({ searchParams }: { searchParams: 
                     <Link href={`/platform/institutions/${i.id}`} className="inline-flex min-h-8 items-center font-medium text-brand-700 underline">
                       {i.name}
                     </Link>
+                    {i.verified && (
+                      <span className="ml-1.5 inline-block align-middle">
+                        <Tick className="h-4 w-4" />
+                        <span className="sr-only">{t(verifiedKindKey(i.type))}</span>
+                      </span>
+                    )}
                     <p className="flex flex-wrap items-center gap-1 text-xs text-ink-muted">
                       {i.slug} · {t(`type.${i.type}`)}
                       {i.is_demo && <Badge tone="warn">{t("platform.demo")}</Badge>}

@@ -1,0 +1,82 @@
+{
+  "verification": {
+    "tab": "Verification",
+    "title": "Blue tick",
+    "ask": "Ask for the blue tick",
+    "askAgain": "Ask again",
+    "kind": {
+      "school": "Verified school",
+      "university": "Verified university",
+      "center": "Verified training center",
+      "institution": "Verified institution"
+    },
+    "means": {
+      "school": "TamDan has checked that {name} is a real, registered school.",
+      "university": "TamDan has checked that {name} is a real, registered university.",
+      "center": "TamDan has checked that {name} is a real, registered training center.",
+      "institution": "TamDan has checked that {name} is a real, registered institution."
+    },
+    "checkedDocument": "Registration document checked",
+    "checkedContact": "Contact details confirmed",
+    "checkedOn": "Verified on {date}",
+    "notRating": "The tick shows who the institution is. It does not rate its teaching.",
+    "demo": "This is a demo institution, so this tick is only an example.",
+    "state": {
+      "none": "A blue tick next to your name shows students, parents and staff that TamDan has checked who you are. It is free with every plan.",
+      "open": "You asked on {date}. TamDan is checking your document, and the answer will appear here.",
+      "verified": "Since {date}. Everyone sees the blue tick next to your name.",
+      "renamed": "The tick was given to the name \"{name}\". The name has changed, so TamDan needs to check it again.",
+      "declined": "TamDan couldn't verify the institution: {reason}",
+      "removed": "TamDan has removed the tick: {reason}"
+    },
+    "renameHint": "If you change the name, the blue tick goes away until TamDan has checked the new one.",
+    "formIntro": "TamDan compares your registration document with your name and confirms your contact details.",
+    "nameIs": "The document must show this name: {name}",
+    "nameHint": "If the name is different, first change it in Settings.",
+    "demoForm": "This is a demo. Don't send a real document: any picture will do.",
+    "number": "Registration number",
+    "numberHint": "As written on the licence or registration document",
+    "issuer": "Who issued it",
+    "issuerHint": "For example the ministry or department",
+    "contact": "Official phone or email",
+    "contactHint": "TamDan uses it to confirm that the request comes from you. It isn't shown to anyone else.",
+    "document": "Photo of the document",
+    "choosePhoto": "Choose a photo",
+    "changePhoto": "Choose another photo",
+    "documentHint": "All text must be readable. Only TamDan can open the photo, and it is deleted once your request is decided.",
+    "send": "Send the request",
+    "sent": "Request sent",
+    "withdraw": "Withdraw the request",
+    "withdrawConfirm": "Withdraw your request? The photo is deleted.",
+    "withdrawn": "Request withdrawn",
+    "error": {
+      "noPhoto": "Add a photo of the document.",
+      "photo": "This photo can't be used. Choose another.",
+      "already": "The institution already has the blue tick.",
+      "waiting": "You already have a request waiting.",
+      "closed": "This request has already been answered or withdrawn.",
+      "bothChecks": "Tick both boxes after you have done both checks.",
+      "renamed": "The institution has changed its name since it asked. Decline the request, so it can ask again."
+    },
+    "op": {
+      "intro": "Check who an institution is before it gets the blue tick. The tick is about identity, not quality.",
+      "none": "No requests are waiting",
+      "asked": "Asked on",
+      "documentOf": "Document of {name}",
+      "openDocument": "Open the document",
+      "renamed": "The institution is now called \"{name}\". Decline the request, so it can ask again with the right name.",
+      "checkDocument": "The document is genuine and shows the name {name}",
+      "checkContact": "I confirmed the contact details",
+      "checkContactHint": "For example by calling the number, or comparing it with an official list",
+      "verify": "Verify",
+      "decline": "Decline",
+      "done": "Verified",
+      "deleted": "The photo is deleted as soon as you verify or decline.",
+      "verified": "Verified institutions",
+      "since": "Since",
+      "remove": "Remove the tick",
+      "removeConfirm": "Remove the blue tick from {name}?",
+      "hidden": "Tick hidden: now called {name}"
+    }
+  }
+}

@@ -8,7 +8,8 @@ export interface PostView {
   id: string;
   title: string;
   body: string;
-  author: string;
+  /** The person who posted it, when known. */
+  author: string | null;
   /** "2 hr ago", and the exact time for whoever wants it. */
   ago: string;
   exact: string;
@@ -28,12 +29,11 @@ export async function feedPage(ctx: WorkspaceCtx, t: TFn, locale: Locale, before
   return {
     more,
     posts: posts.map((p) => {
-      const author = p.author ?? ctx.institution.name;
       return {
         id: p.id,
         title: p.title,
         body: p.body,
-        author,
+        author: p.author,
         ago: timeAgo(locale, p.published_at, tz, t("feed.now")),
         exact: fmtDateTime(locale, p.published_at, tz),
         iso: new Date(p.published_at).toISOString(),
@@ -42,7 +42,7 @@ export async function feedPage(ctx: WorkspaceCtx, t: TFn, locale: Locale, before
         hearts: p.hearts,
         hearted: p.hearted,
         canRemove: p.can_remove,
-        photos: p.photos.map((x, i) => ({ src: `/api/w/${ctx.institution.slug}/photos/${x.id}`, width: x.width, height: x.height, alt: x.alt ?? t("feed.photoAlt", { n: i + 1, total: p.photos.length, name: author }) })),
+        photos: p.photos.map((x, i) => ({ src: `/api/w/${ctx.institution.slug}/photos/${x.id}`, width: x.width, height: x.height, alt: x.alt ?? t("feed.photoAlt", { n: i + 1, total: p.photos.length, name: p.author ?? ctx.institution.name }) })),
       };
     }),
   };

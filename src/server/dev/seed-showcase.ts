@@ -1,5 +1,5 @@
 // SYNTHETIC DEMO DATA (local development only). Extra content that makes the demo school look lived in:
-// news with drawn pictures, hearts, and two weeks of attendance. It only adds, and running it again
+// news with drawn pictures, hearts, two weeks of attendance, and the blue tick. It only adds, and running it again
 // changes nothing. It isn't part of seedDemo(), because the tests count what that creates.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -10,6 +10,7 @@ import { getUser } from "../services/accounts";
 import { publishAnnouncement } from "../services/announcements";
 import { getRegister, sessionsOn, submitRegister } from "../services/attendance";
 import { setHeart } from "../services/feed";
+import { requestVerification, verifyInstitution } from "../services/verification";
 import { DEMO_EMAIL_DOMAIN } from "./seed";
 
 const SLUG = "sunrise-demo";
@@ -112,6 +113,23 @@ async function seedScores(today: string) {
   }
 }
 
+/** Two demo institutions with the blue tick, and one request waiting for the operator. */
+async function seedVerification(today: string) {
+  const [document] = await photo("demo-document", "");
+  const [op] = await systemQuery<{ id: string }>("select id from users where lower(email)=$1 and is_platform_operator", [`platform.operator@${DEMO_EMAIL_DOMAIN}`]);
+  if (!document || !op) return;
+  for (const [school, checked] of [["sunrise", true], ["mekong", true], ["riverside", false]] as const) {
+    const [u] = await systemQuery<{ id: string }>("select id from users where lower(email)=$1", [`${school}.owner@${DEMO_EMAIL_DOMAIN}`]);
+    const ctx = u && (await loadWorkspaceCtx((await getUser(u.id))!, `${school}-demo`, { today }));
+    if (!ctx) continue;
+    const [known] = await systemQuery("select 1 as x from institution_verifications where institution_id=$1", [ctx.institution.id]);
+    if (known) continue;
+    const { id } = await requestVerification(ctx, { registrationNumber: "DEMO-0000", issuer: "Demo Office (invented)", contact: `office@${school}.example.test` }, document.data);
+    if (checked) await verifyInstitution(await getUser(op.id), { id, documentChecked: true, contactChecked: true });
+  }
+  await systemQuery("delete from dev_outbox where to_email like $1 and subject='mail.verified.subject'", [`%@${DEMO_EMAIL_DOMAIN}`]);
+}
+
 export async function seedShowcase(opts: { today?: string } = {}): Promise<void> {
   if (process.env.NODE_ENV === "production") throw new Error("Demo data is for local development only.");
   const today = opts.today ?? todayInTz("Asia/Phnom_Penh");
@@ -119,4 +137,5 @@ export async function seedShowcase(opts: { today?: string } = {}): Promise<void>
   await seedPosts(today);
   await seedAttendance(today);
   await seedScores(today);
+  await seedVerification(today);
 }

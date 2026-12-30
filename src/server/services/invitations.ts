@@ -133,8 +133,7 @@ export type InvitationPreview =
   | { state: "invalid" }
   | {
       state: "pending" | "accepted" | "revoked" | "expired";
-      institutionName: string;
-      institutionSlug: string;
+      institution: { name: string; slug: string; type: string; logo_url: string | null; accent_color: string | null; is_demo: boolean; timezone: string; verified_at: Date | null };
       role: Role;
       email: string;
     };
@@ -147,18 +146,25 @@ export async function previewInvitation(token: string): Promise<InvitationPrevie
       role: Role;
       name: string;
       slug: string;
+      type: string;
+      logo_url: string | null;
+      accent_color: string | null;
+      is_demo: boolean;
+      timezone: string;
+      verified_at: Date | null;
       accepted_at: Date | null;
       revoked_at: Date | null;
       expired: boolean;
     }>(
       tx,
-      `select i.email, i.role, inst.name, inst.slug, i.accepted_at, i.revoked_at, (i.expires_at <= now()) as expired
+      `select i.email, i.role, inst.name, inst.slug, inst.type, inst.logo_url, inst.accent_color, inst.is_demo, inst.timezone, institution_verified_at(inst.id) as verified_at, i.accepted_at, i.revoked_at, (i.expires_at <= now()) as expired
          from invitations i join institutions inst on inst.id = i.institution_id where i.token_hash=$1`,
       [hashToken(token)],
     );
     if (!r) return { state: "invalid" as const };
     const state = r.accepted_at ? "accepted" : r.revoked_at ? "revoked" : r.expired ? "expired" : "pending";
-    return { state, institutionName: r.name, institutionSlug: r.slug, role: r.role, email: r.email };
+    const { name, slug, type, logo_url, accent_color, is_demo, timezone, verified_at } = r;
+    return { state, institution: { name, slug, type, logo_url, accent_color, is_demo, timezone, verified_at }, role: r.role, email: r.email };
   });
 }
 

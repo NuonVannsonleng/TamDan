@@ -118,14 +118,21 @@ interface PublicInstitution {
   slug: string;
   name: string;
   timezone: string;
+  type: string;
+  logo_url: string | null;
+  accent_color: string | null;
+  is_demo: boolean;
+  verified_at: Date | null;
 }
+type ShownInstitution = Omit<PublicInstitution, "id">;
+const shown = ({ id: _id, ...i }: PublicInstitution): ShownInstitution => i;
 
 /** The institution behind a public slug, only when active and taking applications. */
 async function publicInstitution(slug: string): Promise<PublicInstitution | null> {
   if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9-]{2,39}$/i.test(slug)) return null;
   const inst = await findInstitutionBySlug(slug);
   if (!inst || inst.status !== "active" || !moduleOn(inst.modules, "admissions")) return null;
-  return { id: inst.id, slug: inst.slug, name: inst.name, timezone: inst.timezone };
+  return { id: inst.id, slug: inst.slug, name: inst.name, timezone: inst.timezone, type: inst.type, logo_url: inst.logo_url, accent_color: inst.accent_color, is_demo: inst.is_demo, verified_at: inst.verified_at };
 }
 
 export interface PublicCycle {
@@ -147,7 +154,7 @@ const PUBLIC_CYCLE_SQL = `select c.id, c.name, p.name as program_name, cp.name a
  * not exist, is suspended, has admissions off or has nothing open — callers show the same 404 for
  * all of these so the page never reveals whether an institution exists.
  */
-export async function listOpenCycles(slug: string, opts: { today?: string } = {}): Promise<{ institution: { name: string; slug: string }; cycles: PublicCycle[] } | null> {
+export async function listOpenCycles(slug: string, opts: { today?: string } = {}): Promise<{ institution: ShownInstitution; cycles: PublicCycle[] } | null> {
   const inst = await publicInstitution(slug);
   if (!inst) return null;
   const today = opts.today ?? todayInTz(inst.timezone);
@@ -155,17 +162,17 @@ export async function listOpenCycles(slug: string, opts: { today?: string } = {}
     many<PublicCycle>(tx, `${PUBLIC_CYCLE_SQL} where ${OPEN_SQL("c", "$1")} order by c.closes_on, c.name`, [today]),
   );
   if (!cycles.length) return null;
-  return { institution: { name: inst.name, slug: inst.slug }, cycles };
+  return { institution: shown(inst), cycles };
 }
 
 /** One open cycle for the application form, or null (same 404 rules as listOpenCycles). */
-export async function getOpenCycle(slug: string, cycleId: string, opts: { today?: string } = {}): Promise<{ institution: { name: string; slug: string }; cycle: PublicCycle } | null> {
+export async function getOpenCycle(slug: string, cycleId: string, opts: { today?: string } = {}): Promise<{ institution: ShownInstitution; cycle: PublicCycle } | null> {
   if (!isUuid(cycleId)) return null;
   const inst = await publicInstitution(slug);
   if (!inst) return null;
   const today = opts.today ?? todayInTz(inst.timezone);
   const cycle = await tenantTx({ institutionId: inst.id, userId: null }, (tx) => one<PublicCycle>(tx, `${PUBLIC_CYCLE_SQL} where c.id = $1 and ${OPEN_SQL("c", "$2")}`, [cycleId, today]));
-  return cycle ? { institution: { name: inst.name, slug: inst.slug }, cycle } : null;
+  return cycle ? { institution: shown(inst), cycle } : null;
 }
 
 // ───────────── Applicant side ─────────────

@@ -7,6 +7,7 @@ import { ImagePlus, Loader2, X } from "lucide-react";
 import { useT } from "@/components/i18n";
 import { inputClass } from "@/components/form";
 import { buttonClass } from "@/components/ui";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 
 export interface PickedPhoto {
   id: string;
@@ -17,24 +18,6 @@ export interface PickedPhoto {
 const MAX = 4;
 const LONGEST = 1600; // pixels
 const MAX_BYTES = Math.min(1_900_000, (Number(process.env.UPLOAD_LIMIT_MB ?? 16) * 1_000_000 - 100_000) / MAX); // all photos travel in one request
-
-async function shrink(file: File): Promise<Blob> {
-  const image = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, LONGEST / Math.max(image.width, image.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(image.width * scale));
-  canvas.height = Math.max(1, Math.round(image.height * scale));
-  const g = canvas.getContext("2d")!;
-  g.fillStyle = "#ffffff"; // see-through pictures would turn black
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  g.drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
-  for (const quality of [0.82, 0.65, 0.45, 0.3]) {
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", quality));
-    if (blob && blob.size <= MAX_BYTES) return blob;
-  }
-  throw new Error("too large");
-}
 
 export function PhotoPicker({ photos, onChange, error }: { photos: PickedPhoto[]; onChange: (p: PickedPhoto[]) => void; error?: string }) {
   const t = useT();
@@ -49,7 +32,7 @@ export function PhotoPicker({ photos, onChange, error }: { photos: PickedPhoto[]
     const next = [...photos];
     for (const f of files.slice(0, MAX - photos.length)) {
       try {
-        const blob = await shrink(f);
+        const blob = await shrinkPhoto(f, LONGEST, MAX_BYTES);
         next.push({ id: crypto.randomUUID(), blob, url: URL.createObjectURL(blob), alt: "" });
       } catch {
         setProblem(t("feed.error.cantOpen", { name: f.name }));

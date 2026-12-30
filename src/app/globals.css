@@ -47,6 +47,7 @@
   --color-cyan: #08b1ce; /* the D, bottom: decoration only */
 
   --color-action: #0a6ea8;
+  --color-tick: #0a6ea8; /* the blue tick */
   --color-action-hover: #075985;
 
   --color-card: #ffffff;
@@ -95,6 +96,7 @@
     --color-brand-100: #1f4c6d;
     --color-brand-50: #15344e;
     --color-action: #0b74b0;
+    --color-tick: #2190cf;
     --color-action-hover: #0a659a;
 
     --color-card: #15233a;

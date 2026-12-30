@@ -12,14 +12,17 @@ import { usePresence } from "./use-presence";
 import { PlanBanner, PlanLock, type PlanLockState } from "./plan-lock";
 import { NavMotion } from "./nav-motion";
 import { Sheet } from "./sheet";
+import { InstitutionBadge, type SchoolView } from "./institution";
+import { Tick, VerifiedButton } from "./verified";
 import { Avatar, cx } from "./ui";
 import { GROUP_ICONS, NAV_ICONS } from "./nav-icons";
 import { Key, QuickSearch } from "./quick-search";
 import { HUES } from "@/lib/hues";
+import { verifiedKindKey } from "@/lib/verified";
 import type { NavGroup, NavItem } from "@/server/nav";
 
 export interface ShellProps {
-  institution: { name: string; slug: string; logoUrl: string | null; accent: string | null; isDemo: boolean };
+  institution: SchoolView & { slug: string };
   user: { name: string; email: string };
   groups: NavGroup[];
   mobile: NavItem[];
@@ -35,18 +38,6 @@ export interface ShellProps {
 function activeHref(pathname: string, items: { href: string }[], base: string): string | null {
   const hits = items.map((i) => i.href).filter((h) => (h === base ? pathname === base : pathname === h || pathname.startsWith(h + "/")));
   return hits.sort((a, b) => b.length - a.length)[0] ?? null;
-}
-
-function InstitutionBadge({ name, logoUrl, accent }: { name: string; logoUrl: string | null; accent: string | null }) {
-  return (
-    <span
-      aria-hidden
-      className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-action text-sm font-semibold text-white"
-      style={accent ? { background: accent } : undefined}
-    >
-      {logoUrl ? <img src={logoUrl} alt="" className="h-full w-full object-cover" /> : name.slice(0, 1).toUpperCase()}
-    </span>
-  );
 }
 
 function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellProps["institution"]; workspaces: ShellProps["workspaces"]; collapsed: boolean }) {
@@ -73,7 +64,13 @@ function WorkspaceSwitcher({ current, workspaces, collapsed }: { current: ShellP
         <InstitutionBadge name={current.name} logoUrl={current.logoUrl} accent={current.accent} />
         {!collapsed && (
           <>
-            <span className="min-w-0 flex-1 truncate text-sm font-medium">{current.name}</span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 text-sm font-medium">
+                <span className="truncate">{current.name}</span>
+                {current.verifiedOn && <Tick className="h-4 w-4 [--color-tick:#2190cf]" />}
+              </span>
+              {current.verifiedOn && <span className="block truncate text-xs text-white/75">{t(verifiedKindKey(current.type))}</span>}
+            </span>
             <ChevronDown aria-hidden className={cx("h-4 w-4 opacity-70 transition-transform duration-200 ease-out", open && "rotate-180")} />
           </>
         )}
@@ -325,6 +322,7 @@ export function WorkspaceShell(p: ShellProps) {
             <span className="flex min-w-0 items-center gap-2 lg:hidden">
               <InstitutionBadge name={p.institution.name} logoUrl={p.institution.logoUrl} accent={p.institution.accent} />
               <span className="truncate text-sm font-semibold">{p.institution.name}</span>
+              <VerifiedButton school={p.institution} />
             </span>
             {p.canSearch ? (
               <Link

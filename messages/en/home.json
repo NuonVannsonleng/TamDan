@@ -92,6 +92,7 @@
       "tooMany": "You can add up to 4 photos.",
       "photo": "One of the photos can't be used. Remove it and choose another.",
       "cantOpen": "{name} can't be opened. Use a JPEG, PNG or WebP photo."
-    }
+    },
+    "postedBy": "Posted by {name},"
   }
 }

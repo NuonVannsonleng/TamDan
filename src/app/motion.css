@@ -491,6 +491,14 @@
   .paid-mark path {
     animation: draw 320ms var(--ease-out) 380ms backwards;
   }
+  /* The blue tick, opened: the seal lands, then the tick is drawn. */
+  .tick-drawn {
+    animation: var(--animate-pop);
+  }
+  .tick-drawn path + path {
+    stroke-dasharray: 1 1;
+    animation: draw 320ms var(--ease-out) 220ms backwards;
+  }
   .day-bar {
     transform-origin: bottom;
     animation: grow-y 500ms var(--ease-out) backwards;

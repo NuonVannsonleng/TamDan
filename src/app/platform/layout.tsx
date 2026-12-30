@@ -3,6 +3,7 @@ import { PublicShell } from "@/components/brand";
 import { getCurrentUser } from "@/server/auth/session";
 import { getT } from "@/server/i18n";
 import { openCustomRequests } from "@/server/services/platform-billing";
+import { countOpenVerifications } from "@/server/services/verification";
 import { PlatformTabs } from "./tabs";
 
 export const dynamic = "force-dynamic";
@@ -13,12 +14,12 @@ export default async function PlatformLayout({ children }: { children: React.Rea
   const user = await getCurrentUser();
   if (!user?.is_platform_operator) notFound();
   const t = await getT();
-  const waiting = (await openCustomRequests(user)).length;
+  const [plans, verifications] = await Promise.all([openCustomRequests(user), countOpenVerifications(user)]);
   return (
     <PublicShell wide>
       <div className="no-print mb-6">
         <p className="text-sm font-medium text-ink-muted">{t("platform.title")}</p>
-        <PlatformTabs waiting={waiting} />
+        <PlatformTabs waiting={{ "/platform/plans": plans.length, "/platform/verification": verifications }} />
       </div>
       {children}
     </PublicShell>

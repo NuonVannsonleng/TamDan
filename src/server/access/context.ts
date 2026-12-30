@@ -25,6 +25,8 @@ export interface InstitutionRow {
   setup: Record<string, unknown>;
   setup_completed_at: Date | null;
   is_demo: boolean;
+  /** Since when it has the blue tick; null without one. */
+  verified_at: Date | null;
 }
 
 export interface Grant {
@@ -90,7 +92,7 @@ export interface WorkspaceCtx {
 }
 
 export const INSTITUTION_COLUMNS =
-  "id, slug, name, type, country, language, timezone, currency, accent_color, logo_url, status, labels, modules, working_days, setup, setup_completed_at, is_demo";
+  "id, slug, name, type, country, language, timezone, currency, accent_color, logo_url, status, labels, modules, working_days, setup, setup_completed_at, is_demo, institution_verified_at(id) as verified_at";
 
 export async function findInstitutionBySlug(slug: string): Promise<InstitutionRow | null> {
   const rows = await systemQuery<InstitutionRow>(`select ${INSTITUTION_COLUMNS} from institutions where slug=$1`, [

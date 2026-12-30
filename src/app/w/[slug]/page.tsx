@@ -22,6 +22,7 @@ import { fmtWeekdayDate } from "./attendance/format";
 import { CoverMark, SessionCard, sessionTitle } from "./attendance/session-card";
 import { Feed } from "./feed/feed";
 import { feedPage } from "./feed/posts";
+import { schoolView } from "@/components/institution";
 import { ComingUp, HomeHeader, NextClass, SchoolToday, ShareNews, TodoCard } from "./home-parts";
 import { leaveDates } from "./leave/parts";
 import { LearnerOverview } from "./learner-overview";
@@ -332,7 +333,7 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
           </h2>
           {canPublish && <ShareNews name={ctx.user.displayName} href={`${base}/announcements`} t={t} />}
           {news.posts.length ? (
-            <Feed slug={slug} first={news.posts} more={news.more} />
+            <Feed slug={slug} school={schoolView(ctx.institution, locale)} first={news.posts} more={news.more} />
           ) : (
             <Card>
               <EmptyState icon={Newspaper} title={t("feed.empty")} body={t(canPublish ? "feed.emptyPublisher" : "feed.emptyBody")} />

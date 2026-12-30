@@ -64,6 +64,7 @@ The phase 4 modules are off by default too, and on in the demo for Sunrise Demo 
 
 1. **Plan and payment:** sign in as **Malis Demo**, whose trial has ended. Open **Students**: you can read, but not add. Open **Plan & billing**, choose **Starter** and get the invoice. Then sign in as **Platform Demo**, open **Invoices** and record the payment. Malis can add students again.
    **Custom plan:** as **Platform Demo**, open **Plans**. Riverside has asked for a custom plan: choose **Make a custom plan**, set a price and save. Then sign in as the Riverside owner (**Nary Demo**) and open **Plan & billing**: the plan is first in the list, and nobody else can see it.
+   **Blue tick:** as **Platform Demo**, open **Verification**. Riverside is waiting: tick both checks and choose **Verify**. Then sign in as **Nary Demo**: the tick is next to the name in the menu. Change the name under **Settings** and it is gone.
 2. **API and calendar:** sign in as **Sokha Demo** (owner), open **Integrations** and create a key. As **Dara Demo** (teacher), open **Timetable** and **Add to my calendar**. The API is described in [docs/API.md](docs/API.md).
 3. **Offline attendance** needs a production build (`npm run build`, then `npm start`) or `?sw=1` in the address during development. Sign in as **Dara Demo**, open **Registers**, choose **Prepare for offline use**, then switch off the network and reload. See [docs/OFFLINE.md](docs/OFFLINE.md).
 

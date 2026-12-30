@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Building2, Plus } from "lucide-react";
 import { PublicShell } from "@/components/brand";
 import { Alert, Badge, Card, EmptyState, LinkButton } from "@/components/ui";
+import { Tick } from "@/components/verified";
+import { verifiedKindKey } from "@/lib/verified";
 import { getT } from "@/server/i18n";
 import { requireUser } from "@/server/auth/session";
 import { listMyWorkspaces, listSuspendedWorkspaces } from "@/server/services/institutions";
@@ -63,7 +65,15 @@ export default async function Home() {
                     {w.logo_url ? <img src={w.logo_url} alt="" className="h-full w-full object-cover" /> : w.name.slice(0, 1)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{w.name}</p>
+                    <p className="flex items-center gap-1.5 font-medium">
+                      {w.name}
+                      {w.verified && (
+                        <>
+                          <Tick className="h-4 w-4" />
+                          <span className="sr-only">({t(verifiedKindKey(w.type))})</span>
+                        </>
+                      )}
+                    </p>
                     <p className="flex flex-wrap gap-1 text-xs text-ink-muted">
                       {w.roles.map((r) => (
                         <Badge key={r} tone="navy">

@@ -395,16 +395,21 @@ const LAST_CALL_DAYS = 3;
 
 /** Email every owner once per key. */
 export async function remind(tx: Queryable, a: Account, key: string, mail: string) {
-  if (!(await logSubscription(tx, a.institutionId, "reminder", { mail }, AUTOMATIC, key))) return;
+  if (await logSubscription(tx, a.institutionId, "reminder", { mail }, AUTOMATIC, key)) await mailOwners(tx, a.institutionId, mail, "subscription");
+}
+
+/** Email every active owner. `page` is the page of their workspace the link opens. */
+export async function mailOwners(tx: Queryable, institutionId: string, mail: string, page: string) {
+  const { slug } = (await one<{ slug: string }>(tx, "select slug from institutions where id=$1", [institutionId]))!;
   const owners = await many<{ email: string }>(
     tx,
     `select distinct lower(u.email) as email from role_grants g join memberships m on m.id=g.membership_id join users u on u.id=m.user_id
       where g.institution_id=$1 and g.role='owner' and g.revoked_at is null and m.status='active' and u.email_verified_at is not null`,
-    [a.institutionId],
+    [institutionId],
   );
   // SIMULATED MAIL, like src/server/auth/mail.ts: it reaches only the local test inbox.
   for (const o of owners)
-    await tx.query("insert into dev_outbox (to_email, subject, body, link) values ($1,$2,$3,$4)", [o.email, `${mail}.subject`, `${mail}.body`, appUrl(`/w/${a.slug}/subscription`)]);
+    await tx.query("insert into dev_outbox (to_email, subject, body, link) values ($1,$2,$3,$4)", [o.email, `${mail}.subject`, `${mail}.body`, appUrl(`/w/${slug}/${page}`)]);
 }
 
 /** Issue a due renewal and send due reminders. Safe to repeat; never starts anything unpaid. */

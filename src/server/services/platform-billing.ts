@@ -242,6 +242,7 @@ export interface OperatorInstitution {
   plan_name_km: string | null;
   ends_on: string | null;
   open_invoice_id: string | null;
+  verified: boolean;
 }
 export const INSTITUTION_FILTERS = ["all", "trial", "paid", "free", "attention"] as const;
 export type InstitutionFilter = (typeof INSTITUTION_FILTERS)[number];
@@ -256,6 +257,7 @@ export async function operatorInstitutionList(user: UserRow | null, opts: { q?: 
             (select count(*)::int from student_profiles sp where sp.institution_id=i.id and sp.status='active') as students,
             s.kind, s.state, s.plan_name_en, s.plan_name_km, s.ends_on,
             (select v.id from subscription_invoices v where v.institution_id=i.id and v.status='open') as open_invoice_id,
+            institution_verified_at(i.id) is not null as verified,
             count(*) over ()::int as total
        from institutions i cross join lateral plan_status(i.id) s
       where ($1 = '' or strpos(lower(i.name), lower($1)) > 0 or strpos(i.slug, lower($1)) > 0)

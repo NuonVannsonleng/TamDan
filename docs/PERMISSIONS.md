@@ -212,7 +212,9 @@ The institution's TamDan plan comes after all of the above and only ever takes a
 outside the plan, or the workspace is read-only, every role keeps what it can read and export, and
 changes are refused by triggers in the database (`plan_guard`, migration 0008). Ending access
 (revoking a role, an invitation, a guardian link, an API key) always works. Only the owner sees the
-plan. The platform operator sees institutions, plans, counts and TamDan invoices, never school records.
+plan. The platform operator sees institutions, plans, counts and TamDan invoices, never school records. The operator also
+sees a waiting request for the blue tick with its document photo. Only the owner (`ownership.manage`)
+can ask for the tick or withdraw the request.
 
 ## Automated checks
 

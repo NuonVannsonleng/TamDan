@@ -5,13 +5,13 @@ import { useT } from "@/components/i18n";
 import { LABEL_KEYS, MODULES, MODULE_REQUIRES, planIncludes } from "@/lib/templates";
 import { updateSettingsAction, addCampusAction, renameCampusAction } from "./actions";
 
-export function GeneralSettingsForm({ slug, inst }: { slug: string; inst: { name: string; timezone: string; language: string; country: string; currency: string } }) {
+export function GeneralSettingsForm({ slug, inst, verified }: { slug: string; verified: boolean; inst: { name: string; timezone: string; language: string; country: string; currency: string } }) {
   const t = useT();
   return (
     <ActionForm action={updateSettingsAction} successMessage={t("settings.savedSettings")} className="space-y-4">
       <input type="hidden" name="slug" value={slug} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField name="name" label={t("create.name")} required defaultValue={inst.name} />
+        <TextField name="name" label={t("create.name")} hint={verified ? t("verification.renameHint") : undefined} required defaultValue={inst.name} />
         <TextField name="country" label={t("create.country")} required defaultValue={inst.country} />
         <TextField name="timezone" label={t("create.timezone")} required defaultValue={inst.timezone} hint="e.g. Asia/Phnom_Penh" />
         <SelectField

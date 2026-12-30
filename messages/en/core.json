@@ -734,7 +734,12 @@
       "subscription_custom_requested": "Custom TamDan plan requested",
       "subscription_custom_withdrawn": "Request for a custom TamDan plan withdrawn",
       "subscription_custom_offered": "Custom TamDan plan offered",
-      "subscription_custom_declined": "Request for a custom TamDan plan declined"
+      "subscription_custom_declined": "Request for a custom TamDan plan declined",
+      "verification_requested": "Blue tick requested",
+      "verification_withdrawn": "Request for the blue tick withdrawn",
+      "verification_verified": "Institution verified by TamDan",
+      "verification_declined": "Request for the blue tick declined",
+      "verification_removed": "Blue tick removed by TamDan"
     },
     "details": "Technical details"
   },
@@ -814,6 +819,14 @@
     "subCustom": {
       "subject": "TamDan answered your custom plan request",
       "body": "Open the link to see the answer. If a plan was made for you, you can check the price and choose it there. Nothing is charged until you do."
+    },
+    "verified": {
+      "subject": "Your institution is verified",
+      "body": "TamDan has checked your institution. The blue tick now shows next to its name."
+    },
+    "verificationAnswer": {
+      "subject": "TamDan answered about your blue tick",
+      "body": "Open the link to see the reason and what you can do next."
     }
   },
   "error": {

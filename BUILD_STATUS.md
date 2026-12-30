@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-30 (prices and custom plans)_
+_Last updated: 2026-12-30 (blue tick)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,18 @@ _Last updated: 2026-12-30 (prices and custom plans)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Blue tick for verified institutions (2026-12-30)
+
+- The product owner approved the design picture. The tick reads **Verified school**, **Verified university** or **Verified training center**. It shows next to the name in the menu, on school news, in invitations, on the application page and in the list of workspaces. Pressing it on news, in the phone header, in an invitation or on the application page tells what was checked and when.
+- An owner asks under **Settings** with the registration number, who issued it, an official phone or email, and a photo of the document. This works on every plan, also while read-only. An operator answers under **Verification** in the platform console: verify (after ticking both checks), decline with a reason, or remove the tick later with a reason.
+- The two checks are the operator's own work. TamDan has no connection to an official register.
+- The tick belongs to the checked name. When the name changes, it is gone until TamDan checks again (function `institution_verified_at` in migration 0014).
+- The document is for operators only. It is deleted with every decision, never cached, and the workspace database role can't read it.
+- The tick isn't part of any plan. The message to the owner about the answer is simulated, like all email.
+- Demo data: Sunrise and Mekong have the tick, and Riverside has a request waiting, all with an invented document marked "Not a real licence".
+- Checked: `npx tsc --noEmit`, `npm test` (739 tests in 58 files, 8 of them new in `tests/verification.test.ts`), and in Chrome with the production build: ask, withdraw, verify, rename and rename back, remove, and the document refused to other people.
+- Not checked: a native speaker's review of the new Khmer text, and a screen reader.
 
 ## Prices and custom plans (2026-12-30)
 

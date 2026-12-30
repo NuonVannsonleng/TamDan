@@ -5,6 +5,7 @@ import { can } from "@/server/access/context";
 import { SettingsNoAccess } from "./no-access";
 import { listCampuses } from "@/server/services/campuses";
 import { TEMPLATES } from "@/lib/templates";
+import { VerificationCard } from "./verification/card";
 import { GeneralSettingsForm, BrandingForm, LabelsModulesForm, CampusRow, AddCampusForm } from "./institution-forms";
 
 export const metadata = { title: "Settings" };
@@ -20,10 +21,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
     <>
       <PageHeader title={t("settings.title")} />
       <div className="space-y-5">
+        <VerificationCard ctx={ctx} />
         <Card>
           <CardHeader title={t("settings.general")} />
           <div className="p-4 sm:p-5">
-            <GeneralSettingsForm slug={slug} inst={inst} />
+            <GeneralSettingsForm slug={slug} inst={inst} verified={!!inst.verified_at} />
           </div>
         </Card>
         <Card>

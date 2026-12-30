@@ -16,6 +16,7 @@ import {
   savePlatformSettings,
   voidInvoice,
 } from "@/server/services/platform-billing";
+import { declineVerification, removeVerification, verifyInstitution } from "@/server/services/verification";
 
 // The services check that the caller is a platform operator.
 export async function setStatusAction(fd: FormData) {
@@ -82,4 +83,16 @@ export async function refreshInstitutionAction(fd: FormData) {
 
 export async function declineCustomRequestAction(fd: FormData) {
   return run(async () => declineCustomRequest(await getCurrentUser(), formObject(fd)));
+}
+
+export async function verifyInstitutionAction(fd: FormData) {
+  return run(async () => verifyInstitution(await getCurrentUser(), { id: fd.get("id"), documentChecked: fd.get("documentChecked") === "on", contactChecked: fd.get("contactChecked") === "on" }));
+}
+
+export async function declineVerificationAction(fd: FormData) {
+  return run(async () => declineVerification(await getCurrentUser(), { id: fd.get("id"), reason: fd.get("reason") }));
+}
+
+export async function removeVerificationAction(fd: FormData) {
+  return run(async () => removeVerification(await getCurrentUser(), { id: fd.get("id"), reason: fd.get("reason") }));
 }

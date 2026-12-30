@@ -58,6 +58,8 @@ import kmWelcome from "./km/welcome.json";
 import kmKhqr from "./km/khqr.json";
 import enHome from "./en/home.json";
 import kmHome from "./km/home.json";
+import enVerification from "./en/verification.json";
+import kmVerification from "./km/verification.json";
 
-export const en = [enCore, enPeople, enAcademics, enAttendance, enComms, enReports, enGradebook, enAssignments, enProgression, enRegistration, enAdmissions, enLeave, enWorkforce, enFees, enPayments, enLibrary, enInventory, enTransport, enDormitories, enEvents, enCertificates, enHelp, enMessaging, enSubscription, enIntegrations, enOffline, enWelcome, enKhqr, enHome];
-export const km = [kmCore, kmPeople, kmAcademics, kmAttendance, kmComms, kmReports, kmGradebook, kmAssignments, kmProgression, kmRegistration, kmAdmissions, kmLeave, kmWorkforce, kmFees, kmPayments, kmLibrary, kmInventory, kmTransport, kmDormitories, kmEvents, kmCertificates, kmHelp, kmMessaging, kmSubscription, kmIntegrations, kmOffline, kmWelcome, kmKhqr, kmHome];
+export const en = [enCore, enPeople, enAcademics, enAttendance, enComms, enReports, enGradebook, enAssignments, enProgression, enRegistration, enAdmissions, enLeave, enWorkforce, enFees, enPayments, enLibrary, enInventory, enTransport, enDormitories, enEvents, enCertificates, enHelp, enMessaging, enSubscription, enIntegrations, enOffline, enWelcome, enKhqr, enHome, enVerification];
+export const km = [kmCore, kmPeople, kmAcademics, kmAttendance, kmComms, kmReports, kmGradebook, kmAssignments, kmProgression, kmRegistration, kmAdmissions, kmLeave, kmWorkforce, kmFees, kmPayments, kmLibrary, kmInventory, kmTransport, kmDormitories, kmEvents, kmCertificates, kmHelp, kmMessaging, kmSubscription, kmIntegrations, kmOffline, kmWelcome, kmKhqr, kmHome, kmVerification];
