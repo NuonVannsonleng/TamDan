@@ -15,7 +15,7 @@ export async function sendMail(to: string, subject: string, body: string, link?:
 }
 
 export function appUrl(path: string): string {
-  const base = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const base = (process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")).replace(/\/$/, "");
   return base + path;
 }
 

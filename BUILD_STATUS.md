@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-25 (role test)_
+_Last updated: 2026-12-30 (ready for Vercel)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,16 @@ _Last updated: 2026-12-25 (role test)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Ready for Vercel (2026-12-30)
+
+The owner asked to put TamDan online on Vercel. The site holds synthetic data only; email, messages and payments stay simulated.
+
+- Added: `vercel.json`, migrations during the build, a protected `/api/cron`, due work after people's actions, and a 4 MB upload limit on Vercel.
+- Added: `TAMDAN_DEMO_SITE=1` for a public demo. Sign-up and password reset are closed, because no real email is sent. The sign-in form lists the demo people; the password is still needed.
+- **First check on a real PostgreSQL server** (version 18, limited owner account): all migrations, the demo data, the switch to the restricted role, and 1,821 page openings by every demo person on a Vercel-style build, without an error. Several people writing at once is still not tested.
+- Fixed: three assignment tests failed after 25 December because their deadline had passed. The whole suite was also run with the clock 100 days ahead.
+- 56 files, 721 automated tests. How to deploy: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), section 1a.
 
 ## Role test (2026-12-25)
 

@@ -7,8 +7,15 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// A public demo site must not end up in search results.
+if (process.env.TAMDAN_DEMO_SITE === "1") securityHeaders.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
+  // Vercel refuses requests above 4.5 MB before they reach the app; the upload forms use this limit.
+  env: { UPLOAD_LIMIT_MB: process.env.VERCEL ? "4" : "16" },
+  // The embedded database is never used on Vercel.
+  outputFileTracingExcludes: process.env.VERCEL ? { "/*": ["node_modules/@electric-sql/pglite/**"] } : undefined,
   // CSV imports accept files up to 2 MB (see previewImport); allow room for form encoding.
   experimental: { serverActions: { bodySizeLimit: "16mb" } },
   poweredByHeader: false,

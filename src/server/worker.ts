@@ -5,33 +5,41 @@ import { checkWaitingPayments } from "./services/online-payments";
 
 const EVERY_MS = 20_000;
 const SUBSCRIPTIONS_EVERY_MS = 60 * 60_000;
-const g = globalThis as unknown as { __tamdanWorker?: NodeJS.Timeout };
+const g = globalThis as unknown as { __tamdanWorker?: NodeJS.Timeout; __tamdanWork?: { busy: boolean; at: number; subscriptionsAt: number } };
 
 /**
- * One timer per server process. Several processes may run it: deliveries are claimed with row locks.
- * On hosting without a long-running process, set TAMDAN_MESSAGE_WORKER=0 and call deliverDue(),
- * deliverWebhooks(), checkWaitingPayments() and, at least daily, runSubscriptionTicks() from the host's scheduler instead.
+ * Sends what is due: messages, webhooks, payment checks and, once an hour, subscription notices.
+ * Several processes may do this at once: deliveries are claimed with row locks.
+ */
+export async function runDueWork({ all = false }: { all?: boolean } = {}): Promise<boolean> {
+  const w = (g.__tamdanWork ??= { busy: false, at: 0, subscriptionsAt: 0 });
+  if (w.busy || (!all && Date.now() - w.at < EVERY_MS - 1000)) return true;
+  w.busy = true;
+  w.at = Date.now();
+  try {
+    await deliverDue();
+    await deliverWebhooks();
+    await checkWaitingPayments();
+    if (all || Date.now() - w.subscriptionsAt >= SUBSCRIPTIONS_EVERY_MS) {
+      w.subscriptionsAt = Date.now();
+      await runSubscriptionTicks();
+    }
+    return true;
+  } catch (e) {
+    console.error("[worker] run failed:", (e as Error)?.name);
+    return false;
+  } finally {
+    w.busy = false;
+  }
+}
+
+/**
+ * One timer per server process. Serverless hosting has no such process: there the work runs after
+ * people's actions (see action.ts) and from the host's scheduler (/api/cron). Set
+ * TAMDAN_MESSAGE_WORKER=0 to switch the timer off elsewhere.
  */
 export function startMessageWorker() {
   if (g.__tamdanWorker) return;
-  let busy = false;
-  let subscriptionsAt = 0;
-  g.__tamdanWorker = setInterval(async () => {
-    if (busy) return;
-    busy = true;
-    try {
-      await deliverDue();
-      await deliverWebhooks();
-      await checkWaitingPayments();
-      if (Date.now() - subscriptionsAt >= SUBSCRIPTIONS_EVERY_MS) {
-        subscriptionsAt = Date.now();
-        await runSubscriptionTicks();
-      }
-    } catch (e) {
-      console.error("[worker] run failed:", (e as Error)?.name);
-    } finally {
-      busy = false;
-    }
-  }, EVERY_MS);
+  g.__tamdanWorker = setInterval(() => void runDueWork(), EVERY_MS);
   g.__tamdanWorker.unref?.();
 }

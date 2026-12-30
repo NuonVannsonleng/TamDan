@@ -5,6 +5,8 @@ import { invitedEmailFor } from "../invite-email";
 import { AuthScene } from "../auth-scene";
 import { SceneLine } from "../scene-line";
 import { SignUpForm } from "../forms";
+import { Alert } from "@/components/ui";
+import { isDemoSite } from "@/server/demo-site";
 
 export const metadata = { title: "Create account" };
 
@@ -31,11 +33,17 @@ export default async function SignUp({ searchParams }: { searchParams: Promise<{
           )}
         </SceneLine>
       }
-      note={t("auth.simulated")}
+      note={t(isDemoSite() ? "demoSite.note" : "auth.simulated")}
       card={
         <>
           <h1 className="mb-4 text-xl font-semibold tracking-tight text-heading">{t("auth.signupTitle")}</h1>
-          <SignUpForm next={sp.next} email={await invitedEmailFor(sp.next)} />
+          {isDemoSite() ? (
+            <Alert tone="info" title={t("demoSite.closed")}>
+              {t("demoSite.closedBody")}
+            </Alert>
+          ) : (
+            <SignUpForm next={sp.next} email={await invitedEmailFor(sp.next)} />
+          )}
           <p className="mt-4 border-t border-line pt-3 text-center text-sm">
             {t("auth.haveAccount")}{" "}
             <Link href={`/signin${sp.next ? `?next=${encodeURIComponent(sp.next)}` : ""}`} className="inline-flex min-h-11 items-center font-medium text-brand-700 hover:underline">

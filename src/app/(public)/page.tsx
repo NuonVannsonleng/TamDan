@@ -1,5 +1,6 @@
 // Welcome page: what TamDan is, with sign-in right there. Someone already signed in gets a way back
 // to their workspaces instead of the form.
+import { demoPeople, isDemoSite } from "@/server/demo-site";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { Wordmark } from "@/components/brand";
@@ -55,17 +56,20 @@ export default async function Welcome() {
   ) : (
     <>
       <h2 className="mb-4 text-xl font-semibold tracking-tight text-heading">{t("auth.signinTitle")}</h2>
-      <SignInForm />
+      <SignInForm people={await demoPeople()} />
+      {isDemoSite() && <p className="mt-3 text-sm text-ink-muted">{t("demoSite.note")}</p>}
       <p className="mt-2 text-center">
         <Link href="/forgot" className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           {t("auth.forgot")}
         </Link>
       </p>
-      <div className="border-t border-line pt-5">
-        <LinkButton href="/signup" variant="accent" size="lg" className="w-full">
-          {t("welcome.newAccount")}
-        </LinkButton>
-      </div>
+      {!isDemoSite() && (
+        <div className="border-t border-line pt-5">
+          <LinkButton href="/signup" variant="accent" size="lg" className="w-full">
+            {t("welcome.newAccount")}
+          </LinkButton>
+        </div>
+      )}
       <details className="mt-2 text-sm">
         <summary className="flex min-h-11 cursor-pointer items-center justify-center text-ink-muted">{t("welcome.haveInvite")}</summary>
         <div className="pt-1">

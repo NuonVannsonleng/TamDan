@@ -943,5 +943,14 @@
     "toDark": "Use dark mode",
     "toLight": "Use light mode",
     "hint": "“Device” follows the setting of your phone or computer. The choice is kept in this browser."
+  },
+  "demoSite": {
+    "person": "Try TamDan as",
+    "personHint": "Fills in the email. The password is the same for everyone.",
+    "choose": "Choose a demo person",
+    "note": "This is a demo with made-up data. Don't enter real personal information. No real email, message or payment is sent.",
+    "closed": "New accounts are closed here",
+    "closedBody": "This is a demo site. Sign in as one of the demo people instead.",
+    "noReset": "This is a demo site and sends no email. Ask the person who gave you the address for the demo password."
   }
 }

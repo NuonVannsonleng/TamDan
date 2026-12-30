@@ -10,3 +10,5 @@ test-results/
 # Source specification documents are kept locally (large binaries).
 TamDan.pdf
 TamDan.docx
+.env*.local
+.vercel

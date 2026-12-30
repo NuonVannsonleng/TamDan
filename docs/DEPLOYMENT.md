@@ -1,6 +1,6 @@
 # Deployment, backup and launch checklist
 
-This build is **not deployed**. Production deployment, real email or SMS delivery and live payments stay off until the project owner explicitly approves them. This document is what a release specialist works through before asking for that approval.
+The owner approved a **demo site on Vercel with synthetic data** on 2026-12-30 (section 1a). A production site with real people, real email or SMS delivery and live payments stay off until the project owner explicitly approves them. This document is what a release specialist works through before asking for that approval.
 
 ## 1. Environments
 
@@ -9,6 +9,29 @@ This build is **not deployed**. Production deployment, real email or SMS deliver
 | Local development | Embedded PGlite in `./.data/pglite` | Local test inbox (`/dev/inbox`) | On (`TAMDAN_DEV_TOOLS=1`) | Synthetic only |
 | Staging (to be created) | Managed PostgreSQL 15+ | Provider sandbox, or still the test inbox | Off | Synthetic only |
 | Production (not approved) | Managed PostgreSQL with point-in-time recovery | Real provider, after approval | **Off** | Real |
+
+## 1a. Demo site on Vercel
+
+`vercel.json` holds the setup: functions in Singapore, a build that applies new migrations first (`npm run db:deploy`), and a daily call to `/api/cron`. Every push to `main` builds and publishes a new version. Preview builds never touch the database.
+
+| Variable (Production only) | Value |
+| --- | --- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Set by the connected Neon PostgreSQL database |
+| `CRON_SECRET` | A long random text. Without it `/api/cron` answers 404 |
+| `TAMDAN_DEMO_SITE` | `1`: sign-up and password reset are closed, the sign-in form lists the demo people, search engines are told to stay away |
+| `APP_URL` | Optional. The project's address on Vercel is used when it is empty |
+
+Load the demo data once, from a computer, with a strong demo password. Put `DATABASE_URL` in the environment for this command only, never in the repository:
+
+```bash
+TAMDAN_DEMO_PASSWORD='...' DATABASE_URL='...' npm run db:seed
+```
+
+Differences from a normal server:
+- Nothing keeps running between requests. Due messages, webhooks and payment checks run after people's actions and once a day; subscription notices run at least daily. Vercel's free plan allows no more than a daily schedule.
+- Vercel refuses requests above 4.5 MB, so uploads are limited to 4 MB in total there.
+- Vercel's free plan is for personal, non-commercial use. Move to a paid plan before selling TamDan.
+- Anyone who has the demo password can change the demo data. To start again, run `npm run db:reset -- --demo-only` and the seed command against that database.
 
 ## 2. Clean-environment install check
 

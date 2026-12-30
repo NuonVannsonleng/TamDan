@@ -18,6 +18,7 @@ import { getCurrentUser, setSessionCookie, clearSessionCookie, getSessionToken, 
 import { LOCALE_COOKIE, getLocale } from "@/server/i18n";
 import { isLocale } from "@/lib/i18n";
 import { AppError } from "@/server/errors";
+import { isDemoSite } from "@/server/demo-site";
 import { acceptInvitation } from "@/server/services/invitations";
 import { createInstitution, slugAvailable } from "@/server/services/institutions";
 import { hashToken } from "@/server/auth/password";
@@ -28,6 +29,7 @@ function safeNext(n: string | undefined) {
 
 export async function signUpAction(fd: FormData) {
   return run(async () => {
+    if (isDemoSite()) throw new AppError("forbidden", "demoSite.closedBody");
     const o = formObject(fd);
     const meta = await requestMeta();
     const r = await signUp({ ...o, locale: await getLocale() }, meta.ip);
@@ -54,6 +56,7 @@ export async function signOutAction() {
 
 export async function forgotAction(fd: FormData) {
   return run(async () => {
+    if (isDemoSite()) throw new AppError("forbidden", "demoSite.noReset");
     await requestPasswordReset(String(fd.get("email") ?? ""), (await requestMeta()).ip);
   });
 }

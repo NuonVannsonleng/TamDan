@@ -1,11 +1,15 @@
 import "server-only";
+import { after } from "next/server";
 import { AppError, type ActionResult } from "./errors";
 import { getT } from "./i18n";
 
 /** Wrap a server action body: AppErrors become typed results with translated messages. */
 export async function run<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
   try {
-    return { ok: true, data: await fn() };
+    const data = await fn();
+    // Vercel has no process that keeps running, so due messages go out after someone does something.
+    if (process.env.VERCEL) after(async () => void (await (await import("./worker")).runDueWork()));
+    return { ok: true, data };
   } catch (e) {
     // Next.js uses thrown errors for redirect()/notFound(); let those through.
     const digest = (e as { digest?: string })?.digest;

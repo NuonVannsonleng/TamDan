@@ -17,12 +17,25 @@ import {
 import { INSTITUTION_TYPES } from "@/lib/templates";
 import { clearingOtherAccounts } from "@/components/offline/sign-in";
 
-export function SignInForm({ next, email }: { next?: string; email?: string }) {
+export type DemoPerson = { email: string; name: string; roles: string[]; institution: string };
+
+export function SignInForm({ next, email: initial, people }: { next?: string; email?: string; people?: DemoPerson[] }) {
   const t = useT();
+  const [email, setEmail] = useState(initial);
   return (
     <ActionForm action={clearingOtherAccounts(signInAction)} redirectTo={(d) => (d as { next: string }).next} className="space-y-4">
       <input type="hidden" name="next" value={next ?? ""} />
-      <TextField name="email" type="email" autoComplete="email" label={t("auth.email")} required defaultValue={email} />
+      {people && (
+        <SelectField
+          name="demoPerson"
+          label={t("demoSite.person")}
+          hint={t("demoSite.personHint")}
+          placeholder={t("demoSite.choose")}
+          options={people.map((p) => ({ value: p.email, label: `${p.roles.map((r) => t(`role.${r}`)).join(", ")}: ${p.name}, ${p.institution}` }))}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      )}
+      <TextField key={email} name="email" type="email" autoComplete="email" label={t("auth.email")} required defaultValue={email} />
       <TextField name="password" type="password" autoComplete="current-password" label={t("auth.password")} required />
       <SubmitButton className="w-full">{t("auth.signin")}</SubmitButton>
     </ActionForm>

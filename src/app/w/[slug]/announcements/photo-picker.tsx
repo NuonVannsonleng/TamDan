@@ -16,7 +16,7 @@ export interface PickedPhoto {
 }
 const MAX = 4;
 const LONGEST = 1600; // pixels
-const MAX_BYTES = 1_900_000;
+const MAX_BYTES = Math.min(1_900_000, (Number(process.env.UPLOAD_LIMIT_MB ?? 16) * 1_000_000 - 100_000) / MAX); // all photos travel in one request
 
 async function shrink(file: File): Promise<Blob> {
   const image = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -29,7 +29,7 @@ async function shrink(file: File): Promise<Blob> {
   g.fillRect(0, 0, canvas.width, canvas.height);
   g.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
-  for (const quality of [0.82, 0.65, 0.45]) {
+  for (const quality of [0.82, 0.65, 0.45, 0.3]) {
     const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", quality));
     if (blob && blob.size <= MAX_BYTES) return blob;
   }

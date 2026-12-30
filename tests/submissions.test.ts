@@ -22,8 +22,8 @@ import {
 
 const TODAY = "2026-12-22";
 const START = "2026-09-01";
-const BEFORE_DUE = new Date("2026-12-24T03:00:00Z"); // 10:00 in Phnom Penh, before the 25th 17:00 deadline
-const AFTER_DUE = new Date("2026-12-26T03:00:00Z");
+const BEFORE_DUE = new Date("2099-12-24T03:00:00Z"); // 10:00 in Phnom Penh, before the 25th 17:00 deadline. Far ahead, so the tests never expire
+const AFTER_DUE = new Date("2099-12-26T03:00:00Z");
 
 const txt = (s: string) => new TextEncoder().encode(s);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
@@ -88,8 +88,8 @@ beforeAll(async () => {
   await systemQuery("update guardian_links set can_view_results=false where id=$1", [g2.id]);
 
   const tctx = await ctxFor(teacher, "subm", TODAY);
-  const strict = await createAssessment(tctx, { sectionId: sec.id, title: "Essay (on time only)", kind: "assignment", maxScore: 20, weight: 1, acceptsSubmissions: true, dueAt: "2026-12-25T17:00", allowLate: false });
-  const lenient = await createAssessment(tctx, { sectionId: sec.id, title: "Poster (late allowed)", kind: "assignment", maxScore: 10, weight: 1, acceptsSubmissions: true, dueAt: "2026-12-25T17:00", allowLate: true });
+  const strict = await createAssessment(tctx, { sectionId: sec.id, title: "Essay (on time only)", kind: "assignment", maxScore: 20, weight: 1, acceptsSubmissions: true, dueAt: "2099-12-25T17:00", allowLate: false });
+  const lenient = await createAssessment(tctx, { sectionId: sec.id, title: "Poster (late allowed)", kind: "assignment", maxScore: 10, weight: 1, acceptsSubmissions: true, dueAt: "2099-12-25T17:00", allowLate: true });
 
   const owner2 = await makeUser("Owner Subm Two");
   await makeInstitution(owner2, "subm-two");
