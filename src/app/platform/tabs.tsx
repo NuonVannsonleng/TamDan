@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/components/i18n";
-import { cx } from "@/components/ui";
+import { Badge, cx } from "@/components/ui";
 
 const TABS = [
   ["/platform", "platform.institutions"],
@@ -11,7 +11,8 @@ const TABS = [
   ["/platform/settings", "platform.tab.settings"],
 ] as const;
 
-export function PlatformTabs() {
+/** `waiting`: requests for a custom plan that need an answer. */
+export function PlatformTabs({ waiting }: { waiting: number }) {
   const t = useT();
   const path = usePathname();
   const active = TABS.slice(1).find(([href]) => path.startsWith(href))?.[0] ?? "/platform";
@@ -22,9 +23,10 @@ export function PlatformTabs() {
           key={href}
           href={href}
           aria-current={href === active ? "page" : undefined}
-          className={cx("-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm", href === active ? "border-brand-700 font-semibold text-brand-800" : "border-transparent text-ink-muted hover:text-ink")}
+          className={cx("-mb-px inline-flex min-h-11 items-center gap-2 border-b-2 px-3 text-sm", href === active ? "border-brand-700 font-semibold text-brand-800" : "border-transparent text-ink-muted hover:text-ink")}
         >
           {t(key)}
+          {href === "/platform/plans" && waiting > 0 && <Badge tone="warn">{t("platform.custom.waiting", { n: waiting })}</Badge>}
         </Link>
       ))}
     </nav>

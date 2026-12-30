@@ -175,7 +175,11 @@
       "complimentary_started": "Complimentary use: {plan}. End: {endsOn}",
       "complimentary_ended": "Complimentary use ends on {endsOn}",
       "terms_updated": "The next renewal uses the current price and limits of {plan}",
-      "reminder": "Reminder sent: {mail}"
+      "reminder": "Reminder sent: {mail}",
+      "custom_requested": "Asked for a custom plan (students: {students}, campuses: {campuses})",
+      "custom_withdrawn": "Request for a custom plan withdrawn",
+      "custom_offered": "Custom plan offered: {plan}",
+      "custom_declined": "Request for a custom plan declined"
     },
     "error": {
       "planGone": "That plan is no longer offered.",
@@ -185,13 +189,43 @@
       "tooManyStudents": "You have more active students than this plan allows.",
       "tooManyCampuses": "You have more campuses than this plan allows.",
       "notPaid": "There is no paid plan to renew.",
-      "renewalInvoice": "This is a renewal invoice. Use “Don't renew” on the plan page instead."
+      "renewalInvoice": "This is a renewal invoice. Use “Don't renew” on the plan page instead.",
+      "requestOpen": "You already have a request waiting. Withdraw it first to send a new one.",
+      "requestClosed": "This request is no longer waiting for an answer."
     },
     "pricing": {
       "title": "Plans and prices",
       "body": "Try everything free for {days} days. After the trial, everything keeps working for {grace} more days while you choose a plan. You can always read and export your records.",
       "payment": "You pay by invoice, outside this app. Your card is never charged automatically.",
-      "start": "Start a free trial"
+      "start": "Start a free trial",
+      "startFrom": "Paid plans start at {price} a month."
+    },
+    "custom": {
+      "title": "Custom plan",
+      "price": "Your own price",
+      "body": "For a bigger institution, a group of campuses, or when no plan fits.",
+      "size": "As many students and campuses as you need",
+      "services": "Only the services you want",
+      "agreed": "A price agreed with TamDan before you pay anything",
+      "ask": "Ask for a custom plan",
+      "askAgain": "Ask again",
+      "madeForYou": "Made for you",
+      "open": "You asked on {date} for a plan with {students} students (campuses: {campuses}). The answer will appear on this page.",
+      "offered": "{plan} is ready for you. You find it first in the list above.",
+      "declined": "TamDan couldn't offer a custom plan: {reason}",
+      "withdraw": "Withdraw the request",
+      "withdrawConfirm": "Withdraw your request for a custom plan?",
+      "withdrawn": "Request withdrawn",
+      "sent": "Request sent",
+      "formIntro": "Tell TamDan what you need. Nothing changes and nothing is charged until you choose the plan you are offered.",
+      "students": "Active students you expect",
+      "campuses": "Campuses",
+      "now": "Today: {n}",
+      "interval": "How you'd like to pay",
+      "note": "What else do you need?",
+      "noteHint": "For example the services you use most, or your budget. Don't write names of students or staff.",
+      "send": "Send the request",
+      "start": "Create your workspace first, then ask under Plan & billing."
     }
   },
   "platform": {
@@ -320,6 +354,21 @@
       "futureDate": "The date can't be in the future.",
       "alreadyReversed": "This entry is already reversed.",
       "laterPeriod": "A later period is already paid. Reverse that payment first."
+    },
+    "custom": {
+      "title": "Requests for a custom plan",
+      "hint": "Make a plan for the institution, or decline with a reason.",
+      "wants": "Students: {students}. Campuses: {campuses}. Payment: {interval}.",
+      "asked": "Asked on {date}",
+      "make": "Make a custom plan",
+      "makeHint": "Only this institution will see and be able to choose it.",
+      "onlyFor": "Only {name} can see and choose this plan.",
+      "has": "Now: active students {students}, campuses {campuses}.",
+      "offerHint": "Set the status to Offered to show it to the owner. That also answers their request.",
+      "decline": "Decline the request",
+      "declineReason": "Reason, shown to the owner",
+      "waiting": "{n} waiting",
+      "for": "For {name}"
     }
   }
 }

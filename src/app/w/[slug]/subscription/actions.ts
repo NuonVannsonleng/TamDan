@@ -1,7 +1,7 @@
 "use server";
 import { run, formObject } from "@/server/action";
 import { actionWorkspace } from "@/server/workspace";
-import { choosePlan, setRenewal, withdrawInvoice } from "@/server/services/subscriptions";
+import { choosePlan, requestCustomPlan, setRenewal, withdrawCustomRequest, withdrawInvoice } from "@/server/services/subscriptions";
 
 export async function choosePlanAction(fd: FormData) {
   return run(async () => {
@@ -21,4 +21,15 @@ export async function setRenewalAction(fd: FormData) {
 
 export async function withdrawInvoiceAction(fd: FormData) {
   return run(async () => withdrawInvoice(await actionWorkspace(String(fd.get("slug"))), String(fd.get("id"))));
+}
+
+export async function requestCustomPlanAction(fd: FormData) {
+  return run(async () => {
+    const { slug, ...o } = formObject(fd);
+    return requestCustomPlan(await actionWorkspace(slug), o);
+  });
+}
+
+export async function withdrawCustomRequestAction(fd: FormData) {
+  return run(async () => withdrawCustomRequest(await actionWorkspace(String(fd.get("slug"))), String(fd.get("id"))));
 }

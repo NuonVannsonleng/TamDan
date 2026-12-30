@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { systemQuery, systemTx } from "../db";
 import type { WorkspaceCtx } from "../access/context";
 import type { UserRow } from "../services/accounts";
-import { choosePlan, offeredPlans, previewPlanChange, subscriptionTick } from "../services/subscriptions";
+import { choosePlan, offeredPlans, previewPlanChange, requestCustomPlan, subscriptionTick } from "../services/subscriptions";
 import { recordEntry, savePlatformSettings, getPlatformSettings } from "../services/platform-billing";
 import { minorToDecimal } from "@/lib/money";
 
@@ -38,7 +38,7 @@ async function chooseAndPay(operator: UserRow, owner: WorkspaceCtx, code: string
 
 /**
  * Sunrise pays yearly for everything; Mekong's monthly renewal invoice is waiting; Riverside's trial
- * ends in a few days; Lotus never chose a plan and is read-only. Call last: Lotus can't change after.
+ * ends in a few days and it asked for a custom plan; Lotus never chose a plan and is read-only. Call last: Lotus can't change after.
  */
 export async function seedSubscriptions(d: { operator: UserRow; sunrise?: WorkspaceCtx; mekong?: WorkspaceCtx; riverside?: WorkspaceCtx; lotus: WorkspaceCtx; realToday: string }) {
   const s = await getPlatformSettings(d.operator);
@@ -63,7 +63,10 @@ export async function seedSubscriptions(d: { operator: UserRow; sunrise?: Worksp
     await shift(d.mekong.institution.id, 24);
     await subscriptionTick(d.mekong.institution.id);
   }
-  if (d.riverside) await shift(d.riverside.institution.id, 25);
+  if (d.riverside) {
+    await shift(d.riverside.institution.id, 25);
+    await requestCustomPlan(d.riverside, { students: 400, campuses: 4, interval: "month", note: "Demo request: a few small campuses, short courses only." });
+  }
   await shift(d.lotus.institution.id, 50);
   // The reminders these moves caused are noise in the local test inbox.
   await systemQuery("delete from dev_outbox where to_email like '%@demo.tamdan.test' and (subject like 'mail.sub%' or subject = 'mail.trialEnding.subject')");

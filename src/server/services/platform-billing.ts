@@ -4,7 +4,7 @@
 //
 // Recording a payment moves no money: it states that money arrived in the operator's own account.
 import { z } from "zod";
-import { many, one, systemQuery, systemTx } from "../db";
+import { many, one, systemQuery, systemTx, type Queryable } from "../db";
 import { conflict, forbidden, invalid, notFound, zodFields } from "../errors";
 import { audit } from "./audit";
 import type { UserRow } from "./accounts";
@@ -18,12 +18,15 @@ import {
   makeRoom,
   PERIOD_COLUMNS,
   PLAN_COLUMNS,
+  remind,
+  REQUEST_COLUMNS,
   SETTINGS_COLUMNS,
   subscriptionTick,
   termsOf,
   usageOf,
   voidOpenInvoice,
   type By,
+  type CustomPlanRequest,
   type EntryRow,
   type InvoiceRow,
   type PeriodRow,
@@ -55,11 +58,12 @@ const isoDate = z.string().refine(isIsoDate, "v.date");
 
 // ───────────── Plans and settings ─────────────
 
-export async function allPlans(user: UserRow | null): Promise<(PlanRow & { institutions: number })[]> {
+export async function allPlans(user: UserRow | null): Promise<(PlanRow & { institutions: number; institution_name: string | null })[]> {
   assertOperator(user);
   return systemQuery(
-    `select ${PLAN_COLUMNS}, (select count(*)::int from institutions i cross join lateral plan_status(i.id) s where s.plan_id = plans.id and s.state <> 'read_only') as institutions
-       from plans order by sort, code`,
+    `select ${PLAN_COLUMNS}, (select count(*)::int from institutions i cross join lateral plan_status(i.id) s where s.plan_id = plans.id and s.state <> 'read_only') as institutions,
+            (select i.name from institutions i where i.id = plans.institution_id) as institution_name
+       from plans order by institution_id is not null, sort, code`,
   );
 }
 
@@ -77,6 +81,8 @@ const limit = z
   .refine((n) => n === null || (Number.isInteger(n) && n > 0 && n <= 1_000_000), "v.number");
 const planSchema = z.object({
   id: z.string().uuid().nullable().optional(),
+  /** Makes a new plan a custom one. Who a plan is for never changes afterwards. */
+  institutionId: z.string().uuid().nullable().optional(),
   version: z.coerce.number().int().optional(),
   code: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9-]{1,39}$/, "v.slug"),
   nameEn: z.string().trim().min(2, "v.required").max(60),
@@ -108,22 +114,88 @@ export async function savePlan(user: UserRow | null, input: unknown): Promise<{ 
   return systemTx(async (tx) => {
     const clash = await one(tx, "select 1 from plans where code=$1 and id is distinct from $2::uuid", [d.code, d.id ?? null]);
     if (clash) throw invalid({ code: "v.slugTaken" });
-    if (!d.id)
-      return (await one<{ id: string }>(
+    if (!d.id) {
+      if (d.institutionId && !(await one(tx, "select 1 from institutions where id=$1", [d.institutionId]))) throw notFound();
+      const p = (await one<{ id: string }>(
         tx,
-        `insert into plans (code, name_en, name_km, summary_en, summary_km, student_limit, campus_limit, modules, currency, price_month_minor, price_year_minor, sort, status)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning id`,
-        values,
+        `insert into plans (code, name_en, name_km, summary_en, summary_km, student_limit, campus_limit, modules, currency, price_month_minor, price_year_minor, sort, status, institution_id)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) returning id`,
+        [...values, d.institutionId ?? null],
       ))!;
-    const r = await one<{ id: string }>(
+      if (d.institutionId && d.status === "offered") await offerCustomPlan(tx, d.institutionId, p.id, d.nameEn, user);
+      return p;
+    }
+    const before = await one<{ status: string }>(tx, "select status from plans where id=$1 for update", [d.id]);
+    const r = await one<{ id: string; institution_id: string | null }>(
       tx,
       `update plans set code=$1, name_en=$2, name_km=$3, summary_en=$4, summary_km=$5, student_limit=$6, campus_limit=$7, modules=$8, currency=$9,
               price_month_minor=$10, price_year_minor=$11, sort=$12, status=$13, version=version+1, updated_at=now()
-        where id=$14 and version=$15 returning id`,
+        where id=$14 and version=$15 returning id, institution_id`,
       [...values, d.id, d.version ?? 0],
     );
     if (!r) throw conflict("error.changedMeanwhile");
-    return r;
+    if (r.institution_id && d.status === "offered" && before?.status !== "offered") await offerCustomPlan(tx, r.institution_id, r.id, d.nameEn, user);
+    return { id: r.id };
+  });
+}
+
+// ───────────── Custom plans ─────────────
+
+/** The plan is now on the owner's page: answer their open request, if any, and tell them. */
+async function offerCustomPlan(tx: Queryable, institutionId: string, planId: string, name: string, user: UserRow) {
+  const a = await lockAccount(tx, institutionId);
+  await tx.query("update custom_plan_requests set status='offered', plan_id=$2, closed_at=now(), closed_by=$3 where institution_id=$1 and status='open'", [institutionId, planId, user.id]);
+  await logSubscription(tx, institutionId, "custom_offered", { plan: name }, by(user));
+  await audit(tx, institutionId, "subscription.custom_offered", "plan", planId, { plan: name }, user.id);
+  await remind(tx, a, `custom:${planId}`, "mail.subCustom");
+}
+
+export interface OperatorRequest extends CustomPlanRequest {
+  institution_id: string;
+  institution_name: string;
+}
+
+/** Requests waiting for an answer, oldest first. */
+export async function openCustomRequests(user: UserRow | null, institutionId: string | null = null): Promise<OperatorRequest[]> {
+  assertOperator(user);
+  const columns = REQUEST_COLUMNS.split(", ").map((c) => `r.${c}`);
+  return systemQuery<OperatorRequest>(
+    `select ${columns.join(", ")}, r.institution_id, i.name as institution_name from custom_plan_requests r join institutions i on i.id=r.institution_id
+      where r.status='open' and ($1::uuid is null or r.institution_id=$1) order by r.created_at`,
+    [institutionId && uuid(institutionId)],
+  );
+}
+
+/** What the form for a new custom plan starts from. */
+export async function customPlanDraft(user: UserRow | null, institutionId: string): Promise<{ institution: { id: string; name: string }; code: string; request: OperatorRequest | null; usage: Usage }> {
+  assertOperator(user);
+  const [i] = await systemQuery<{ id: string; name: string; slug: string; made: number }>(
+    "select id, name, slug, (select count(*)::int from plans where institution_id=i.id) as made from institutions i where id=$1",
+    [uuid(institutionId)],
+  );
+  if (!i) throw notFound();
+  return {
+    institution: { id: i.id, name: i.name },
+    code: `custom-${i.slug.slice(0, 28).replace(/-+$/, "")}${i.made ? `-${i.made + 1}` : ""}`,
+    request: (await openCustomRequests(user, i.id))[0] ?? null,
+    usage: await systemTx((tx) => usageOf(tx, i.id)),
+  };
+}
+
+const declineSchema = z.object({ requestId: z.string().uuid(), reason: reasonField });
+
+export async function declineCustomRequest(user: UserRow | null, input: unknown) {
+  assertOperator(user);
+  const d = parse(declineSchema, input);
+  await systemTx(async (tx) => {
+    const found = await one<{ institution_id: string }>(tx, "select institution_id from custom_plan_requests where id=$1", [d.requestId]);
+    if (!found) throw notFound();
+    const a = await lockAccount(tx, found.institution_id);
+    const r = await one(tx, "update custom_plan_requests set status='declined', reply=$2, closed_at=now(), closed_by=$3 where id=$1 and status='open' returning id", [d.requestId, d.reason, user.id]);
+    if (!r) throw conflict("subscription.error.requestClosed");
+    await logSubscription(tx, a.institutionId, "custom_declined", { reason: d.reason }, by(user));
+    await audit(tx, a.institutionId, "subscription.custom_declined", "custom_plan_request", d.requestId, {}, user.id);
+    await remind(tx, a, `custom-request:${d.requestId}`, "mail.subCustom");
   });
 }
 
@@ -273,7 +345,7 @@ export async function grantComplimentary(user: UserRow | null, input: unknown) {
     const a = await lockAccount(tx, d.institutionId);
     if (a.state.state === "active" && a.state.kind === "paid") throw conflict("platform.billing.paidRunning");
     if (d.endsOn && d.endsOn < a.today) throw invalid({ endsOn: "v.date" });
-    const plan = d.planId ? await one<PlanRow>(tx, `select ${PLAN_COLUMNS} from plans where id=$1`, [d.planId]) : null;
+    const plan = d.planId ? await one<PlanRow>(tx, `select ${PLAN_COLUMNS} from plans where id=$1 and (institution_id is null or institution_id=$2)`, [d.planId, a.institutionId]) : null;
     if (d.planId && !plan) throw invalid({ planId: "v.required" });
     if (a.openInvoice) await voidOpenInvoice(tx, a.openInvoice, "complimentary", by(user));
     const replaced = await makeRoom(tx, a, a.today);

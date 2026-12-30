@@ -144,14 +144,14 @@ describe("choosing and paying for a plan", () => {
     const ctx = await s.ctx();
     const rk = key();
     const first = await choose(ctx, "starter", "month", rk);
-    const again = await choosePlan(ctx, { planId: plans.starter.id, interval: "month", requestKey: rk, expected: { kind: "invoice", amountMinor: 2500, startsOn: addDays(ctx.plan.today, 30) } });
+    const again = await choosePlan(ctx, { planId: plans.starter.id, interval: "month", requestKey: rk, expected: { kind: "invoice", amountMinor: 500, startsOn: addDays(ctx.plan.today, 30) } });
     expect(again).toEqual(first);
     const { invoice } = await subscriptionInvoice(ctx, first.invoiceId!);
-    expect(invoice).toMatchObject({ amount_minor: 2500, currency: "USD", status: "open", purpose: "start" });
-    await pay(invoice.id, "10.00", ctx.plan.today);
-    expect((await subscriptionOverview(ctx)).openInvoice?.settled_minor).toBe(1000);
-    await expectCode(pay(invoice.id, "15.01", ctx.plan.today), "validation");
-    const r = await pay(invoice.id, "15.00", ctx.plan.today);
+    expect(invoice).toMatchObject({ amount_minor: 500, currency: "USD", status: "open", purpose: "start" });
+    await pay(invoice.id, "2.00", ctx.plan.today);
+    expect((await subscriptionOverview(ctx)).openInvoice?.settled_minor).toBe(200);
+    await expectCode(pay(invoice.id, "3.01", ctx.plan.today), "validation");
+    const r = await pay(invoice.id, "3.00", ctx.plan.today);
     expect(r).toEqual({ settled: true, startsOn: addDays(ctx.plan.today, 30) });
     const now = await s.ctx();
     expect(now.plan.kind).toBe("trial"); // the trial runs to its end
@@ -164,9 +164,9 @@ describe("choosing and paying for a plan", () => {
     const ctx = await s.ctx();
     const { invoiceId } = await choose(ctx, "growth");
     const rk = key();
-    await pay(invoiceId!, "20.00", ctx.plan.today, rk);
-    await pay(invoiceId!, "20.00", ctx.plan.today, rk);
-    await expectCode(pay(invoiceId!, "25.00", ctx.plan.today, rk), "conflict");
+    await pay(invoiceId!, "4.00", ctx.plan.today, rk);
+    await pay(invoiceId!, "4.00", ctx.plan.today, rk);
+    await expectCode(pay(invoiceId!, "5.00", ctx.plan.today, rk), "conflict");
     expect((await operatorInvoice(operator, invoiceId!)).entries).toHaveLength(1);
   });
 
@@ -249,7 +249,7 @@ describe("limits and modules", () => {
     expect(preview.viewOnly).toContain("library");
     expect(preview.viewOnly).not.toContain("gradebook");
     const { invoiceId } = await choose(ctx, "starter");
-    await pay(invoiceId!, "25.00", ctx.plan.today);
+    await pay(invoiceId!, "5.00", ctx.plan.today);
     await pass(s.id, 30);
     ctx = await s.ctx();
     expect((await listTitles(ctx, {})).rows).toHaveLength(1);
@@ -276,7 +276,7 @@ describe("upgrade, downgrade and renewal", () => {
     // The renewal is for the upgraded plan at its full price.
     await pass(s.id, total - 10 - 5);
     await subscriptionTick(s.id);
-    expect((await subscriptionOverview(await s.ctx())).openInvoice).toMatchObject({ purpose: "renewal", plan_name_en: "Growth", amount_minor: 7500 });
+    expect((await subscriptionOverview(await s.ctx())).openInvoice).toMatchObject({ purpose: "renewal", plan_name_en: "Growth", amount_minor: 1500 });
   });
 
   it("an unpaid upgrade lapses without changing the plan", async () => {
@@ -302,9 +302,9 @@ describe("upgrade, downgrade and renewal", () => {
     await subscriptionTick(s.id);
     ctx = await s.ctx();
     const o = await subscriptionOverview(ctx);
-    expect(o.openInvoice).toMatchObject({ purpose: "renewal", plan_name_en: "Starter", amount_minor: 2500, period_start: addDays(end, 1 - 25) });
+    expect(o.openInvoice).toMatchObject({ purpose: "renewal", plan_name_en: "Starter", amount_minor: 500, period_start: addDays(end, 1 - 25) });
     expect(o.invoices.filter((v) => v.purpose === "renewal")).toHaveLength(1);
-    await pay(o.openInvoice!.id, "25.00", ctx.plan.today);
+    await pay(o.openInvoice!.id, "5.00", ctx.plan.today);
     expect((await s.ctx()).plan.nameEn).toBe("Growth"); // still what was paid for
     await pass(s.id, 10);
     expect((await s.ctx()).plan).toMatchObject({ nameEn: "Starter", state: "active" });
@@ -330,7 +330,7 @@ describe("upgrade, downgrade and renewal", () => {
       const ctx = await s.ctx();
       expect(ctx.plan.state).toBe(gap ? "read_only" : "grace");
       const inv = (await subscriptionOverview(ctx)).openInvoice!;
-      const r = await pay(inv.id, "25.00", ctx.plan.today);
+      const r = await pay(inv.id, "5.00", ctx.plan.today);
       expect(r.startsOn).toBe(gap ? ctx.plan.today : addDays(ctx.plan.endsOn!, 1));
       expect((await s.ctx()).plan.state).toBe("active");
     }
@@ -354,7 +354,7 @@ describe("the platform operator", () => {
   it("is the only one who can record money or change plans", async () => {
     const s = await school();
     const { invoiceId } = await choose(await s.ctx(), "starter");
-    await expectCode(recordEntry(owner, { invoiceId, kind: "payment", amount: "25.00", method: "cash", receivedOn: "2026-01-01", requestKey: key() }), "forbidden");
+    await expectCode(recordEntry(owner, { invoiceId, kind: "payment", amount: "5.00", method: "cash", receivedOn: "2026-01-01", requestKey: key() }), "forbidden");
     for (const f of [allPlans(owner), operatorAccount(owner, s.id), operatorInstitutionList(owner), operatorInvoices(null), extendTrial(owner, {}), voidInvoice(owner, {}), savePlatformSettings(owner, {})]) await expectCode(f, "forbidden");
   });
 
@@ -371,7 +371,7 @@ describe("the platform operator", () => {
     await choose(await s.ctx(), "free");
     await pass(s.id, 40);
     const { invoiceId } = await choose(await s.ctx(), "starter");
-    await pay(invoiceId!, "25.00", (await s.ctx()).plan.today);
+    await pay(invoiceId!, "5.00", (await s.ctx()).plan.today);
     expect((await s.ctx()).plan.kind).toBe("paid");
     const [entry] = (await operatorInvoice(operator, invoiceId!)).entries;
     expect(await reverseEntry(operator, { entryId: entry.id, reason: "Transfer bounced" })).toEqual({ reopened: true });
@@ -385,9 +385,9 @@ describe("the platform operator", () => {
   it("a credit lowers what is owed", async () => {
     const s = await school();
     const { invoiceId } = await choose(await s.ctx(), "starter");
-    await expectCode(recordEntry(operator, { invoiceId, kind: "credit", amount: "5.00", requestKey: key() }), "validation");
-    await recordEntry(operator, { invoiceId, kind: "credit", amount: "5.00", reason: "Goodwill", requestKey: key() });
-    expect((await pay(invoiceId!, "20.00", (await s.ctx()).plan.today)).settled).toBe(true);
+    await expectCode(recordEntry(operator, { invoiceId, kind: "credit", amount: "2.00", requestKey: key() }), "validation");
+    await recordEntry(operator, { invoiceId, kind: "credit", amount: "2.00", reason: "Goodwill", requestKey: key() });
+    expect((await pay(invoiceId!, "3.00", (await s.ctx()).plan.today)).settled).toBe(true);
   });
 
   it("extends a trial, even after it ended, and grants complimentary use", async () => {
@@ -421,6 +421,6 @@ describe("the platform operator", () => {
     const { invoiceId } = await choose(await s.ctx(), "starter");
     await expect(systemQuery("update subscription_invoices set amount_minor=1 where id=$1", [invoiceId])).rejects.toThrow(/keeps issued/);
     await voidInvoice(operator, { invoiceId, reason: "Issued by mistake" });
-    await expectCode(pay(invoiceId!, "25.00", (await s.ctx()).plan.today), "conflict");
+    await expectCode(pay(invoiceId!, "5.00", (await s.ctx()).plan.today), "conflict");
   });
 });

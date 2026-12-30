@@ -37,9 +37,11 @@ export interface PlanRow {
   sort: number;
   status: "draft" | "offered" | "retired";
   version: number;
+  /** Set on a custom plan: only this institution can see and choose it. */
+  institution_id: string | null;
 }
 export const PLAN_COLUMNS =
-  "id, code, name_en, name_km, summary_en, summary_km, student_limit, campus_limit, modules, currency, price_month_minor, price_year_minor, sort, status, version";
+  "id, code, name_en, name_km, summary_en, summary_km, student_limit, campus_limit, modules, currency, price_month_minor, price_year_minor, sort, status, version, institution_id";
 
 export interface PlatformSettings {
   trial_days: number;
@@ -392,7 +394,7 @@ const FIRST_TRIAL_REMINDER_DAYS = 7;
 const LAST_CALL_DAYS = 3;
 
 /** Email every owner once per key. */
-async function remind(tx: Queryable, a: Account, key: string, mail: string) {
+export async function remind(tx: Queryable, a: Account, key: string, mail: string) {
   if (!(await logSubscription(tx, a.institutionId, "reminder", { mail }, AUTOMATIC, key))) return;
   const owners = await many<{ email: string }>(
     tx,
@@ -472,8 +474,19 @@ export async function runSubscriptionTicks(): Promise<{ done: number; failed: nu
 
 // ───────────── The owner's side ─────────────
 
+/** What everyone can choose, for the public pricing page. Never a custom plan. */
 export async function offeredPlans(): Promise<PlanRow[]> {
-  return systemQuery<PlanRow>(`select ${PLAN_COLUMNS} from plans where status='offered' order by sort, price_month_minor`);
+  return systemQuery<PlanRow>(`select ${PLAN_COLUMNS} from plans where status='offered' and institution_id is null order by sort, price_month_minor`);
+}
+
+/** What this institution can choose: its own custom plans first, then the public ones. */
+export async function plansFor(ctx: WorkspaceCtx): Promise<PlanRow[]> {
+  assertCan(ctx, "subscription.manage");
+  return systemQuery<PlanRow>(
+    `select ${PLAN_COLUMNS} from plans where status='offered' and (institution_id is null or institution_id=$1)
+      order by institution_id is null, sort, price_month_minor`,
+    [ctx.institution.id],
+  );
 }
 
 /** Trial and grace lengths for the public pricing page. */
@@ -515,7 +528,22 @@ export interface SubscriptionOverview {
   invoices: InvoiceRow[];
   events: SubscriptionEvent[];
   settings: PlatformSettings;
+  /** The newest request for a custom plan, unless it was withdrawn. */
+  customRequest: CustomPlanRequest | null;
 }
+
+export interface CustomPlanRequest {
+  id: string;
+  students: number;
+  campuses: number;
+  billing_interval: BillingInterval;
+  note: string;
+  status: "open" | "offered" | "declined" | "withdrawn";
+  plan_id: string | null;
+  reply: string | null;
+  created_at: Date;
+}
+export const REQUEST_COLUMNS = "id, students, campuses, billing_interval, note, status, plan_id, reply, created_at";
 
 export async function subscriptionOverview(ctx: WorkspaceCtx): Promise<SubscriptionOverview> {
   assertCan(ctx, "subscription.manage");
@@ -540,6 +568,7 @@ export async function subscriptionOverview(ctx: WorkspaceCtx): Promise<Subscript
            from subscription_events e left join users u on u.id=e.actor_user_id where e.kind <> 'reminder' order by e.created_at desc limit 50`,
       ),
       settings: (await one<PlatformSettings>(tx, `select ${SETTINGS_COLUMNS} from platform_settings`))!,
+      customRequest: await one<CustomPlanRequest>(tx, `select ${REQUEST_COLUMNS} from custom_plan_requests where status <> 'withdrawn' order by created_at desc limit 1`),
     };
   });
 }
@@ -582,7 +611,7 @@ export interface PlanChange {
 const changeSchema = z.object({ planId: z.string().uuid(), interval: z.enum(INTERVALS) });
 
 async function planChange(tx: Queryable, a: Account, modulesOn: Record<string, boolean | undefined>, planId: string, interval: BillingInterval): Promise<PlanChange> {
-  const plan = await one<PlanRow>(tx, `select ${PLAN_COLUMNS} from plans where id=$1 and status='offered'`, [planId]);
+  const plan = await one<PlanRow>(tx, `select ${PLAN_COLUMNS} from plans where id=$1 and status='offered' and (institution_id is null or institution_id=$2)`, [planId, a.institutionId]);
   if (!plan) throw notFound("subscription.error.planGone");
   const t = termsOf(plan, interval);
   const usage = await usageOf(tx, a.institutionId);
@@ -733,5 +762,49 @@ export async function withdrawInvoice(ctx: WorkspaceCtx, invoiceId: string) {
     if (a.openInvoice.purpose === "renewal") throw conflict("subscription.error.renewalInvoice");
     await voidOpenInvoice(tx, a.openInvoice, "withdrawn", { userId: ctx.user.id, operator: false });
     await audit(tx, a.institutionId, "subscription.invoice_withdrawn", "subscription_invoice", invoiceId, { number: a.openInvoice.number }, ctx.user.id);
+  });
+}
+
+const wanted = (max: number) => z.coerce.number("v.number").int("v.number").min(1, "v.number").max(max, "v.number");
+const requestSchema = z.object({
+  students: wanted(1_000_000),
+  campuses: wanted(10_000),
+  interval: z.enum(INTERVALS),
+  note: z.string().trim().max(1000).default(""),
+});
+
+/** Ask TamDan for a plan of one's own. Changes nothing until the owner chooses the plan that comes back. */
+export async function requestCustomPlan(ctx: WorkspaceCtx, input: unknown): Promise<{ id: string }> {
+  assertCan(ctx, "subscription.manage");
+  const r = requestSchema.safeParse(input);
+  if (!r.success) throw invalid(zodFields(r.error.issues));
+  const d = r.data;
+  return systemTx(async (tx) => {
+    const a = await lockAccount(tx, ctx.institution.id);
+    if (await one(tx, "select 1 from custom_plan_requests where institution_id=$1 and status='open'", [a.institutionId])) throw conflict("subscription.error.requestOpen");
+    const row = (await one<{ id: string }>(
+      tx,
+      "insert into custom_plan_requests (institution_id, students, campuses, billing_interval, note, requested_by) values ($1,$2,$3,$4,$5,$6) returning id",
+      [a.institutionId, d.students, d.campuses, d.interval, d.note, ctx.user.id],
+    ))!;
+    await logSubscription(tx, a.institutionId, "custom_requested", { students: d.students, campuses: d.campuses }, { userId: ctx.user.id, operator: false });
+    await audit(tx, a.institutionId, "subscription.custom_requested", "custom_plan_request", row.id, { students: d.students, campuses: d.campuses }, ctx.user.id);
+    return row;
+  });
+}
+
+export async function withdrawCustomRequest(ctx: WorkspaceCtx, requestId: string) {
+  assertCan(ctx, "subscription.manage");
+  if (!z.string().uuid().safeParse(requestId).success) throw notFound();
+  await systemTx(async (tx) => {
+    const a = await lockAccount(tx, ctx.institution.id);
+    const row = await one(
+      tx,
+      "update custom_plan_requests set status='withdrawn', closed_at=now(), closed_by=$3 where id=$1 and institution_id=$2 and status='open' returning id",
+      [requestId, a.institutionId, ctx.user.id],
+    );
+    if (!row) throw notFound("subscription.error.requestClosed");
+    await logSubscription(tx, a.institutionId, "custom_withdrawn", {}, { userId: ctx.user.id, operator: false });
+    await audit(tx, a.institutionId, "subscription.custom_withdrawn", "custom_plan_request", requestId, {}, ctx.user.id);
   });
 }

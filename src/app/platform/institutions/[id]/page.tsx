@@ -1,16 +1,16 @@
 // One institution as the operator sees it: plan, counts and TamDan invoices. No people, no school records.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card, CardHeader, DefList, PageHeader, Table, Td, Th } from "@/components/ui";
+import { Badge, Card, CardHeader, DefList, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
 import { ActionButton, ActionForm, SelectField, SubmitButton, TextField } from "@/components/form";
 import { EventList, fmtDay, InvoiceBadge, invoicePlanName, PlanStateBadge, rowName } from "@/components/subscription";
 import { getCurrentUser } from "@/server/auth/session";
 import { getLocale, getT } from "@/server/i18n";
 import { AppError } from "@/server/errors";
-import { allPlans, operatorAccount } from "@/server/services/platform-billing";
+import { allPlans, openCustomRequests, operatorAccount } from "@/server/services/platform-billing";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
-import { endComplimentaryAction, extendTrialAction, grantComplimentaryAction, refreshInstitutionAction, renewOnCurrentTermsAction, setStatusAction } from "../../actions";
+import { declineCustomRequestAction, endComplimentaryAction, extendTrialAction, grantComplimentaryAction, refreshInstitutionAction, renewOnCurrentTermsAction, setStatusAction } from "../../actions";
 
 export default async function OperatorInstitution({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,7 +25,8 @@ export default async function OperatorInstitution({ params }: { params: Promise<
     if (e instanceof AppError && e.code === "not_found") notFound();
     throw e;
   }
-  const plans = await allPlans(user);
+  const [allOfThem, [request]] = await Promise.all([allPlans(user), openCustomRequests(user, id)]);
+  const plans = allOfThem.filter((x) => !x.institution_id || x.institution_id === id);
   const p = a.plan;
   const day = (iso: string | null) => (iso ? fmtDay(iso, locale) : t("subscription.openEnded"));
   const active = a.status === "active";
@@ -138,6 +139,27 @@ export default async function OperatorInstitution({ params }: { params: Promise<
         </Card>
 
         <div className="grid gap-5 lg:grid-cols-2">
+          <Card>
+            <CardHeader title={t("subscription.custom.title")} description={t("platform.custom.makeHint")} />
+            <div className="space-y-4 p-4 text-sm sm:p-5">
+              {request && (
+                <div>
+                  <p>{t("platform.custom.wants", { students: request.students, campuses: request.campuses, interval: t(`subscription.interval.${request.billing_interval}`) })}</p>
+                  {request.note && <p className="mt-1 whitespace-pre-wrap break-words text-ink-muted">{request.note}</p>}
+                </div>
+              )}
+              <LinkButton href={`/platform/plans/new?for=${id}`} variant={request ? "primary" : "secondary"}>
+                {t("platform.custom.make")}
+              </LinkButton>
+              {request && (
+                <ActionForm action={declineCustomRequestAction} successMessage={t("platform.saved")} className="space-y-4 border-t border-line pt-4">
+                  <input type="hidden" name="requestId" value={request.id} />
+                  <TextField name="reason" label={t("platform.custom.declineReason")} required maxLength={300} />
+                  <SubmitButton variant="secondary">{t("platform.custom.decline")}</SubmitButton>
+                </ActionForm>
+              )}
+            </div>
+          </Card>
           {onTrial && (
             <Card>
               <CardHeader title={t("platform.extendTrial")} />

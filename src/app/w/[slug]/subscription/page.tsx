@@ -3,15 +3,15 @@ import Link from "next/link";
 import { ReceiptText } from "lucide-react";
 import { Alert, Badge, Card, CardHeader, cx, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
 import { ActionButton } from "@/components/form";
-import { EventList, fmtDay, InvoiceBadge, invoicePlanName, planName, PlanLimits, PlanPrice, PlanStateBadge, rowName } from "@/components/subscription";
+import { CustomPlanCard, EventList, fmtDay, InvoiceBadge, invoicePlanName, planName, PlanLimits, PlanPrice, PlanStateBadge, rowName } from "@/components/subscription";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
 import { can } from "@/server/access/context";
-import { offeredPlans, subscriptionOverview } from "@/server/services/subscriptions";
+import { plansFor, subscriptionOverview } from "@/server/services/subscriptions";
 import { intlLocale, type TFn } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { SettingsNoAccess } from "../settings/no-access";
-import { setRenewalAction } from "./actions";
+import { setRenewalAction, withdrawCustomRequestAction } from "./actions";
 
 export async function generateMetadata() {
   return { title: (await getT())("nav.subscription") };
@@ -44,7 +44,7 @@ export default async function SubscriptionPage({ params, searchParams }: { param
   const t = await getT();
   const lang = await getLocale();
   const locale = intlLocale(lang);
-  const [o, plans] = await Promise.all([subscriptionOverview(ctx), offeredPlans()]);
+  const [o, plans] = await Promise.all([subscriptionOverview(ctx), plansFor(ctx)]);
   const base = `/w/${slug}/subscription`;
   const p = o.plan;
   const cur = o.currentPeriod;
@@ -53,6 +53,8 @@ export default async function SubscriptionPage({ params, searchParams }: { param
   const interval = (q.interval ?? cur?.billing_interval) === "year" ? "year" : "month";
   const day = (iso: string) => fmtDay(iso, locale);
   const upcoming = o.upcoming[0];
+  const request = o.customRequest;
+  const offered = request?.status === "offered" ? plans.find((x) => x.id === request.plan_id) : undefined;
 
   const title =
     p.kind === "trial" ? t("subscription.trialTitle") : p.kind === "complimentary" ? t("subscription.complimentaryTitle") : planName(p, lang) || t("subscription.none");
@@ -128,7 +130,7 @@ export default async function SubscriptionPage({ params, searchParams }: { param
               ))}
             </nav>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className={cx("grid gap-4 sm:grid-cols-2", plans.length > 4 ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
             {plans.map((pl) => {
               const free = pl.price_month_minor === 0;
               const mine = active && p.kind !== "complimentary" && p.planId === pl.id && (free || cur?.billing_interval === interval);
@@ -137,6 +139,7 @@ export default async function SubscriptionPage({ params, searchParams }: { param
                 <Card key={pl.id} className={cx("flex flex-col p-5", mine && "border-brand-700")}>
                   <h3 className="flex flex-wrap items-center gap-2 font-semibold">
                     {rowName(pl, lang)} {mine && <Badge tone="brand">{t("subscription.current")}</Badge>}
+                    {pl.institution_id && <Badge tone="navy">{t("subscription.custom.madeForYou")}</Badge>}
                   </h3>
                   <PlanPrice plan={pl} interval={interval} t={t} />
                   <div className="mb-5 mt-4 flex-1">
@@ -150,6 +153,32 @@ export default async function SubscriptionPage({ params, searchParams }: { param
                 </Card>
               );
             })}
+          </div>
+          <div className="mt-4">
+            <CustomPlanCard t={t} headingLevel="h3">
+              {request?.status === "open" ? (
+                <div className="space-y-3 text-sm">
+                  <p>
+                    {t("subscription.custom.open", {
+                      date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: ctx.institution.timezone }).format(new Date(request.created_at)),
+                      students: request.students,
+                      campuses: request.campuses,
+                    })}
+                  </p>
+                  <ActionButton action={withdrawCustomRequestAction} hidden={{ slug, id: request.id }} confirm={t("subscription.custom.withdrawConfirm")} successMessage={t("subscription.custom.withdrawn")}>
+                    {t("subscription.custom.withdraw")}
+                  </ActionButton>
+                </div>
+              ) : (
+                <div className="space-y-3 text-sm">
+                  {offered && <p>{t("subscription.custom.offered", { plan: rowName(offered, lang) })}</p>}
+                  {request?.status === "declined" && <p className="break-words">{t("subscription.custom.declined", { reason: request.reply })}</p>}
+                  <LinkButton href={`${base}/custom`} variant="secondary">
+                    {t(request ? "subscription.custom.askAgain" : "subscription.custom.ask")}
+                  </LinkButton>
+                </div>
+              )}
+            </CustomPlanCard>
           </div>
         </section>
 

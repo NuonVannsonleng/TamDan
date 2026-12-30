@@ -1,8 +1,10 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { run, formObject } from "@/server/action";
 import { getCurrentUser } from "@/server/auth/session";
 import { setInstitutionStatus } from "@/server/services/platform";
 import {
+  declineCustomRequest,
   endComplimentary,
   extendTrial,
   grantComplimentary,
@@ -26,7 +28,9 @@ export async function setStatusAction(fd: FormData) {
 export async function savePlanAction(fd: FormData) {
   return run(async () => {
     const o = formObject(fd);
-    return savePlan(await getCurrentUser(), { ...o, id: o.id || null, allModules: o.allModules === "on", modules: fd.getAll("modules").map(String) });
+    const plan = await savePlan(await getCurrentUser(), { ...o, id: o.id || null, institutionId: o.institutionId || null, allModules: o.allModules === "on", modules: fd.getAll("modules").map(String) });
+    revalidatePath("/platform", "layout"); // the tab counts the requests still waiting
+    return plan;
   });
 }
 
@@ -74,4 +78,8 @@ export async function renewOnCurrentTermsAction(fd: FormData) {
 
 export async function refreshInstitutionAction(fd: FormData) {
   return run(async () => refreshInstitution(await getCurrentUser(), String(fd.get("id"))));
+}
+
+export async function declineCustomRequestAction(fd: FormData) {
+  return run(async () => declineCustomRequest(await getCurrentUser(), formObject(fd)));
 }

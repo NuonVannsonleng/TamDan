@@ -10,24 +10,32 @@ import { savePlanAction } from "../../actions";
 const check = "flex min-h-10 items-center gap-2 text-sm";
 const box = "h-5 w-5 shrink-0 accent-brand-700";
 
-export function PlanForm({ plan: p }: { plan: (PlanRow & { priceMonth: string; priceYear: string }) | null }) {
+/** `custom` starts a plan that only one institution can see. */
+export function PlanForm({
+  plan: p,
+  custom,
+}: {
+  plan: (PlanRow & { priceMonth: string; priceYear: string }) | null;
+  custom: { institutionId: string; code: string; students: number | null; campuses: number | null } | null;
+}) {
   const t = useT();
-  const [all, setAll] = useState(p ? p.modules === null : false);
+  const [all, setAll] = useState(p ? p.modules === null : !!custom);
   return (
     <Card className="max-w-3xl">
       <ActionForm action={savePlanAction} redirectTo="/platform/plans" className="space-y-6 p-4 sm:p-5">
         <input type="hidden" name="id" value={p?.id ?? ""} />
+        <input type="hidden" name="institutionId" value={custom?.institutionId ?? ""} />
         <input type="hidden" name="version" value={p?.version ?? 0} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="nameEn" label={t("platform.plan.nameEn")} required defaultValue={p?.name_en} maxLength={60} />
-          <TextField name="nameKm" label={t("platform.plan.nameKm")} defaultValue={p?.name_km} maxLength={60} lang="km" />
-          <TextField name="code" label={t("platform.plan.code")} hint={t("platform.plan.codeHint")} required defaultValue={p?.code} maxLength={40} />
+          <TextField name="nameEn" label={t("platform.plan.nameEn")} required defaultValue={p?.name_en ?? (custom ? "Custom" : undefined)} maxLength={60} />
+          <TextField name="nameKm" label={t("platform.plan.nameKm")} defaultValue={p?.name_km ?? (custom ? "តាមតម្រូវការ" : undefined)} maxLength={60} lang="km" />
+          <TextField name="code" label={t("platform.plan.code")} hint={t("platform.plan.codeHint")} required defaultValue={p?.code ?? custom?.code} maxLength={40} />
           <SelectField
             name="status"
             label={t("common.status")}
             hint={t("platform.plan.statusHint")}
             required
-            defaultValue={p?.status ?? "draft"}
+            defaultValue={p?.status ?? (custom ? "offered" : "draft")}
             options={["draft", "offered", "retired"].map((s) => ({ value: s, label: t(`platform.plan.status.${s}`) }))}
           />
         </div>
@@ -43,8 +51,8 @@ export function PlanForm({ plan: p }: { plan: (PlanRow & { priceMonth: string; p
           <legend className="mb-1 font-semibold">{t("platform.plan.limits")}</legend>
           <p className="mb-3 text-sm text-ink-muted">{t("platform.plan.limitsHint")}</p>
           <div className="grid gap-4 sm:grid-cols-3">
-            <TextField name="studentLimit" label={t("subscription.activeStudents")} inputMode="numeric" defaultValue={p?.student_limit ?? ""} />
-            <TextField name="campusLimit" label={t("subscription.campuses")} inputMode="numeric" defaultValue={p?.campus_limit ?? ""} />
+            <TextField name="studentLimit" label={t("subscription.activeStudents")} inputMode="numeric" defaultValue={p?.student_limit ?? custom?.students ?? ""} />
+            <TextField name="campusLimit" label={t("subscription.campuses")} inputMode="numeric" defaultValue={p?.campus_limit ?? custom?.campuses ?? ""} />
             <TextField name="sort" label={t("platform.plan.order")} required inputMode="numeric" defaultValue={p?.sort ?? 10} />
           </div>
         </fieldset>

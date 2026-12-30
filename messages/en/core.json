@@ -730,7 +730,11 @@
       "webhook_resumed": "Webhook resumed",
       "webhook_retried": "Webhook delivery tried again",
       "webhook_updated": "Webhook changed",
-      "webhook_removed": "Webhook removed"
+      "webhook_removed": "Webhook removed",
+      "subscription_custom_requested": "Custom TamDan plan requested",
+      "subscription_custom_withdrawn": "Request for a custom TamDan plan withdrawn",
+      "subscription_custom_offered": "Custom TamDan plan offered",
+      "subscription_custom_declined": "Request for a custom TamDan plan declined"
     },
     "details": "Technical details"
   },
@@ -806,6 +810,10 @@
     "khqrChanged": {
       "subject": "KHQR payment settings were changed",
       "body": "Someone changed where or how families pay your school by KHQR. Open the link to check the account. If you didn’t expect this, change it back and review who is an owner."
+    },
+    "subCustom": {
+      "subject": "TamDan answered your custom plan request",
+      "body": "Open the link to see the answer. If a plan was made for you, you can check the price and choose it there. Nothing is charged until you do."
     }
   },
   "error": {

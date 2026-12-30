@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/money";
 import { PLAN_MODULE_GROUPS, planIncludes } from "@/lib/templates";
 import type { PlanState } from "@/server/access/context";
 import type { EntryRow, InvoiceRow, PlanRow, SubscriptionEvent } from "@/server/services/subscriptions";
-import { Alert, Badge } from "./ui";
+import { Alert, Badge, Card } from "./ui";
 
 export const fmtDay = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
 
@@ -84,6 +84,28 @@ export function PlanPrice({ plan, interval, t }: { plan: PlanRow; interval: "mon
   );
 }
 
+/** The plan without a price list: what it is for, what it includes and what to do next. */
+export function CustomPlanCard({ t, headingLevel: H, children }: { t: TFn; headingLevel: "h2" | "h3"; children: ReactNode }) {
+  return (
+    <Card className="grid gap-5 p-5 lg:grid-cols-[1fr_1fr_auto] lg:items-center lg:gap-8">
+      <div>
+        <H className="font-semibold">{t("subscription.custom.title")}</H>
+        <p className="mt-2 text-2xl font-semibold text-ink">{t("subscription.custom.price")}</p>
+        <p className="mt-1 text-sm text-ink-muted">{t("subscription.custom.body")}</p>
+      </div>
+      <ul className="space-y-1.5 text-sm">
+        {["size", "services", "agreed"].map((k) => (
+          <li key={k} className="flex gap-2">
+            <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
+            <span>{t(`subscription.custom.${k}`)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="lg:max-w-64">{children}</div>
+    </Card>
+  );
+}
+
 const VOID_CODES = ["replaced", "withdrawn", "not_renewing", "not_paid_in_time", "complimentary", "payment_reversed"];
 /** Automatic reasons are codes; an operator's reason is their own text. */
 export const reasonText = (r: string | null, t: TFn) => (r && VOID_CODES.includes(r) ? t(`subscription.voidReason.${r}`) : (r ?? ""));
@@ -101,6 +123,8 @@ export function EventList({ events, locale, t, timeZone }: { events: Subscriptio
           startsOn: day(d.startsOn),
           to: day(d.to),
           endsOn: day(d.endsOn, t("subscription.openEnded")),
+          students: d.students,
+          campuses: d.campuses,
           amount: typeof d.amountMinor === "number" ? formatMoney(d.amountMinor, String(d.currency ?? "USD")) : "",
           mail: d.mail ? t(`${d.mail}.subject`) : "",
         };

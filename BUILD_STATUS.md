@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-30 (demo online)_
+_Last updated: 2026-12-30 (prices and custom plans)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,25 @@ _Last updated: 2026-12-30 (demo online)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Prices and custom plans (2026-12-30)
+
+| Plan | Month | Year | Active students | Campuses |
+|---|---|---|---|---|
+| Free | USD 0 | USD 0 | 50 | 1 |
+| Starter | USD 5 | USD 50 | 300 | 1 |
+| Growth | USD 15 | USD 150 | 1,500 | 3 |
+| Campus | USD 40 | USD 400 | 10,000 | 10 |
+| Custom | agreed | agreed | agreed | agreed |
+
+- The product owner asked for prices from USD 5 and for a custom plan. USD 15 and 40 keep the earlier ratio between the plans. The operator can change every price in the console.
+- Migration 0013 changes only plans that still held the old example prices. An institution keeps the price it agreed to until it changes plan or the operator moves it to the current terms.
+- Custom plan: the owner asks under **Plan & billing** (students, campuses, how to pay, a note), also while read-only. The operator sees the request under **Plans** and makes a plan for that one institution, or declines with a reason. The owner then chooses and pays for it like any other plan.
+- Nobody else can see or choose a custom plan. The services check it, and so does row-level security in the database.
+- The message to the owner about the answer is simulated, like all email.
+- Checked: `npx tsc --noEmit`, `npm test` (731 tests in 57 files, 7 of them new in `tests/custom-plans.test.ts`), and the whole flow in Chrome with the production build: ask, make, choose, invoice, another school refused, withdraw, decline.
+- Fixed while checking: the "waiting" count in the console stayed after a request was answered.
+- Not checked: a native speaker's review of the new Khmer text.
 
 ## Demo online (2026-12-30)
 
@@ -159,7 +178,7 @@ The spec (section 8) lists phase 5's modules and outcome but no milestones, so t
 Spec outcome to prove: "A school manages its TamDan subscription independently from student tuition. A plan change preserves authorized data access and export."
 
 Decisions made by the product owner (2026-12-22):
-- Plans are tiers by size: a fixed price with limits on active students and campuses and a set of modules. The starting prices (Free 0, Starter 25, Growth 75, Campus 200 USD a month, a year costs 10 months) are examples, not market research. The operator edits them in the platform console.
+- Plans are tiers by size: a fixed price with limits on active students and campuses and a set of modules. The first example prices (25, 75 and 200 USD a month) were replaced on 2026-12-30, see "Prices and custom plans". The operator edits them in the platform console.
 - A new institution gets a 30-day trial with everything on, then 14 grace days, then read-only until it chooses a plan. Reading and exporting always work and nothing is deleted.
 - TamDan issues an invoice and the operator records the payment. There is no card checkout, and no money moves in the app.
 - No mobile app and no mobile API: the web app only.

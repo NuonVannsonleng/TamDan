@@ -125,6 +125,7 @@ describe("acceptance · phase 5", () => {
     expect(open).toEqual(
       [
         "api_key_usage", "audit_events", "contact_consent_events", "contact_preferences", "contact_verifications", "inbox_items", "message_attempts", "subscription_entries",
+        "custom_plan_requests", "plans", // choosing a plan must work in a read-only workspace
         "subscription_events", "subscription_invoices", "subscription_periods", "subscriptions", "webhook_deliveries", "webhook_events",
       ].sort(),
     );
@@ -137,7 +138,7 @@ describe("acceptance · phase 5", () => {
     const mekong = await demoCtx("mekong.owner", "mekong-demo");
     const open = (await subscriptionOverview(mekong)).openInvoice!;
     const key = "acceptance-payment-1";
-    const pay = () => recordEntry(op, { invoiceId: open.id, kind: "payment", amount: "75.00", method: "cash", receivedOn: mekong.plan.today, requestKey: key });
+    const pay = () => recordEntry(op, { invoiceId: open.id, kind: "payment", amount: "15.00", method: "cash", receivedOn: mekong.plan.today, requestKey: key });
     expect((await pay()).settled).toBe(true);
     await pay();
     const { entries } = await operatorInvoice(op, open.id);
@@ -149,7 +150,7 @@ describe("acceptance · phase 5", () => {
 
   it("prices come from the plans, and the preview says what will be view-only", async () => {
     const plans = await offeredPlans();
-    expect(plans.map((p) => [p.code, p.price_month_minor, p.price_year_minor])).toEqual([["free", 0, 0], ["starter", 2500, 25000], ["growth", 7500, 75000], ["campus", 20000, 200000]]);
+    expect(plans.map((p) => [p.code, p.price_month_minor, p.price_year_minor])).toEqual([["free", 0, 0], ["starter", 500, 5000], ["growth", 1500, 15000], ["campus", 4000, 40000]]);
     const c = await previewPlanChange(await as("sunrise.owner"), { planId: plans[1].id, interval: "month" });
     expect(c.viewOnly).toEqual(expect.arrayContaining(["fees", "library", "messaging", "integrations"]));
     expect(c.viewOnly).not.toContain("gradebook");
