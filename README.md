@@ -85,6 +85,8 @@ To become a platform operator with your own account, run `npx tsx scripts/make-o
 | `npm run db:backup` | One encrypted backup of the PostgreSQL database. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#4-backup-and-restore). For a real site, start with [docs/GO_LIVE.md](docs/GO_LIVE.md). |
 | `npm run db:restore -- <file>` | Restore a backup into an empty database and compare every table. |
 | `npm run files:move` | Move photos and uploads from the database to the private file store (needs `TAMDAN_FILES=supabase`). |
+| `npm run khmer:sheet` | Write every Khmer text with its English to `khmer-review.csv`, for a Khmer reader. |
+| `npm run khmer:apply -- <file>` | Put the corrected texts back. It shows the changes and refuses broken ones. |
 | `npx tsx scripts/load-test.ts <address> 50,200` | Many people at once, for a server on this computer only. |
 | `npm run db:reset` | Delete the local embedded database and start empty. Add `-- --demo-only` to remove only the demo institutions and accounts. |
 

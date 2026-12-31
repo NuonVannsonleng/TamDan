@@ -28,7 +28,7 @@ export default async function DevInbox({ searchParams }: { searchParams: Promise
         <label htmlFor="to" className="sr-only">
           {t("common.email")}
         </label>
-        <input id="to" name="to" defaultValue={to} placeholder={t("common.email")} className="min-h-11 flex-1 rounded-lg border border-line px-3 text-sm" />
+        <input id="to" name="to" defaultValue={to} placeholder={t("common.email")} className="min-h-11 flex-1 rounded-lg border border-field bg-card px-3 text-sm" />
         <button className="rounded-lg border border-line bg-card px-4 text-sm">{t("common.filter")}</button>
       </form>
       <Card>

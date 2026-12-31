@@ -39,9 +39,13 @@ export default async function MyTranscriptPage({ params }: { params: Promise<{ s
   const [tr, cards] = await Promise.all([getTranscript(ctx, ctx.personId), publishedReportCards(ctx, ctx.personId)]);
   return (
     <>
-      <div className="no-print print:hidden">
-        <Card className="mb-5">
-          <CardHeader title={t("progression.my.cards")} description={t("progression.my.cardsIntro")} actions={<PrintButton />} />
+      <div className="no-print mb-4 flex justify-end print:hidden">
+        <PrintButton />
+      </div>
+      <TranscriptDocument tr={tr} t={t} locale={locale} />
+      <div className="no-print mt-5 print:hidden">
+        <Card>
+          <CardHeader title={t("progression.my.cards")} description={t("progression.my.cardsIntro")} />
           {cards.length === 0 ? (
             <EmptyState icon={FileText} title={t("progression.my.noCards")} />
           ) : (
@@ -58,7 +62,6 @@ export default async function MyTranscriptPage({ params }: { params: Promise<{ s
           )}
         </Card>
       </div>
-      <TranscriptDocument tr={tr} t={t} locale={locale} />
     </>
   );
 }

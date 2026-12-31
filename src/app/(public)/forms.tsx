@@ -132,7 +132,7 @@ export function PasteInviteForm() {
         value={v}
         onChange={(e) => setV(e.target.value)}
         placeholder={t("landing.pasteLink")}
-        className="min-h-11 flex-1 rounded-lg border border-line px-3 text-sm"
+        className="min-h-11 flex-1 rounded-lg border border-field bg-card px-3 text-sm text-ink placeholder:text-ink-muted"
       />
       <button type="submit" className={buttonClass("secondary")}>
         {t("landing.openInvite")}

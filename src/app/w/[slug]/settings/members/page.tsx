@@ -59,9 +59,9 @@ export default async function MembersPage({ params }: { params: Promise<{ slug: 
               )}
             </div>
             {manage && m.status === "active" && grantable.length > 0 && (
-              <details className="border-t border-line px-4 py-3">
-                <summary className="cursor-pointer text-sm font-medium text-brand-700">{t("members.grant")}</summary>
-                <div className="pt-3">
+              <details className="border-t border-line px-4 py-1">
+                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-brand-700">{t("members.grant")}</summary>
+                <div className="pb-3 pt-1">
                   <GrantRoleForm slug={slug} membershipId={m.membership_id} roles={grantable} campuses={campuses} />
                 </div>
               </details>

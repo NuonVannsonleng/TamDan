@@ -216,7 +216,7 @@ function FieldShell({
 }
 
 export const inputClass =
-  "block w-full rounded-xl border border-line bg-card px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-muted/70 min-h-11 aria-[invalid=true]:border-danger";
+  "block w-full rounded-xl border border-field bg-card px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-muted min-h-11 aria-[invalid=true]:border-danger";
 
 export function TextField({
   name,

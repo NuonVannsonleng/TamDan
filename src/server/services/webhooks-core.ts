@@ -5,7 +5,7 @@
 // times with growing pauses, and then stays visible as failed with its reason. Its id never changes,
 // so a receiver can recognise a repeat after a lost answer. A delivered one never goes out again.
 import { createHmac } from "node:crypto";
-import { many, systemQuery, systemTx } from "../db";
+import { dbNow, many, systemQuery, systemTx } from "../db";
 import { webhookPayload, type EventData } from "@/lib/integrations";
 import { audit } from "./audit";
 import { currentSender, type WebhookResult, type WebhookSender } from "./webhook-sender";
@@ -50,7 +50,7 @@ interface Claimed {
  */
 export async function deliverWebhooks(opts: { limit?: number; now?: Date; sender?: WebhookSender; institutionId?: string } = {}): Promise<WebhookRun> {
   const sender = opts.sender ?? currentSender();
-  const now = opts.now ?? new Date();
+  const now = opts.now ?? (await dbNow());
   const out: WebhookRun = { delivered: 0, retrying: 0, failed: 0, cancelled: 0 };
   // Deliveries of a paused endpoint wait until it is resumed.
   const claimed = await systemTx((tx) =>

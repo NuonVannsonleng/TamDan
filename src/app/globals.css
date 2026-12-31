@@ -57,6 +57,7 @@
   --color-ink: #14233b;
   --color-ink-muted: #4a5b72; /* 6.6:1 on surface */
   --color-line: #d7e1ec;
+  --color-field: #7b8ca5; /* edge of a form field: at least 3:1 on card and both surfaces */
 
   --color-danger: #b42318;
   --color-danger-50: #fdecea;
@@ -106,6 +107,7 @@
     --color-ink: #e3ebf5;
     --color-ink-muted: #a3b4ca;
     --color-line: #2c4060;
+    --color-field: #6b82a5;
 
     --color-danger: #ff9d92;
     --color-danger-50: #3c1d22;
@@ -144,6 +146,14 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.5;
+}
+
+/* Text for screen readers is positioned. Inside a table that scrolls sideways it must stay in there,
+   or it makes the whole page wider. */
+@layer base {
+  .overflow-x-auto {
+    position: relative;
+  }
 }
 
 /* Khmer script needs more line height to avoid clipping stacked vowels and subscripts. */

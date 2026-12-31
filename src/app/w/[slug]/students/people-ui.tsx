@@ -108,7 +108,7 @@ export const PeopleTable = ({ caption, children }: { caption: string; children: 
 
 /** Same look as the form kit's inputs, usable in server components (plain GET filter forms). */
 export const fieldCls =
-  "block w-full rounded-xl border border-line bg-card px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-muted/70 min-h-11";
+  "block w-full rounded-xl border border-field bg-card px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-muted min-h-11";
 
 /** Format an ISO date (YYYY-MM-DD) without shifting it across time zones. */
 export function fmtDate(iso: string | null | undefined, locale: string): string {

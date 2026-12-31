@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-31 (polish: known problems)_
+_Last updated: 2026-12-31 (polish: contrast, screen readers, Khmer sheet)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,17 @@ _Last updated: 2026-12-31 (polish: known problems)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Polish, part 2: contrast, screen readers and the Khmer sheet (2026-12-31)
+
+- **Contrast** was measured in Chrome on every page the demo people can open, in light and dark: 586 page views before the fixes, 406 on desktop and 508 on a phone after them, in both languages. Borders of fields and hint texts were too pale. They now reach 3:1 and 4.5:1. What the script still reports was looked at by hand and is a false alarm.
+- **Screen-reader basics** on the same pages: names of buttons, fields and links, headings in order, one main heading. Transcripts now start with their main heading. 14 dialogs, menus and the quick search keep the focus inside, close with Escape and give the focus back.
+- **Phones:** hidden table headings no longer make pages wider than the screen, and two small controls are easier to touch.
+- **Khmer review sheet:** `npm run khmer:sheet` writes every text with its English to `khmer-review.csv` for a Khmer reader. `npm run khmer:apply -- khmer-review.csv` shows and saves the corrections, and refuses a text that lost a `{placeholder}`. "Campus" and "archive" are now written one way everywhere.
+- **Messages and webhooks** asked the web server's clock whether something was due, but the database had written the time. With a server clock that was behind, a new message waited for the next run. Both now use the database's clock.
+- Tests: `tests/khmer-review.test.ts` (7) and one for the clock. All 816 tests in 67 files pass on PostgreSQL 18.
+- A test process crashed once more on Windows (exit 3221226505, no message). The next full run passed. The cause isn't known. GitHub and Vercel (Linux) have not shown it.
+- **Not checked:** a real screen reader, real phones, Safari and Firefox. No Khmer speaker has read the sheet yet.
 
 ## Polish, part 1: known problems fixed (2026-12-31)
 
@@ -653,7 +664,7 @@ Bugs found during integration and fixed:
 
 - Real phones (iOS Safari, Android Chrome). Phone layout was checked with Chrome device emulation only, and web app install on desktop Chrome only.
 - Screen-reader testing (NVDA, VoiceOver, a Khmer screen reader). Only automated label, role and heading checks were done.
-- Colour contrast was not measured automatically. Brand accent colours are contrast-checked in settings.
+- Colour contrast is measured in Chrome only (see "Polish, part 2"). Brand accent colours are contrast-checked in settings.
 - Clean install was done in a fresh worktree on this machine, not on a separate machine or container.
 - A director limited to one campus (the demo has one campus per institution). Service tests cover the scope rules.
 - Khmer: all catalogues drafted and validated, but **machine-drafted: needs review by a native speaker** before release.
@@ -663,7 +674,7 @@ Bugs found during integration and fixed:
 
 ## Next steps
 
-1. Native-speaker review of `messages/km/*`.
-2. Screen-reader and real-device passes (iOS and Android), and a contrast audit.
+1. Native-speaker review of the Khmer texts with `npm run khmer:sheet`.
+2. Screen-reader and real-device passes (iOS and Android), Safari and Firefox.
 3. Decide on an identity service and an email provider (each needs approval) before any real users. See `docs/DEPLOYMENT.md`.
 4. All five phases of the specification are built, except native mobile apps, which the product owner postponed. Set real prices and business details in the platform console before offering paid plans.

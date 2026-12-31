@@ -186,6 +186,15 @@ export async function systemQuery<T = Row>(sql: string, params?: unknown[]): Pro
   return (await db.query<T>(sql, params)).rows;
 }
 
+/**
+ * The time by the database's clock. Use it to compare with times the database wrote itself: the web server's
+ * clock can be behind. Rounded up, because a Date has no parts of a millisecond.
+ */
+export async function dbNow(): Promise<Date> {
+  const [r] = await systemQuery<{ t: Date }>("select date_trunc('milliseconds', clock_timestamp()) + interval '1 millisecond' as t");
+  return new Date(r.t);
+}
+
 export async function systemTx<T>(fn: (tx: Queryable) => Promise<T>): Promise<T> {
   const db = await getDb();
   return db.transaction(fn);

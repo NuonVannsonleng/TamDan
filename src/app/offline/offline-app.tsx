@@ -120,7 +120,7 @@ function Screen({ onLocale }: { onLocale: (l: Locale) => void }) {
           <label className="inline-flex items-center gap-1.5 text-sm text-ink-muted">
             <Languages aria-hidden className="h-4 w-4" />
             <span className="sr-only">{t("offline.page.language")}</span>
-            <select value={locale} onChange={(e) => onLocale(e.target.value as Locale)} data-testid="offline-language" className="min-h-11 rounded-md border border-line bg-card px-2 text-sm text-ink">
+            <select value={locale} onChange={(e) => onLocale(e.target.value as Locale)} data-testid="offline-language" className="min-h-11 rounded-md border border-field bg-card px-2 text-sm text-ink">
               <option value="en">English</option>
               <option value="km">ខ្មែរ</option>
             </select>

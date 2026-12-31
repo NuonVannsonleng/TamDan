@@ -10,7 +10,7 @@
 //     "uncertain" and a person decides.
 //  5. A sent delivery never goes back to the queue.
 import { createHash } from "node:crypto";
-import { many, one, systemQuery, systemTx, type Queryable } from "../db";
+import { dbNow, many, one, systemQuery, systemTx, type Queryable } from "../db";
 import { AppError, isUniqueViolation } from "../errors";
 import { moduleWritable, type WorkspaceCtx } from "../access/context";
 import { appUrl } from "../auth/mail";
@@ -248,7 +248,7 @@ export interface DeliverResult {
  */
 export async function deliverDue(opts: { limit?: number; now?: Date; provider?: DeliveryProvider; institutionId?: string } = {}): Promise<DeliverResult> {
   const provider = opts.provider ?? currentProvider();
-  const now = opts.now ?? new Date();
+  const now = opts.now ?? (await dbNow());
   const out: DeliverResult = { sent: 0, retrying: 0, failed: 0, uncertain: 0, skipped: 0 };
   const inst = opts.institutionId ?? null;
 

@@ -1,7 +1,12 @@
 {
   "_meta": "Machine-drafted Khmer. Needs review by a native speaker before release.",
   "offline": {
-    "mark": { "present": "មានវត្តមាន", "late": "មកយឺត", "absent": "អវត្តមាន", "excused": "មានច្បាប់" },
+    "mark": {
+      "present": "មានវត្តមាន",
+      "late": "មកយឺត",
+      "absent": "អវត្តមាន",
+      "excused": "មានច្បាប់"
+    },
     "unmarked": "មិនទាន់សម្គាល់",
     "state": {
       "open": "មិនទាន់ចាប់ផ្តើម",

@@ -35,12 +35,16 @@ export default async function GuardianTranscriptPage({ params }: { params: Promi
   const [tr, cards] = data;
   return (
     <>
-      <div className="no-print print:hidden">
-        <Link href={`/w/${slug}/learners?learner=${personId}`} className="mb-2 inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
+      <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
+        <Link href={`/w/${slug}/learners?learner=${personId}`} className="inline-flex min-h-11 items-center text-sm text-brand-700 hover:underline">
           ← {t("progression.my.backLearners")}
         </Link>
-        <Card className="mb-5">
-          <CardHeader title={t("progression.my.cards")} description={t("progression.my.cardsIntroGuardian")} actions={<PrintButton />} />
+        <PrintButton />
+      </div>
+      <TranscriptDocument tr={tr} t={t} locale={locale} />
+      <div className="no-print mt-5 print:hidden">
+        <Card>
+          <CardHeader title={t("progression.my.cards")} description={t("progression.my.cardsIntroGuardian")} />
           {cards.length === 0 ? (
             <EmptyState icon={FileText} title={t("progression.my.noCards")} />
           ) : (
@@ -57,7 +61,6 @@ export default async function GuardianTranscriptPage({ params }: { params: Promi
           )}
         </Card>
       </div>
-      <TranscriptDocument tr={tr} t={t} locale={locale} />
     </>
   );
 }

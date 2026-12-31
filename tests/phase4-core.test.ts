@@ -1,6 +1,6 @@
 // Phase 4 foundation: roles, module switches, database rules, notices and the delivery engine.
 // Spec outcome: "Delivery failures are visible and retries do not duplicate messages."
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { ctxTx, type WorkspaceCtx } from "@/server/access/context";
 import { systemQuery } from "@/server/db";
@@ -151,6 +151,19 @@ describe("delivery engine", () => {
     expect(res[0].sent + res[1].sent).toBe(3);
     expect(new Set(calls).size).toBe(calls.length);
     expect(await arrived(batch.id)).toBe(3);
+  });
+
+  // The embedded database has no clock of its own, so this needs a server.
+  it.runIf(process.env.TEST_PG_URL)("a message is sent at once, also when the server's clock is behind the database's", async () => {
+    const u = await member("Clock", "clock@example.test");
+    const batch = await send([u]);
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() - 60 * 60_000 });
+    try {
+      expect(await deliverDue()).toMatchObject({ sent: 1 });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await arrived(batch.id)).toBe(1);
   });
 
   it("a lost answer is retried and arrives once", async () => {
