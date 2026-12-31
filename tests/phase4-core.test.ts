@@ -119,7 +119,7 @@ describe("rules enforced by the database", () => {
 
 describe("the narrow view of people", () => {
   it("finds learners and employees by name, local name or number, inside one institution", async () => {
-    expect((await findServicePeople(a, "library.manage", "lin", ["learner", "employee"])).map((p) => p.number)).toEqual(["E-1", "S-1"]);
+    expect((await findServicePeople(a, "library.manage", "lin", ["learner", "employee"])).map((p) => p.number).sort()).toEqual(["E-1", "S-1"]); // servers sort names by different rules
     expect((await findServicePeople(a, "library.manage", "លីណា", ["learner"])).length).toBe(1);
     expect(await findServicePeople(a, "library.manage", "%%", ["learner"])).toEqual([]);
     expect(await findServicePeople(b, "library.manage", "lin", ["learner", "employee"])).toEqual([]);

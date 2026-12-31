@@ -1,11 +1,13 @@
 // A backup that was never restored is only a hope. Needs a PostgreSQL server and its tools (TEST_PG_URL, TEST_PG_BIN).
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { checkBackup, restoreBackup, writeBackup } from "@/server/backup";
+import { backupFiles, checkBackup, restoreBackup, restoreFiles, writeBackup } from "@/server/backup";
 import { admin, TEMPLATE, urlOf } from "@/server/db/test-postgres";
+import { startFileStore } from "./file-store";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tamdan-backup-"));
 const file = path.join(dir, "one.tdbackup");
@@ -53,6 +55,25 @@ describe.runIf(process.env.TEST_PG_URL && process.env.TEST_PG_BIN)("backup and r
     fs.writeFileSync(changed, bytes);
     await expect(checkBackup(changed)).rejects.toThrow("can't be opened");
     await expect(checkBackup(file)).resolves.toBeTruthy();
+  });
+
+  it("copies photos and uploads too, encrypted, and puts missing ones back", async () => {
+    process.env.TAMDAN_BACKUP_KEY = key;
+    const store = await startFileStore();
+    const names = [1, 2].map(() => `${randomUUID()}/${randomUUID()}`);
+    const c = new Client(urlOf(empty)); // the restored database of the first test
+    await c.connect();
+    for (const k of names) await c.query("insert into stored_files (key, bytes) values ($1, 5)", [k]);
+    await c.end();
+    names.forEach((k, i) => store.objects.set(k, Buffer.from(`photo${i}`)));
+    const at = path.join(dir, "files");
+    expect(await backupFiles(urlOf(empty), at)).toEqual({ copied: 2, total: 2, missing: 0 });
+    expect(await backupFiles(urlOf(empty), at)).toEqual({ copied: 0, total: 2, missing: 0 });
+    expect(fs.readFileSync(path.join(at, `${names[0]}.tdfile`)).includes("photo")).toBe(false);
+    store.objects.delete(names[1]);
+    expect(await restoreFiles(urlOf(empty), at)).toEqual({ restored: 1, total: 2, missing: 0 });
+    expect(store.objects.get(names[1])!.toString()).toBe("photo1");
+    await store.close();
   });
 
   it("refuses a short key", async () => {

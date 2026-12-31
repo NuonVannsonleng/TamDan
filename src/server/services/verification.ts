@@ -8,6 +8,7 @@
 import { z } from "zod";
 import { one, systemQuery, systemTx, type Queryable } from "../db";
 import { conflict, forbidden, invalid, notFound, zodFields } from "../errors";
+import { readStored, removeFiles, withFiles } from "../files";
 import { assertCan, ctxTx, type WorkspaceCtx } from "../access/context";
 import { cleanJpeg } from "../jpeg";
 import { audit } from "./audit";
@@ -36,6 +37,9 @@ const uuid = (id: unknown): string => {
   return r.data;
 };
 
+const documentKey = async (tx: Queryable, id: unknown) =>
+  (await one<{ k: string | null }>(tx, "select document_key as k from institution_verifications where id=$1 for update", [uuid(id)]))?.k ?? null;
+
 // ───────────── The institution's side ─────────────
 
 /** The request that matters now: the one waiting, otherwise the newest answer. */
@@ -63,32 +67,35 @@ export async function requestVerification(ctx: WorkspaceCtx, input: unknown, pho
   const badPhoto: Record<string, string> = jpeg ? {} : { document: photo?.length ? "verification.error.photo" : "verification.error.noPhoto" };
   if (!r.success || !jpeg) throw invalid({ ...(r.success ? {} : zodFields(r.error.issues)), ...badPhoto });
   const d = r.data;
-  return systemTx(async (tx) => {
+  return withFiles(ctx.institution.id, [jpeg.data], ([stored]) => systemTx(async (tx) => {
     const i = (await one<{ name: string; verified: boolean }>(tx, "select name, institution_verified_at(id) is not null as verified from institutions where id=$1 for update", [ctx.institution.id]))!;
     if (i.verified) throw conflict("verification.error.already");
     if (await one(tx, "select 1 from institution_verifications where institution_id=$1 and status='open'", [ctx.institution.id])) throw conflict("verification.error.waiting");
     const row = (await one<{ id: string }>(
       tx,
-      `insert into institution_verifications (institution_id, institution_name, registration_number, issuer, contact, document, requested_by)
-       values ($1,$2,$3,$4,$5,$6,$7) returning id`,
-      [ctx.institution.id, i.name, d.registrationNumber, d.issuer, d.contact, jpeg.data, ctx.user.id],
+      `insert into institution_verifications (institution_id, institution_name, registration_number, issuer, contact, document, document_key, requested_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
+      [ctx.institution.id, i.name, d.registrationNumber, d.issuer, d.contact, stored.data, stored.key, ctx.user.id],
     ))!;
     await audit(tx, ctx.institution.id, "verification.requested", "verification", row.id, {}, ctx.user.id);
     return row;
-  });
+  }));
 }
 
 export async function withdrawVerification(ctx: WorkspaceCtx, id: string) {
   assertCan(ctx, "ownership.manage");
-  await systemTx(async (tx) => {
+  const key = await systemTx(async (tx) => {
+    const key = await documentKey(tx, id);
     const r = await one(
       tx,
-      "update institution_verifications set status='withdrawn', document=null, decided_at=now(), decided_by=$3 where id=$1 and institution_id=$2 and status='open' returning id",
+      "update institution_verifications set status='withdrawn', document=null, document_key=null, decided_at=now(), decided_by=$3 where id=$1 and institution_id=$2 and status='open' returning id",
       [uuid(id), ctx.institution.id, ctx.user.id],
     );
     if (!r) throw conflict("verification.error.closed");
     await audit(tx, ctx.institution.id, "verification.withdrawn", "verification", id, {}, ctx.user.id);
+    return key;
   });
+  await removeFiles([key]);
 }
 
 // ───────────── The platform operator's side ─────────────
@@ -124,9 +131,9 @@ export async function verifiedInstitutions(user: UserRow | null): Promise<Operat
 
 export async function verificationDocument(user: UserRow | null, id: string): Promise<Uint8Array> {
   assertOperator(user);
-  const [r] = await systemQuery<{ document: Uint8Array }>("select document from institution_verifications where id=$1 and status='open'", [uuid(id)]);
+  const [r] = await systemQuery<{ data: Uint8Array | null; file_key: string | null }>("select document as data, document_key as file_key from institution_verifications where id=$1 and status='open'", [uuid(id)]);
   if (!r) throw notFound();
-  return r.document;
+  return readStored(r);
 }
 
 async function lockRequest(tx: Queryable, id: unknown, status: "open" | "verified") {
@@ -144,14 +151,17 @@ async function lockRequest(tx: Queryable, id: unknown, status: "open" | "verifie
 export async function verifyInstitution(user: UserRow | null, input: { id: unknown; documentChecked: boolean; contactChecked: boolean }) {
   assertOperator(user);
   if (!input.documentChecked || !input.contactChecked) throw conflict("verification.error.bothChecks");
-  await systemTx(async (tx) => {
+  const key = await systemTx(async (tx) => {
     const v = await lockRequest(tx, input.id, "open");
+    const key = await documentKey(tx, v.id);
     if (!v.same_name) throw conflict("verification.error.renamed");
     await tx.query("update institution_verifications set status='replaced' where institution_id=$1 and status='verified'", [v.institution_id]);
-    await tx.query("update institution_verifications set status='verified', document=null, decided_at=now(), decided_by=$2 where id=$1", [v.id, user.id]);
+    await tx.query("update institution_verifications set status='verified', document=null, document_key=null, decided_at=now(), decided_by=$2 where id=$1", [v.id, user.id]);
     await audit(tx, v.institution_id, "verification.verified", "verification", v.id, {}, user.id);
     await mailOwners(tx, v.institution_id, "mail.verified", "settings");
+    return key;
   });
+  await removeFiles([key]);
 }
 
 const reasonOf = (reason: unknown): string => {
@@ -163,12 +173,15 @@ const reasonOf = (reason: unknown): string => {
 export async function declineVerification(user: UserRow | null, input: { id: unknown; reason: unknown }) {
   assertOperator(user);
   const reason = reasonOf(input.reason);
-  await systemTx(async (tx) => {
+  const key = await systemTx(async (tx) => {
     const v = await lockRequest(tx, input.id, "open");
-    await tx.query("update institution_verifications set status='declined', reply=$2, document=null, decided_at=now(), decided_by=$3 where id=$1", [v.id, reason, user.id]);
+    const key = await documentKey(tx, v.id);
+    await tx.query("update institution_verifications set status='declined', reply=$2, document=null, document_key=null, decided_at=now(), decided_by=$3 where id=$1", [v.id, reason, user.id]);
     await audit(tx, v.institution_id, "verification.declined", "verification", v.id, {}, user.id);
     await mailOwners(tx, v.institution_id, "mail.verificationAnswer", "settings");
+    return key;
   });
+  await removeFiles([key]);
 }
 
 /** Take the tick away, for example when a licence ended. */

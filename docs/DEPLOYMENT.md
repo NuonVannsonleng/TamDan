@@ -126,6 +126,14 @@ TAMDAN_BACKUP_KEY=… RESTORE_URL=postgres://… npm run db:restore -- backups/<
 
 **Restore drill.** `tests/backup.test.ts` practises it on GitHub with every push. Before launch and every few months, do it by hand with a real backup: restore into a new database, start TamDan on it, sign in and look at one class.
 
+**Photos and uploads.** They are kept in the database until `TAMDAN_FILES=supabase` is set. Then new ones go to the private bucket `tamdan-files` of Supabase Storage (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`).
+
+- Nobody opens the bucket directly. Every file goes through TamDan, which checks who asks each time. The bucket is made by the deployment, and TamDan refuses to use a public one.
+- `npm run files:move` moves files that are still in the database. It reads each one back and compares it before it changes anything, and it can be stopped and started again.
+- Files of deleted posts, decided requests, refused forms and deleted institutions are removed at once, or by the clean-up that runs with the scheduled work. A file that is in use is never removed.
+- `npm run db:backup` also copies new files, encrypted, to `backups/files`. `npm run db:restore -- <file> --files` puts back those the store lacks.
+- To go back to the database, unset `TAMDAN_FILES`. Files already in the bucket stay readable as long as the two Supabase settings are there.
+
 ## 5. Migrations
 
 Migrations in `db/migrations` run in filename order and are recorded in `schema_migrations`. Never edit a migration that has been applied; add a new numbered file instead. Take a backup before each production migration.
@@ -141,7 +149,7 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | No legal or compliance review | Privacy obligations unknown per country | Get legal review before storing real student data |
 | Accessibility checked by automated rules and manual keyboard passes only | Some screen-reader issues may remain | Test with NVDA or VoiceOver and with a Khmer screen reader |
 | Uploaded files are not virus-scanned | A learner could upload a harmful file that a teacher opens | Files are type-checked and always download as attachments, but add malware scanning before real use |
-| Uploads are stored in the database; requests may be up to 16 MB | Database and backups grow quickly; large requests use server memory | Watch database size, set the same limit on the reverse proxy, and move files to object storage before large-scale use |
+| Photos and uploads are in the database unless `TAMDAN_FILES=supabase` is set; requests may be up to 16 MB | Database and backups grow quickly; large requests use server memory | Switch the file store on for real schools (section 4), and set the same limit on the reverse proxy |
 | Payroll figures contain no tax or legal rule | An institution could pay wrong amounts if it treats the export as final | Every screen and file says the amounts need review. Have a qualified local professional check the components and one real run before use |
 | Leave allowances, invoices and receipts follow no country's required format | An invoice or receipt may lack fields that local law requires | Get local accounting and labour advice before issuing them to real families or staff |
 | KHQR payments are simulated and were never tried with the real Bakong service | A mistake in the connection could leave real payments unrecorded | Get approval, confirm the address, limits and token lifetime with the National Bank of Cambodia, then pay a very small real invoice and compare it with the bank statement |

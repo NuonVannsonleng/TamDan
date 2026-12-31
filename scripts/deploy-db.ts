@@ -16,4 +16,9 @@ if (process.env.VERCEL && process.env.VERCEL_ENV !== "production") {
   const db = await getDb();
   console.log(`Database ready (${db.engine}).`);
   await db.close();
+  const { filesOutside, prepareFileStore } = await import("../src/server/files");
+  if (filesOutside()) {
+    await prepareFileStore();
+    console.log("File store ready.");
+  }
 }

@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-31 (many people at once, backups)_
+_Last updated: 2026-12-31 (files outside the database)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,16 @@ _Last updated: 2026-12-31 (many people at once, backups)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Ready for a real site, part 2: photos and files outside the database (2026-12-31)
+
+- **Private file store** (`src/server/files.ts`, migration 0016): with `TAMDAN_FILES=supabase`, homework files, photos of school news and registration documents go to a private Supabase Storage bucket. Without it they stay in the database, as before. TamDan still checks who asks for every single file.
+- **Nothing is lost or left over:** a file goes up before its row is saved. A refused form removes it again, a deleted post deletes it, and a clean-up removes files that no row uses. While the store can't be reached, nothing is saved and the person is told.
+- **Moving older files** (`npm run files:move`) compares every file before it leaves the database. Backups copy the files too, encrypted.
+- Tests: `tests/files.test.ts` (8) and one more in `tests/backup.test.ts`, with a stand-in for the store. All 778 tests in 63 files pass on PostgreSQL 18.
+- Tried with the real store of the demo project: 4 MB up in 0.8 s and back in 1.2 s, the same bytes. Without the server's key the file can't be opened or listed.
+- One full test run on Windows ended with a crashed test process (exit code 0xC0000409, no message). It did not come back in the next runs, and its cause is unknown.
+- Not checked: a virus scan of uploads (there is none), and the file store with many people at once.
 
 ## Ready for a real site, part 1: many people at once, and backups (2026-12-31)
 

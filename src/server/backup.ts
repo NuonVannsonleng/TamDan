@@ -12,6 +12,7 @@ import { Readable, type Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { Client } from "pg";
 import { connectionOptions, SUPABASE_ROOT_CA } from "./db/connection";
+import { downloadFile, uploadFile } from "./files";
 
 const MAGIC = Buffer.from("TDBACKUP1\n");
 const TAG = 16;
@@ -190,4 +191,63 @@ export async function restoreBackup(file: string, url: string): Promise<{ manife
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+}
+
+// ───────────── Files outside the database ─────────────
+
+async function storedKeys(url: string): Promise<string[]> {
+  return connected(url, async (c) => {
+    if (!(await c.query("select to_regclass('public.stored_files') as t")).rows[0].t) return [];
+    return (await c.query<{ key: string }>("select key from stored_files order by key")).rows.map((r) => r.key);
+  });
+}
+const fileAt = (dir: string, key: string) => {
+  if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}$/.test(key)) throw new Error("Unexpected name in the list of files.");
+  return path.join(dir, `${key}.tdfile`);
+};
+
+/** Copies files that aren't in `dir` yet, each encrypted. A file never changes, so older copies stay good. */
+export async function backupFiles(url: string, dir: string): Promise<{ copied: number; total: number; missing: number }> {
+  const key = backupKey();
+  const keys = await storedKeys(url);
+  let copied = 0;
+  let missing = 0;
+  for (const k of keys) {
+    const at = fileAt(dir, k);
+    if (fs.existsSync(at)) continue;
+    const data = await downloadFile(k);
+    if (!data) {
+      missing++; // deleted a moment ago, or never arrived
+      continue;
+    }
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", key, iv).setAAD(Buffer.from(k));
+    const body = Buffer.concat([cipher.update(data), cipher.final()]);
+    fs.mkdirSync(path.dirname(at), { recursive: true });
+    fs.writeFileSync(`${at}.part`, Buffer.concat([iv, cipher.getAuthTag(), body]), { mode: 0o600 });
+    fs.renameSync(`${at}.part`, at);
+    copied++;
+  }
+  return { copied, total: keys.length, missing };
+}
+
+/** Puts back every file that the restored database lists and the store lacks. */
+export async function restoreFiles(url: string, dir: string): Promise<{ restored: number; total: number; missing: number }> {
+  const key = backupKey();
+  const keys = await storedKeys(url);
+  let restored = 0;
+  let missing = 0;
+  for (const k of keys) {
+    if (await downloadFile(k)) continue;
+    const at = fileAt(dir, k);
+    if (!fs.existsSync(at)) {
+      missing++;
+      continue;
+    }
+    const all = fs.readFileSync(at);
+    const plain = createDecipheriv("aes-256-gcm", key, all.subarray(0, 12)).setAAD(Buffer.from(k)).setAuthTag(all.subarray(12, 28));
+    await uploadFile(k, Buffer.concat([plain.update(all.subarray(28)), plain.final()]));
+    restored++;
+  }
+  return { restored, total: keys.length, missing };
 }

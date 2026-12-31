@@ -9,6 +9,7 @@
 import { z } from "zod";
 import { many, one, type Queryable } from "../db";
 import { AppError, conflict, forbidden, invalid, notFound, zodFields } from "../errors";
+import { readStored, withFiles } from "../files";
 import { assertModule, can, campusScope, ctxTx, inCampusScope, type WorkspaceCtx } from "../access/context";
 import { sectionAccess } from "./gradebook";
 import { rosterOn } from "./students";
@@ -306,7 +307,7 @@ export async function submitAssignment(
   // Every attempt is stored, so bound how fast one account can add files.
   await rateLimit(`assignment-submit:${ctx.user.id}`, 30, 3600);
 
-  return ctxTx(ctx, async (tx) => {
+  return withFiles(ctx.institution.id, checked.map((f) => f.data), (stored) => ctxTx(ctx, async (tx) => {
     const prior = await one<{ id: string; assessment_id: string; person_id: string; attempt: number; is_late: boolean }>(
       tx,
       "select id, assessment_id, person_id, attempt, is_late from submissions where submit_key=$1",
@@ -330,18 +331,19 @@ export async function submitAssignment(
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
       [ctx.institution.id, a.id, ctx.personId, next!.n, d.body, ctx.user.id, now, isLate, d.submitKey],
     ))!;
-    for (const f of checked)
-      await tx.query("insert into submission_files (institution_id, submission_id, filename, content_type, size_bytes, data) values ($1,$2,$3,$4,$5,$6)", [
+    for (const [i, f] of checked.entries())
+      await tx.query("insert into submission_files (institution_id, submission_id, filename, content_type, size_bytes, data, file_key) values ($1,$2,$3,$4,$5,$6,$7)", [
         ctx.institution.id,
         s.id,
         f.filename,
         CONTENT_TYPE[f.kind],
         f.data.length,
-        f.data,
+        stored[i].data,
+        stored[i].key,
       ]);
     await audit(tx, ctx.institution.id, "assignments.submitted", "assessment", a.id, { submissionId: s.id, attempt: next!.n, late: isLate, files: checked.length });
     return { id: s.id, attempt: next!.n, isLate, replay: false };
-  });
+  }));
 }
 
 // ───────────── Staff side ─────────────
@@ -462,10 +464,10 @@ export async function assignmentSubmissions(ctx: WorkspaceCtx, assessmentId: str
 export async function submissionFile(ctx: WorkspaceCtx, fileId: string): Promise<{ filename: string; contentType: string; data: Uint8Array }> {
   assertModule(ctx, "assignments");
   if (!uuidOk(fileId)) throw notFound();
-  return ctxTx(ctx, async (tx) => {
-    const f = await one<{ filename: string; content_type: string; data: Uint8Array; person_id: string; section_id: string; campus_id: string }>(
+  const f = await ctxTx(ctx, async (tx) => {
+    const f = await one<{ filename: string; content_type: string; data: Uint8Array | null; file_key: string | null; person_id: string; section_id: string; campus_id: string }>(
       tx,
-      `select f.filename, f.content_type, f.data, x.person_id, a.section_id, s.campus_id
+      `select f.filename, f.content_type, f.data, f.file_key, x.person_id, a.section_id, s.campus_id
          from submission_files f join submissions x on x.id=f.submission_id join assessments a on a.id=x.assessment_id join sections s on s.id=a.section_id
         where f.id=$1`,
       [fileId],
@@ -475,8 +477,9 @@ export async function submissionFile(ctx: WorkspaceCtx, fileId: string): Promise
     const teacher = sectionAccess(ctx, { id: f.section_id, campus_id: f.campus_id }).enter;
     const viewer = can(ctx, "grades.view") && inCampusScope(ctx, "grades.view", f.campus_id);
     if (!owner && !teacher && !viewer) throw notFound();
-    return { filename: f.filename, contentType: f.content_type, data: f.data };
+    return f;
   });
+  return { filename: f.filename, contentType: f.content_type, data: await readStored(f) };
 }
 
 /** Guardian view: assignment status of a learner (submitted, late, missing, open), never content. */

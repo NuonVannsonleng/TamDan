@@ -878,6 +878,7 @@
     "boundaryTitle": "Something went wrong",
     "boundaryBody": "The page could not be loaded. Nothing was changed.",
     "moduleNeeds": "Turn on {deps} first.",
+    "fileStore": "The file store can't be reached right now. Nothing was saved. Try again in a few minutes.",
     "planReadOnly": "This workspace is read-only because its TamDan plan has ended. Nothing was changed.",
     "planModule": "This module isn't part of your institution's TamDan plan. You can view and export its records, but not change them.",
     "planStudentLimit": "Your TamDan plan's limit of active students is reached. Nothing was changed.",

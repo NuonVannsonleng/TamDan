@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { many, one, type Queryable } from "../db";
 import { invalid, notFound, zodFields, forbidden } from "../errors";
+import { withFiles } from "../files";
 import { assertCan, assertModule, campusScope, ctxTx, inCampusScope, type WorkspaceCtx } from "../access/context";
 import { ROLES, type Permission } from "@/lib/permissions";
 import { createT, type Locale } from "@/lib/i18n";
@@ -106,7 +107,7 @@ export async function publishAnnouncement(ctx: WorkspaceCtx, input: unknown, pho
   if (!r.success) throw invalid(zodFields(r.error.issues));
   const d = r.data;
   const pictures = readPhotos(photos);
-  return ctxTx(ctx, async (tx) => {
+  return withFiles(ctx.institution.id, pictures.map((p) => p.data), (stored) => ctxTx(ctx, async (tx) => {
     const prior = await one<{ id: string; recipient_count: number }>(tx, "select id, recipient_count from announcements where publish_key=$1", [d.publishKey]);
     if (prior) return { id: prior.id, recipients: prior.recipient_count };
     const applied = await applyAudienceScope(tx, ctx, d.audience, "announcements.publish");
@@ -120,10 +121,10 @@ export async function publishAnnouncement(ctx: WorkspaceCtx, input: unknown, pho
     if (users.length)
       await tx.query("insert into inbox_items (institution_id, announcement_id, user_id, read_at) select $1, $2, u, case when u=$4 then now() end from unnest($3::uuid[]) u on conflict do nothing", [ctx.institution.id, a!.id, users, ctx.user.id]);
     for (const [i, p] of pictures.entries())
-      await tx.query("insert into announcement_photos (institution_id, announcement_id, position, alt, width, height, data) values ($1,$2,$3,$4,$5,$6,$7)", [ctx.institution.id, a!.id, i, p.alt, p.width, p.height, p.data]);
+      await tx.query("insert into announcement_photos (institution_id, announcement_id, position, alt, width, height, data, file_key) values ($1,$2,$3,$4,$5,$6,$7,$8)", [ctx.institution.id, a!.id, i, p.alt, p.width, p.height, stored[i].data, stored[i].key]);
     await audit(tx, ctx.institution.id, "announcement.published", "announcement", a!.id, { recipients: users.length, photos: pictures.length });
     return { id: a!.id, recipients: users.length };
-  });
+  }));
 }
 
 export interface InboxItem {

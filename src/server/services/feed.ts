@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { many, one, type Queryable } from "../db";
 import { forbidden, invalid, notFound } from "../errors";
+import { readStored, removeFiles } from "../files";
 import { assertCan, can, ctxTx, type WorkspaceCtx } from "../access/context";
 import { cleanJpeg } from "../jpeg";
 import { audit } from "./audit";
@@ -73,13 +74,14 @@ export async function setHeart(ctx: WorkspaceCtx, id: string, on: boolean): Prom
 
 /** One photo, for people who can see its post. */
 export async function feedPhoto(ctx: WorkspaceCtx, photoId: string): Promise<Uint8Array> {
-  return ctxTx(ctx, async (tx) => {
+  const photo = await ctxTx(ctx, async (tx) => {
     const p = isUuid(photoId)
-      ? await one<{ data: Uint8Array }>(tx, `select p.data from announcement_photos p join announcements a on a.id=p.announcement_id where ${VISIBLE} and p.id=$2`, [ctx.user.id, photoId])
+      ? await one<{ data: Uint8Array | null; file_key: string | null }>(tx, `select p.data, p.file_key from announcement_photos p join announcements a on a.id=p.announcement_id where ${VISIBLE} and p.id=$2`, [ctx.user.id, photoId])
       : null;
     if (!p) throw notFound();
-    return p.data;
+    return p;
   });
+  return readStored(photo);
 }
 
 export interface PhotoInput {
@@ -100,13 +102,16 @@ export function readPhotos(input: PhotoInput[]) {
 /** Take a post back: it leaves every feed and inbox, and its photos are deleted for good. */
 export async function withdrawPost(ctx: WorkspaceCtx, id: string): Promise<void> {
   assertCan(ctx, "announcements.publish");
-  await ctxTx(ctx, async (tx) => {
+  const keys = await ctxTx(ctx, async (tx) => {
     const a = isUuid(id) ? await one<{ created_by: string; withdrawn_at: Date | null }>(tx, "select created_by, withdrawn_at from announcements where id=$1 and kind='announcement' for update", [id]) : null;
     if (!a) throw notFound();
     if (!mayRemove(ctx, a.created_by)) throw forbidden();
-    if (a.withdrawn_at) return;
+    if (a.withdrawn_at) return [];
     await tx.query("update announcements set withdrawn_at=now() where id=$1", [id]);
-    for (const t of ["announcement_photos", "announcement_hearts", "inbox_items"]) await tx.query(`delete from ${t} where announcement_id=$1`, [id]);
+    const photos = await many<{ file_key: string | null }>(tx, "delete from announcement_photos where announcement_id=$1 returning file_key", [id]);
+    for (const t of ["announcement_hearts", "inbox_items"]) await tx.query(`delete from ${t} where announcement_id=$1`, [id]);
     await audit(tx, ctx.institution.id, "announcement.withdrawn", "announcement", id, {});
+    return photos.map((p) => p.file_key);
   });
+  await removeFiles(keys);
 }
