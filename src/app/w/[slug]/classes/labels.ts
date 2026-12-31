@@ -1,11 +1,11 @@
 // Template-aware labels and small formatting helpers shared by the academics screens
 // (classes, calendar, timetable, setup). Pure functions: safe on server and client.
-import { TEMPLATES, type InstitutionType, type LabelKey, type Template } from "@/lib/templates";
+import { TEMPLATES, type InstitutionType, type LabelKey, type ListKey, type Template } from "@/lib/templates";
 import type { TFn } from "@/lib/i18n";
 
 export interface LabelSource {
   type: InstitutionType;
-  labels: Partial<Record<LabelKey, string>>;
+  labels: Partial<Record<LabelKey | ListKey, string>>;
 }
 
 /** Institution label override, else the template default. Labels change display only. */
@@ -16,6 +16,9 @@ export function labeler(inst: LabelSource, t: TFn) {
   const kind = (k: string) => (k === "homeroom" ? label("homeroom") : k === tpl.defaultSectionKind ? label("section") : t(`label.${k}`));
   return { tpl, label, kind };
 }
+
+/** The institution's own name for a list, else the template's: "Students", "Trainees", "Pupils". */
+export const listName = (inst: LabelSource, t: TFn, k: ListKey) => inst.labels?.[k]?.trim() || t((TEMPLATES[inst.type] ?? TEMPLATES.custom).lists[k]);
 
 export const SECTION_KINDS = ["homeroom", "section", "cohort", "group"] as const;
 

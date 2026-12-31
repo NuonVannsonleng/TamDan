@@ -14,7 +14,7 @@ import { getSection, listAssignableEducators, listMeetingRules, listRooms, listS
 import { sectionRoster } from "@/server/services/students";
 import { addDays, isIsoDate } from "@/lib/dates";
 import { intlLocale } from "@/lib/i18n";
-import { fmtDate, firstParam, hm, labeler } from "../labels";
+import { fmtDate, firstParam, hm, labeler, listName } from "../labels";
 import { archiveSectionAction, endAssignmentAction, endRuleAction, restoreSessionAction } from "../actions";
 import { AddMeetingForm, AddOneOffForm, AssignTeacherForm, CancelSessionForm, EditSectionForm, EnrollPanel } from "./client";
 
@@ -147,7 +147,7 @@ export default async function SectionPage({ params, searchParams }: { params: Pr
       <PageHeader
         lead={<ClassTile name={section.name} size="lg" className="animate-pop" />}
         title={section.name}
-        back={{ href: `${base}/classes`, label: t("nav.classes") }}
+        back={{ href: `${base}/classes`, label: listName(ctx.institution, t, "classes") }}
         description={[sectionWord, section.course_code && section.course_name ? `${section.course_code} · ${section.course_name}` : section.course_name, section.period_name, section.campus_name].filter(Boolean).join(" · ")}
         actions={
           <>

@@ -1,7 +1,7 @@
 "use client";
 import { ActionForm, CheckboxField, SubmitButton, TextField } from "@/components/form";
 import { useT } from "@/components/i18n";
-import { LABEL_KEYS, MODULES } from "@/lib/templates";
+import { LABEL_KEYS, LIST_KEYS, MODULES } from "@/lib/templates";
 import { WorkingDaysError } from "../calendar/client";
 import { saveStructureAction } from "./actions";
 
@@ -29,6 +29,9 @@ export function StructureForm({
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LABEL_KEYS.map((k) => (
             <TextField key={k} name={`label.${k}`} label={t(defaults[k])} defaultValue={labels[k] ?? ""} placeholder={t(defaults[k])} maxLength={40} />
+          ))}
+          {LIST_KEYS.map((k) => (
+            <TextField key={k} name={`label.${k}`} label={t("setup.listName", { name: t(defaults[k]) })} defaultValue={labels[k] ?? ""} placeholder={t(defaults[k])} maxLength={40} />
           ))}
         </div>
       </fieldset>

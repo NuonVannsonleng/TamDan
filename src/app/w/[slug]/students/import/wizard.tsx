@@ -14,7 +14,7 @@ type Kind = "students" | "employees";
 type Msg = { key: string; vars?: Record<string, string | number> };
 type Row = { row: number; values: Record<string, string>; status: "valid" | "review" | "error"; messages: Msg[] };
 type Inspect = { headers: string[]; mapping: Record<string, string>; rowCount: number; sample: Record<string, string>[] };
-type Results = { created?: number; skipped?: { row: number; reason: string }[]; committedRows?: number[] };
+type Results = { created?: number; skipped?: { row: number; reason: string }[]; unplaced?: { row: number; reason: string; section: string }[]; committedRows?: number[] };
 
 const MAX_BYTES = 2_000_000; // matches previewImport
 const PAGE = 100;
@@ -499,6 +499,15 @@ export function ImportWizard({
                 <ul className="list-disc pl-5">
                   {results.skipped!.map((s) => (
                     <li key={s.row}>{t("people.import.skippedRow", { row: s.row, reason: t(s.reason, { id: job.rows.find((r) => r.row === s.row)?.values[idKey] ?? "" }) })}</li>
+                  ))}
+                </ul>
+              </Alert>
+            )}
+            {(results.unplaced?.length ?? 0) > 0 && (
+              <Alert tone="warning" title={t("people.import.unplacedTitle", { count: results.unplaced!.length })}>
+                <ul className="list-disc pl-5">
+                  {results.unplaced!.map((s) => (
+                    <li key={s.row}>{t("people.import.skippedRow", { row: s.row, reason: t(s.reason, { section: s.section }) })}</li>
                   ))}
                 </ul>
               </Alert>

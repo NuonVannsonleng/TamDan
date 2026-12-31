@@ -9,7 +9,7 @@ import { assertCan, ctxTx, inCampusScope, type WorkspaceCtx } from "../access/co
 import { isIsoDate } from "@/lib/dates";
 import { normalizeName, toCsv } from "@/lib/csv";
 import { audit } from "./audit";
-import { insertStudent, nfc } from "./students";
+import { insertStudent, nfc, placesLeft } from "./students";
 import { insertEmployee, EMPLOYMENT_TYPES } from "./employees";
 
 export type ImportKind = "students" | "employees";
@@ -90,7 +90,13 @@ export interface ImportJob {
   kind: ImportKind;
   status: "previewed" | "committed" | "discarded";
   rows: PreviewRow[];
-  results: { created?: number; skipped?: { row: number; reason: string }[]; committedRows?: number[] };
+  results: {
+    created?: number;
+    skipped?: { row: number; reason: string }[];
+    /** Learners who were added but not put into the class named in the file. */
+    unplaced?: { row: number; reason: string; section: string }[];
+    committedRows?: number[];
+  };
   created_at: Date;
   committed_at: Date | null;
 }
@@ -112,6 +118,30 @@ export async function inspectImport(ctx: WorkspaceCtx, kind: ImportKind, csvText
   return { headers, mapping: guessMapping(kind, headers), rowCount: rows.length, sample: rows.slice(0, 3) };
 }
 
+interface ClassChoice {
+  id: string;
+  name: string;
+  campus_id: string;
+  starts: string | null;
+  ends: string | null;
+  capacity: number | null;
+}
+const CLASSES = `select s.id, s.name, s.campus_id, coalesce(s.start_date, ap.start_date) as starts, coalesce(s.end_date, ap.end_date) as ends, s.capacity
+  from sections s left join academic_periods ap on ap.id=s.period_id where s.archived_at is null`;
+
+/**
+ * The class a name in the file means. Names repeat (every year has its "Grade 7A"), so classes the
+ * importer may use come first, then the learner's campus, then classes that haven't ended, then the newest.
+ */
+function pickClass(ctx: WorkspaceCtx, classes: ClassChoice[], name: string, campusId: string, onDate: string): ClassChoice | "unknown" | "notAllowed" {
+  const named = classes.filter((c) => c.name.toLowerCase() === name.toLowerCase());
+  if (!named.length) return "unknown";
+  const allowed = named.filter((c) => inCampusScope(ctx, "students.import", c.campus_id));
+  if (!allowed.length) return "notAllowed";
+  const rank = (c: ClassChoice) => (c.campus_id === campusId ? 2 : 0) + (!c.ends || c.ends >= onDate ? 1 : 0);
+  return allowed.sort((a, b) => rank(b) - rank(a) || (b.starts ?? "").localeCompare(a.starts ?? "") || a.id.localeCompare(b.id))[0];
+}
+
 /** Parse, map and validate. Saves a preview job; writes no people. */
 export async function previewImport(ctx: WorkspaceCtx, kind: ImportKind, csvText: string, mappingInput?: Record<string, string>): Promise<ImportJob> {
   assertCan(ctx, permFor(kind));
@@ -124,7 +154,11 @@ export async function previewImport(ctx: WorkspaceCtx, kind: ImportKind, csvText
 
   return ctxTx(ctx, async (tx) => {
     const campuses = await many<{ id: string; name: string; is_default: boolean }>(tx, "select id, name, is_default from campuses where archived_at is null");
-    const sections = kind === "students" ? await many<{ id: string; name: string }>(tx, "select id, name from sections where archived_at is null") : [];
+    const sections = kind === "students" ? await many<ClassChoice>(tx, CLASSES) : [];
+    const taken = new Map<string, number>();
+    if (kind === "students")
+      for (const r of await many<{ id: string; n: number }>(tx, "select section_id as id, count(*)::int as n from enrollments where end_date is null or end_date >= $1 group by section_id", [ctx.today]))
+        taken.set(r.id, r.n);
     const idCol = kind === "students" ? "student_number" : "employee_number";
     const table = kind === "students" ? "student_profiles" : "employee_profiles";
     const existing = await many<{ num: string; name: string; local: string | null }>(
@@ -161,10 +195,12 @@ export async function previewImport(ctx: WorkspaceCtx, kind: ImportKind, csvText
       if (v.email && !EMAIL.test(v.email)) err("people.import.badEmail");
       for (const dk of ["birthDate", "enrollmentDate", "startDate"]) if (v[dk] && !isIsoDate(v[dk])) err("people.import.badDate", { field: dk });
       if (v.campus && !campuses.some((c) => c.name.toLowerCase() === v.campus.toLowerCase())) err("people.import.unknownCampus", { campus: v.campus });
-      if (kind === "students" && v.section && !sections.some((s) => s.name.toLowerCase() === v.section.toLowerCase())) err("people.import.unknownSection", { section: v.section });
       if (kind === "employees" && v.employmentType && !(EMPLOYMENT_TYPES as readonly string[]).includes(v.employmentType)) err("people.import.badEmploymentType");
       const campusId = v.campus ? campuses.find((c) => c.name.toLowerCase() === v.campus.toLowerCase())?.id : campuses.find((c) => c.is_default)?.id;
-      if (campusId && kind === "students" && !inCampusScope(ctx, "students.import", campusId)) err("people.import.campusNotAllowed");
+      if (campusId && !inCampusScope(ctx, permFor(kind), campusId)) err("people.import.campusNotAllowed");
+      const section = kind === "students" && v.section && campusId ? pickClass(ctx, sections, v.section, campusId, v.enrollmentDate || ctx.today) : null;
+      if (section === "unknown") err("people.import.unknownSection", { section: v.section });
+      if (section === "notAllowed") err("people.import.classNotAllowed", { section: v.section });
       if (status !== "error") {
         // Similar names: flag for review, never merge.
         for (const nm of [v.displayName, v.localName]) {
@@ -178,6 +214,14 @@ export async function previewImport(ctx: WorkspaceCtx, kind: ImportKind, csvText
           const fr = seenNames.get(n);
           if (fr && fr !== i + 1) {
             msgs.push({ key: "people.import.similarInFile", vars: { row: fr } });
+            status = "review";
+          }
+        }
+        if (section && typeof section === "object") {
+          const n = (taken.get(section.id) ?? 0) + 1;
+          taken.set(section.id, n);
+          if (section.capacity !== null && n > section.capacity) {
+            msgs.push({ key: "people.import.classFull", vars: { section: section.name, capacity: section.capacity } });
             status = "review";
           }
         }
@@ -219,8 +263,14 @@ export async function commitImport(ctx: WorkspaceCtx, jobId: string, selectedRow
     const campuses = await many<{ id: string; name: string; is_default: boolean }>(tx, "select id, name, is_default from campuses");
     const defCampus = campuses.find((c) => c.is_default)!.id;
     const campusOf = (n: string) => (n ? campuses.find((c) => c.name.toLowerCase() === n.toLowerCase())?.id : undefined) ?? defCampus;
+    const classes = job.kind === "students" ? await many<ClassChoice>(tx, CLASSES) : [];
+    const classOf = (v: Record<string, string>) => pickClass(ctx, classes, v.section, campusOf(v.campus), v.enrollmentDate || ctx.today);
+    // Two imports, or an import and a transfer, take turns on the same class. Always in the same order.
+    const wanted = new Set(job.kind === "students" ? chosen.filter((r) => r.values.section).flatMap((r) => { const c = classOf(r.values); return typeof c === "object" ? [c.id] : []; }) : []);
+    if (wanted.size) await tx.query("select id from sections where id = any($1::uuid[]) order by id for update", [[...wanted]]);
     let created = 0;
     const skipped: { row: number; reason: string }[] = [];
+    const unplaced: { row: number; reason: string; section: string }[] = [];
     for (const r of chosen) {
       const v = r.values;
       // Re-check the ID inside the transaction: another import may have taken it meanwhile.
@@ -229,6 +279,10 @@ export async function commitImport(ctx: WorkspaceCtx, jobId: string, selectedRow
       const num = job.kind === "students" ? v.studentNumber : v.employeeNumber;
       if (await one(tx, `select 1 from ${table} where lower(${idCol}) = lower($1)`, [num])) {
         skipped.push({ row: r.row, reason: "people.import.idExists" });
+        continue;
+      }
+      if (!inCampusScope(ctx, permFor(job.kind), campusOf(v.campus))) {
+        skipped.push({ row: r.row, reason: "people.import.campusNotAllowed" });
         continue;
       }
       if (job.kind === "students") {
@@ -251,8 +305,13 @@ export async function commitImport(ctx: WorkspaceCtx, jobId: string, selectedRow
           `import:${job.id}`,
         );
         if (v.section) {
-          const s = await one<{ id: string }>(tx, "select id from sections where lower(name)=lower($1) and archived_at is null limit 1", [v.section]);
-          if (s) await tx.query("insert into enrollments (institution_id, person_id, section_id, start_date, created_by) values ($1,$2,$3,$4,$5)", [ctx.institution.id, personId, s.id, v.enrollmentDate || ctx.today, ctx.user.id]);
+          const s = classOf(v);
+          const on = v.enrollmentDate || ctx.today;
+          const left = typeof s === "object" ? (await placesLeft(tx, s.id, on)).left : null;
+          if (s === "unknown") unplaced.push({ row: r.row, reason: "people.import.unknownSection", section: v.section });
+          else if (s === "notAllowed") unplaced.push({ row: r.row, reason: "people.import.classNotAllowed", section: v.section });
+          else if (left !== null && left <= 0) unplaced.push({ row: r.row, reason: "people.import.full", section: s.name });
+          else await tx.query("insert into enrollments (institution_id, person_id, section_id, start_date, created_by) values ($1,$2,$3,$4,$5)", [ctx.institution.id, personId, s.id, on, ctx.user.id]);
         }
       } else {
         let departmentId: string | null = null;
@@ -284,9 +343,9 @@ export async function commitImport(ctx: WorkspaceCtx, jobId: string, selectedRow
       }
       created++;
     }
-    const results = { created, skipped, committedRows: chosen.map((r) => r.row) };
+    const results = { created, skipped, unplaced, committedRows: chosen.map((r) => r.row) };
     await tx.query("update import_jobs set status='committed', committed_at=now(), results=$2 where id=$1", [jobId, JSON.stringify(results)]);
-    await audit(tx, ctx.institution.id, "import.committed", "import_job", jobId, { kind: job.kind, created, skipped: skipped.length });
+    await audit(tx, ctx.institution.id, "import.committed", "import_job", jobId, { kind: job.kind, created, skipped: skipped.length, unplaced: unplaced.length });
     return results;
   });
 }

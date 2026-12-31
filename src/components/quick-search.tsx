@@ -63,7 +63,7 @@ function Palette({ closing, onClose, slug, groups, suggested }: { closing: boole
     if (!q) return suggested;
     const words = q.toLowerCase().split(/\s+/);
     return groups
-      .flatMap((g) => g.items.map((it) => ({ it, name: t(it.labelKey).toLowerCase(), group: t(g.labelKey).toLowerCase() })))
+      .flatMap((g) => g.items.map((it) => ({ it, name: (it.label ?? t(it.labelKey)).toLowerCase(), group: t(g.labelKey).toLowerCase() })))
       .filter((x) => words.every((w) => x.name.includes(w) || x.group.includes(w)))
       .sort((a, b) => Number(b.name.startsWith(words[0]!)) - Number(a.name.startsWith(words[0]!)))
       .slice(0, 6)
@@ -202,7 +202,7 @@ function Palette({ closing, onClose, slug, groups, suggested }: { closing: boole
                     <span data-hue={hueOf(it.icon)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-hue-50 text-hue-ink">
                       <Icon aria-hidden className="h-4 w-4" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-medium">{t(it.labelKey)}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium">{(it.label ?? t(it.labelKey))}</span>
                   </Link>
                 );
               }),

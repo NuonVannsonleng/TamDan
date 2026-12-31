@@ -127,7 +127,7 @@ function NavList({ groups, base, collapsed }: { groups: NavGroup[]; base: string
         <Link
           href={it.href}
           aria-current={active ? "page" : undefined}
-          title={collapsed ? t(it.labelKey) : undefined}
+          title={collapsed ? (it.label ?? t(it.labelKey)) : undefined}
           className={cx(
             "relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm",
             // The marker grows beside the page you go to.
@@ -138,7 +138,7 @@ function NavList({ groups, base, collapsed }: { groups: NavGroup[]; base: string
           )}
         >
           {!inside && <Icon aria-hidden className="h-[18px] w-[18px] shrink-0" />}
-          {collapsed ? <span className="sr-only">{t(it.labelKey)}</span> : <span className="truncate">{t(it.labelKey)}</span>}
+          {collapsed ? <span className="sr-only">{(it.label ?? t(it.labelKey))}</span> : <span className="truncate">{(it.label ?? t(it.labelKey))}</span>}
         </Link>
       </li>
     );
@@ -209,7 +209,7 @@ function MenuTiles({ groups, base, onNavigate }: { groups: NavGroup[]; base: str
                     <span className={cx("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", active ? "avatar text-white" : "bg-hue-50 text-hue-ink")}>
                       <Icon aria-hidden className="h-6 w-6" />
                     </span>
-                    <span className="hyphens-auto break-words">{t(it.labelKey)}</span>
+                    <span className="hyphens-auto break-words">{(it.label ?? t(it.labelKey))}</span>
                   </Link>
                 </li>
               );
@@ -428,7 +428,7 @@ export function WorkspaceShell(p: ShellProps) {
                       <span aria-hidden className={cx("absolute inset-0 rounded-full bg-brand-100 transition-[scale,opacity] duration-220 ease-out", active ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0")} />
                       <Icon aria-hidden className="relative h-5 w-5" />
                     </span>
-                    <span className="max-w-full truncate">{t(it.labelKey)}</span>
+                    <span className="max-w-full truncate">{(it.label ?? t(it.labelKey))}</span>
                   </Link>
                 </li>
               );

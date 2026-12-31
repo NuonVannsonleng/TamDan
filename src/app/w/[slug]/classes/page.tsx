@@ -7,7 +7,7 @@ import { getT } from "@/server/i18n";
 import { can, campusScope, moduleEnabled } from "@/server/access/context";
 import { listPeriods, listSections, onlyTeacherAcademics } from "@/server/services/academics";
 import { listCampuses } from "@/server/services/campuses";
-import { firstParam, labeler, periodOptions } from "./labels";
+import { firstParam, labeler, periodOptions, listName } from "./labels";
 
 export const metadata = { title: "Classes" };
 
@@ -22,7 +22,7 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
   if (!moduleEnabled(ctx, "academics")) {
     return (
       <>
-        <PageHeader title={t("nav.classes")} />
+        <PageHeader title={listName(ctx.institution, t, "classes")} />
         <Card>
           <EmptyState icon={BookOpen} title={t("error.moduleDisabled")} />
         </Card>
@@ -32,7 +32,7 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
   if (!can(ctx, "academics.view")) {
     return (
       <>
-        <PageHeader title={t("nav.classes")} />
+        <PageHeader title={listName(ctx.institution, t, "classes")} />
         <Card>
           <EmptyState icon={BookOpen} title={t("academics.noPermission")} body={t("academics.noPermissionBody")} actions={<LinkButton href={`${base}/timetable`} variant="secondary">{t("nav.timetable")}</LinkButton>} />
         </Card>
@@ -52,7 +52,7 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
   return (
     <>
       <PageHeader
-        title={t("nav.classes")}
+        title={listName(ctx.institution, t, "classes")}
         description={teacherOnly ? t("academics.classes.teacherIntro") : t("academics.classes.intro", { section: sectionWord, course: L.label("course") })}
         actions={
           canManage && (
@@ -157,7 +157,7 @@ export default async function ClassesPage({ params, searchParams }: { params: Pr
               ))}
             </ul>
             <div className="hidden md:block">
-              <Table caption={t("nav.classes")}>
+              <Table caption={listName(ctx.institution, t, "classes")}>
                 <thead>
                   <tr>
                     <Th>{t("common.name")}</Th>

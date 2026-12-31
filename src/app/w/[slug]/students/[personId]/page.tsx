@@ -1,3 +1,4 @@
+import { listName } from "@/app/w/[slug]/classes/labels";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -96,9 +97,9 @@ export default async function StudentProfilePage({ params, searchParams }: { par
         badges={s.status !== "active" && <StudentStatusBadge status={s.status} t={t} />}
         back={
           can(ctx, "students.view")
-            ? { href: `/w/${slug}/students`, label: t("people.students.title") }
+            ? { href: `/w/${slug}/students`, label: listName(ctx.institution, t, "students") }
             : s.access === "limited" && can(ctx, "academics.view")
-              ? { href: `/w/${slug}/classes`, label: t("nav.classes") }
+              ? { href: `/w/${slug}/classes`, label: listName(ctx.institution, t, "classes") }
               : undefined
         }
         actions={

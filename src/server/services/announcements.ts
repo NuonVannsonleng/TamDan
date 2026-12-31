@@ -195,6 +195,8 @@ export interface PublishedAnnouncement {
 export async function listPublished(ctx: WorkspaceCtx): Promise<PublishedAnnouncement[]> {
   assertModule(ctx, "announcements");
   assertCan(ctx, "announcements.publish");
+  // Someone who publishes for some campuses sees their own posts, posts for everyone, and posts for those campuses.
+  const scope = campusScope(ctx, "announcements.publish");
   return ctxTx(ctx, async (tx) => {
     const rows = await many<Omit<PublishedAnnouncement, "audienceLabels" | "can_remove"> & { created_by: string }>(
       tx,
@@ -202,7 +204,13 @@ export async function listPublished(ctx: WorkspaceCtx): Promise<PublishedAnnounc
               (select count(*)::int from announcement_photos p where p.announcement_id=a.id) as photo_count,
               (select count(*)::int from announcement_hearts h where h.announcement_id=a.id) as heart_count,
               (select count(*)::int from inbox_items i where i.announcement_id=a.id and i.read_at is not null) as read_count
-         from announcements a left join users u on u.id=a.created_by where a.kind='announcement' order by a.published_at desc limit 100`,
+         from announcements a left join users u on u.id=a.created_by
+        where a.kind='announcement' and ($1::uuid[] is null or a.created_by=$2
+           or (coalesce(jsonb_array_length(a.audience->'campusIds'),0) = 0 and coalesce(jsonb_array_length(a.audience->'sectionIds'),0) = 0)
+           or exists (select 1 from jsonb_array_elements_text(a.audience->'campusIds') c where c.value::uuid = any($1::uuid[]))
+           or exists (select 1 from jsonb_array_elements_text(a.audience->'sectionIds') x join sections s on s.id=x.value::uuid where s.campus_id = any($1::uuid[])))
+        order by a.published_at desc limit 100`,
+      [scope, ctx.user.id],
     );
     const campusIds = [...new Set(rows.flatMap((r) => r.audience?.campusIds ?? []))];
     const sectionIds = [...new Set(rows.flatMap((r) => r.audience?.sectionIds ?? []))];

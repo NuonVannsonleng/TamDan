@@ -6,7 +6,7 @@ import { AppError, forbidden } from "../errors";
 import { twoStepBlocks } from "../services/two-step";
 import { permissionsForRoles, EMPLOYMENT_ROLES, type Permission, type Role } from "@/lib/permissions";
 import { todayInTz, ageOn } from "@/lib/dates";
-import { MODULE_REQUIRES, planIncludes, type InstitutionType, type LabelKey, type ModuleKey } from "@/lib/templates";
+import { MODULE_REQUIRES, planIncludes, type InstitutionType, type LabelKey, type ListKey, type ModuleKey } from "@/lib/templates";
 
 export interface InstitutionRow {
   id: string;
@@ -20,7 +20,7 @@ export interface InstitutionRow {
   accent_color: string | null;
   logo_url: string | null;
   status: "active" | "suspended";
-  labels: Partial<Record<LabelKey, string>>;
+  labels: Partial<Record<LabelKey | ListKey, string>>;
   modules: Partial<Record<ModuleKey, boolean>>;
   working_days: number[];
   setup: Record<string, unknown>;

@@ -6,6 +6,9 @@ export type InstitutionType = (typeof INSTITUTION_TYPES)[number];
 
 export const LABEL_KEYS = ["year", "term", "program", "course", "section", "homeroom", "student", "educator", "session"] as const;
 export type LabelKey = (typeof LABEL_KEYS)[number];
+/** Names of whole lists, for the menu and page titles. Plurals can't be built from a label, so they are named separately. */
+export const LIST_KEYS = ["students", "classes"] as const;
+export type ListKey = (typeof LIST_KEYS)[number];
 
 export const MODULES = [
   "students",
@@ -86,6 +89,7 @@ export type PeriodKind = "year" | "term" | "semester" | "intake";
 export interface Template {
   /** i18n keys of default labels; the institution may override each with its own text. */
   labels: Record<LabelKey, string>;
+  lists: Record<ListKey, string>;
   /** Structure preview shown in setup step 2 (i18n keys). */
   structure: string[];
   defaultSectionKind: SectionKind;
@@ -111,6 +115,7 @@ export const TEMPLATES: Record<InstitutionType, Template> = {
       educator: "label.teacher",
       session: "label.lesson",
     },
+    lists: { students: "nav.students", classes: "nav.classes" },
     structure: ["label.academicYear", "label.term", "label.grade", "label.homeroom", "label.subject"],
     defaultSectionKind: "homeroom",
     topPeriodKind: "year",
@@ -132,6 +137,7 @@ export const TEMPLATES: Record<InstitutionType, Template> = {
       educator: "label.lecturer",
       session: "label.classMeeting",
     },
+    lists: { students: "nav.students", classes: "nav.classes" },
     structure: ["label.faculty", "label.department", "label.program", "label.semester", "label.course", "label.section"],
     defaultSectionKind: "section",
     topPeriodKind: "year",
@@ -153,6 +159,7 @@ export const TEMPLATES: Record<InstitutionType, Template> = {
       educator: "label.trainer",
       session: "label.practicalSession",
     },
+    lists: { students: "nav.trainees", classes: "nav.cohorts" },
     structure: ["label.trade", "label.intake", "label.cohort", "label.module", "label.practicalSession"],
     defaultSectionKind: "cohort",
     topPeriodKind: "intake",
@@ -174,6 +181,7 @@ export const TEMPLATES: Record<InstitutionType, Template> = {
       educator: "label.teacher",
       session: "label.session",
     },
+    lists: { students: "nav.students", classes: "nav.groups" },
     structure: ["label.level", "label.course", "label.group", "label.session"],
     defaultSectionKind: "group",
     topPeriodKind: "intake",
@@ -195,6 +203,7 @@ export const TEMPLATES: Record<InstitutionType, Template> = {
       educator: "label.educator",
       session: "label.session",
     },
+    lists: { students: "nav.students", classes: "nav.classes" },
     structure: ["label.program", "label.course", "label.group", "label.session"],
     defaultSectionKind: "group",
     topPeriodKind: "year",

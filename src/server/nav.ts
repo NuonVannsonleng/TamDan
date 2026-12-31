@@ -1,6 +1,7 @@
 import "server-only";
 import type { WorkspaceCtx } from "./access/context";
 import { can, moduleEnabled } from "./access/context";
+import { TEMPLATES, type ListKey } from "@/lib/templates";
 
 export type IconName =
   | "home"
@@ -58,6 +59,8 @@ export type IconName =
 export interface NavItem {
   href: string;
   labelKey: string;
+  /** The institution's own name for this list. Shown instead of labelKey. */
+  label?: string;
   icon: IconName;
 }
 export interface NavGroup {
@@ -73,6 +76,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   const isTeacher = ctx.roles.has("teacher") && m("attendance");
   const isGuardian = ctx.guardianOf.length > 0;
   const groups: NavGroup[] = [];
+  const named = (k: ListKey) => ({ labelKey: (TEMPLATES[ctx.institution.type] ?? TEMPLATES.custom).lists[k], label: ctx.institution.labels?.[k]?.trim() || undefined });
 
   const overview: NavItem[] = [];
   overview.push({ href: base, labelKey: "nav.home", icon: "home" });
@@ -81,7 +85,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   groups.push({ key: "overview", labelKey: "nav.overview", items: overview });
 
   const people: NavItem[] = [];
-  if (m("students") && can(ctx, "students.view")) people.push({ href: `${base}/students`, labelKey: "nav.students", icon: "students" });
+  if (m("students") && can(ctx, "students.view")) people.push({ href: `${base}/students`, ...named("students"), icon: "students" });
   if (m("employees") && can(ctx, "employees.view")) people.push({ href: `${base}/employees`, labelKey: "nav.employees", icon: "employees" });
   if (isGuardian) people.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });
   if (m("admissions") && can(ctx, "admissions.view")) people.push({ href: `${base}/admissions`, labelKey: "nav.admissions", icon: "admissions" });
@@ -90,7 +94,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   const academics: NavItem[] = [];
   if (m("academics") && (can(ctx, "academics.view") || ctx.isStudent))
     academics.push({ href: `${base}/timetable`, labelKey: "nav.timetable", icon: "timetable" });
-  if (m("academics") && can(ctx, "academics.view")) academics.push({ href: `${base}/classes`, labelKey: "nav.classes", icon: "classes" });
+  if (m("academics") && can(ctx, "academics.view")) academics.push({ href: `${base}/classes`, ...named("classes"), icon: "classes" });
   if (m("academics") && can(ctx, "academics.manage")) academics.push({ href: `${base}/calendar`, labelKey: "nav.calendar", icon: "calendar" });
   if (m("registration") && (ctx.isStudent || can(ctx, "registration.manage") || can(ctx, "academics.manage")))
     academics.push({ href: `${base}/registration`, labelKey: "nav.registration", icon: "registration" });
@@ -207,7 +211,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   if (m("academics") && (can(ctx, "academics.view") || ctx.isStudent))
     mobile.push({ href: `${base}/timetable`, labelKey: "nav.schedule", icon: "timetable" });
   if (isTeacher) mobile.push({ href: `${base}/attendance`, labelKey: "nav.takeAttendance", icon: "attendance" });
-  else if (m("students") && can(ctx, "students.view")) mobile.push({ href: `${base}/students`, labelKey: "nav.students", icon: "students" });
+  else if (m("students") && can(ctx, "students.view")) mobile.push({ href: `${base}/students`, ...named("students"), icon: "students" });
   else if (ctx.isStudent || isGuardian) {
     // What families open most: scores and payments. The inbox stays one tap away in the top bar.
     if (!ctx.isStudent) mobile.push({ href: `${base}/learners`, labelKey: "nav.learners", icon: "learners" });

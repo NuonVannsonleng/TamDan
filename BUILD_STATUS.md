@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-31 (legal pages and go-live guide)_
+_Last updated: 2026-12-31 (polish: known problems)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,16 @@ _Last updated: 2026-12-31 (legal pages and go-live guide)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Polish, part 1: known problems fixed (2026-12-31)
+
+- **Import and class places:** neither the preview nor the import looked at the places in a class. The preview now marks rows that don't fit, and the import checks again and takes turns with other imports. A learner who doesn't fit is added without a class, and the result names them.
+- **Import and campuses:** someone who looks after one campus could import employees into another one. That is refused now, in the preview and again when saving. When several classes have the same name, the learner's own campus and the class that hasn't ended come first; before, it was chance.
+- **Promotions** lock the target classes, so two promotions can't give away the same place.
+- **Published news:** someone who publishes for one campus sees their own posts, posts for everyone and posts for that campus, not those of other campuses.
+- **Words in the menu:** a training center sees "Trainees" and "Cohorts", a language center "Groups". Under Settings an institution can choose its own names for both lists.
+- The invitation form is empty again after an invitation was sent.
+- Tests: `tests/import-places.test.ts` (7). All 808 tests in 66 files pass on PostgreSQL 18.
 
 ## Ready for a real site, part 4: legal pages and the way to go live (2026-12-31)
 
@@ -650,10 +660,6 @@ Bugs found during integration and fixed:
 
 ## Known limitations / follow-ups
 
-- The side menu uses fixed plural names ("Students"). Renamed labels (e.g. "Pupil") appear on pages but not in the menu, because plural forms per language are needed first.
-- `commitImport` enrolls rows into a named class without re-checking capacity or campus scope (the preview step does check).
-- A campus-limited director sees all published announcements in the list, not only those for their campus.
-- The invite form keeps the email in the field after a successful send.
 
 ## Next steps
 

@@ -42,7 +42,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
             <LabelsModulesForm
               slug={slug}
               labels={inst.labels as Record<string, string>}
-              defaults={TEMPLATES[inst.type].labels}
+              defaults={{ ...TEMPLATES[inst.type].labels, ...TEMPLATES[inst.type].lists }}
               modules={inst.modules as Record<string, boolean>}
               planModules={ctx.plan.modules}
               workingDays={inst.working_days}

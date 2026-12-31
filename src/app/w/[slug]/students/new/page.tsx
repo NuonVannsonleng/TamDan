@@ -1,3 +1,4 @@
+import { listName } from "@/app/w/[slug]/classes/labels";
 import { Card, EmptyState, PageHeader } from "@/components/ui";
 import { ShieldAlert } from "lucide-react";
 import { getWorkspace } from "@/server/workspace";
@@ -12,7 +13,7 @@ export default async function NewStudentPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const ctx = await getWorkspace(slug);
   const t = await getT();
-  const back = { href: `/w/${slug}/students`, label: t("people.students.title") };
+  const back = { href: `/w/${slug}/students`, label: listName(ctx.institution, t, "students") };
   if (!can(ctx, "students.create")) {
     return (
       <>

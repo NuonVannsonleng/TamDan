@@ -147,7 +147,7 @@ async function Step2({ ctx, t }: { ctx: WorkspaceCtx; t: TFn }) {
           <StructureForm
             slug={inst.slug}
             labels={inst.labels as Record<string, string>}
-            defaults={tpl.labels}
+            defaults={{ ...tpl.labels, ...tpl.lists }}
             modules={inst.modules as Record<string, boolean>}
             workingDays={inst.working_days?.length ? inst.working_days : [1, 2, 3, 4, 5]}
           />

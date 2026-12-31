@@ -381,7 +381,8 @@ export async function listEnrollments(ctx: WorkspaceCtx, personId: string): Prom
   });
 }
 
-async function checkCapacity(tx: Queryable, sectionId: string, onDate: string) {
+/** Free places in a class from a date on, or null when it has no limit. Locks the class until the transaction ends. */
+export async function placesLeft(tx: Queryable, sectionId: string, onDate: string): Promise<{ capacity: number | null; left: number | null }> {
   const s = await one<{ capacity: number | null; n: number }>(
     tx,
     `select s.capacity, (select count(*)::int from enrollments e where e.section_id=s.id and (e.end_date is null or e.end_date >= $2)) as n
@@ -389,7 +390,12 @@ async function checkCapacity(tx: Queryable, sectionId: string, onDate: string) {
     [sectionId, onDate],
   );
   if (!s) throw notFound();
-  if (s.capacity !== null && s.n >= s.capacity) throw conflict("people.error.sectionFull", { capacity: s.capacity });
+  return { capacity: s.capacity, left: s.capacity === null ? null : s.capacity - s.n };
+}
+
+async function checkCapacity(tx: Queryable, sectionId: string, onDate: string) {
+  const { capacity, left } = await placesLeft(tx, sectionId, onDate);
+  if (left !== null && left <= 0) throw conflict("people.error.sectionFull", { capacity: capacity! });
 }
 
 const enrollSchema = z.object({ personId: uuid, sectionId: uuid, startDate: isoDate });

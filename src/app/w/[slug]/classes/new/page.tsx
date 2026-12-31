@@ -5,7 +5,7 @@ import { getT } from "@/server/i18n";
 import { can } from "@/server/access/context";
 import { SectionForm } from "../section-form";
 import { sectionFormProps } from "../form-data";
-import { labeler } from "../labels";
+import { labeler, listName } from "../labels";
 
 export const metadata = { title: "New class" };
 
@@ -13,11 +13,11 @@ export default async function NewSectionPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const ctx = await getWorkspace(slug);
   const t = await getT();
-  const back = { href: `/w/${slug}/classes`, label: t("nav.classes") };
+  const back = { href: `/w/${slug}/classes`, label: listName(ctx.institution, t, "classes") };
   if (!can(ctx, "academics.manage")) {
     return (
       <>
-        <PageHeader title={t("nav.classes")} back={back} />
+        <PageHeader title={listName(ctx.institution, t, "classes")} back={back} />
         <Card>
           <EmptyState icon={Lock} title={t("academics.noManage")} body={t("academics.noManageBody")} actions={<LinkButton href={back.href} variant="secondary">{back.label}</LinkButton>} />
         </Card>

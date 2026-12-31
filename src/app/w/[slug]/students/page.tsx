@@ -1,3 +1,4 @@
+import { listName } from "@/app/w/[slug]/classes/labels";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Plus, Search, Upload, Users } from "lucide-react";
 import { Card, ClassChip, EmptyState, LinkButton, PageHeader, Td, Th } from "@/components/ui";
@@ -28,7 +29,7 @@ export default async function StudentsPage({ params, searchParams }: { params: P
   if (!moduleEnabled(ctx, "students") || !can(ctx, "students.view")) {
     return (
       <>
-        <PageHeader title={t("people.students.title")} />
+        <PageHeader title={listName(ctx.institution, t, "students")} />
         <Card>
           <EmptyState
             icon={Users}
@@ -100,7 +101,7 @@ export default async function StudentsPage({ params, searchParams }: { params: P
   return (
     <>
       <PageHeader
-        title={t("people.students.title")}
+        title={listName(ctx.institution, t, "students")}
         description={t("people.students.intro")}
         actions={
           <>
@@ -214,7 +215,7 @@ export default async function StudentsPage({ params, searchParams }: { params: P
           )
         ) : (
           <>
-            <PeopleTable caption={t("people.students.title")}>
+            <PeopleTable caption={listName(ctx.institution, t, "students")}>
               <thead className="max-sm:sr-only">
                 <tr>
                   {sortHeader("name", t("people.field.displayName"))}

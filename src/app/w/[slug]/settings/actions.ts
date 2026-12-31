@@ -6,7 +6,7 @@ import { grantRole, revokeGrant, endMembership } from "@/server/services/members
 import { transferOwnership, updateInstitutionSettings } from "@/server/services/institutions";
 import { setTwoStepRule } from "@/server/services/two-step";
 import { addCampus, renameCampus } from "@/server/services/campuses";
-import { LABEL_KEYS, MODULES } from "@/lib/templates";
+import { LABEL_KEYS, LIST_KEYS, MODULES } from "@/lib/templates";
 
 const slugOf = (fd: FormData) => String(fd.get("slug") ?? "");
 
@@ -61,7 +61,7 @@ export async function updateSettingsAction(fd: FormData) {
     if (o.accentColor !== undefined) input.accentColor = o.accentColor || null;
     if (o.logoUrl !== undefined) input.logoUrl = o.logoUrl || null;
     if (fd.has("labels.present")) {
-      input.labels = Object.fromEntries(LABEL_KEYS.map((k) => [k, (o[`label.${k}`] ?? "").trim()]));
+      input.labels = Object.fromEntries([...LABEL_KEYS, ...LIST_KEYS].map((k) => [k, (o[`label.${k}`] ?? "").trim()]));
     }
     if (fd.has("modules.present")) {
       input.modules = Object.fromEntries(MODULES.map((m) => [m, o[`module.${m}`] === "on"]));

@@ -1194,6 +1194,9 @@ export async function applyPromotionRun(ctx: WorkspaceCtx, input: unknown): Prom
       const candidates = new Map((await runCandidates(tx, run.from_section_id, d.runId)).map((c) => [c.person_id, c]));
       const out = { promoted: 0, repeated: 0, graduated: 0, withdrawn: 0, held: 0, warnings: [] as string[] };
       const checkedTargets = new Map<string, { name: string; capacity: number | null }>();
+      // Lock the target classes, in one fixed order, so that free places can't be given away twice.
+      const targets = [...new Set(decisions.flatMap((x) => x.target_section_id ?? []))];
+      await tx.query("select id from sections where id = any($1::uuid[]) order by id for update", [targets]);
 
       for (const x of decisions) {
         const c = candidates.get(x.person_id);

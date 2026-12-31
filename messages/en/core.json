@@ -319,7 +319,10 @@
     "integrations": "Integrations",
     "results": "Results",
     "payFees": "Payments",
-    "childResults": "Results"
+    "childResults": "Results",
+    "trainees": "Trainees",
+    "cohorts": "Cohorts",
+    "groups": "Groups"
   },
   "setup": {
     "title": "Set up {institution}",
@@ -364,7 +367,8 @@
     "doIt": "Do this now",
     "saveContinue": "Save and continue",
     "banner": "Setup is {percent}% complete.",
-    "bannerAction": "Continue setup"
+    "bannerAction": "Continue setup",
+    "listName": "“{name}” in the menu"
   },
   "module": {
     "students": "Student records",

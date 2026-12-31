@@ -12,7 +12,7 @@ import { listCampuses } from "@/server/services/campuses";
 import { myCoverSessions, visibleCovers } from "@/server/services/cover";
 import { addDays, isIsoDate, isoWeekday, nowTimeInTz, startOfWeek } from "@/lib/dates";
 import { intlLocale, type TFn } from "@/lib/i18n";
-import { fmtDate, firstParam, hm, labeler } from "../classes/labels";
+import { fmtDate, firstParam, hm, labeler, listName } from "../classes/labels";
 import { CoverMark, sessionTitle } from "../attendance/session-card";
 import { DayPager } from "./day-pager";
 import { Peek } from "./peek";
@@ -155,7 +155,7 @@ export default async function TimetablePage({ params, searchParams }: { params: 
         actions={
           staffView && can(ctx, "academics.manage") ? (
             <Link href={`${base}/classes`} className={buttonClass("primary")}>
-              {t("nav.classes")}
+              {listName(ctx.institution, t, "classes")}
             </Link>
           ) : undefined
         }

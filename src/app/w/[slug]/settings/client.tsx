@@ -50,7 +50,10 @@ export function InviteForm({
     <div className="space-y-4">
       <ActionForm
         action={inviteAction}
-        onSuccess={(d) => setResult({ link: (d as { link: string }).link, email })}
+        onSuccess={(d) => {
+          setResult({ link: (d as { link: string }).link, email });
+          setEmail("");
+        }}
         successMessage={t("invitations.sent")}
         className="space-y-4"
       >

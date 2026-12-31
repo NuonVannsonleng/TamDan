@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ActionForm, SelectField, SubmitButton, TextField, CheckboxField, inputClass } from "@/components/form";
 import { useT } from "@/components/i18n";
-import { LABEL_KEYS, MODULES, MODULE_REQUIRES, planIncludes } from "@/lib/templates";
+import { LABEL_KEYS, LIST_KEYS, MODULES, MODULE_REQUIRES, planIncludes } from "@/lib/templates";
 import { updateSettingsAction, addCampusAction, renameCampusAction } from "./actions";
 
 export function GeneralSettingsForm({ slug, inst, verified }: { slug: string; verified: boolean; inst: { name: string; timezone: string; language: string; country: string; currency: string } }) {
@@ -112,6 +112,9 @@ export function LabelsModulesForm({
         <div className="grid gap-3 sm:grid-cols-3">
           {LABEL_KEYS.map((k) => (
             <TextField key={k} name={`label.${k}`} label={t(defaults[k])} defaultValue={labels[k] ?? ""} placeholder={t(defaults[k])} maxLength={40} />
+          ))}
+          {LIST_KEYS.map((k) => (
+            <TextField key={k} name={`label.${k}`} label={t("setup.listName", { name: t(defaults[k]) })} defaultValue={labels[k] ?? ""} placeholder={t(defaults[k])} maxLength={40} />
           ))}
         </div>
       </fieldset>

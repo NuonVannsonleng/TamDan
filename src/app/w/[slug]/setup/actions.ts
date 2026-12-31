@@ -6,7 +6,7 @@ import { actionWorkspace } from "@/server/workspace";
 import { invalid } from "@/server/errors";
 import { completeSetup, markSetupStep, updateInstitutionSettings } from "@/server/services/institutions";
 import { createPeriod } from "@/server/services/academics";
-import { LABEL_KEYS, MODULES, type SetupStep } from "@/lib/templates";
+import { LABEL_KEYS, LIST_KEYS, MODULES, type SetupStep } from "@/lib/templates";
 
 const slugOf = (fd: FormData) => String(fd.get("slug") ?? "");
 
@@ -22,7 +22,7 @@ export async function saveStructureAction(fd: FormData) {
     const ctx = await actionWorkspace(slugOf(fd));
     const o = formObject(fd);
     await updateInstitutionSettings(ctx, {
-      labels: Object.fromEntries(LABEL_KEYS.map((k) => [k, (o[`label.${k}`] ?? "").trim()])),
+      labels: Object.fromEntries([...LABEL_KEYS, ...LIST_KEYS].map((k) => [k, (o[`label.${k}`] ?? "").trim()])),
       modules: Object.fromEntries(MODULES.map((m) => [m, o[`module.${m}`] === "on"])),
       workingDays: workingDaysOf(fd),
     });

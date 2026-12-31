@@ -448,7 +448,7 @@
       "filterValid": "Valid ({count})",
       "filterReview": "Needs review ({count})",
       "filterError": "Errors ({count})",
-      "reviewNote": "Some rows look similar to existing records or to other rows. Check them before ticking: TamDan never merges records.",
+      "reviewNote": "Some rows look similar to other records, or their class is full. Check them before ticking: TamDan never merges records.",
       "downloadErrors": "Download problem list (CSV)",
       "include": "Import",
       "includeRow": "Import row {row}",
@@ -486,12 +486,16 @@
       "unknownCampus": "Campus “{campus}” does not exist.",
       "unknownSection": "Class “{section}” does not exist.",
       "badEmploymentType": "Employment type must be full_time, part_time, contract, volunteer or other.",
-      "campusNotAllowed": "You cannot add students to this campus.",
+      "campusNotAllowed": "You can't add people to this campus.",
       "similarExisting": "Similar name to existing record {id}. Check it is a different person.",
       "similarInFile": "Similar name to row {row}. Check it is a different person.",
       "discarded": "This import was discarded. Start again.",
       "errorRowSelected": "Rows with errors cannot be imported.",
-      "noneSelected": "Select at least one row to import."
+      "noneSelected": "Select at least one row to import.",
+      "classNotAllowed": "Class “{section}” belongs to a campus you can't add learners to.",
+      "classFull": "Class “{section}” has {capacity} places and is full with the rows above. If you tick this row, the learner is added without a class.",
+      "full": "Class “{section}” is full.",
+      "unplacedTitle": "{count} learners were added without a class"
     },
     "learners": {
       "title": "My learners",

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { systemQuery, systemTx, one, many } from "../db";
 import { AppError, invalid, zodFields, forbidden, isUniqueViolation, conflict } from "../errors";
-import { INSTITUTION_TYPES, LABEL_KEYS, MODULES, defaultModules, planIncludes, type SetupStep } from "@/lib/templates";
+import { INSTITUTION_TYPES, LABEL_KEYS, LIST_KEYS, MODULES, defaultModules, planIncludes, type SetupStep } from "@/lib/templates";
 import { assertCan, ctxTx, INSTITUTION_COLUMNS, type InstitutionRow, type WorkspaceCtx } from "../access/context";
 import { audit } from "./audit";
 import { startTrial } from "./subscriptions";
@@ -178,7 +178,7 @@ const settingsSchema = z.object({
     .refine((s) => s === "" || /^data:image\/(png|jpeg|webp);base64,/.test(s) || /^https:\/\//.test(s), "v.logo")
     .nullable()
     .optional(),
-  labels: z.partialRecord(z.enum(LABEL_KEYS), z.string().trim().max(40)).optional(),
+  labels: z.partialRecord(z.enum([...LABEL_KEYS, ...LIST_KEYS]), z.string().trim().max(40)).optional(),
   modules: z.partialRecord(z.enum(MODULES), z.boolean()).optional(),
   workingDays: z.array(z.number().int().min(1).max(7)).min(1, "v.workingDays").optional(),
 });
