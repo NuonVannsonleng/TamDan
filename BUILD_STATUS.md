@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-31 (polish: contrast, screen readers, Khmer sheet)_
+_Last updated: 2026-12-31 (polish: contrast, screen readers, Khmer sheet, picture guide)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,12 @@ _Last updated: 2026-12-31 (polish: contrast, screen readers, Khmer sheet)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Polish, part 3: the picture guide (2026-12-31)
+
+- The PDF guide for every role was made again from the live demo: 94 pages, 199 pictures. New in it: prices from USD 5, the custom plan, the blue tick, personal data, two-step sign-in, the privacy page and the "Ready?" page. The PDF is not in the repository.
+- All 157 page addresses in the guide were opened on the live demo with the right person, and each showed the expected page.
+- **Next steps:** a Khmer reader fills in `khmer-review.csv`; TamDan is tried on real phones, in Safari and Firefox, and with a screen reader; then the open points in `docs/GO_LIVE.md`.
 
 ## Polish, part 2: contrast, screen readers and the Khmer sheet (2026-12-31)
 
