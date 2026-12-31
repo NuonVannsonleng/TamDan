@@ -25,7 +25,7 @@ import { seedIntegrations } from "@/server/dev/seed-integrations";
 import { addDays } from "@/lib/dates";
 import { buildCalendar, foldLine, icsText, localToUtc } from "@/lib/ics";
 import { API_SCOPES, WEBHOOK_EVENT_GROUPS, WEBHOOK_EVENT_TYPES, WEBHOOK_TEST_EVENT, webhookEventFor } from "@/lib/integrations";
-import { messagesFor } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import en from "../messages/en/integrations.json";
 import km from "../messages/km/integrations.json";
 import { ctxFor, expectCode, freshDb, makeInstitution, makeUser, tokenOf } from "./helpers";

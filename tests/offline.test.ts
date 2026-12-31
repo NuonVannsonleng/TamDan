@@ -654,7 +654,7 @@ describe("service worker", () => {
   let missing: string | null;
   // The shape Next.js 16 gives a page: script tags, a stylesheet and escaped names in the page data.
   const html = () =>
-    `<html><head><link rel="stylesheet" href="/_next/static/chunks/${build}.css?dpl=1&amp;x=2" data-precedence="next"/><script src="/_next/static/chunks/main-${build}.js" async=""></script></head>` +
+    `<html><head><link rel="preload" href="/i18n/en-0123456789abcdef.json" as="fetch"/><link rel="stylesheet" href="/_next/static/chunks/${build}.css?dpl=1&amp;x=2" data-precedence="next"/><script src="/_next/static/chunks/main-${build}.js" async=""></script></head>` +
     `<body><div data-offline-page="1"></div><img src="/api/w/x/photo"/><script>self.__next_f.push([1,"2:I[1,[\\"/_next/static/chunks/page-${build}.js\\"],\\"OfflineApp\\"]\\n"])</script></body></html>`;
   const network = (p: string): Response => {
     if (!online) throw new TypeError("Failed to fetch");
@@ -663,7 +663,7 @@ describe("service worker", () => {
     if (p.includes(".css")) return new Response(`@font-face{src:url(../media/khmer.${build}.woff2) format("woff2")}@font-face{src:url("../media/latin.${build}.woff2")}`);
     return new Response(`content of ${p}`);
   };
-  const assets = (b: string) => [`/_next/static/chunks/${b}.css?dpl=1&x=2`, `/_next/static/chunks/main-${b}.js`, `/_next/static/chunks/page-${b}.js`, `/_next/static/media/khmer.${b}.woff2`, `/_next/static/media/latin.${b}.woff2`, "/offline"].sort();
+  const assets = (b: string) => ["/i18n/en-0123456789abcdef.json", `/_next/static/chunks/${b}.css?dpl=1&x=2`, `/_next/static/chunks/main-${b}.js`, `/_next/static/chunks/page-${b}.js`, `/_next/static/media/khmer.${b}.woff2`, `/_next/static/media/latin.${b}.woff2`, "/offline"].sort();
   const offlineSet = (sw: ReturnType<typeof serviceWorker>) => sw.kept().filter(([n]) => n === "tamdan-offline-*").map(([, u]) => u).sort();
   let sw: ReturnType<typeof serviceWorker>;
 
@@ -683,7 +683,7 @@ describe("service worker", () => {
     for (const p of ["/w/sunrise/attendance?_rsc=1", "/api/w/sunrise/export", "/w/sunrise/students/1", "/offline?_rsc=1", "/_next/image?url=x"]) expect(await sw.get(p), p).toBeUndefined();
     expect(await sw.get("/w/sunrise/attendance", { method: "POST" })).toBeUndefined();
     expect(await sw.get("/_next/static/x.js", { origin: "https://elsewhere.test" })).toBeUndefined();
-    for (const [, u] of sw.kept()) expect(u).toMatch(/^\/(_next\/static\/|icons\/|offline$)/);
+    for (const [, u] of sw.kept()) expect(u).toMatch(/^\/(_next\/static\/|i18n\/|icons\/|offline$)/);
   });
 
   it("stores the offline page anonymously with exactly the files it names, only after someone prepares", async () => {

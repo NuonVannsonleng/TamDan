@@ -102,20 +102,29 @@ Expected results: the type check finishes clean, every test passes, the migratio
 
 **PostgreSQL server**
 
-```bash
-# Backup (daily, plus before every migration)
-pg_dump --format=custom --no-owner "$DATABASE_URL" > tamdan-$(date +%F).dump
+Needs the PostgreSQL client tools (`pg_dump`, `pg_restore`), at least as new as the server. If they aren't on the PATH, set `PG_BIN` to their folder.
 
-# Restore into an empty database
-createdb tamdan_restore
-pg_restore --no-owner --dbname=tamdan_restore tamdan-YYYY-MM-DD.dump
+```bash
+# One encrypted backup into ./backups, opened again to check it
+TAMDAN_BACKUP_KEY=… DATABASE_URL=postgres://… npm run db:backup
+
+# Is an older backup still good?
+npm run db:backup -- --check backups/<file>
+
+# Restore into a new, EMPTY database. Every table is compared with the backup.
+TAMDAN_BACKUP_KEY=… RESTORE_URL=postgres://… npm run db:restore -- backups/<file>
 ```
 
-`pg_dump` does not copy roles. Recreate `tamdan_app` first by running migration 0002 against the empty database, or create the role by hand.
+- A backup is from one moment, even while people keep working. It is encrypted (AES-256-GCM), and a changed or damaged file is refused.
+- **Keep `TAMDAN_BACKUP_KEY` (32 or more random characters) in a password manager, apart from the backups. Without it nobody can open them.**
+- Restoring refuses a database that already has tables, and never uses `DATABASE_URL`, so it can't overwrite the site you are running. After a restore, point the site at the new database.
+- The backup holds the tables, rules and access rights of TamDan. The database role is created again, without a way to sign in.
+- **Nothing runs this for you yet.** For real schools, use the daily backups of a paid database plan and also make one of these every week, kept with another company. The free Supabase plan has no backups to restore from.
+- Never put a backup in the repository: `backups/` is ignored, and the repository is public.
 
 **Embedded database (local only)**: stop the dev server, then copy the `.data/pglite` folder. To restore, put the copied folder back while the server is stopped.
 
-**Restore drill.** Before launch, restore last night's backup into a scratch database, point a staging build at it, sign in as a synthetic account and check that the attendance totals match the original.
+**Restore drill.** `tests/backup.test.ts` practises it on GitHub with every push. Before launch and every few months, do it by hand with a real backup: restore into a new database, start TamDan on it, sign in and look at one class.
 
 ## 5. Migrations
 
@@ -126,7 +135,7 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
 | Khmer text is machine-drafted | Misleading or wrong wording for Khmer users | Have a native speaker review `messages/km/*` before release |
-| Local identity adapter | No MFA, no social sign-in, simple lockout | Approve an identity service, or do a security review of the adapter |
+| Local identity adapter | No social sign-in, simple lockout; two-step sign-in is built in | Approve an identity service, or do a security review of the adapter |
 | Email is simulated | Invitations and verification links must be copied by hand | Connect an approved provider; until then use "Copy invitation link" |
 | Embedded database is single-process | Not suitable for more than one server | Use PostgreSQL (`DATABASE_URL`) for any shared environment |
 | No legal or compliance review | Privacy obligations unknown per country | Get legal review before storing real student data |
@@ -139,7 +148,7 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | The Bakong token ends or the service can't be reached | Families have paid, but no receipt appears yet | Renew the token in time. Codes are asked about for 24 hours; after that, compare the bank statement with **KHQR payments** and record the money by hand |
 | The wrong receiving account is entered | Families' money goes to someone else | Only the owner can change it, all owners get an email, and each code shows the receiver's name. Check with a small payment after every change |
 | There are no refunds in the app | A family that paid too much waits for its money | The finance office gives it back outside TamDan and reverses the payment |
-| Money and seat locks not tested with parallel connections | Two cashiers or two students acting at once could expose a locking mistake | Run the test suite and a concurrency test against a real PostgreSQL server first |
+| The load test ran on one computer with synthetic data | A real start of a school day can be busier or uneven | Watch response times with the pilot school, and choose a paid plan before many schools join |
 | Email and phone messages are simulated | Institutions may believe families were told something | Every messaging screen says that nothing leaves TamDan. Connect an approved provider before relying on it |
 | Phone messages have no inbound handling | A person who replies STOP is not opted out | People turn messages off in TamDan. Handle STOP replies when connecting a real provider |
 | The help desk is not an emergency service | Someone in danger may write there and wait | The form says so. Tell families which number to call |

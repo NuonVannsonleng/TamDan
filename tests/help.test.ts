@@ -11,7 +11,8 @@ import * as help from "@/server/services/help";
 import { acceptInvitation, createInvitation } from "@/server/services/invitations";
 import { listAudit } from "@/server/services/members";
 import { addGuardianLink, createStudent } from "@/server/services/students";
-import { createT, messagesFor } from "@/lib/i18n";
+import { createT } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import { ctxFor, expectCode, freshDb, makeInstitution, makeUser } from "./helpers";
 
 const TODAY = "2026-12-21";

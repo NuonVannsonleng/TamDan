@@ -15,7 +15,8 @@ import { AppError, conflict, forbidden, invalid, notFound, zodFields } from "../
 import { assertCan, assertModule, can, campusScope, ctxTx, inCampusScope, moduleEnabled, type WorkspaceCtx } from "../access/context";
 import { bandFor, isPass, itemPercent, round2, weightedPercent, type ScoredItem } from "@/lib/grading";
 import { isIsoDate } from "@/lib/dates";
-import { createT, isLocale, messagesFor } from "@/lib/i18n";
+import { createT, isLocale } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import type { Permission } from "@/lib/permissions";
 import { rosterOn } from "./students";
 import { schemeForSection, schemesForSections, type Scheme } from "./grading";

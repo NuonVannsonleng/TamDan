@@ -5,7 +5,8 @@ import { many, one, type Queryable } from "../db";
 import { invalid, notFound, zodFields, forbidden } from "../errors";
 import { assertCan, assertModule, campusScope, ctxTx, inCampusScope, type WorkspaceCtx } from "../access/context";
 import { ROLES, type Permission } from "@/lib/permissions";
-import { createT, messagesFor, type Locale } from "@/lib/i18n";
+import { createT, type Locale } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import { audit } from "./audit";
 import { readPhotos, type PhotoInput } from "./feed";
 

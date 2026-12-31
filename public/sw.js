@@ -1,19 +1,19 @@
 // TamDan service worker. It keeps public files only, never personal records:
-//  1. Build output, fonts and icons, as they are used.
+//  1. Build output, the interface text, fonts and icons, as they are used.
 //  2. The offline page: the public, anonymous /offline HTML plus exactly the scripts, styles and
-//     fonts that HTML names. Kept once a teacher prepares registers on this device.
+//     fonts and the text file that HTML names. Kept once a teacher prepares registers on this device.
 // Everything else (pages, API responses, server actions) always goes to the network. When a page
 // can't be reached at all, the browser is sent to /offline if that page is kept here.
 // The registers themselves are in IndexedDB, encrypted (src/lib/offline/); this file never sees them.
 const STATIC_CACHE = "tamdan-static-v2";
-const STATIC = [/^\/_next\/static\//, /^\/icons\//, /^\/manifest\.webmanifest$/];
+const STATIC = [/^\/_next\/static\//, /^\/i18n\/[a-z]+-[0-9a-f]+\.json$/, /^\/icons\//, /^\/manifest\.webmanifest$/];
 
 // One cache per version of the offline page, named after its content. The page itself is stored
 // last, so a cache that has it is complete; the previous one goes only after that.
 const OFFLINE_PREFIX = "tamdan-offline-";
 const OFFLINE_PAGE = "/offline";
 const REFRESH_AFTER = 60 * 60 * 1000;
-const ASSET = /\/_next\/static\/[^"'\\\s<>()]+?\.(?:js|css|woff2)(?:\?[^"'\\\s<>()]*)?(?=["'\\\s<>()])/g;
+const ASSET = /(?:\/i18n\/[a-z]+-[0-9a-f]+\.json|\/_next\/static\/[^"'\\\s<>()]+?\.(?:js|css|woff2))(?:\?[^"'\\\s<>()]*)?(?=["'\\\s<>()])/g;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(STATIC_CACHE).then((c) => c.addAll(["/icons/icon.svg", "/icons/icon-192.png"])).then(() => self.skipWaiting()));
@@ -135,7 +135,7 @@ async function storeOfflinePage(asked) {
 }
 
 async function keepFile(cache, url) {
-  if (url.origin !== self.location.origin || !STATIC[0].test(url.pathname)) throw new Error("unexpected file");
+  if (url.origin !== self.location.origin || !STATIC.slice(0, 2).some((re) => re.test(url.pathname))) throw new Error("unexpected file");
   const res = await fetch(url.href, { credentials: "omit" });
   if (!res.ok) throw new Error("missing file");
   if (/\.css$/.test(url.pathname)) {

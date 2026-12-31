@@ -64,7 +64,7 @@ async function createPglite(dataDir: string | undefined): Promise<Database> {
   };
 }
 
-async function createPostgres(url: string): Promise<Database> {
+export async function createPostgres(url: string): Promise<Database> {
   const pgmod = await import("pg");
   const pgLib = (pgmod as unknown as { default: typeof import("pg") }).default ?? pgmod;
   pgLib.types.setTypeParser(DATE_OID, (v: string) => v);
@@ -147,7 +147,7 @@ const g = globalThis as unknown as GlobalDb;
 export function getDb(): Promise<Database> {
   if (!g.__tamdanDb) {
     g.__tamdanDb = (async () => {
-      const url = databaseUrl();
+      const url = process.env.NODE_ENV === "test" && process.env.TEST_PG_URL ? await (await import("./test-postgres")).newTestDatabase() : databaseUrl();
       const onVercel = !!process.env.VERCEL && !!process.env.NEXT_RUNTIME;
       if (onVercel && !url) throw new Error("No database address found: connect a PostgreSQL database to this Vercel project.");
       const db =
@@ -221,11 +221,11 @@ export async function tenantTx<T>(
                 set_config('app.plan_read_only', case when coalesce(s.state, 'read_only') = 'read_only' then '1' else '' end, true),
                 set_config('app.plan_modules', case when s.modules is null then '' else '=' || array_to_string(s.modules, ',') end, true),
                 set_config('app.student_limit', coalesce(s.student_limit::text, ''), true),
-                set_config('app.campus_limit', coalesce(s.campus_limit::text, ''), true)
+                set_config('app.campus_limit', coalesce(s.campus_limit::text, ''), true),
+                set_config('role', 'tamdan_app', true) -- last: "set local role" without another trip to the database
            from (select 1) x left join plan_status($1::uuid) s on true`,
         [scope.institutionId, scope.userId ?? ""],
       );
-      await tx.query("set local role tamdan_app");
       return fn(tx);
     });
   } catch (e) {

@@ -1,5 +1,6 @@
 import "server-only";
-import { createT, LOCALES, messagesFor, type Locale } from "@/lib/i18n";
+import { createT, LOCALES, type Locale } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import type { WorkspaceCtx } from "@/server/access/context";
 import { printedDate, NUMBER_TO_COME } from "../wording";
 import { sheetLabels, type SheetLabels } from "../sheet";

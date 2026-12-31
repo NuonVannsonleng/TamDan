@@ -6,6 +6,10 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    globalSetup: ["tests/postgres-setup.ts"],
+    // Tests start several refused actions at once and look at them one by one. On a real server a later one
+    // can be refused before its turn. An action nobody waits for still fails the normal run.
+    onUnhandledError: (e) => (process.env.TEST_PG_URL && "messageKey" in e ? false : undefined),
     testTimeout: 60_000,
     hookTimeout: 120_000,
     // By default one processor stays free, which on the small computers of Vercel and GitHub means one file at a time.

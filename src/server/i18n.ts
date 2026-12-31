@@ -1,7 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { createT, isLocale, messagesFor, type Locale } from "@/lib/i18n";
+import { createT, isLocale, type Locale } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import { getCurrentUser } from "./auth/session";
 
 export const LOCALE_COOKIE = "td_locale";

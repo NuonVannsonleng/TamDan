@@ -14,7 +14,8 @@ import { many, one, systemQuery, systemTx, type Queryable } from "../db";
 import { AppError, isUniqueViolation } from "../errors";
 import { moduleWritable, type WorkspaceCtx } from "../access/context";
 import { appUrl } from "../auth/mail";
-import { createT, isLocale, messagesFor, type Locale } from "@/lib/i18n";
+import { createT, isLocale, type Locale } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import type { Audience } from "./announcements";
 
 export const CHANNELS = ["email", "message"] as const;

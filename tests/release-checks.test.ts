@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import { NextRequest } from "next/server";
-import { messagesFor } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import { en, km } from "../messages";
 import { config, proxy } from "@/proxy";
 
@@ -40,7 +40,7 @@ describe("page security policy", () => {
   it("covers every page and leaves files and APIs alone", () => {
     const re = new RegExp(`^${config.matcher[0]}$`);
     for (const p of ["/", "/signin", "/w/sunrise-demo/fees", "/platform", "/offline", "/icons-of-the-school"]) expect(re.test(p), p).toBe(true);
-    for (const p of ["/api/cron", "/_next/static/x.js", "/icons/icon.svg", "/sw.js", "/manifest.webmanifest"]) expect(re.test(p), p).toBe(false);
+    for (const p of ["/api/cron", "/_next/static/x.js", "/icons/icon.svg", "/i18n/en-0123456789abcdef.json", "/sw.js", "/manifest.webmanifest"]) expect(re.test(p), p).toBe(false);
   });
 });
 

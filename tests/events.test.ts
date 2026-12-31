@@ -11,7 +11,7 @@ import { createEmployee } from "@/server/services/employees";
 import { listCampuses, addCampus } from "@/server/services/campuses";
 import { listInbox } from "@/server/services/announcements";
 import { addDays } from "@/lib/dates";
-import { messagesFor } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import {
   cancelEvent,
   cancelRegistration,

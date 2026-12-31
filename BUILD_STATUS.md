@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-30 (blue tick)_
+_Last updated: 2026-12-31 (many people at once, backups)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,20 @@ _Last updated: 2026-12-30 (blue tick)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Ready for a real site, part 1: many people at once, and backups (2026-12-31)
+
+First part of "Step 2" of the plan. Files outside the database, personal data on request, and the legal pages follow.
+
+- **Tests on a real PostgreSQL server** (`TEST_PG_URL`): every test file gets its own database. Until now the tests ran only on the embedded one, which does everything one after the other. All 769 tests in 62 files pass on PostgreSQL 18. On the embedded database 765 pass and 4 that need a server are skipped. GitHub runs them on PostgreSQL 17 with every push.
+- **At the same moment** (`tests/crowd.test.ts`): 25 payments, receipt and invoice numbers, the last places of a plan, one student number, one school from one form, and one sign-in code used twice. No mistake was found in the locks. Two servers that start together now take turns with the migrations.
+- **Pages are five times smaller.** The load test showed that every page carried all the text of the app: about 520 KB in English and more in Khmer, plus both languages in the program code. The text is now one file per language that the browser downloads once (`src/server/wording.ts`, `src/components/i18n.tsx`). A page is now about 95 KB before compression, and the program code is a third smaller.
+- **Load test** (`scripts/load-test.ts`), one server process on this computer, a synthetic school with 2,000 students and 120,000 attendance entries. Everyone opens a page every 2 to 5 seconds. 50 people: half of the pages within 43 ms, 95% within 119 ms. 200 people: 609 ms and 1.9 s (before the change: 1.1 s and 2.9 s). No page failed. The database needs 2 to 22 ms per page.
+- **Backups** (`npm run db:backup`, `npm run db:restore`): encrypted, from one moment, opened again to check. Restoring works only into an empty database and compares every table. Practised with the local demo and with a copy of the live demo site: all tables, access rules, triggers and rights came back.
+- The practice with the live demo found a fault that the local one could not: the rights of Supabase name a role that other servers lack. A backup now records every role it needs.
+- Browser checks on the production build: 148 pages by 7 demo people and a visitor, changing the language without a reload, and attendance without a connection.
+- Not checked: the live site under load (it is on free plans, so a load test could stop it), and a restore into Supabase itself.
+- Nothing makes backups by itself yet: that comes with the paid plan of the real site.
 
 ## Safe accounts, part 1 (2026-12-31)
 
@@ -590,7 +604,7 @@ Bugs found during integration and fixed:
 
 ## Simulated services (labelled in the app)
 
-- **Identity**: local sign-in adapter (scrypt, database sessions). No MFA yet.
+- **Identity**: local sign-in adapter (scrypt, database sessions, optional two-step sign-in).
 - **Email**: local test inbox at `/dev/inbox`. Nothing is delivered externally.
 - **Demo data**: synthetic only, `is_demo = true`. The password comes from `TAMDAN_DEMO_PASSWORD`, which falls back to a dev-only default and is refused in production.
 
@@ -602,7 +616,6 @@ Bugs found during integration and fixed:
 - Clean install was done in a fresh worktree on this machine, not on a separate machine or container.
 - A director limited to one campus (the demo has one campus per institution). Service tests cover the scope rules.
 - Khmer: all catalogues drafted and validated, but **machine-drafted: needs review by a native speaker** before release.
-- Backup and restore drill.
 
 ## Known limitations / follow-ups
 
@@ -616,5 +629,4 @@ Bugs found during integration and fixed:
 1. Native-speaker review of `messages/km/*`.
 2. Screen-reader and real-device passes (iOS and Android), and a contrast audit.
 3. Decide on an identity service and an email provider (each needs approval) before any real users. See `docs/DEPLOYMENT.md`.
-4. Run the test suite and a concurrency check against a real PostgreSQL server.
-5. All five phases of the specification are built, except native mobile apps, which the product owner postponed. Set real prices and business details in the platform console before offering paid plans.
+4. All five phases of the specification are built, except native mobile apps, which the product owner postponed. Set real prices and business details in the platform console before offering paid plans.

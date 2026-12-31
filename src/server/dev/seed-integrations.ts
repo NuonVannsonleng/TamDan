@@ -34,7 +34,7 @@ export async function seedIntegrations({ owner, teacher }: SeedIntegrationsIds):
   // One delivery that failed every time …
   await sendTestEvent(owner, { endpointId: endpoint.id, requestKey: randomUUID() });
   const failing: WebhookSender = { simulated: true, send: async () => ({ outcome: "temporary", reason: "simulated_failure" }) };
-  for (let i = 0; i < MAX_ATTEMPTS; i++) await deliverWebhooks({ institutionId: inst, sender: failing, now: new Date(Date.now() + i * 24 * 3600_000) });
+  for (let i = 0; i < MAX_ATTEMPTS; i++) await deliverWebhooks({ institutionId: inst, sender: failing, now: new Date(Date.now() + 1000 + i * 24 * 3600_000) });
 
   // … and one that arrived for each kind of event that has already happened here.
   await ctxTx(owner, async (tx) => {

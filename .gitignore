@@ -1,6 +1,9 @@
 node_modules/
 .next/
 .data/
+# Backups hold every record. They are encrypted, but still don't belong in a repository.
+backups/
+*.tdbackup
 *.tsbuildinfo
 next-env.d.ts
 .env
