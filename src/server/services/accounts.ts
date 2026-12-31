@@ -2,8 +2,8 @@
 // Spec default is a managed identity service such as Supabase Auth. No credentials were provided,
 // so this adapter implements sign-up, email verification, sign-in, password recovery and
 // session management against the local database. Verification and reset emails go to the local
-// test inbox. Swap for a managed provider before production; MFA for privileged accounts is not
-// implemented here (see BUILD_STATUS.md, launch risks).
+// test inbox. Two-step sign-in is in two-step.ts. Before production, either swap this for a managed
+// provider or have it reviewed (docs/DEPLOYMENT.md).
 import { z } from "zod";
 import { systemQuery, systemTx, one } from "../db";
 import { AppError, invalid, zodFields } from "../errors";
@@ -11,6 +11,7 @@ import { hashPassword, verifyPassword, newToken, hashToken } from "../auth/passw
 import { sendMail, appUrl } from "../auth/mail";
 import { rateLimit } from "../auth/rate-limit";
 import { audit } from "./audit";
+import { finishSecondStep, hasTwoStep, startSecondStep } from "./two-step";
 
 export const SESSION_DAYS = 30;
 
@@ -30,7 +31,10 @@ export interface UserRow {
   locale: string;
   email_verified_at: Date | null;
   is_platform_operator: boolean;
+  /** Two-step sign-in is on. */
+  two_step: boolean;
 }
+const TWO_STEP = "exists (select 1 from user_two_step s2 where s2.user_id = u.id and s2.confirmed_at is not null) as two_step";
 
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const r = schema.safeParse(input);
@@ -86,10 +90,11 @@ export async function verifyEmail(token: string): Promise<boolean> {
   });
 }
 
+/** With two-step sign-in on, the right password gives no session: only a token for completeSignIn. */
 export async function signIn(
   input: { email: string; password: string },
   meta: { ip?: string; userAgent?: string } = {},
-): Promise<{ token: string; userId: string }> {
+): Promise<{ userId: string; token?: string; pending?: string }> {
   const email = String(input.email ?? "").trim().toLowerCase();
   await rateLimit(`signin:${meta.ip ?? "local"}:${email}`, 10, 900);
   const [u] = await systemQuery<{ id: string; password_hash: string; locked_until: Date | null }>(
@@ -103,8 +108,13 @@ export async function signIn(
   }
   if (u.locked_until && new Date(u.locked_until) > new Date()) throw new AppError("rate_limited", "error.locked");
   await systemQuery("update users set failed_logins = 0 where id=$1", [u.id]);
-  const token = await createSession(u.id, meta.userAgent);
-  return { token, userId: u.id };
+  if (await hasTwoStep(u.id)) return { userId: u.id, pending: await startSecondStep(u.id) };
+  return { userId: u.id, token: await createSession(u.id, meta.userAgent) };
+}
+
+export async function completeSignIn(pending: string | undefined, code: string, userAgent?: string): Promise<{ userId: string; token: string }> {
+  const userId = await finishSecondStep(pending, code);
+  return { userId, token: await createSession(userId, userAgent) };
 }
 
 export async function createSession(userId: string, userAgent?: string): Promise<string> {
@@ -119,7 +129,7 @@ export async function createSession(userId: string, userAgent?: string): Promise
 export async function userForSessionToken(token: string | undefined | null): Promise<(UserRow & { session_id: string }) | null> {
   if (!token) return null;
   const rows = await systemQuery<UserRow & { session_id: string; last_seen_at: Date }>(
-    `select u.id, u.email, u.display_name, u.locale, u.email_verified_at, u.is_platform_operator, s.id as session_id, s.last_seen_at
+    `select u.id, u.email, u.display_name, u.locale, u.email_verified_at, u.is_platform_operator, ${TWO_STEP}, s.id as session_id, s.last_seen_at
        from auth_sessions s join users u on u.id = s.user_id
       where s.id=$1 and s.revoked_at is null and s.expires_at > now()`,
     [hashToken(token)],
@@ -185,13 +195,15 @@ export async function resetPassword(token: string, newPassword: string) {
       [t.user_id, hash],
     );
     await tx.query("update auth_sessions set revoked_at=now() where user_id=$1 and revoked_at is null", [t.user_id]);
+    // A sign-in halfway through used the old password.
+    await tx.query("update auth_tokens set used_at=now() where user_id=$1 and kind='two_step' and used_at is null", [t.user_id]);
   });
   await audit(null, null, "account.password_reset", "user", null, {});
 }
 
 export async function getUser(userId: string): Promise<UserRow | null> {
   const rows = await systemQuery<UserRow>(
-    "select id, email, display_name, locale, email_verified_at, is_platform_operator from users where id=$1",
+    `select id, email, display_name, locale, email_verified_at, is_platform_operator, ${TWO_STEP} from users u where id=$1`,
     [userId],
   );
   return rows[0] ?? null;

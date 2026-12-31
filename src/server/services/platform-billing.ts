@@ -7,6 +7,7 @@ import { z } from "zod";
 import { many, one, systemQuery, systemTx, type Queryable } from "../db";
 import { conflict, forbidden, invalid, notFound, zodFields } from "../errors";
 import { audit } from "./audit";
+import { assertOperator } from "../access/operator";
 import type { UserRow } from "./accounts";
 import {
   activateInvoice,
@@ -40,9 +41,6 @@ import { addDays, isIsoDate } from "@/lib/dates";
 import { parseMoney } from "@/lib/money";
 import { PLAN_MODULES } from "@/lib/templates";
 
-function assertOperator(user: UserRow | null): asserts user is UserRow {
-  if (!user?.is_platform_operator) throw forbidden();
-}
 function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
   const r = schema.safeParse(input);
   if (!r.success) throw invalid(zodFields(r.error.issues));

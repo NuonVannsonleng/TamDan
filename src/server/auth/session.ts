@@ -32,6 +32,18 @@ export async function clearSessionCookie() {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
+// Between the password and the code. It opens nothing but the second step.
+const PENDING_COOKIE = "td_second_step";
+export async function setPendingCookie(token: string) {
+  (await cookies()).set(PENDING_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/signin", maxAge: 600 });
+}
+export async function getPendingToken() {
+  return (await cookies()).get(PENDING_COOKIE)?.value;
+}
+export async function clearPendingCookie() {
+  (await cookies()).delete({ name: PENDING_COOKIE, path: "/signin" });
+}
+
 export async function getSessionToken() {
   return (await cookies()).get(SESSION_COOKIE)?.value;
 }

@@ -5,6 +5,7 @@ import { run, formObject } from "@/server/action";
 import {
   signUp,
   signIn,
+  completeSignIn,
   revokeSessionToken,
   requestPasswordReset,
   resetPassword,
@@ -14,7 +15,9 @@ import {
   revokeSession,
   revokeOtherSessions,
 } from "@/server/services/accounts";
-import { getCurrentUser, setSessionCookie, clearSessionCookie, getSessionToken, requestMeta } from "@/server/auth/session";
+import { confirmTwoStep, newRecoveryCodes, startTwoStep, turnOffTwoStep } from "@/server/services/two-step";
+import { qrPath } from "@/lib/qr";
+import { getCurrentUser, setSessionCookie, clearSessionCookie, getSessionToken, requestMeta, setPendingCookie, getPendingToken, clearPendingCookie } from "@/server/auth/session";
 import { LOCALE_COOKIE, getLocale } from "@/server/i18n";
 import { isLocale } from "@/lib/i18n";
 import { AppError } from "@/server/errors";
@@ -42,9 +45,48 @@ export async function signInAction(fd: FormData) {
   return run(async () => {
     const o = formObject(fd);
     const r = await signIn({ email: o.email, password: o.password }, await requestMeta());
+    if (!r.token) {
+      await setPendingCookie(r.pending!);
+      return { next: `/signin/code?next=${encodeURIComponent(safeNext(o.next))}` };
+    }
     await setSessionCookie(r.token);
     return { next: safeNext(o.next) };
   });
+}
+
+export async function signInCodeAction(fd: FormData) {
+  return run(async () => {
+    const o = formObject(fd);
+    const r = await completeSignIn(await getPendingToken(), o.code ?? "", (await requestMeta()).userAgent);
+    await setSessionCookie(r.token);
+    await clearPendingCookie();
+    return { next: safeNext(o.next) };
+  });
+}
+
+async function signedIn() {
+  const u = await getCurrentUser();
+  if (!u) throw new AppError("unauthenticated", "error.signInAgain");
+  return u;
+}
+
+export async function startTwoStepAction(fd: FormData) {
+  return run(async () => {
+    const r = await startTwoStep(await signedIn(), String(fd.get("password") ?? ""));
+    return { ...r, qr: qrPath(r.uri) };
+  });
+}
+
+export async function confirmTwoStepAction(fd: FormData) {
+  return run(async () => confirmTwoStep(await signedIn(), String(fd.get("code") ?? "")));
+}
+
+export async function newRecoveryCodesAction(fd: FormData) {
+  return run(async () => newRecoveryCodes(await signedIn(), String(fd.get("code") ?? "")));
+}
+
+export async function turnOffTwoStepAction(fd: FormData) {
+  return run(async () => turnOffTwoStep(await signedIn(), { password: String(fd.get("password") ?? ""), code: String(fd.get("code") ?? "") }));
 }
 
 export async function signOutAction() {

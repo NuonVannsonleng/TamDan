@@ -26,6 +26,8 @@ to show. This page is generated from the code: if they disagree, the code wins.
 Records belonging to another institution, or outside the caller's scope, are reported as
 **not found**, not "forbidden", so ids from other workspaces reveal nothing.
 
+**Two-step sign-in.** When an institution requires it, owners, directors, registrars, HR and finance officers get no workspace at all until it is on: `loadWorkspaceCtx()` returns nothing, so pages, actions, exports and calendar addresses are closed together. The platform console needs it in production. Neither applies on the demo site, whose accounts are shared.
+
 ## Role × permission matrix
 
 | Permission | Owner | Director | Registrar | HR | Teacher | Staff | Student | Guardian | Finance | Librarian | Services |

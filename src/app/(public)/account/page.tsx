@@ -1,4 +1,4 @@
-import { Monitor } from "lucide-react";
+import { Monitor, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/brand";
 import { Badge, Card, CardHeader, DefList, LinkButton } from "@/components/ui";
 import { ActionButton } from "@/components/form";
@@ -6,6 +6,7 @@ import { ThemeChoice } from "@/components/theme";
 import { getT } from "@/server/i18n";
 import { requireUser } from "@/server/auth/session";
 import { listSessions } from "@/server/services/accounts";
+import { twoStepClosed, twoStepState } from "@/server/services/two-step";
 import { revokeSessionAction, revokeOtherSessionsAction } from "../actions";
 
 export const metadata = { title: "Account" };
@@ -13,7 +14,8 @@ export const metadata = { title: "Account" };
 export default async function Account() {
   const user = await requireUser("/account");
   const t = await getT();
-  const sessions = await listSessions(user.id);
+  const [sessions, twoStep] = await Promise.all([listSessions(user.id), twoStepState(user.id)]);
+  const closed = twoStepClosed();
   return (
     <PublicShell wide>
       <div className="mx-auto max-w-2xl space-y-4">
@@ -25,6 +27,23 @@ export default async function Account() {
               [t("auth.email"), user.email],
             ]}
           />
+        </Card>
+        <Card className="flex flex-wrap items-center gap-4 p-5">
+          <ShieldCheck aria-hidden className={twoStep ? "h-10 w-10 text-ok" : "h-10 w-10 text-ink-muted"} />
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className="flex flex-wrap items-center gap-2 font-semibold text-heading">
+              {t("twoStep.title")}
+              <Badge tone={twoStep ? "ok" : "neutral"}>{t(twoStep ? "twoStep.on" : "twoStep.off")}</Badge>
+            </h2>
+            <p className="mt-0.5 text-sm text-ink-muted">
+              {twoStep ? t("twoStep.codesLeft", { count: twoStep.codesLeft }) : t(closed ? `twoStep.error.${closed}` : "twoStep.intro")}
+            </p>
+          </div>
+          {(twoStep || !closed) && (
+            <LinkButton href="/account/two-step" variant={twoStep ? "secondary" : "primary"}>
+              {t(twoStep ? "twoStep.manage" : "twoStep.turnOn")}
+            </LinkButton>
+          )}
         </Card>
         <Card>
           <CardHeader title={t("theme.label")} description={t("theme.hint")} />

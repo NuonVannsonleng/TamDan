@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
+    "check": "npm run lint && npm test",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:deploy": "tsx scripts/deploy-db.ts",
     "db:seed": "tsx scripts/seed.ts",

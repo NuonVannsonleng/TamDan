@@ -1,9 +1,10 @@
 import "server-only";
 import { cache } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { loadWorkspaceCtx, type WorkspaceCtx } from "./access/context";
 import { getCurrentUser, requireUser } from "./auth/session";
 import { AppError } from "./errors";
+import { twoStepBlocks } from "./services/two-step";
 
 /**
  * Resolve the workspace for a page. No active membership → 404 (we do not reveal whether the
@@ -13,7 +14,10 @@ export const getWorkspace = cache(async (slug: string): Promise<WorkspaceCtx> =>
   await requireUser(`/w/${slug}`);
   const u = (await getCurrentUser())!;
   const ctx = await loadWorkspaceCtx(u, slug);
-  if (!ctx) notFound();
+  if (!ctx) {
+    if (await twoStepBlocks(u.id, slug)) redirect(`/account/two-step?why=school&next=${encodeURIComponent(`/w/${slug}`)}`);
+    notFound();
+  }
   return ctx;
 });
 
@@ -22,6 +26,6 @@ export async function actionWorkspace(slug: string): Promise<WorkspaceCtx> {
   const u = await getCurrentUser();
   if (!u) throw new AppError("unauthenticated", "error.signInAgain");
   const ctx = await loadWorkspaceCtx(u, String(slug));
-  if (!ctx) throw new AppError("forbidden", "error.noAccess");
+  if (!ctx) throw new AppError("forbidden", (await twoStepBlocks(u.id, String(slug))) ? "twoStep.error.needed" : "error.noAccess");
   return ctx;
 }

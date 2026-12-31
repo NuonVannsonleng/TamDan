@@ -5,11 +5,9 @@ import { databaseUrl } from "../db/connection";
 import { systemQuery, systemTx, one } from "../db";
 import { AppError, forbidden, notFound } from "../errors";
 import { audit } from "./audit";
+import { assertOperator } from "../access/operator";
 import type { UserRow } from "./accounts";
 
-function assertOperator(user: UserRow | null): asserts user is UserRow {
-  if (!user?.is_platform_operator) throw forbidden();
-}
 
 export async function setInstitutionStatus(user: UserRow | null, institutionId: string, status: "active" | "suspended") {
   assertOperator(user);

@@ -11,6 +11,21 @@ _Last updated: 2026-12-30 (blue tick)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
+## Safe accounts, part 1 (2026-12-31)
+
+First part of "Step 1" of the plan to get ready for real schools: what needs nothing from the owner.
+
+- **Two-step sign-in** (`src/server/services/two-step.ts`, migration 0015): a code from an authenticator app after the password, with 10 one-time recovery codes. Anyone can turn it on under Account. The password alone gives no session. Five wrong codes end a sign-in, one account gets 10 tries in 15 minutes, and no code works twice. A password reset doesn't turn it off.
+- **Required where it matters:** the platform console opens only with it in production. An owner can require it from owners, directors, registrars, HR and finance officers under Settings; pages, actions, exports and calendar addresses stay closed until it is on.
+- **On the demo site it can't be turned on**, because many people share those accounts. The screens say so.
+- **Browser protection** (`src/proxy.ts`, `src/lib/csp.ts`): a Content-Security-Policy with a new nonce for every page, and HSTS.
+- **Checks before publishing:** Vercel runs `npm run check` (types and all tests) before it touches the database or builds, so a failing test keeps the last good version online. `.github/workflows/checks.yml` runs the same on GitHub, plus migrations, demo data and a build with a real PostgreSQL 17 server.
+- Lost phone and recovery codes: `scripts/reset-two-step.ts`, after making sure who is asking.
+- Tests: `tests/two-step.test.ts` and `tests/release-checks.test.ts`. All 759 tests in 60 files pass, also in the time zone of the servers (UTC).
+- Browser checks: the whole flow in Chrome on a production build (turn on, sign in with the app code and with a recovery code, the rule for a team, the operator, exports, the demo version, Khmer on a phone). 399 pages opened by 14 demo people and a visitor with nothing blocked. Attendance without a connection still works. A script planted in a page did not run.
+- Not checked: a real authenticator app on a real phone (codes were compared with the examples of RFC 6238), a screen reader, Safari and Firefox, and the new Khmer text by a native speaker. The emails about changes are simulated.
+- Still open in Step 1: real email (needs a domain and an email service), sign-in with Google and Facebook (needs developer accounts), error alerts.
+
 ## Blue tick for verified institutions (2026-12-30)
 
 - The product owner approved the design picture. The tick reads **Verified school**, **Verified university** or **Verified training center**. It shows next to the name in the menu, on school news, in invitations, on the application page and in the list of workspaces. Pressing it on news, in the phone header, in an invitation or on the application page tells what was checked and when.
@@ -594,7 +609,6 @@ Bugs found during integration and fixed:
 - The side menu uses fixed plural names ("Students"). Renamed labels (e.g. "Pupil") appear on pages but not in the menu, because plural forms per language are needed first.
 - `commitImport` enrolls rows into a named class without re-checking capacity or campus scope (the preview step does check).
 - A campus-limited director sees all published announcements in the list, not only those for their campus.
-- No Content-Security-Policy header yet (see `docs/DEPLOYMENT.md`).
 - The invite form keeps the email in the field after a successful send.
 
 ## Next steps

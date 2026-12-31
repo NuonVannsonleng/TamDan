@@ -4,6 +4,7 @@ import { actionWorkspace } from "@/server/workspace";
 import { createInvitation, revokeInvitation, resendInvitation } from "@/server/services/invitations";
 import { grantRole, revokeGrant, endMembership } from "@/server/services/members";
 import { transferOwnership, updateInstitutionSettings } from "@/server/services/institutions";
+import { setTwoStepRule } from "@/server/services/two-step";
 import { addCampus, renameCampus } from "@/server/services/campuses";
 import { LABEL_KEYS, MODULES } from "@/lib/templates";
 
@@ -45,6 +46,10 @@ export async function transferOwnershipAction(fd: FormData) {
     const o = formObject(fd);
     return transferOwnership(await actionWorkspace(slugOf(fd)), o.successor, o.keepMine === "on");
   });
+}
+
+export async function twoStepRuleAction(fd: FormData) {
+  return run(async () => setTwoStepRule(await actionWorkspace(slugOf(fd)), fd.get("required") === "1"));
 }
 
 export async function updateSettingsAction(fd: FormData) {

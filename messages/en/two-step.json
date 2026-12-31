@@ -1,0 +1,82 @@
+{
+  "twoStep": {
+    "title": "Two-step sign-in",
+    "on": "On",
+    "off": "Off",
+    "intro": "After your password, you type a code from an app on your phone. A stolen password alone can't open your account.",
+    "codesLeft": "Recovery codes left: {count}",
+    "manage": "Manage",
+    "turnOn": "Turn on",
+    "why": {
+      "school": "Your institution asks people who manage records or money to use two-step sign-in. Turn it on to open the workspace.",
+      "platform": "The platform console opens only with two-step sign-in. Turn it on to continue."
+    },
+    "setup": {
+      "passwordTitle": "First, confirm that it's you",
+      "next": "Continue",
+      "scanTitle": "Add TamDan to your authenticator app",
+      "scanBody": "Open an app such as Google Authenticator or Microsoft Authenticator, add an account and scan this code.",
+      "qrLabel": "Code to scan with your authenticator app",
+      "samePhone": "On this phone? Open the app here",
+      "key": "Or type this key into the app",
+      "codeTitle": "Then type the code the app shows",
+      "confirm": "Turn on two-step sign-in",
+      "others": "Your other devices will be signed out."
+    },
+    "code": {
+      "label": "6-digit code",
+      "title": "Enter your code",
+      "body": "Open your authenticator app and type the code for TamDan.",
+      "submit": "Continue",
+      "useRecovery": "Lost your phone? Use a recovery code",
+      "useApp": "Use a code from the app",
+      "recoveryLabel": "Recovery code",
+      "recoveryBody": "Type one of the codes you saved. Each code works once.",
+      "back": "Back to sign in",
+      "either": "Code from the app, or a recovery code"
+    },
+    "codes": {
+      "title": "Save your recovery codes",
+      "body": "If you lose your phone, one of these codes lets you in. Each works once. We can't show them again, so save them now, away from your phone.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Save as a file",
+      "done": "I've saved them",
+      "fileIntro": "TamDan recovery codes. Each code works once."
+    },
+    "again": {
+      "title": "New recovery codes",
+      "body": "You have {count} left. New codes replace the old ones.",
+      "submit": "Make new codes"
+    },
+    "offForm": {
+      "title": "Turn off two-step sign-in",
+      "body": "Your password alone will open your account again.",
+      "submit": "Turn off",
+      "done": "Two-step sign-in is off"
+    },
+    "since": "On since {date}",
+    "rule": {
+      "title": "Two-step sign-in for your team",
+      "on": "Required for owners, directors, registrars, HR and finance officers. {on} of {all} have it on; the others are asked when they next open the workspace.",
+      "off": "{on} of {all} people who manage records or money have it on. You can require it from all of them.",
+      "require": "Require it",
+      "stop": "Stop requiring it",
+      "confirm": "Require two-step sign-in? People who don't have it on can't open the workspace until they turn it on.",
+      "saved": "Two-step sign-in is now required",
+      "stopped": "Two-step sign-in is now optional",
+      "ownFirst": "Turn it on for yourself first"
+    },
+    "error": {
+      "code": "That code isn't right. Check the newest code in your app.",
+      "password": "That password isn't right.",
+      "expired": "This sign-in took too long or had too many wrong codes. Start again with your password.",
+      "startAgain": "This setup is no longer open. Start again.",
+      "alreadyOn": "Two-step sign-in is already on.",
+      "ownFirst": "Turn on two-step sign-in for your own account first.",
+      "needed": "This needs two-step sign-in. Turn it on under Account.",
+      "demo": "It can't be turned on in the demo, because many people share these accounts.",
+      "noKey": "It can't be turned on yet: the secret key of this server is missing."
+    }
+  }
+}

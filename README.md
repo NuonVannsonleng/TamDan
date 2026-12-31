@@ -76,6 +76,7 @@ To become a platform operator with your own account, run `npx tsx scripts/make-o
 | --- | --- |
 | `npm run dev` | Development server on port 3000 |
 | `npm run build` / `npm start` | Production build and server |
+| `npm run check` | Types and all tests. Vercel runs it before every publish |
 | `npm test` | All automated tests (in-memory database). Always use this script: on Windows it fixes the working-directory drive letter that otherwise breaks Vitest. |
 | `npm run lint` | TypeScript type check |
 | `npm run db:migrate` | Apply database migrations |
@@ -92,6 +93,7 @@ To become a platform operator with your own account, run `npx tsx scripts/make-o
 | `TAMDAN_WEBHOOKS_LIVE` | `1` really sends webhooks. Leave it unset: it needs the owner's approval |
 | `TAMDAN_DEV_TOOLS` | `1` turns on the local test inbox and demo switcher (never in production) |
 | `TAMDAN_DEMO_PASSWORD` | Password for the seeded synthetic accounts |
+| `TAMDAN_SECRET_KEY` | Encrypts the keys of two-step sign-in. Needed in production, at least 32 random characters; keep a copy |
 
 ## Using a PostgreSQL server
 
@@ -104,7 +106,7 @@ To become a platform operator with your own account, run `npx tsx scripts/make-o
 - Every institution-owned row carries `institution_id`. Composite foreign keys stop any link to another institution's records.
 - Workspace queries run in a transaction under the `tamdan_app` role, with row-level security filtering on `app.institution_id`.
 - Permissions are rebuilt from the database on every request and checked on the server for every page, action and export. A hidden button is never the only protection.
-- Passwords are hashed with scrypt. Sessions are random tokens, stored only as SHA-256 hashes, in httpOnly cookies.
+- Passwords are hashed with scrypt. Sessions are random tokens, stored only as SHA-256 hashes, in httpOnly cookies. Two-step sign-in (authenticator app and recovery codes) is optional for everyone, needed for the platform console in production, and an owner can require it from the people who manage records or money.
 - The service worker caches only public files. Personal records are never stored in browser caches or local storage. The one exception is offline attendance: when the owner allows it and a teacher prepares a device, today's class lists are kept there, encrypted, until the end of the day. See [docs/OFFLINE.md](docs/OFFLINE.md).
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PERMISSIONS.md](docs/PERMISSIONS.md).

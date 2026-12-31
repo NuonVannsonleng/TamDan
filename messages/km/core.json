@@ -477,6 +477,10 @@
     "when": "ពេលវេលា",
     "actions": {
       "account_password_reset": "បានកំណត់ពាក្យសម្ងាត់ឡើងវិញ",
+      "account_recovery_code_used": "បានចូលដោយកូដសង្គ្រោះ",
+      "account_recovery_codes_replaced": "បានបង្កើតកូដសង្គ្រោះថ្មី",
+      "account_two_step_off": "បានបិទការចូលពីរជំហាន",
+      "account_two_step_on": "បានបើកការចូលពីរជំហាន",
       "admission_cycle_closed": "បានបិទវគ្គទទួលពាក្យ",
       "admission_cycle_created": "បានបង្កើតវគ្គទទួលពាក្យ",
       "admission_cycle_opened": "បានបើកវគ្គទទួលពាក្យ",
@@ -493,10 +497,10 @@
       "attendance_corrected": "បានកែវត្តមាន",
       "attendance_offlinePrepared": "បានរៀបចំវត្តមានក្រៅបណ្តាញ",
       "attendance_submitted": "បានដាក់បញ្ជីវត្តមាន",
-      "calendar_holiday_added": "បានបន្ថែមថ្ងៃឈប់សម្រាក",
-      "calendar_holiday_removed": "បានលុបថ្ងៃឈប់សម្រាក",
       "calendar_feed_created": "បានបង្កើតតំណប្រតិទិន",
       "calendar_feed_revoked": "បានបិទតំណប្រតិទិន",
+      "calendar_holiday_added": "បានបន្ថែមថ្ងៃឈប់សម្រាក",
+      "calendar_holiday_removed": "បានលុបថ្ងៃឈប់សម្រាក",
       "campus_created": "បានបន្ថែមទីតាំង",
       "certificate_reissued": "បានចេញវិញ្ញាបនបត្រឡើងវិញ",
       "certificate_revoked": "បានដកហូតវិញ្ញាបនបត្រ",
@@ -592,6 +596,8 @@
       "institution_created": "បានបង្កើតស្ថាប័ន",
       "institution_settings_updated": "បានកែការកំណត់ស្ថាប័ន",
       "institution_setup_completed": "បានបញ្ចប់ការរៀបចំ",
+      "institution_two_step_optional": "បានធ្វើឱ្យការចូលពីរជំហានជាជម្រើស",
+      "institution_two_step_required": "បានតម្រូវការចូលពីរជំហាន",
       "inventory_count_corrected": "បានកែចំនួនស្តុក",
       "inventory_equipment_added": "បានបន្ថែមឧបករណ៍",
       "inventory_equipment_status": "បានប្តូរស្ថានភាពឧបករណ៍",
@@ -615,13 +621,13 @@
       "leave_approved": "បានអនុម័តច្បាប់ឈប់សម្រាក",
       "leave_cancelled": "បានបោះបង់ច្បាប់ឈប់សម្រាក",
       "leave_declined": "បានបដិសេធច្បាប់ឈប់សម្រាក",
-      "leave_withdrawn": "បានដកសំណើសុំច្បាប់ឈប់សម្រាក",
       "leave_requested": "បានសុំច្បាប់ឈប់សម្រាក",
       "leave_settings_updated": "បានកែការកំណត់ច្បាប់",
       "leave_type_archived": "បានទុកប្រភេទច្បាប់ក្នុងបណ្ណសារ",
       "leave_type_created": "បានបង្កើតប្រភេទច្បាប់",
       "leave_type_restored": "បានស្តារប្រភេទច្បាប់",
       "leave_type_updated": "បានកែប្រភេទច្បាប់",
+      "leave_withdrawn": "បានដកសំណើសុំច្បាប់ឈប់សម្រាក",
       "library_copies_added": "បានបន្ថែមច្បាប់សៀវភៅ",
       "library_copy_status": "បានប្តូរស្ថានភាពច្បាប់សៀវភៅ",
       "library_copy_updated": "បានកែច្បាប់សៀវភៅ",
@@ -701,6 +707,10 @@
       "subscription_complimentary_ended": "បានបញ្ចប់ការប្រើ TamDan ដោយឥតគិតថ្លៃ",
       "subscription_complimentary_started": "បានចាប់ផ្តើមប្រើ TamDan ដោយឥតគិតថ្លៃ",
       "subscription_credit_recorded": "បានកត់ត្រាឥណទាន TamDan",
+      "subscription_custom_declined": "សំណើសុំគម្រោង TamDan តាមតម្រូវការត្រូវបានបដិសេធ",
+      "subscription_custom_offered": "បានផ្ដល់គម្រោង TamDan តាមតម្រូវការ",
+      "subscription_custom_requested": "បានស្នើសុំគម្រោង TamDan តាមតម្រូវការ",
+      "subscription_custom_withdrawn": "បានដកសំណើសុំគម្រោង TamDan តាមតម្រូវការ",
       "subscription_entry_reversed": "បានត្រឡប់ការបង់ប្រាក់ TamDan",
       "subscription_invoice_voided": "បានលុបចោលវិក្កយបត្រ TamDan",
       "subscription_invoice_withdrawn": "បានដកវិក្កយបត្រ TamDan",
@@ -728,22 +738,18 @@
       "transport_vehicle_archived": "បានទុកយានយន្តក្នុងបណ្ណសារ",
       "transport_vehicle_restored": "បានស្តារយានយន្ត",
       "transport_vehicle_seats": "បានប្តូរចំនួនកៅអី",
+      "verification_declined": "សំណើសុំសញ្ញាធីកពណ៌ខៀវត្រូវបានបដិសេធ",
+      "verification_removed": "TamDan បានដកសញ្ញាធីកពណ៌ខៀវចេញ",
+      "verification_requested": "បានស្នើសុំសញ្ញាធីកពណ៌ខៀវ",
+      "verification_verified": "ស្ថាប័នត្រូវបានផ្ទៀងផ្ទាត់ដោយ TamDan",
+      "verification_withdrawn": "បានដកសំណើសុំសញ្ញាធីកពណ៌ខៀវវិញ",
       "webhook_auto_paused": "Webhook ត្រូវផ្អាកដោយសារបរាជ័យ",
       "webhook_created": "បានបង្កើត Webhook",
       "webhook_paused": "បានផ្អាក Webhook",
+      "webhook_removed": "បានដក Webhook ចេញ",
       "webhook_resumed": "បានបន្ត Webhook",
       "webhook_retried": "បានព្យាយាមផ្ញើ Webhook ម្តងទៀត",
-      "webhook_updated": "បានកែ Webhook",
-      "webhook_removed": "បានដក Webhook ចេញ",
-      "subscription_custom_requested": "បានស្នើសុំគម្រោង TamDan តាមតម្រូវការ",
-      "subscription_custom_withdrawn": "បានដកសំណើសុំគម្រោង TamDan តាមតម្រូវការ",
-      "subscription_custom_offered": "បានផ្ដល់គម្រោង TamDan តាមតម្រូវការ",
-      "subscription_custom_declined": "សំណើសុំគម្រោង TamDan តាមតម្រូវការត្រូវបានបដិសេធ",
-      "verification_requested": "បានស្នើសុំសញ្ញាធីកពណ៌ខៀវ",
-      "verification_withdrawn": "បានដកសំណើសុំសញ្ញាធីកពណ៌ខៀវវិញ",
-      "verification_verified": "ស្ថាប័នត្រូវបានផ្ទៀងផ្ទាត់ដោយ TamDan",
-      "verification_declined": "សំណើសុំសញ្ញាធីកពណ៌ខៀវត្រូវបានបដិសេធ",
-      "verification_removed": "TamDan បានដកសញ្ញាធីកពណ៌ខៀវចេញ"
+      "webhook_updated": "បានកែ Webhook"
     },
     "details": "ព័ត៌មានលម្អិតបច្ចេកទេស"
   },
@@ -865,6 +871,18 @@
     "verificationAnswer": {
       "subject": "TamDan បានឆ្លើយអំពីសញ្ញាធីកពណ៌ខៀវរបស់អ្នក",
       "body": "បើកតំណដើម្បីមើលមូលហេតុ និងអ្វីដែលអ្នកអាចធ្វើបន្ទាប់។"
+    },
+    "twoStepOn": {
+      "subject": "ការចូលពីរជំហានបានបើក",
+      "body": "ឥឡូវគណនី TamDan របស់អ្នកសួររកលេខកូដបន្ទាប់ពីពាក្យសម្ងាត់។ បើមិនមែនជាអ្នកទេ សូមកំណត់ពាក្យសម្ងាត់ឡើងវិញ ហើយទាក់ទងស្ថាប័នរបស់អ្នក។"
+    },
+    "twoStepOff": {
+      "subject": "ការចូលពីរជំហានបានបិទ",
+      "body": "គណនី TamDan របស់អ្នកបើកដោយពាក្យសម្ងាត់តែមួយមុខវិញ។ បើមិនមែនជាអ្នកទេ សូមកំណត់ពាក្យសម្ងាត់ឡើងវិញឥឡូវនេះ។"
+    },
+    "recoveryCodeUsed": {
+      "subject": "កូដសង្គ្រោះត្រូវបានប្រើ",
+      "body": "មានគេចូលគណនី TamDan របស់អ្នកដោយកូដសង្គ្រោះ។ បើមិនមែនជាអ្នកទេ សូមកំណត់ពាក្យសម្ងាត់ឡើងវិញឥឡូវនេះ។"
     }
   },
   "error": {

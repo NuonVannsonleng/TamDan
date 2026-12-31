@@ -32,6 +32,8 @@ TAMDAN_DEMO_PASSWORD='...' DATABASE_URL='...' npm run db:seed
 - The connection is encrypted and the server is verified with Supabase's root certificate (`src/server/db/connection.ts`), which is valid until April 2031.
 - The free plan pauses a project after about a week without activity, holds 500 MB and has no automatic backups. The daily `/api/cron` call should keep it active. Use a paid plan with backups before storing real data.
 
+**Publishing.** Every push to `main` runs `npm run check`, then the migrations, then the build. If one fails, the last good version stays online: look at the failed deployment in Vercel or at the Checks tab on GitHub.
+
 Differences from a normal server:
 - Nothing keeps running between requests. Due messages, webhooks and payment checks run after people's actions and once a day; subscription notices run at least daily. Vercel's free plan allows no more than a daily schedule.
 - Vercel refuses requests above 4.5 MB, so uploads are limited to 4 MB in total there.
@@ -61,11 +63,13 @@ Expected results: the type check finishes clean, every test passes, the migratio
 - [ ] `DATABASE_URL` points to a managed PostgreSQL that has TLS, automated backups and point-in-time recovery.
 - [ ] `APP_URL` is the public HTTPS address.
 - [ ] `TAMDAN_DEV_TOOLS` is unset or `0`. `NODE_ENV=production`.
+- [ ] `TAMDAN_SECRET_KEY` is set to at least 32 random characters, with a copy in a safe place. Without it nobody can turn on two-step sign-in, and the platform console stays closed. If it changes, everyone who uses two-step sign-in must be reset with `scripts/reset-two-step.ts`.
 - [ ] Secrets live in the host's secret store, not in the repository or the image.
 - [ ] The database login owns the schema. Migration `0002_rls.sql` creates role `tamdan_app`. Verify that row-level security is enabled: `select relname from pg_class where relrowsecurity` lists every tenant table.
 
 **Identity and email**
 - [ ] The built-in sign-in is a local adapter. Before real users arrive, choose and approve an identity service (or keep the local adapter after a security review). Configure password reset, verification and lockout policy.
+- [ ] Every platform operator has two-step sign-in on (the console asks for it), and has stored the recovery codes away from the phone.
 - [ ] Replace the dev outbox with a real email provider **only after approval**. Check the sender domain (SPF, DKIM, DMARC).
 - [ ] Connect email and phone messages through `DeliveryProvider` in `messaging-core.ts` **only after approval**. Set `idempotent: true` only if the provider really recognises a repeated key.
 - [ ] Decide who sends queued messages. A long-running server does it by itself. On serverless hosting set `TAMDAN_MESSAGE_WORKER=0` and call `deliverDue()` and `deliverWebhooks()` every minute and `runSubscriptionTicks()` at least daily from the host's scheduler. Without the last one, renewal invoices and reminders are not sent, but nobody loses access early: the state is worked out from the dates.
@@ -84,7 +88,7 @@ Expected results: the type check finishes clean, every test passes, the migratio
 
 **Security**
 - [ ] HTTPS only, with HSTS on the domain.
-- [ ] Response headers checked: X-Frame-Options and Referrer-Policy are set in `next.config.ts`. A Content-Security-Policy header is **not set yet**: add one and test it before launch.
+- [ ] Response headers checked: X-Frame-Options and Referrer-Policy are set in `next.config.ts`. `src/proxy.ts` sets a Content-Security-Policy with a new nonce for every page.
 - [ ] Workspace pages and APIs answer with `Cache-Control: private, no-store`.
 - [ ] The reverse proxy overwrites `x-forwarded-for`. The limits on sign-in and on the public certificate check rely on it.
 - [ ] A cross-institution access test passes against the deployed database (`tests/acceptance`).

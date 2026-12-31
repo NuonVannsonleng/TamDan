@@ -3,6 +3,7 @@
 // so revoked memberships, grants and guardian links take effect on the next request.
 import { systemQuery, tenantTx, many, one, type Queryable } from "../db";
 import { AppError, forbidden } from "../errors";
+import { twoStepBlocks } from "../services/two-step";
 import { permissionsForRoles, EMPLOYMENT_ROLES, type Permission, type Role } from "@/lib/permissions";
 import { todayInTz, ageOn } from "@/lib/dates";
 import { MODULE_REQUIRES, planIncludes, type InstitutionType, type LabelKey, type ModuleKey } from "@/lib/templates";
@@ -27,6 +28,8 @@ export interface InstitutionRow {
   is_demo: boolean;
   /** Since when it has the blue tick; null without one. */
   verified_at: Date | null;
+  /** People who manage records or money need two-step sign-in here. */
+  two_step_required: boolean;
 }
 
 export interface Grant {
@@ -92,7 +95,7 @@ export interface WorkspaceCtx {
 }
 
 export const INSTITUTION_COLUMNS =
-  "id, slug, name, type, country, language, timezone, currency, accent_color, logo_url, status, labels, modules, working_days, setup, setup_completed_at, is_demo, institution_verified_at(id) as verified_at";
+  "id, slug, name, type, country, language, timezone, currency, accent_color, logo_url, status, labels, modules, working_days, setup, setup_completed_at, is_demo, two_step_required, institution_verified_at(id) as verified_at";
 
 export async function findInstitutionBySlug(slug: string): Promise<InstitutionRow | null> {
   const rows = await systemQuery<InstitutionRow>(`select ${INSTITUTION_COLUMNS} from institutions where slug=$1`, [
@@ -101,7 +104,10 @@ export async function findInstitutionBySlug(slug: string): Promise<InstitutionRo
   return rows[0] ?? null;
 }
 
-/** Build the workspace context, or null when the user has no active membership there. */
+/**
+ * Build the workspace context, or null when the user has no active membership there. Also null when the
+ * institution requires two-step sign-in for one of their roles and it is off: twoStepBlocks() tells the two apart.
+ */
 export async function loadWorkspaceCtx(
   user: { id: string; email: string; display_name: string; email_verified_at: Date | null },
   slug: string,
@@ -109,6 +115,7 @@ export async function loadWorkspaceCtx(
 ): Promise<WorkspaceCtx | null> {
   const inst = await findInstitutionBySlug(slug);
   if (!inst || inst.status !== "active") return null;
+  if (inst.two_step_required && (await twoStepBlocks(user.id, inst.slug))) return null;
   const today = opts.today ?? todayInTz(inst.timezone);
   return tenantTx({ institutionId: inst.id, userId: user.id }, async (tx) => {
     const m = await one<{ id: string; person_id: string }>(

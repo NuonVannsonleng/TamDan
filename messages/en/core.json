@@ -473,6 +473,10 @@
     "when": "When",
     "actions": {
       "account_password_reset": "Password reset",
+      "account_recovery_code_used": "Signed in with a recovery code",
+      "account_recovery_codes_replaced": "New recovery codes made",
+      "account_two_step_off": "Two-step sign-in turned off",
+      "account_two_step_on": "Two-step sign-in turned on",
       "admission_cycle_closed": "Admissions round closed",
       "admission_cycle_created": "Admissions round created",
       "admission_cycle_opened": "Admissions round opened",
@@ -489,10 +493,10 @@
       "attendance_corrected": "Attendance corrected",
       "attendance_offlinePrepared": "Offline attendance prepared",
       "attendance_submitted": "Attendance submitted",
-      "calendar_holiday_added": "Holiday added",
-      "calendar_holiday_removed": "Holiday removed",
       "calendar_feed_created": "Calendar link created",
       "calendar_feed_revoked": "Calendar link turned off",
+      "calendar_holiday_added": "Holiday added",
+      "calendar_holiday_removed": "Holiday removed",
       "campus_created": "Campus added",
       "certificate_reissued": "Certificate issued again",
       "certificate_revoked": "Certificate revoked",
@@ -588,6 +592,8 @@
       "institution_created": "Institution created",
       "institution_settings_updated": "Institution settings changed",
       "institution_setup_completed": "Setup completed",
+      "institution_two_step_optional": "Two-step sign-in made optional",
+      "institution_two_step_required": "Two-step sign-in required",
       "inventory_count_corrected": "Stock count corrected",
       "inventory_equipment_added": "Equipment added",
       "inventory_equipment_status": "Equipment status changed",
@@ -611,13 +617,13 @@
       "leave_approved": "Leave approved",
       "leave_cancelled": "Leave cancelled",
       "leave_declined": "Leave declined",
-      "leave_withdrawn": "Leave request withdrawn",
       "leave_requested": "Leave requested",
       "leave_settings_updated": "Leave settings changed",
       "leave_type_archived": "Leave type archived",
       "leave_type_created": "Leave type created",
       "leave_type_restored": "Leave type restored",
       "leave_type_updated": "Leave type changed",
+      "leave_withdrawn": "Leave request withdrawn",
       "library_copies_added": "Library copies added",
       "library_copy_status": "Library copy status changed",
       "library_copy_updated": "Library copy changed",
@@ -697,6 +703,10 @@
       "subscription_complimentary_ended": "Free use of TamDan ended",
       "subscription_complimentary_started": "Free use of TamDan started",
       "subscription_credit_recorded": "TamDan credit recorded",
+      "subscription_custom_declined": "Request for a custom TamDan plan declined",
+      "subscription_custom_offered": "Custom TamDan plan offered",
+      "subscription_custom_requested": "Custom TamDan plan requested",
+      "subscription_custom_withdrawn": "Request for a custom TamDan plan withdrawn",
       "subscription_entry_reversed": "TamDan payment entry reversed",
       "subscription_invoice_voided": "TamDan invoice voided",
       "subscription_invoice_withdrawn": "TamDan invoice withdrawn",
@@ -724,22 +734,18 @@
       "transport_vehicle_archived": "Vehicle archived",
       "transport_vehicle_restored": "Vehicle restored",
       "transport_vehicle_seats": "Number of seats changed",
+      "verification_declined": "Request for the blue tick declined",
+      "verification_removed": "Blue tick removed by TamDan",
+      "verification_requested": "Blue tick requested",
+      "verification_verified": "Institution verified by TamDan",
+      "verification_withdrawn": "Request for the blue tick withdrawn",
       "webhook_auto_paused": "Webhook paused after failures",
       "webhook_created": "Webhook created",
       "webhook_paused": "Webhook paused",
+      "webhook_removed": "Webhook removed",
       "webhook_resumed": "Webhook resumed",
       "webhook_retried": "Webhook delivery tried again",
-      "webhook_updated": "Webhook changed",
-      "webhook_removed": "Webhook removed",
-      "subscription_custom_requested": "Custom TamDan plan requested",
-      "subscription_custom_withdrawn": "Request for a custom TamDan plan withdrawn",
-      "subscription_custom_offered": "Custom TamDan plan offered",
-      "subscription_custom_declined": "Request for a custom TamDan plan declined",
-      "verification_requested": "Blue tick requested",
-      "verification_withdrawn": "Request for the blue tick withdrawn",
-      "verification_verified": "Institution verified by TamDan",
-      "verification_declined": "Request for the blue tick declined",
-      "verification_removed": "Blue tick removed by TamDan"
+      "webhook_updated": "Webhook changed"
     },
     "details": "Technical details"
   },
@@ -827,6 +833,18 @@
     "verificationAnswer": {
       "subject": "TamDan answered about your blue tick",
       "body": "Open the link to see the reason and what you can do next."
+    },
+    "twoStepOn": {
+      "subject": "Two-step sign-in is on",
+      "body": "Your TamDan account now asks for a code after the password. If this wasn't you, reset your password and contact your institution."
+    },
+    "twoStepOff": {
+      "subject": "Two-step sign-in is off",
+      "body": "Your TamDan account opens with the password alone again. If this wasn't you, reset your password now."
+    },
+    "recoveryCodeUsed": {
+      "subject": "A recovery code was used",
+      "body": "Someone signed in to your TamDan account with a recovery code. If this wasn't you, reset your password now."
     }
   },
   "error": {

@@ -4,6 +4,9 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "same-origin" },
   { key: "X-Frame-Options", value: "DENY" },
+  // Browsers ignore this over plain http, so it changes nothing on localhost.
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
+  // The Content-Security-Policy is different for every request: see src/proxy.ts.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
@@ -17,7 +20,8 @@ const nextConfig: NextConfig = {
   // The embedded database is never used on Vercel.
   outputFileTracingExcludes: process.env.VERCEL ? { "/*": ["node_modules/@electric-sql/pglite/**"] } : undefined,
   // CSV imports accept files up to 2 MB (see previewImport); allow room for form encoding.
-  experimental: { serverActions: { bodySizeLimit: "16mb" } },
+  // src/proxy.ts makes Next.js buffer requests, by default only 10 MB of them: a larger upload would be cut off.
+  experimental: { serverActions: { bodySizeLimit: "16mb" }, proxyClientMaxBodySize: "17mb" },
   poweredByHeader: false,
   async headers() {
     return [

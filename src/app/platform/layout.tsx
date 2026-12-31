@@ -1,7 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PublicShell } from "@/components/brand";
 import { getCurrentUser } from "@/server/auth/session";
 import { getT } from "@/server/i18n";
+import { operatorNeedsTwoStep } from "@/server/access/operator";
 import { openCustomRequests } from "@/server/services/platform-billing";
 import { countOpenVerifications } from "@/server/services/verification";
 import { PlatformTabs } from "./tabs";
@@ -13,6 +14,7 @@ export const metadata = { title: "Platform console", robots: { index: false } };
 export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user?.is_platform_operator) notFound();
+  if (operatorNeedsTwoStep(user)) redirect("/account/two-step?why=platform&next=/platform");
   const t = await getT();
   const [plans, verifications] = await Promise.all([openCustomRequests(user), countOpenVerifications(user)]);
   return (
