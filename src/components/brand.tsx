@@ -27,6 +27,15 @@ export async function PublicShell({ children, wide }: { children: React.ReactNod
       <main id="main" className={cx("page-enter mx-auto w-full flex-1 px-4 py-8 sm:py-12", wide ? "max-w-5xl" : "max-w-md")}>
         {children}
       </main>
+      <footer className="border-t border-line print:hidden">
+        <nav aria-label="TamDan" className="mx-auto flex max-w-5xl flex-wrap gap-x-6 px-4 py-2 text-sm">
+          {(["privacy", "terms"] as const).map((k) => (
+            <Link key={k} href={`/${k}`} className="inline-flex min-h-11 items-center text-ink-muted hover:text-ink">
+              {t(`privacy.legal.${k}`)}
+            </Link>
+          ))}
+        </nav>
+      </footer>
     </div>
   );
 }

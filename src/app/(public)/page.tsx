@@ -89,6 +89,11 @@ export default async function Welcome() {
         <Link href="/certificate" className="inline-flex min-h-11 items-center text-white/85 hover:text-white">
           {t("welcome.checkCertificate")}
         </Link>
+        {(["privacy", "terms"] as const).map((k) => (
+          <Link key={k} href={`/${k}`} className="inline-flex min-h-11 items-center text-white/85 hover:text-white">
+            {t(`privacy.legal.${k}`)}
+          </Link>
+        ))}
         {dev && (
           <>
             <Link href="/dev/demo" className="inline-flex min-h-11 items-center text-white/85 hover:text-white">

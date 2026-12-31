@@ -44,6 +44,11 @@ export default async function SignUp({ searchParams }: { searchParams: Promise<{
           ) : (
             <SignUpForm next={sp.next} email={await invitedEmailFor(sp.next)} />
           )}
+          <p className="mt-3 text-center text-sm">
+            <Link href="/privacy" className="inline-flex min-h-11 items-center text-brand-700 hover:underline">
+              {t("privacy.legal.read")}
+            </Link>
+          </p>
           <p className="mt-4 border-t border-line pt-3 text-center text-sm">
             {t("auth.haveAccount")}{" "}
             <Link href={`/signin${sp.next ? `?next=${encodeURIComponent(sp.next)}` : ""}`} className="inline-flex min-h-11 items-center font-medium text-brand-700 hover:underline">

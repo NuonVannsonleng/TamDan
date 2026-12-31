@@ -10,6 +10,7 @@ const TABS = [
   ["/platform/plans", "platform.tab.plans"],
   ["/platform/verification", "verification.tab"],
   ["/platform/settings", "platform.tab.settings"],
+  ["/platform/ready", "platform.tab.ready"],
 ] as const;
 
 /** `waiting`: requests that need an answer, by tab. */

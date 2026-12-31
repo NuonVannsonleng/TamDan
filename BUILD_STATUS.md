@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-31 (personal data)_
+_Last updated: 2026-12-31 (legal pages and go-live guide)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,17 @@ _Last updated: 2026-12-31 (personal data)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Ready for a real site, part 4: legal pages and the way to go live (2026-12-31)
+
+- **Privacy page and terms** (`/privacy`, `/terms`) in English and Khmer, linked from every public page. They say only what the software does today, and both are marked **Draft: no lawyer has checked them**. The text is in `src/app/(public)/legal-text.ts`. A test checks that every cookie is named and that both languages have the same parts.
+- **What the page promises is built:** counters with network addresses are removed after a day, ended sign-ins and used links after 30 days (`src/server/auth/tidy.ts`, with the scheduled work).
+- **Ready for real schools?** (`/platform/ready`, operators only) checks 14 things on the site it runs on: demo mode, demo data, address, keys, two-step sign-in, database access, file store and more. It says what to do, and which points a program can't see.
+- **Guide for the owner:** `docs/GO_LIVE.md`, a second site with its own database, step by step.
+- The six files of the online demo were moved into its private store with `npm run files:move`.
+- Tests: `tests/go-live.test.ts` (9). All 801 tests in 65 files pass on PostgreSQL 18; on the embedded database 796 pass and 5 that need a server are skipped. Checked in Chrome: 72 checks, phone and desktop, both languages, light and dark.
+- The crash of a test process on Windows (part 2) came back twice in one run, while a build ran beside the tests and the computer had little free memory. The same run alone passed. Memory is the likely cause, not a proven one.
+- **Blockers for real schools:** email is still simulated, so nobody can confirm an address on a real site. A paid plan at Vercel and Supabase, a lawyer's review, and a native Khmer reader are also needed. The real site doesn't exist yet.
 
 ## Ready for a real site, part 3: personal data on request (2026-12-31)
 

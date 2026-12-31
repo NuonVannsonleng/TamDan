@@ -1,6 +1,6 @@
 # Deployment, backup and launch checklist
 
-The owner approved a **demo site on Vercel with synthetic data** on 2026-12-30 (section 1a). A production site with real people, real email or SMS delivery and live payments stay off until the project owner explicitly approves them. This document is what a release specialist works through before asking for that approval.
+The owner approved a **demo site on Vercel with synthetic data** on 2026-12-30 (section 1a). A production site with real people, real email or SMS delivery and live payments stay off until the project owner explicitly approves them. This document is what a release specialist works through before asking for that approval. [GO_LIVE.md](GO_LIVE.md) is the short version for the owner.
 
 ## 1. Environments
 
@@ -19,6 +19,7 @@ The demo is at https://tamdan-six.vercel.app (Vercel project `tamdan`, Supabase 
 | `POSTGRES_URL`, `POSTGRES_URL_NON_POOLING` | Set by the connected **Supabase** database. A Neon database sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` instead; both work |
 | `CRON_SECRET` | A long random text. Without it `/api/cron` answers 404 |
 | `TAMDAN_DEMO_SITE` | `1`: sign-up and password reset are closed, the sign-in form lists the demo people, search engines are told to stay away |
+| `TAMDAN_FILES` | `supabase`: photos and uploads go to the private bucket. The Supabase connection sets the two keys it needs |
 | `APP_URL` | Optional. The project's address on Vercel is used when it is empty |
 
 Load the demo data once, from a computer, with a strong demo password. Put `DATABASE_URL` in the environment for this command only, never in the repository:
@@ -27,7 +28,7 @@ Load the demo data once, from a computer, with a strong demo password. Put `DATA
 TAMDAN_DEMO_PASSWORD='...' DATABASE_URL='...' npm run db:seed
 ```
 
-**Supabase.** TamDan uses only its PostgreSQL database, not its sign-in, storage or web API.
+**Supabase.** TamDan uses its PostgreSQL database and, with `TAMDAN_FILES=supabase`, a private storage bucket (section 4). It does not use its sign-in or its web API.
 - Supabase publishes the `public` schema through a web API. Migration `0012` takes every right away from the roles of that API and turns on row-level security for every table. Also switch the Data API off in the Supabase dashboard; TamDan doesn't need it.
 - The connection is encrypted and the server is verified with Supabase's root certificate (`src/server/db/connection.ts`), which is valid until April 2031.
 - The free plan pauses a project after about a week without activity, holds 500 MB and has no automatic backups. The daily `/api/cron` call should keep it active. Use a paid plan with backups before storing real data.
@@ -58,6 +59,8 @@ npm run build && npm start   # production server on port 3000
 Expected results: the type check finishes clean, every test passes, the migrations report "Database ready", the seed reports its four demo institutions, and `npm start` serves http://localhost:3000. In production mode `/dev/inbox` and `/dev/demo` must return 404.
 
 ## 3. Pre-deployment checklist
+
+The platform console checks the settings a program can see by itself: `/platform/ready` on the site in question. It does not replace this list.
 
 **Configuration**
 - [ ] `DATABASE_URL` points to a managed PostgreSQL that has TLS, automated backups and point-in-time recovery.
@@ -97,6 +100,7 @@ Expected results: the type check finishes clean, every test passes, the migratio
 **Data**
 - [ ] No demo data in production (`institutions.is_demo` is false for every row).
 - [ ] A data retention and deletion policy has been agreed with the institutions. TamDan does not claim to comply with any law by default.
+- [ ] A local lawyer has checked `/privacy` and `/terms`. Their text is in `src/app/(public)/legal-text.ts`; `LEGAL_REVIEWED_ON` there removes the word "Draft". Change the text whenever the software or the hosting changes.
 
 ## 4. Backup and restore
 
@@ -148,7 +152,7 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | Local identity adapter | No social sign-in, simple lockout; two-step sign-in is built in | Approve an identity service, or do a security review of the adapter |
 | Email is simulated | Invitations and verification links must be copied by hand | Connect an approved provider; until then use "Copy invitation link" |
 | Embedded database is single-process | Not suitable for more than one server | Use PostgreSQL (`DATABASE_URL`) for any shared environment |
-| No legal or compliance review | Privacy obligations unknown per country | Get legal review before storing real student data |
+| No legal or compliance review; the privacy page and the terms are drafts | Privacy obligations unknown per country | Get legal review before storing real student data |
 | Accessibility checked by automated rules and manual keyboard passes only | Some screen-reader issues may remain | Test with NVDA or VoiceOver and with a Khmer screen reader |
 | Uploaded files are not virus-scanned | A learner could upload a harmful file that a teacher opens | Files are type-checked and always download as attachments, but add malware scanning before real use |
 | Photos and uploads are in the database unless `TAMDAN_FILES=supabase` is set; requests may be up to 16 MB | Database and backups grow quickly; large requests use server memory | Switch the file store on for real schools (section 4), and set the same limit on the reverse proxy |

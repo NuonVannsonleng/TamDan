@@ -1,0 +1,60 @@
+# Opening a real TamDan site
+
+For the owner of TamDan. The demo stays as it is. Real schools get a **second, separate site** with its own database, so demo data and real data never mix.
+
+**Don't put real people's data in the demo.** Everyone with the demo password can read and change it.
+
+## What must be ready first
+
+| What | Who | Why |
+| --- | --- | --- |
+| An email service and a web address (domain) | You buy it, a developer connects it | Email is still simulated. Without it nobody can confirm an address, so nobody can join |
+| A paid Vercel plan | You | The free plan is for personal use only |
+| A paid Supabase plan | You | The free plan has no backups and can pause |
+| A check of the [privacy page](../src/app/(public)/legal-text.ts) and the terms | A local lawyer | Both are drafts. TamDan doesn't claim to follow any country's law |
+| A check of the Khmer texts | A native speaker | They were written by a machine |
+| A password manager | You | Two keys below can't be replaced when they are lost |
+
+Look at the current prices on the websites of Vercel and Supabase before you decide.
+
+## Set it up
+
+1. **New database.** In Supabase, make a new project in Singapore. Don't reuse `tamdan-db`. Switch the Data API off, and check that daily backups are on.
+2. **New site.** In Vercel, make a second project from the same GitHub repository. Connect the new database to it, for Production only.
+3. **Its own branch.** In the settings of the new project, choose a branch named `live` as the production branch. The demo keeps following `main`. So every change is seen on the demo first, and reaches real schools when `main` is merged into `live`.
+4. **Settings.** Add these to the new project, for Production only:
+
+   | Name | Value |
+   | --- | --- |
+   | `APP_URL` | The https address of the real site |
+   | `TAMDAN_SECRET_KEY` | A new random text of 32 characters or more. **Keep a copy in the password manager** |
+   | `CRON_SECRET` | Another random text of 32 characters |
+   | `TAMDAN_FILES` | `supabase` |
+
+   This makes a random text on your computer: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
+
+   Leave these out: `TAMDAN_DEMO_SITE`, `TAMDAN_DEV_TOOLS`, `TAMDAN_DEMO_PASSWORD`, `TAMDAN_PAYMENTS_LIVE`, `TAMDAN_WEBHOOKS_LIVE`.
+5. **Publish.** The first build makes the tables and the private file store. Don't run `npm run db:seed` here: it loads the demo schools.
+6. **Your operator account.** Sign up on the new site, confirm your email and switch on two-step sign-in under Account. Then run this once in the SQL editor of the new Supabase project, with your address:
+
+   ```sql
+   update users set is_platform_operator = true where email = 'you@your-domain';
+   ```
+7. **Check.** Open `/platform/settings` and fill in your business name, address and payment instructions. Then open `/platform/ready` and work through every line that says "Fix this" or "Check yourself".
+
+## Before the first school
+
+- **Practise a restore** with a backup of the new database: [DEPLOYMENT.md, section 4](DEPLOYMENT.md#4-backup-and-restore). Keep `TAMDAN_BACKUP_KEY` in the password manager, apart from the backups.
+- **Try the whole way yourself** with invented names: make a school, invite a teacher and a parent, take attendance, issue an invoice. Then suspend that school in the platform console: TamDan has no button that deletes a whole school.
+- **Agree with the school** which data it enters, how long it keeps them, and whom to call when something goes wrong.
+- **Start with one small school** for a few weeks.
+
+## Every week
+
+- Look at open invoices, custom plan requests and the blue tick requests in the platform console.
+- Make one encrypted backup (`npm run db:backup`) and keep it with another company than Supabase.
+- Look at failed builds in Vercel. When one fails, the last good version stays online.
+
+## Later, each with its own approval
+
+Real KHQR payments, phone messages and Telegram, webhooks. All of them are simulated until you approve and test them ([DEPLOYMENT.md](DEPLOYMENT.md), sections 3 and 6).

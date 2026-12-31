@@ -283,7 +283,8 @@
     "tab": {
       "invoices": "Invoices",
       "plans": "Plans",
-      "settings": "Settings"
+      "settings": "Settings",
+      "ready": "Ready?"
     },
     "filter": {
       "all": "All",
@@ -369,6 +370,45 @@
       "declineReason": "Reason, shown to the owner",
       "waiting": "{n} waiting",
       "for": "For {name}"
+    },
+    "ready": {
+      "title": "Ready for real schools?",
+      "intro": "Checks the settings of the site you are on now. Do everything here before the first real school joins.",
+      "count": "To fix: {fix}. Check yourself: {look}. Done: {ok}.",
+      "state": {
+        "fix": "Fix this",
+        "look": "Check yourself",
+        "ok": "Done"
+      },
+      "limits": "This page checks settings, not laws. It is no proof that the site is secure or allowed. The full guide is docs/GO_LIVE.md in the project.",
+      "demo": "Demo mode and test tools are off",
+      "demoHow": "This site runs as a demo or with test tools. Real schools need a separate site, without TAMDAN_DEMO_SITE and TAMDAN_DEV_TOOLS.",
+      "demoData": "No demo schools or demo people",
+      "demoDataHow": "Demo data is in this database. Start the real site with a new, empty database.",
+      "address": "The site has a secure address",
+      "addressHow": "Set APP_URL to the https address of the site. Links in invitations use it.",
+      "secretKey": "The secret key is set",
+      "secretKeyHow": "Set TAMDAN_SECRET_KEY to at least 32 random characters and keep a copy in a password manager. Two-step sign-in needs it.",
+      "scheduler": "Scheduled work can run",
+      "schedulerHow": "Set CRON_SECRET to at least 16 random characters. Without it, reminders and the clean-up don't run every day.",
+      "operators": "Every platform operator uses two-step sign-in",
+      "operatorsHow": "At least one operator still signs in with only a password. They turn it on under Account.",
+      "walls": "The database is closed to outsiders",
+      "wallsHow": "A table has no row rules, or the web API of the host can read it. Publish the site again so that the migrations run, and don't use it before this is done.",
+      "files": "Photos and files are in the private store",
+      "filesHow": "Set TAMDAN_FILES to supabase. Files are in the database now, which makes it large and slow.",
+      "seller": "Your business address is filled in",
+      "sellerHow": "Fill in name and address under Settings. Invoices, the privacy page and the terms show them.",
+      "email": "Emails are really sent",
+      "emailHow": "Email is simulated. New people can't confirm their address or reset a password, so nobody can join a real site yet. An email service has to be connected first.",
+      "legal": "A lawyer has checked the privacy page and the terms",
+      "legalHow": "Both pages still say Draft. After the review, put the date in legal-text.ts.",
+      "backups": "Backups run every day and a restore was practised",
+      "backupsHow": "Look in the database host's dashboard: daily backups must be on. Practise one restore before launch.",
+      "plans": "The hosting plans allow a business",
+      "plansHow": "The free plan of Vercel is for personal use only, and the free plan of Supabase has no backups. Look at your plans there.",
+      "payments": "KHQR payments are in test mode",
+      "paymentsHow": "Real payments are switched on. Make sure that you approved this and tried it with a very small payment."
     }
   }
 }

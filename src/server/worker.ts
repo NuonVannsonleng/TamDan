@@ -1,5 +1,6 @@
 import { deliverDue } from "./services/messaging-core";
 import { sweepFiles } from "./files";
+import { tidySignIns } from "./auth/tidy";
 import { runSubscriptionTicks } from "./services/subscriptions";
 import { deliverWebhooks } from "./services/webhooks-core";
 import { checkWaitingPayments } from "./services/online-payments";
@@ -9,7 +10,7 @@ const SUBSCRIPTIONS_EVERY_MS = 60 * 60_000;
 const g = globalThis as unknown as { __tamdanWorker?: NodeJS.Timeout; __tamdanWork?: { busy: boolean; at: number; subscriptionsAt: number } };
 
 /**
- * Sends what is due: messages, webhooks, payment checks and, once an hour, subscription notices and leftover files.
+ * Sends what is due: messages, webhooks, payment checks and, once an hour, subscription notices, leftover files and old sign-ins.
  * Several processes may do this at once: deliveries are claimed with row locks.
  */
 export async function runDueWork({ all = false }: { all?: boolean } = {}): Promise<boolean> {
@@ -25,6 +26,7 @@ export async function runDueWork({ all = false }: { all?: boolean } = {}): Promi
       w.subscriptionsAt = Date.now();
       await runSubscriptionTicks();
       await sweepFiles();
+      await tidySignIns();
     }
     return true;
   } catch (e) {

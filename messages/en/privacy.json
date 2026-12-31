@@ -57,6 +57,16 @@
       "operator": "An operator of the platform can't delete their account here.",
       "lastOwner": "You are the only owner of an institution. Make someone else an owner first.",
       "lastOwnerOf": "You are the only owner of {institution}. Make someone else an owner first."
+    },
+    "legal": {
+      "privacy": "Privacy",
+      "terms": "Terms of use",
+      "updated": "Last changed on {date}",
+      "draft": "This page is a draft",
+      "draftBody": "It describes how TamDan works today, but no lawyer has checked it yet. Don't rely on it as a contract or as legal advice.",
+      "contact": "Who runs this site",
+      "noContact": "The operator hasn't entered a name and address yet.",
+      "read": "How TamDan handles your data"
     }
   }
 }

@@ -82,7 +82,7 @@ To become a platform operator with your own account, run `npx tsx scripts/make-o
 | `npm run db:migrate` | Apply database migrations |
 | `npm run db:seed` | Load synthetic demo data (idempotent) |
 | `TEST_PG_URL=postgres://… npm test` | The same tests on a real PostgreSQL server on this computer, each file in its own temporary database. Add `TEST_PG_BIN` (folder of the PostgreSQL tools) to also practise a restore. |
-| `npm run db:backup` | One encrypted backup of the PostgreSQL database. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#4-backup-and-restore). |
+| `npm run db:backup` | One encrypted backup of the PostgreSQL database. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#4-backup-and-restore). For a real site, start with [docs/GO_LIVE.md](docs/GO_LIVE.md). |
 | `npm run db:restore -- <file>` | Restore a backup into an empty database and compare every table. |
 | `npm run files:move` | Move photos and uploads from the database to the private file store (needs `TAMDAN_FILES=supabase`). |
 | `npx tsx scripts/load-test.ts <address> 50,200` | Many people at once, for a server on this computer only. |

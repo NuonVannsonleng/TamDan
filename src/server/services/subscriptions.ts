@@ -500,6 +500,12 @@ export async function publicTerms(): Promise<{ trialDays: number; graceDays: num
   return { trialDays: s.trial_days, graceDays: s.grace_days };
 }
 
+/** Who runs this site, as the operator entered it for invoices. The details are empty until then. */
+export async function operatorContact(): Promise<{ name: string; details: string }> {
+  const [s] = await systemQuery<{ name: string; details: string }>("select seller_name as name, seller_details as details from platform_settings");
+  return { name: s.name, details: s.details.trim() };
+}
+
 export interface Usage {
   students: number;
   campuses: number;
