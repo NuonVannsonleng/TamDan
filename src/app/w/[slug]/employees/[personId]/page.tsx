@@ -108,6 +108,11 @@ export default async function EmployeeProfilePage({ params }: { params: Promise<
         back={can(ctx, "employees.view") ? { href: `/w/${slug}/employees`, label: t("people.employees.title") } : undefined}
         actions={
           <>
+            {can(ctx, "ownership.manage") && (
+              <LinkButton href={`/w/${slug}/personal-data/${personId}`} variant="secondary">
+                {t("privacy.link")}
+              </LinkButton>
+            )}
             {moduleEnabled(ctx, "contracts") && can(ctx, "contracts.manage") && (
               <LinkButton href={`/w/${slug}/contracts?person=${personId}`} variant="secondary">
                 <FileSignature aria-hidden className="h-4 w-4" />

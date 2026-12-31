@@ -1,20 +1,21 @@
-import { Monitor, ShieldCheck } from "lucide-react";
+import { Download, Monitor, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/brand";
-import { Badge, Card, CardHeader, DefList, LinkButton } from "@/components/ui";
-import { ActionButton } from "@/components/form";
+import { Alert, Badge, buttonClass, Card, CardHeader, DefList, LinkButton } from "@/components/ui";
+import { ActionButton, ActionForm, CheckboxField, SubmitButton, TextField } from "@/components/form";
 import { ThemeChoice } from "@/components/theme";
 import { getT } from "@/server/i18n";
 import { requireUser } from "@/server/auth/session";
 import { listSessions } from "@/server/services/accounts";
 import { twoStepClosed, twoStepState } from "@/server/services/two-step";
-import { revokeSessionAction, revokeOtherSessionsAction } from "../actions";
+import { deleteBlockers } from "@/server/services/account-data";
+import { deleteAccountAction, revokeSessionAction, revokeOtherSessionsAction } from "../actions";
 
 export const metadata = { title: "Account" };
 
 export default async function Account() {
   const user = await requireUser("/account");
   const t = await getT();
-  const [sessions, twoStep] = await Promise.all([listSessions(user.id), twoStepState(user.id)]);
+  const [sessions, twoStep, blockers] = await Promise.all([listSessions(user.id), twoStepState(user.id), deleteBlockers(user.id)]);
   const closed = twoStepClosed();
   return (
     <PublicShell wide>
@@ -71,6 +72,40 @@ export default async function Account() {
               </li>
             ))}
           </ul>
+        </Card>
+        <Card>
+          <CardHeader title={t("privacy.account.copyTitle")} description={t("privacy.account.copyBody")} />
+          <div className="flex flex-wrap gap-2 p-5">
+            <a href="/api/account/data" download className={buttonClass("secondary")}>
+              <Download aria-hidden className="h-4 w-4" />
+              {t("privacy.download.page")}
+            </a>
+            <a href="/api/account/data?format=json" download className={buttonClass("ghost")}>
+              {t("privacy.download.json")}
+            </a>
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title={t("privacy.account.deleteTitle")} description={t("privacy.account.deleteBody")} />
+          <div className="p-5">
+            {blockers.length > 0 ? (
+              <Alert tone="info">
+                {blockers.map((b) => (
+                  <p key={b.institution ?? b.key}>{b.institution ? t("privacy.account.lastOwnerOf", { institution: b.institution }) : t(b.key)}</p>
+                ))}
+              </Alert>
+            ) : (
+              <details>
+                <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-danger">{t("privacy.account.deleteOpen")}</summary>
+                <ActionForm action={deleteAccountAction} redirectTo="/" refresh={false} successMessage={t("privacy.account.deleted")} className="mt-3 max-w-sm space-y-4">
+                  <TextField name="password" type="password" autoComplete="current-password" label={t("auth.password")} required />
+                  {twoStep && <TextField name="code" autoComplete="one-time-code" label={t("privacy.account.code")} required />}
+                  <CheckboxField name="understood" label={t("privacy.account.understood")} required />
+                  <SubmitButton variant="danger">{t("privacy.account.deleteButton")}</SubmitButton>
+                </ActionForm>
+              </details>
+            )}
+          </div>
         </Card>
         <LinkButton href="/home" variant="secondary">
           {t("workspaces.title")}

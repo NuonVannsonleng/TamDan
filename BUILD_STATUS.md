@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-31 (files outside the database)_
+_Last updated: 2026-12-31 (personal data)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,16 @@ _Last updated: 2026-12-31 (files outside the database)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Ready for a real site, part 3: personal data on request (2026-12-31)
+
+- **A copy** (`src/server/services/personal-data.ts`): an owner opens a learner's or employee's profile → **Personal data** and downloads everything the institution holds, as a page to read or as JSON. Confidential help requests are never in it, and the page says so in general, so nobody learns that one exists.
+- **Erasing somebody who has left:** the owner types the name to confirm. Names, contacts, family links, homework, report cards, the admission form, comments, reasons and access go. Classes, attendance and results stay without a name, and invoices, receipts, payroll and certificates stay as issued. Guardians who are there only because of this learner go too, and the page names them first. Active people, owners and guardians of others can't be erased. It also works in a read-only workspace.
+- **One's own account** (Account page): a copy, and deleting it with the password and the two-step code. The only owner of an institution must hand over first. Closed on the demo site.
+- One list (`src/server/personal-data-rules.ts`) says what happens to every table. A test fails when a new table points to a person and isn't on it. The database itself refuses to give an erased record a name again (migration 0017).
+- Tests: `tests/personal-data.test.ts` (14). After erasing, a search through every text field of the database finds the person only in issued documents. All 792 tests in 64 files pass on PostgreSQL 18.
+- Checked in Chrome: copy, refusal for five other roles, erasing, wrong name, wrong password, phone and desktop.
+- Limits: a member's own account keeps its name on work they did until they delete the account. Backups keep erased people until the backup is deleted. The headings in a copy are in English. How long records must be kept is for the institution to find out.
 
 ## Ready for a real site, part 2: photos and files outside the database (2026-12-31)
 

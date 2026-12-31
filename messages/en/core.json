@@ -474,6 +474,10 @@
     "actions": {
       "account_password_reset": "Password reset",
       "account_recovery_code_used": "Signed in with a recovery code",
+      "account_data_downloaded": "Account data downloaded",
+      "account_deleted": "Account deleted",
+      "person_data_downloaded": "Copy of a person's data downloaded",
+      "person_erased": "Person erased",
       "account_recovery_codes_replaced": "New recovery codes made",
       "account_two_step_off": "Two-step sign-in turned off",
       "account_two_step_on": "Two-step sign-in turned on",

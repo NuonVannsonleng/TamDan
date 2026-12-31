@@ -134,6 +134,8 @@ TAMDAN_BACKUP_KEY=… RESTORE_URL=postgres://… npm run db:restore -- backups/<
 - `npm run db:backup` also copies new files, encrypted, to `backups/files`. `npm run db:restore -- <file> --files` puts back those the store lacks.
 - To go back to the database, unset `TAMDAN_FILES`. Files already in the bucket stay readable as long as the two Supabase settings are there.
 
+**After a restore, erase again.** A backup still holds people who were erased after it was made. The audit log of the old database lists them as `person.erased` and `account.deleted` with their ids. Keep that list apart from the backups, and delete old backups on a schedule.
+
 ## 5. Migrations
 
 Migrations in `db/migrations` run in filename order and are recorded in `schema_migrations`. Never edit a migration that has been applied; add a new numbered file instead. Take a backup before each production migration.

@@ -70,6 +70,17 @@ async function checkPassword(userId: string, password: string) {
   if (!u || !(await verifyPassword(password, u.password_hash))) throw invalid({ password: "twoStep.error.password" });
 }
 
+/** Is it really them? For things that can't be undone. Call this before the transaction and confirmCode in it. */
+export async function confirmPassword(userId: string, password: string) {
+  await checkPassword(userId, password);
+  await limitCodes(userId);
+}
+/** Asks for a code only when two-step sign-in is on. */
+export async function confirmCode(tx: Queryable, userId: string, code: string) {
+  if (!(await one(tx, "select 1 from user_two_step where user_id=$1 and confirmed_at is not null", [userId]))) return;
+  if (!(await useCode(tx, userId, code))) throw invalid({ code: "twoStep.error.code" });
+}
+
 // ───────────── Turning it on and off ─────────────
 
 export interface Person {

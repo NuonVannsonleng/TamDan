@@ -478,6 +478,10 @@
     "actions": {
       "account_password_reset": "បានកំណត់ពាក្យសម្ងាត់ឡើងវិញ",
       "account_recovery_code_used": "បានចូលដោយកូដសង្គ្រោះ",
+      "account_data_downloaded": "បានទាញយកទិន្នន័យគណនី",
+      "account_deleted": "បានលុបគណនី",
+      "person_data_downloaded": "បានទាញយកច្បាប់ចម្លងទិន្នន័យបុគ្គល",
+      "person_erased": "បានលុបបុគ្គល",
       "account_recovery_codes_replaced": "បានបង្កើតកូដសង្គ្រោះថ្មី",
       "account_two_step_off": "បានបិទការចូលពីរជំហាន",
       "account_two_step_on": "បានបើកការចូលពីរជំហាន",

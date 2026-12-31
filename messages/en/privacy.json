@@ -1,0 +1,62 @@
+{
+  "privacy": {
+    "title": "Personal data",
+    "intro": "What {institution} holds about {name}.",
+    "link": "Personal data",
+    "download": {
+      "title": "Get a copy",
+      "body": "Everything in this workspace about this person: profile, family, classes, attendance, results, invoices, payments and more. Check who is asking before you hand it over.",
+      "page": "Download to read",
+      "json": "Download as data (JSON)",
+      "files": "Files the person handed in are listed by name. Open them from the assignment.",
+      "confidential": "Help requests on confidential topics are never part of a copy. The person can ask whoever answers that topic.",
+      "english": "The headings in the file are in English."
+    },
+    "erase": {
+      "title": "Erase this person",
+      "body": "For someone who has left and whose data you may no longer keep. It can't be undone.",
+      "law": "First check how long the law or your own rules tell you to keep school records. TamDan doesn't know this.",
+      "goes": "What goes",
+      "goes1": "Name, contact details, birth date, emergency contacts and family links",
+      "goes2": "Homework texts and files, report cards, the admission form and private HR notes",
+      "goes3": "Comments, reasons, help messages and their access to this workspace",
+      "stays": "What stays",
+      "stays1": "Classes, attendance and results, without a name, so that totals stay right",
+      "stays2": "Invoices, receipts, payroll and certificates, exactly as they were issued, with the name on them",
+      "stays3": "Their own TamDan account. They delete it themselves under Account",
+      "stays4": "Copies in backups, until those backups are deleted",
+      "guardians": "These guardians are here only because of this learner and are erased too:",
+      "blocked": "This record can't be erased yet",
+      "typeName": "To confirm, type the name: {name}",
+      "understood": "I have checked that we may delete this data, and I know it can't be undone.",
+      "button": "Erase for good",
+      "done": "The person was erased",
+      "wrongName": "This isn't the same name.",
+      "already": "This record was erased and can't be changed.",
+      "erased": "This person was erased. Only records without a name and issued documents are left."
+    },
+    "blocker": {
+      "yourself": "This is your own record.",
+      "activeStudent": "The learner is still active. First change the status to withdrawn, graduated or archived.",
+      "activeEmployee": "The employee is still active. Offboard them first.",
+      "owner": "This person is an owner. Another owner must end that role first.",
+      "roles": "This person still has a role in this workspace. End it under Members first.",
+      "guardian": "This person is a guardian of a learner. Remove that link first."
+    },
+    "account": {
+      "copyTitle": "Your data",
+      "copyBody": "A copy of what TamDan keeps about your account: devices, workspaces, applications and activity. For your school records, ask your school.",
+      "deleteTitle": "Delete your account",
+      "deleteBody": "You lose access to every workspace at once. Schools keep the records they made about you; ask them if you want those erased. It can't be undone.",
+      "deleteButton": "Delete my account",
+      "deleteOpen": "I want to delete my account",
+      "code": "Code from your app or a recovery code",
+      "understood": "I know that this can't be undone.",
+      "deleted": "Your account was deleted.",
+      "demo": "Accounts can't be deleted on the demo site, because many people share them.",
+      "operator": "An operator of the platform can't delete their account here.",
+      "lastOwner": "You are the only owner of an institution. Make someone else an owner first.",
+      "lastOwnerOf": "You are the only owner of {institution}. Make someone else an owner first."
+    }
+  }
+}

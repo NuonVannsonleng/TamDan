@@ -15,6 +15,7 @@ import {
   revokeSession,
   revokeOtherSessions,
 } from "@/server/services/accounts";
+import { deleteAccount } from "@/server/services/account-data";
 import { confirmTwoStep, newRecoveryCodes, startTwoStep, turnOffTwoStep } from "@/server/services/two-step";
 import { qrPath } from "@/lib/qr";
 import { getCurrentUser, setSessionCookie, clearSessionCookie, getSessionToken, requestMeta, setPendingCookie, getPendingToken, clearPendingCookie } from "@/server/auth/session";
@@ -87,6 +88,15 @@ export async function newRecoveryCodesAction(fd: FormData) {
 
 export async function turnOffTwoStepAction(fd: FormData) {
   return run(async () => turnOffTwoStep(await signedIn(), { password: String(fd.get("password") ?? ""), code: String(fd.get("code") ?? "") }));
+}
+
+export async function deleteAccountAction(fd: FormData) {
+  return run(async () => {
+    const u = await signedIn();
+    if (fd.get("understood") !== "on") throw new AppError("validation", "error.validation", { understood: "v.required" });
+    await deleteAccount(u.id, { password: String(fd.get("password") ?? ""), code: String(fd.get("code") ?? "") });
+    await clearSessionCookie();
+  });
 }
 
 export async function signOutAction() {

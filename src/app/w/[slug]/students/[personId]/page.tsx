@@ -108,6 +108,11 @@ export default async function StudentProfilePage({ params, searchParams }: { par
                 {t("progression.transcript.title")}
               </LinkButton>
             )}
+            {can(ctx, "ownership.manage") && (
+              <LinkButton href={`/w/${slug}/personal-data/${personId}`} variant="secondary">
+                {t("privacy.link")}
+              </LinkButton>
+            )}
             {canEdit && (
               <LinkButton href={`${base}/edit`} variant="secondary">
                 <Pencil aria-hidden className="h-4 w-4" />

@@ -191,12 +191,13 @@ export async function systemTx<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>
   return db.transaction(fn);
 }
 
-/** Refusals raised by the plan guard in migration 0008 → what the person is told. */
+/** Refusals raised by the plan guard in migration 0008 and other triggers → what the person is told. */
 const PLAN_ERRORS: Record<string, string> = {
   TD001: "error.planReadOnly",
   TD002: "error.planModule",
   TD003: "error.planStudentLimit",
   TD004: "error.planCampusLimit",
+  TD005: "privacy.erase.already", // migration 0017
 };
 function planError(e: unknown): unknown {
   const key = PLAN_ERRORS[(e as { code?: string })?.code ?? ""];
