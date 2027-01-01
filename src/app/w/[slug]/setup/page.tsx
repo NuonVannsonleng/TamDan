@@ -146,6 +146,7 @@ async function Step2({ ctx, t }: { ctx: WorkspaceCtx; t: TFn }) {
         <div className="p-4 sm:p-5">
           <StructureForm
             slug={inst.slug}
+            type={inst.type}
             labels={inst.labels as Record<string, string>}
             defaults={{ ...tpl.labels, ...tpl.lists }}
             modules={inst.modules as Record<string, boolean>}

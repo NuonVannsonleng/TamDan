@@ -12,7 +12,7 @@
       "setup": {
         "title": "Set up your school",
         "s1": "Open [[nav.setup]]. It shows six steps and what is still missing.",
-        "s2": "Under [[setup.modulesTitle]], switch off what you don't need yet. You can switch it on later.",
+        "s2": "To begin small, press [[setup.basics]] under [[setup.modulesTitle]]. You can switch on more later.",
         "s3": "Add the school year, your first class and your people.",
         "s4": "Press [[setup.finish]] in the last step."
       },

@@ -11,6 +11,17 @@ _Last updated: 2027-01-01 (pilot school: feedback)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
+## Ready for a pilot school, part 3: start small (2027-01-01)
+
+- **Only the basics:** a button in setup step 2 and in the settings ticks students, employees, academics, attendance, announcements and reports, and nothing else. "Usual choice" ticks the normal selection again. Nothing changes before saving, and modules can be switched on later.
+- **How it is going:** a card in the platform console for each institution. People per role, how many used TamDan in the last 7 days, open invitations, feedback, and for four weeks the classes, submitted registers and news. Counts only. The privacy page says so in both languages.
+- Classes come from the timetable, also for days nobody has opened. Without that, a school that takes no attendance would have looked fine.
+- **[docs/PILOT.md](docs/PILOT.md):** which school fits, what to agree on first, a plan for each week, questions for the last meeting, and a draft message to a school in English and Khmer.
+- Files: `src/server/services/pilot.ts`, `src/app/w/[slug]/settings/module-presets.tsx`. Tests in `tests/pilot.test.ts` (4).
+- Checked on a production build: a new school made on a phone in WebKit, basics chosen, saved and still there after a reload, short menu and short guide, gradebook switched on again in the settings. The console card in Chrome on a computer and a phone. The printed teacher guide fits on one page.
+- All 837 tests in 70 files pass on PostgreSQL 18; on the embedded database 831 pass and 6 that need a server are skipped. In an earlier PostgreSQL run, at the same time as the embedded one, a test process crashed (exit 3221226505, this time in `tests/leave.test.ts`). The cause is still unknown. Alone, that file passed 3 times out of 3, and the next full run was clean.
+- **Waits for the owner:** a school that agrees, and the real site ([docs/GO_LIVE.md](docs/GO_LIVE.md)). The plan has not been tried with a real school. Its targets are suggestions.
+
 ## Ready for a pilot school, part 2: a guide for each role (2027-01-01)
 
 - **Guide** is in the menu of every page. It shows the 6 to 12 things a role does most often, in 2 to 4 steps each, with a button to the page. English and Khmer, and a layout for paper.

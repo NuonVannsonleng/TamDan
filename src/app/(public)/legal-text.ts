@@ -33,7 +33,7 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
         "Feedback you send to TamDan: your message, your institution and role, the kind of page and the kind of device.",
       ],
     },
-    { title: "Who can see it", text: ["People at the school, each only what their role needs. Another school can't see it.", "Guardians see a learner only after the school has confirmed the link, and only the parts the school allows.", "Help requests on a confidential topic are shown only to the people who answer that topic, not to the school's owner.", "The operator of TamDan sees the names, plans and invoices of institutions, and a registration document while it is being checked. In feedback the operator sees the institution and the role, not the name; the school can't see it. The people who run the servers can technically reach the database. They may do so only to repair, protect or restore it."] },
+    { title: "Who can see it", text: ["People at the school, each only what their role needs. Another school can't see it.", "Guardians see a learner only after the school has confirmed the link, and only the parts the school allows.", "Help requests on a confidential topic are shown only to the people who answer that topic, not to the school's owner.", "The operator of TamDan sees the names, plans and invoices of institutions, and counts of how they use TamDan, such as people per role and registers per week. The operator also sees a registration document while it is being checked. In feedback the operator sees the institution and the role, not the name; the school can't see it. The people who run the servers can technically reach the database. They may do so only to repair, protect or restore it."] },
     {
       title: "Where it is",
       text: [
@@ -62,7 +62,7 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
         "មតិយោបល់ដែលអ្នកផ្ញើទៅ TamDan៖ សាររបស់អ្នក គ្រឹះស្ថាន និងតួនាទីរបស់អ្នក ប្រភេទទំព័រ និងប្រភេទឧបករណ៍។",
       ],
     },
-    { title: "អ្នកណាអាចមើលបាន", text: ["មនុស្សនៅសាលា ម្នាក់ៗមើលបានតែអ្វីដែលតួនាទីរបស់គេត្រូវការ។ សាលាផ្សេងមិនអាចមើលបានទេ។", "អាណាព្យាបាលមើលឃើញសិស្សបាន លុះត្រាតែសាលាបានបញ្ជាក់ទំនាក់ទំនង ហើយមើលបានតែផ្នែកដែលសាលាអនុញ្ញាត។", "សំណើជំនួយលើប្រធានបទសម្ងាត់ បង្ហាញតែចំពោះអ្នកដែលឆ្លើយប្រធានបទនោះ មិនបង្ហាញម្ចាស់សាលាទេ។", "អ្នកដំណើរការ TamDan មើលឃើញឈ្មោះ គម្រោង និងវិក្កយបត្ររបស់គ្រឹះស្ថាន ព្រមទាំងឯកសារចុះបញ្ជីនៅពេលកំពុងពិនិត្យ។ ក្នុងមតិយោបល់ អ្នកដំណើរការឃើញគ្រឹះស្ថាន និងតួនាទី មិនឃើញឈ្មោះទេ ហើយសាលាមិនអាចមើលមតិយោបល់នោះបានទេ។ អ្នកថែទាំម៉ាស៊ីនមេអាចចូលដល់មូលដ្ឋានទិន្នន័យតាមបច្ចេកទេស។ ពួកគេអាចធ្វើដូច្នេះបានតែដើម្បីជួសជុល ការពារ ឬស្ដារវាឡើងវិញប៉ុណ្ណោះ។"] },
+    { title: "អ្នកណាអាចមើលបាន", text: ["មនុស្សនៅសាលា ម្នាក់ៗមើលបានតែអ្វីដែលតួនាទីរបស់គេត្រូវការ។ សាលាផ្សេងមិនអាចមើលបានទេ។", "អាណាព្យាបាលមើលឃើញសិស្សបាន លុះត្រាតែសាលាបានបញ្ជាក់ទំនាក់ទំនង ហើយមើលបានតែផ្នែកដែលសាលាអនុញ្ញាត។", "សំណើជំនួយលើប្រធានបទសម្ងាត់ បង្ហាញតែចំពោះអ្នកដែលឆ្លើយប្រធានបទនោះ មិនបង្ហាញម្ចាស់សាលាទេ។", "អ្នកដំណើរការ TamDan មើលឃើញឈ្មោះ គម្រោង និងវិក្កយបត្ររបស់គ្រឹះស្ថាន និងចំនួននៃការប្រើប្រាស់ TamDan ដូចជាចំនួនមនុស្សក្នុងតួនាទីនីមួយៗ និងចំនួនបញ្ជីវត្តមានក្នុងមួយសប្តាហ៍។ អ្នកដំណើរការក៏ឃើញឯកសារចុះបញ្ជីនៅពេលកំពុងពិនិត្យ។ ក្នុងមតិយោបល់ អ្នកដំណើរការឃើញគ្រឹះស្ថាន និងតួនាទី មិនឃើញឈ្មោះទេ ហើយសាលាមិនអាចមើលមតិយោបល់នោះបានទេ។ អ្នកថែទាំម៉ាស៊ីនមេអាចចូលដល់មូលដ្ឋានទិន្នន័យតាមបច្ចេកទេស។ ពួកគេអាចធ្វើដូច្នេះបានតែដើម្បីជួសជុល ការពារ ឬស្ដារវាឡើងវិញប៉ុណ្ណោះ។"] },
     {
       title: "ទិន្នន័យនៅទីណា",
       text: [

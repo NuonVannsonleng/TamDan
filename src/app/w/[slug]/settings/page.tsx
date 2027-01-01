@@ -41,6 +41,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
           <div className="p-4 sm:p-5">
             <LabelsModulesForm
               slug={slug}
+              type={inst.type}
               labels={inst.labels as Record<string, string>}
               defaults={{ ...TEMPLATES[inst.type].labels, ...TEMPLATES[inst.type].lists }}
               modules={inst.modules as Record<string, boolean>}

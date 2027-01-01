@@ -1,8 +1,9 @@
 "use client";
 import { ActionForm, CheckboxField, SubmitButton, TextField } from "@/components/form";
 import { useT } from "@/components/i18n";
-import { LABEL_KEYS, LIST_KEYS, MODULES } from "@/lib/templates";
+import { LABEL_KEYS, LIST_KEYS, MODULES, type InstitutionType } from "@/lib/templates";
 import { WorkingDaysError } from "../calendar/client";
+import { ModulePresets } from "../settings/module-presets";
 import { saveStructureAction } from "./actions";
 
 /** Step 2: rename labels (display only), turn modules off, choose working days. */
@@ -12,8 +13,10 @@ export function StructureForm({
   defaults,
   modules,
   workingDays,
+  type,
 }: {
   slug: string;
+  type: InstitutionType;
   labels: Record<string, string>;
   defaults: Record<string, string>;
   modules: Record<string, boolean>;
@@ -38,6 +41,7 @@ export function StructureForm({
       <fieldset>
         <legend className="font-semibold">{t("setup.modulesTitle")}</legend>
         <p className="mb-3 text-sm text-ink-muted">{t("setup.modulesHint")}</p>
+        <ModulePresets type={type} />
         <div className="grid gap-3 sm:grid-cols-2">
           {MODULES.map((m) => (
             <CheckboxField key={m} name={`module.${m}`} label={t(`module.${m}`)} defaultChecked={modules[m] !== false} />

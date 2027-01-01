@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { ActionForm, SelectField, SubmitButton, TextField, CheckboxField, inputClass } from "@/components/form";
 import { useT } from "@/components/i18n";
-import { LABEL_KEYS, LIST_KEYS, MODULES, MODULE_REQUIRES, planIncludes } from "@/lib/templates";
+import { LABEL_KEYS, LIST_KEYS, MODULES, MODULE_REQUIRES, planIncludes, type InstitutionType } from "@/lib/templates";
+import { ModulePresets } from "./module-presets";
 import { updateSettingsAction, addCampusAction, renameCampusAction } from "./actions";
 
 export function GeneralSettingsForm({ slug, inst, verified }: { slug: string; verified: boolean; inst: { name: string; timezone: string; language: string; country: string; currency: string } }) {
@@ -89,8 +90,10 @@ export function LabelsModulesForm({
   workingDays,
   submitLabel,
   redirectTo,
+  type,
 }: {
   slug: string;
+  type: InstitutionType;
   labels: Record<string, string>;
   defaults: Record<string, string>;
   modules: Record<string, boolean>;
@@ -121,6 +124,7 @@ export function LabelsModulesForm({
       <fieldset>
         <legend className="font-semibold">{t("setup.modulesTitle")}</legend>
         <p className="mb-3 text-sm text-ink-muted">{t("setup.modulesHint")}</p>
+        <ModulePresets type={type} />
         <div className="grid gap-3 sm:grid-cols-2">
           {MODULES.map((m) => (
             <CheckboxField

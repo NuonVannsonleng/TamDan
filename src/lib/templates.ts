@@ -68,6 +68,9 @@ export const OPTIONAL_MODULES: readonly ModuleKey[] = [
 /** Included in every TamDan plan. All other modules depend on the plan. */
 export const CORE_MODULES: readonly ModuleKey[] = ["students", "employees", "academics", "attendance", "announcements", "reports", "offlineAttendance"];
 
+/** Enough for a small school to begin with: people, timetable, attendance and news. */
+export const BASIC_MODULES: readonly ModuleKey[] = ["students", "employees", "academics", "attendance", "announcements", "reports"];
+
 /** How plan pages group the modules that depend on the plan. */
 export const PLAN_MODULE_GROUPS: { key: string; modules: readonly ModuleKey[] }[] = [
   { key: "learning", modules: ["gradebook", "assignments", "progression", "registration", "competencies", "admissions"] },

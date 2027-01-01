@@ -409,6 +409,18 @@
       "plansHow": "The free plan of Vercel is for personal use only, and the free plan of Supabase has no backups. Look at your plans there.",
       "payments": "KHQR payments are in test mode",
       "paymentsHow": "Real payments are switched on. Make sure that you approved this and tried it with a very small payment."
+    },
+    "progress": {
+      "title": "How it is going",
+      "hint": "Counts only. They show whether people really use TamDan.",
+      "setup": "Setup finished",
+      "active": "Used TamDan in the last 7 days",
+      "waiting": "Invitations not accepted yet",
+      "weeks": "The last four weeks",
+      "week": "Week from",
+      "classes": "Classes so far",
+      "registers": "Registers submitted",
+      "feedback": "Feedback messages so far"
     }
   }
 }

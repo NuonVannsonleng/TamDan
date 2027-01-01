@@ -47,7 +47,7 @@ Look at the current prices on the websites of Vercel and Supabase before you dec
 - **Practise a restore** with a backup of the new database: [DEPLOYMENT.md, section 4](DEPLOYMENT.md#4-backup-and-restore). Keep `TAMDAN_BACKUP_KEY` in the password manager, apart from the backups.
 - **Try the whole way yourself** with invented names: make a school, invite a teacher and a parent, take attendance, issue an invoice. Then suspend that school in the platform console: TamDan has no button that deletes a whole school.
 - **Agree with the school** which data it enters, how long it keeps them, and whom to call when something goes wrong.
-- **Start with one small school** for a few weeks.
+- **Start with one small school** for a few weeks. [PILOT.md](PILOT.md) has a plan for every week.
 
 ## Every week
 

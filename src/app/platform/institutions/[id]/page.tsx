@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/server/auth/session";
 import { getLocale, getT } from "@/server/i18n";
 import { AppError } from "@/server/errors";
 import { allPlans, openCustomRequests, operatorAccount } from "@/server/services/platform-billing";
+import { schoolProgress } from "@/server/services/pilot";
 import { intlLocale } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
 import { declineCustomRequestAction, endComplimentaryAction, extendTrialAction, grantComplimentaryAction, refreshInstitutionAction, renewOnCurrentTermsAction, setStatusAction } from "../../actions";
@@ -25,7 +26,7 @@ export default async function OperatorInstitution({ params }: { params: Promise<
     if (e instanceof AppError && e.code === "not_found") notFound();
     throw e;
   }
-  const [allOfThem, [request]] = await Promise.all([allPlans(user), openCustomRequests(user, id)]);
+  const [allOfThem, [request], progress] = await Promise.all([allPlans(user), openCustomRequests(user, id), schoolProgress(user, id)]);
   const plans = allOfThem.filter((x) => !x.institution_id || x.institution_id === id);
   const p = a.plan;
   const day = (iso: string | null) => (iso ? fmtDay(iso, locale) : t("subscription.openEnded"));
@@ -74,6 +75,41 @@ export default async function OperatorInstitution({ params }: { params: Promise<
               ]}
             />
           </div>
+        </Card>
+
+        <Card>
+          <CardHeader title={t("platform.progress.title")} description={t("platform.progress.hint")} />
+          <div className="space-y-5 p-4 sm:p-5">
+            <DefList
+              items={[
+                [t("platform.progress.setup"), t(progress.setupDone ? "common.yes" : "common.no")],
+                [t("platform.progress.active"), String(progress.activeMembers)],
+                [t("platform.progress.waiting"), String(progress.waitingInvitations)],
+                [t("platform.progress.feedback"), String(progress.feedback)],
+                ...progress.members.map((m): [string, string] => [t(`role.${m.role}`), String(m.n)]),
+              ]}
+            />
+          </div>
+          <Table caption={t("platform.progress.weeks")}>
+            <thead>
+              <tr>
+                <Th>{t("platform.progress.week")}</Th>
+                <Th className="text-right">{t("platform.progress.classes")}</Th>
+                <Th className="text-right">{t("platform.progress.registers")}</Th>
+                <Th className="text-right">{t("nav.announcements")}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {progress.weeks.map((w) => (
+                <tr key={w.starts}>
+                  <Td className="whitespace-nowrap">{day(w.starts)}</Td>
+                  <Td className="text-right tabular-nums">{w.classes}</Td>
+                  <Td className="text-right tabular-nums">{w.registers}</Td>
+                  <Td className="text-right tabular-nums">{w.news}</Td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
         </Card>
 
         <Card>
