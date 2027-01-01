@@ -14,7 +14,7 @@ export default async function DevInbox({ searchParams }: { searchParams: Promise
   if (!devToolsEnabled()) notFound();
   const { to } = await searchParams;
   const t = await getT();
-  const msgs = await systemQuery<{ id: string; to_email: string; subject: string; body: string; link: string | null; channel: "email" | "message"; created_at: Date }>(
+  const msgs = await systemQuery<{ id: string; to_email: string; subject: string; body: string; link: string | null; channel: "email" | "message" | "telegram"; created_at: Date }>(
     "select id, to_email, subject, body, link, channel, created_at from dev_outbox where ($1::text is null or to_email = lower($1)) order by created_at desc limit 100",
     [to ?? null],
   );

@@ -1,4 +1,4 @@
-// Delivery engine for email and opt-in phone messages (phase 4). Workflows never send anything
+// Delivery engine for email, opt-in phone messages and Telegram (phase 4). Workflows never send anything
 // themselves: they write a batch inside their own transaction, and deliverDue() sends it afterwards.
 //
 // Why a retry can't duplicate a message:
@@ -17,9 +17,12 @@ import { appUrl } from "../auth/mail";
 import { createT, isLocale, type Locale } from "@/lib/i18n";
 import { messagesFor } from "@/lib/messages";
 import type { Audience } from "./announcements";
+import { forgetChat, liveTelegramSender, telegramMode } from "./telegram";
 
-export const CHANNELS = ["email", "message"] as const;
+export const CHANNELS = ["email", "message", "telegram"] as const;
 export type Channel = (typeof CHANNELS)[number];
+/** The channels an institution can use on this server. */
+export const channelsOf = (i: { is_demo: boolean }): Channel[] => CHANNELS.filter((c) => c !== "telegram" || telegramMode(i.is_demo) !== null);
 export type DeliveryStatus = "queued" | "sending" | "sent" | "failed" | "uncertain" | "skipped" | "cancelled";
 
 /** Attempts made automatically; after the last one the delivery is "failed" and waits for a person. */
@@ -77,14 +80,16 @@ export const simulatedProvider: DeliveryProvider = {
   },
 };
 
-/** The only provider in this version. A real one needs the owner's authorization and credentials. */
+/** For email and phone messages. A real one needs the owner's authorization and credentials. */
 export function currentProvider(): DeliveryProvider {
   return simulatedProvider;
 }
+/** Real providers that can't recognise a repeated message. */
+const NOT_IDEMPOTENT = ["telegram"];
 
 // ───────────── Who can be reached ─────────────
 
-export type SkipReason = "email_unverified" | "email_off" | "message_not_opted_in" | "same_address" | "no_access" | "module_off";
+export type SkipReason = "email_unverified" | "email_off" | "message_not_opted_in" | "telegram_not_connected" | "same_address" | "no_access" | "module_off";
 
 interface Contact {
   user_id: string;
@@ -94,12 +99,13 @@ interface Contact {
   email_enabled: boolean;
   message_enabled: boolean;
   message_address: string | null;
+  telegram_chat_id: string | null;
   active: boolean;
 }
 
 const CONTACT_SQL = `
   select u.id as user_id, lower(u.email) as email, u.email_verified_at is not null as verified, u.locale,
-         coalesce(cp.email_enabled, true) as email_enabled, coalesce(cp.message_enabled, false) as message_enabled, cp.message_address,
+         coalesce(cp.email_enabled, true) as email_enabled, coalesce(cp.message_enabled, false) as message_enabled, cp.message_address, cp.telegram_chat_id,
          exists (select 1 from memberships m where m.institution_id=$1 and m.user_id=u.id and m.status='active') as active
     from users u left join contact_preferences cp on cp.institution_id=$1 and cp.user_id=u.id
    where u.id = any($2::uuid[]) order by u.id`;
@@ -112,6 +118,7 @@ function reach(c: Contact, channel: Channel): { address: string } | { skip: Skip
     if (!c.email_enabled) return { skip: "email_off" };
     return { address: c.email };
   }
+  if (channel === "telegram") return c.telegram_chat_id ? { address: c.telegram_chat_id } : { skip: "telegram_not_connected" };
   if (!c.message_enabled || !c.message_address) return { skip: "message_not_opted_in" };
   return { address: c.message_address };
 }
@@ -217,7 +224,7 @@ export async function notifyUsers(tx: Queryable, ctx: WorkspaceCtx, d: NewNotice
   if (!a) return 0;
   await tx.query("insert into inbox_items (institution_id, announcement_id, user_id) select $1, $2, unnest($3::uuid[]) on conflict do nothing", [ctx.institution.id, a.id, users]);
   if (moduleWritable(ctx, "messaging"))
-    await queueBatch(tx, ctx, { userIds: users, channels: CHANNELS, requestKey: `notice:${d.dedupeKey}`, template: { key: d.template, params: d.params }, linkPath: d.linkPath });
+    await queueBatch(tx, ctx, { userIds: users, channels: channelsOf(ctx.institution), requestKey: `notice:${d.dedupeKey}`, template: { key: d.template, params: d.params }, linkPath: d.linkPath });
   return users.length;
 }
 
@@ -232,6 +239,7 @@ interface Claimed {
   address: string;
   locale: string;
   attempts: number;
+  provider: string;
 }
 
 export interface DeliverResult {
@@ -247,30 +255,36 @@ export interface DeliverResult {
  * from several processes at once. `now` is for tests.
  */
 export async function deliverDue(opts: { limit?: number; now?: Date; provider?: DeliveryProvider; institutionId?: string } = {}): Promise<DeliverResult> {
-  const provider = opts.provider ?? currentProvider();
+  // Each row says who sends it: real Telegram, or the provider of email and phone messages. A demo
+  // institution's messages never go to Telegram, whatever the settings are.
+  const usual = opts.provider ?? currentProvider();
+  const real = opts.provider ? null : liveTelegramSender();
+  const providerOf = (name: string) => (name === "telegram" && !opts.provider ? real : usual);
+  const risky = opts.provider ? (opts.provider.idempotent ? [] : [opts.provider.name]) : NOT_IDEMPOTENT;
   const now = opts.now ?? (await dbNow());
   const out: DeliverResult = { sent: 0, retrying: 0, failed: 0, uncertain: 0, skipped: 0 };
   const inst = opts.institutionId ?? null;
 
   // A worker stopped between sending and saving the result. Only an idempotent provider may be asked again.
-  if (!provider.idempotent)
+  if (risky.length)
     out.uncertain += (
       await systemQuery(
-        "update message_deliveries set status='uncertain', reason='no_response', lease_until=null, next_attempt_at=null, updated_at=now() where status='sending' and lease_until < $1 and ($2::uuid is null or institution_id=$2) returning id",
-        [now, inst],
+        "update message_deliveries set status='uncertain', reason='no_response', lease_until=null, next_attempt_at=null, updated_at=now() where status='sending' and started_at is not null and lease_until < $1 and ($2::uuid is null or institution_id=$2) and ($3::boolean or provider = any($4::text[])) returning id",
+        [now, inst, !!opts.provider, risky],
       )
     ).length;
 
   const claimed = await systemTx((tx) =>
     many<Claimed>(
       tx,
-      `update message_deliveries d set status='sending', attempts=d.attempts+1, lease_until=$1::timestamptz + make_interval(secs => ${LEASE_SECONDS}), provider=$3, updated_at=now()
+      `update message_deliveries d set status='sending', started_at=null, attempts=d.attempts+1, lease_until=$1::timestamptz + make_interval(secs => ${LEASE_SECONDS}), 
+              provider=case when d.channel='telegram' and not $5::boolean and not (select is_demo from institutions where id=d.institution_id) and $6::boolean then 'telegram' else $3 end, updated_at=now()
         where d.id in (
           select id from message_deliveries
            where ((status='queued' and next_attempt_at <= $1) or (status='sending' and lease_until < $1)) and ($4::uuid is null or institution_id=$4)
            order by next_attempt_at, created_at limit $2 for update skip locked)
-        returning d.id, d.institution_id, d.batch_id, d.user_id, d.channel, d.address, d.locale, d.attempts`,
-      [now, opts.limit ?? 50, provider.name, inst],
+        returning d.id, d.institution_id, d.batch_id, d.user_id, d.channel, d.address, d.locale, d.attempts, d.provider`,
+      [now, opts.limit ?? 50, usual.name, inst, !!opts.provider, process.env.NODE_ENV === "production" || !!real],
     ),
   );
 
@@ -300,28 +314,50 @@ export async function deliverDue(opts: { limit?: number; now?: Date; provider?: 
 
     const t = createT(messagesFor(isLocale(d.locale) ? d.locale : "en"));
     const params = { ...b.params, institution: b.name };
-    let res: SendResult;
-    try {
-      res = await provider.send({
-        idempotencyKey: d.id,
-        attempt: d.attempts,
-        channel: d.channel,
-        to: d.address,
-        subject: b.template_key ? t(`${b.template_key}.title`, params) : b.subject!,
-        body: `${b.template_key ? t(`${b.template_key}.body`, params) : b.body}\n\n${t("mail.footer", params)}`,
-        link: appUrl(`/w/${b.slug}${b.link_path ?? "/notifications"}`),
-      });
-    } catch {
-      // The provider's own message may hold an address, so only a code is kept.
-      res = { outcome: "unknown", reason: "no_response" };
+    const provider = providerOf(d.provider);
+    if (provider && !provider.idempotent) {
+      // Say so before sending. No row: this took too long, and another worker has the message now.
+      const mine = await systemQuery("update message_deliveries set started_at=now() where id=$1 and status='sending' and attempts=$2 and lease_until > $3 returning id", [d.id, d.attempts, opts.now ?? (await dbNow())]);
+      if (!mine.length) continue;
     }
-    await settle(d, res, provider, now, out);
+    let res: SendResult;
+    if (!provider) res = { outcome: "temporary", reason: "provider_unavailable" };
+    else
+      try {
+        res = await provider.send({
+          idempotencyKey: d.id,
+          attempt: d.attempts,
+          channel: d.channel,
+          to: d.address,
+          subject: b.template_key ? t(`${b.template_key}.title`, params) : b.subject!,
+          body: `${b.template_key ? t(`${b.template_key}.body`, params) : b.body}\n\n${t("mail.footer", params)}`,
+          link: appUrl(`/w/${b.slug}${b.link_path ?? "/notifications"}`),
+        });
+      } catch {
+        // The provider's own message may hold an address, so only a code is kept.
+        res = { outcome: "unknown", reason: "no_response" };
+      }
+    await settle(d, res, provider?.idempotent ?? true, now, out);
+    if (d.channel === "telegram" && res.outcome === "permanent" && res.reason === "telegram_blocked") await forgetChat(d.address);
   }
   return out;
 }
 
-async function settle(d: Claimed, res: SendResult, provider: DeliveryProvider, now: Date, out: DeliverResult) {
-  const canRetry = res.outcome === "temporary" || (res.outcome === "unknown" && provider.idempotent);
+const ROUND = 50;
+/**
+ * Send everything that is due, for at most `ms`. A message to a whole school is more than one round;
+ * what is left goes out with the next run.
+ */
+export async function deliverAll(opts: { institutionId?: string; ms?: number } = {}): Promise<void> {
+  const began = Date.now();
+  for (;;) {
+    const r = await deliverDue({ limit: ROUND, institutionId: opts.institutionId });
+    if (r.sent + r.retrying + r.failed + r.uncertain + r.skipped < ROUND || Date.now() - began > (opts.ms ?? 25_000)) return;
+  }
+}
+
+async function settle(d: Claimed, res: SendResult, idempotent: boolean, now: Date, out: DeliverResult) {
+  const canRetry = res.outcome === "temporary" || (res.outcome === "unknown" && idempotent);
   let status: DeliveryStatus;
   let next: Date | null = null;
   if (res.outcome === "accepted") status = "sent";
@@ -336,7 +372,7 @@ async function settle(d: Claimed, res: SendResult, provider: DeliveryProvider, n
       d.attempts,
       res.outcome,
       res.outcome === "accepted" ? null : res.reason,
-      provider.name,
+      d.provider,
     ]);
     await tx.query(
       `update message_deliveries set status=$2, reason=$3, provider_ref=coalesce($4, provider_ref), sent_at=case when $2='sent' then now() else sent_at end,

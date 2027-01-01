@@ -8,6 +8,7 @@ import { useT } from "@/components/i18n";
 import { inputClass } from "@/components/form";
 import { Alert, buttonClass, cx } from "@/components/ui";
 import type { SendPreview } from "@/server/services/messaging";
+import type { Channel } from "@/server/services/messaging-core";
 import { newRequestKey } from "../../registration/reasons";
 import { previewSendAction, sendBroadcastAction } from "../actions";
 
@@ -22,11 +23,12 @@ interface Props {
   sections: Option[];
   roles: string[];
   limits: { subject: number; email: number; phone: number };
+  offered: Channel[];
 }
 
 const toggled = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
-export function ComposeForm({ slug, campuses, sections, roles, limits }: Props) {
+export function ComposeForm({ slug, campuses, sections, roles, limits, offered }: Props) {
   const t = useT();
   const router = useRouter();
   const ids = useId();
@@ -141,8 +143,8 @@ export function ComposeForm({ slug, campuses, sections, roles, limits }: Props) 
         <fieldset id={`${ids}-channels`} tabIndex={-1} aria-describedby={fields.channels ? `${ids}-channels-error` : undefined} className="min-w-0 outline-none">
           <legend className="mb-2 text-sm font-medium text-ink">{t("messaging.compose.channels")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {(["email", "message"] as const).map((c) => {
-              const Icon = c === "email" ? Mail : Smartphone;
+            {offered.map((c) => {
+              const Icon = c === "email" ? Mail : c === "telegram" ? Send : Smartphone;
               return (
                 <label key={c} className={cx("flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm", channels.includes(c) ? "border-brand-700 bg-brand-50" : "border-line bg-card hover:bg-surface")}>
                   <input type="checkbox" checked={channels.includes(c)} onChange={() => setChannels(toggled(channels, c))} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700" />

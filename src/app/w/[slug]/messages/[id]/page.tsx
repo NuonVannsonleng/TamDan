@@ -51,7 +51,7 @@ export default async function BatchPage({ params, searchParams }: { params: Prom
         description={[t("messaging.batch.sentOn", { time: when(b.created_at) }), b.author && t("messaging.list.by", { name: b.author })].filter(Boolean).join(" · ")}
         back={{ href: base, label: t("messaging.batch.back") }}
       />
-      <SimulatedNote t={t} />
+      <SimulatedNote t={t} demo={ctx.institution.is_demo} />
       <div className="space-y-5">
         {b.cancelled_at && <Alert tone="info">{t("messaging.batch.cancelledOn", { time: when(b.cancelled_at) })}</Alert>}
         {b.kind === "notice" && (

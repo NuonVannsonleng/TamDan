@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2027-01-01 (pilot school: feedback)_
+_Last updated: 2027-01-01 (real messages: Telegram)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,21 @@ _Last updated: 2027-01-01 (pilot school: feedback)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Real payments and messages, part 1: Telegram (2027-01-01)
+
+**No real message has been sent, and none can be** until the owner makes a bot and sets `TAMDAN_TELEGRAM_LIVE=1` on the real site. Demo institutions never send real ones, even then.
+
+- **Connect Telegram** under Notifications: a person opens their own link (or scans the code), presses Start, and the page shows that it worked. One-time link, 15 minutes, for that institution only. TamDan asks for no phone number and doesn't keep the Telegram name.
+- **To stop:** "Disconnect" in TamDan, `/stop` to the bot, or blocking the bot.
+- **Email & messages** has Telegram as a third way to send. On a real site without a bot it isn't offered. In the demo "Pretend to connect" shows how it looks.
+- Telegram can't recognise a repeated message. So after a lost answer TamDan doesn't send again by itself: the message is listed as "uncertain" and a person decides.
+- The privacy page says in both languages what Telegram learns. `/platform/ready` has a line for it. Steps for the owner: [docs/GO_LIVE.md](docs/GO_LIVE.md#telegram-messages).
+- `/api/cron` may now be called every minute: its hourly part runs at most once an hour per server process.
+- Migration 0019, `src/server/services/telegram.ts`, `src/app/api/telegram/route.ts`, `scripts/telegram.ts` (`npm run telegram:setup`, `telegram:check`). Tests in `tests/telegram.test.ts` (21), with a stand-in for Telegram.
+- Checked on a production build with a made-up bot: connecting, the page noticing it, a wrong secret refused, `/stop`, no token in pages or the server log; the demo button on a phone in WebKit; Khmer in dark mode; the ready page.
+- All 858 tests in 71 files pass on PostgreSQL 18. On the embedded database 851 passed, 6 that need a server are skipped, and one failed: it wanted Khmer letters in the name "Telegram". That test is corrected and passes now. In an earlier PostgreSQL run a test process crashed again (exit 3221226505, `tests/events.test.ts`), this time with nothing else running beside it. The next full run was clean. Windows keeps no record of the crash, and the cause is still unknown.
+- **Not checked:** the real Telegram, `npm run telegram:setup`, and the Khmer text by a native speaker.
 
 ## Ready for a pilot school, part 3: start small (2027-01-01)
 

@@ -75,6 +75,7 @@ The platform console checks the settings a program can see by itself: `/platform
 - [ ] Every platform operator has two-step sign-in on (the console asks for it), and has stored the recovery codes away from the phone.
 - [ ] Replace the dev outbox with a real email provider **only after approval**. Check the sender domain (SPF, DKIM, DMARC).
 - [ ] Connect email and phone messages through `DeliveryProvider` in `messaging-core.ts` **only after approval**. Set `idempotent: true` only if the provider really recognises a repeated key.
+- [ ] Telegram: leave `TAMDAN_TELEGRAM_LIVE` unset until the owner approves real messages. Then follow [GO_LIVE.md](GO_LIVE.md#telegram-messages). `npm run telegram:check` shows the last problem Telegram had with the site.
 - [ ] Decide who sends queued messages. A long-running server does it by itself. On serverless hosting set `TAMDAN_MESSAGE_WORKER=0` and call `deliverDue()` and `deliverWebhooks()` every minute and `runSubscriptionTicks()` at least daily from the host's scheduler. Without the last one, renewal invoices and reminders are not sent, but nobody loses access early: the state is worked out from the dates.
 - [ ] Get local advice on consent, sender registration and opt-out wording for phone messages.
 
@@ -164,6 +165,9 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | There are no refunds in the app | A family that paid too much waits for its money | The finance office gives it back outside TamDan and reverses the payment |
 | The load test ran on one computer with synthetic data | A real start of a school day can be busier or uneven | Watch response times with the pilot school, and choose a paid plan before many schools join |
 | Email and phone messages are simulated | Institutions may believe families were told something | Every messaging screen says that nothing leaves TamDan. Connect an approved provider before relying on it |
+| Telegram was never tried with a real bot | Messages may not arrive, or connecting may fail | Connect the owner's own phone first and send one message to one person |
+| Telegram can't recognise a repeated message | After a lost answer a message may or may not have arrived | TamDan doesn't send it again by itself. It is listed as "uncertain", and a person decides |
+| A person's Telegram is open on a shared phone | Somebody else in the family reads the message | Automatic notices name no learner, mark or amount. Ask staff to do the same in their own messages |
 | Phone messages have no inbound handling | A person who replies STOP is not opted out | People turn messages off in TamDan. Handle STOP replies when connecting a real provider |
 | The help desk is not an emergency service | Someone in danger may write there and wait | The form says so. Tell families which number to call |
 | Boarding lists depend on staff marking them and on a connection | A wrong or missing mark could mislead a guardian | Treat them as a record, not as a safety system |

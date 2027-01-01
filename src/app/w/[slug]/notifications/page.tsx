@@ -8,7 +8,9 @@ import { CODE_MINUTES, getMyPreferences } from "@/server/services/messaging";
 import type { TFn } from "@/lib/i18n";
 import { fmtDateTime } from "../attendance/format";
 import { MessagingOff, SimulatedNote } from "../messages/parts";
-import { confirmCodeAction, forgetPhoneAction, requestCodeAction, setChannelAction } from "./actions";
+import { telegramMode } from "@/server/services/telegram";
+import { confirmCodeAction, disconnectTelegramAction, forgetPhoneAction, pretendTelegramAction, requestCodeAction, setChannelAction } from "./actions";
+import { ConnectTelegram } from "./connect-telegram";
 
 export async function generateMetadata() {
   return { title: (await getT())("messaging.mine.title") };
@@ -41,6 +43,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
   const locale = await getLocale();
   const p = await getMyPreferences(ctx);
   const institution = ctx.institution.name;
+  const telegram = telegramMode(ctx.institution.is_demo);
   const toggle = (channel: "email" | "message", on: boolean) => (
     <ActionButton action={setChannelAction} hidden={{ slug, channel, on: String(!on) }} variant={on ? "secondary" : "primary"} size="md">
       {t(on ? "messaging.mine.turnOff" : "messaging.mine.turnOn")}
@@ -49,7 +52,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
   return (
     <>
       <PageHeader title={t("messaging.mine.title")} description={t("messaging.mine.intro", { institution })} />
-      <SimulatedNote t={t} />
+      <SimulatedNote t={t} demo={ctx.institution.is_demo} />
       <div className="max-w-3xl space-y-5">
         <div className="space-y-2 text-sm text-ink">
           <p>{t("messaging.mine.about", { institution })}</p>
@@ -63,6 +66,31 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
             {toggle("email", p.emailEnabled)}
           </div>
         </Card>
+        {(telegram || p.telegramSince) && (
+          <Card aria-labelledby="telegram-title">
+            <CardHeader id="telegram-title" title={t("messaging.channel.telegram")} description={t("messaging.telegram.intro")} actions={<OnOff on={!!p.telegramSince} t={t} />} />
+            <div className="space-y-3 p-4 text-sm sm:p-5">
+              {p.telegramSince ? (
+                <>
+                  <p role="status" className="text-ink">{t("messaging.telegram.since", { date: fmtDateTime(locale, p.telegramSince, ctx.institution.timezone) })}</p>
+                  <ActionButton action={disconnectTelegramAction} hidden={{ slug }} size="md" confirm={t("messaging.telegram.disconnectConfirm")}>
+                    {t("messaging.telegram.disconnect")}
+                  </ActionButton>
+                </>
+              ) : telegram === "telegram" ? (
+                <ConnectTelegram slug={slug} />
+              ) : (
+                <>
+                  <p className="text-ink">{t("messaging.telegram.testHint")}</p>
+                  <ActionButton action={pretendTelegramAction} hidden={{ slug }} variant="primary" size="md">
+                    {t("messaging.telegram.pretend")}
+                  </ActionButton>
+                </>
+              )}
+              <p className="text-ink-muted">{t("messaging.telegram.privacy")}</p>
+            </div>
+          </Card>
+        )}
         <Card aria-labelledby="phone-title">
           <CardHeader id="phone-title" title={t("messaging.mine.message")} description={t("messaging.mine.messageIntro")} actions={<OnOff on={p.messageEnabled} t={t} />} />
           <div className="space-y-4 p-4 text-sm sm:p-5">

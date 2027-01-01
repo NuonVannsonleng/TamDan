@@ -408,7 +408,9 @@
       "plans": "The hosting plans allow a business",
       "plansHow": "The free plan of Vercel is for personal use only, and the free plan of Supabase has no backups. Look at your plans there.",
       "payments": "KHQR payments are in test mode",
-      "paymentsHow": "Real payments are switched on. Make sure that you approved this and tried it with a very small payment."
+      "paymentsHow": "Real payments are switched on. Make sure that you approved this and tried it with a very small payment.",
+      "telegram": "Telegram messages",
+      "telegramHow": "Set TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_NAME and TELEGRAM_WEBHOOK_SECRET, run npm run telegram:setup, then connect your own Telegram and send yourself one message."
     },
     "progress": {
       "title": "How it is going",

@@ -38,6 +38,7 @@ export const RULES: Rule[] = [
   { table: "memberships", where: PERSON, erase: true },
   { table: "invitations", where: "(t.person_id=$1 or t.accepted_by=$2)", erase: true },
   { table: "contact_verifications", where: USER, erase: true, skip: true },
+  { table: "telegram_links", where: USER, erase: true, skip: true },
   { table: "contact_consent_events", where: USER, erase: true },
   { table: "contact_preferences", where: USER, erase: true },
   { table: "announcement_hearts", where: USER, erase: true, show: { announcement: "(select title from announcements a where a.id=t.announcement_id)" } },

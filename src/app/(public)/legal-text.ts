@@ -38,6 +38,7 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
       title: "Where it is",
       text: [
         f.hosted ? "The website runs at Vercel and the database is at Supabase, both in Singapore. These companies store the data for TamDan. They may also handle technical data in other countries." : "On the server of the organisation that runs this site.",
+        "If you connect Telegram, the messages for you go through Telegram. Telegram then knows your chat with our bot and the text of each message. TamDan keeps only the number of that chat, not your phone number or your Telegram name. You can disconnect at any time.",
         "The connection is encrypted. Schools are separated from each other in the database itself.",
       ],
     },
@@ -67,6 +68,7 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
       title: "ទិន្នន័យនៅទីណា",
       text: [
         f.hosted ? "គេហទំព័រដំណើរការនៅ Vercel ហើយមូលដ្ឋានទិន្នន័យនៅ Supabase ទាំងពីរក្នុងប្រទេសសិង្ហបុរី។ ក្រុមហ៊ុនទាំងនេះរក្សាទុកទិន្នន័យជូន TamDan។ ពួកគេក៏អាចដំណើរការទិន្នន័យបច្ចេកទេសក្នុងប្រទេសផ្សេងដែរ។" : "នៅលើម៉ាស៊ីនមេរបស់អង្គភាពដែលដំណើរការគេហទំព័រនេះ។",
+        "បើអ្នកភ្ជាប់ Telegram សារសម្រាប់អ្នកឆ្លងកាត់ Telegram។ ពេលនោះ Telegram ដឹងអំពីការជជែករបស់អ្នកជាមួយបតរបស់យើង និងអត្ថបទនៃសារនីមួយៗ។ TamDan រក្សាទុកតែលេខនៃការជជែកនោះ មិនរក្សាទុកលេខទូរសព្ទ ឬឈ្មោះ Telegram របស់អ្នកទេ។ អ្នកអាចផ្ដាច់បានគ្រប់ពេល។",
         "ការតភ្ជាប់ត្រូវបានអ៊ិនគ្រីប។ សាលានីមួយៗត្រូវបានបំបែកពីគ្នានៅក្នុងមូលដ្ឋានទិន្នន័យផ្ទាល់។",
       ],
     },
@@ -85,7 +87,7 @@ const terms: Record<Locale, (f: Facts) => Part[]> = {
     { title: "What isn't allowed", text: ["Looking at records without a reason, breaking into other accounts, disturbing the service, or uploading harmful or illegal files.", "The school can end a person's access, and the operator can suspend the workspace."] },
     { title: "Plans and payment", text: [`A new institution can use everything for ${f.trialDays} days free of charge. After a trial or a paid period there are ${f.graceDays} more days of normal use.`, "After that the workspace becomes read-only until a plan is chosen. Nothing is deleted, and records can always be read and exported.", "Prices are on the page Plans and prices. A price that was agreed for a period doesn't change during that period."] },
     { title: "Your data stays yours", text: ["The institution's records belong to the institution. The operator uses them only to run TamDan, as the privacy page says."] },
-    { title: "What TamDan can't promise", text: ["The website can be unavailable or contain mistakes. Keep your own copies of important lists.", "TamDan is no emergency service. Boarding lists and help requests don't replace a phone call.", "Card, bank and KHQR payments, email and phone messages work only where the page doesn't call them a test or simulated."] },
+    { title: "What TamDan can't promise", text: ["The website can be unavailable or contain mistakes. Keep your own copies of important lists.", "TamDan is no emergency service. Boarding lists and help requests don't replace a phone call.", "Card, bank and KHQR payments, email, phone and Telegram messages work only where the page doesn't call them a test or simulated."] },
     { title: "Ending", text: ["You can delete your account at any time. An institution can stop at any time, after it has exported its records.", "If these terms change, the date below changes too, and owners are told before it matters."] },
   ],
   km: (f) => [
@@ -95,7 +97,7 @@ const terms: Record<Locale, (f: Facts) => Part[]> = {
     { title: "អ្វីដែលមិនអនុញ្ញាត", text: ["មើលកំណត់ត្រាដោយគ្មានហេតុផល ចូលគណនីអ្នកដទៃ រំខានសេវា ឬបង្ហោះឯកសារដែលបង្កគ្រោះថ្នាក់ ឬខុសច្បាប់។", "សាលាអាចបញ្ចប់សិទ្ធិចូលរបស់បុគ្គល ហើយអ្នកដំណើរការអាចផ្អាកកន្លែងធ្វើការ។"] },
     { title: "គម្រោង និងការបង់ប្រាក់", text: [`គ្រឹះស្ថានថ្មីអាចប្រើអ្វីៗទាំងអស់ដោយឥតគិតថ្លៃរយៈពេល ${f.trialDays} ថ្ងៃ។ ក្រោយការសាកល្បង ឬរយៈពេលដែលបានបង់ប្រាក់ មាន ${f.graceDays} ថ្ងៃទៀតសម្រាប់ប្រើធម្មតា។`, "បន្ទាប់មក កន្លែងធ្វើការអាចតែអានប៉ុណ្ណោះ រហូតដល់ជ្រើសរើសគម្រោង។ គ្មានអ្វីត្រូវបានលុបទេ ហើយកំណត់ត្រាតែងតែអាចអាន និងនាំចេញបាន។", "តម្លៃមាននៅលើទំព័រគម្រោង និងតម្លៃ។ តម្លៃដែលបានព្រមព្រៀងសម្រាប់រយៈពេលមួយ មិនផ្លាស់ប្ដូរក្នុងរយៈពេលនោះទេ។"] },
     { title: "ទិន្នន័យនៅតែជារបស់អ្នក", text: ["កំណត់ត្រារបស់គ្រឹះស្ថានជាកម្មសិទ្ធិរបស់គ្រឹះស្ថាន។ អ្នកដំណើរការប្រើវាតែដើម្បីដំណើរការ TamDan ដូចដែលទំព័រឯកជនភាពបាននិយាយ។"] },
-    { title: "អ្វីដែល TamDan មិនអាចសន្យា", text: ["គេហទំព័រអាចមិនដំណើរការ ឬមានកំហុស។ សូមរក្សាច្បាប់ចម្លងបញ្ជីសំខាន់ៗដោយខ្លួនឯង។", "TamDan មិនមែនជាសេវាសង្គ្រោះបន្ទាន់ទេ។ បញ្ជីឡើងរថយន្ត និងសំណើជំនួយ មិនជំនួសការហៅទូរសព្ទទេ។", "ការបង់ប្រាក់តាមកាត ធនាគារ និង KHQR អ៊ីមែល និងសារទូរសព្ទ ដំណើរការពិតតែនៅកន្លែងដែលទំព័រមិនហៅវាថាជាការសាកល្បង ឬការក្លែងធ្វើ។"] },
+    { title: "អ្វីដែល TamDan មិនអាចសន្យា", text: ["គេហទំព័រអាចមិនដំណើរការ ឬមានកំហុស។ សូមរក្សាច្បាប់ចម្លងបញ្ជីសំខាន់ៗដោយខ្លួនឯង។", "TamDan មិនមែនជាសេវាសង្គ្រោះបន្ទាន់ទេ។ បញ្ជីឡើងរថយន្ត និងសំណើជំនួយ មិនជំនួសការហៅទូរសព្ទទេ។", "ការបង់ប្រាក់តាមកាត ធនាគារ និង KHQR អ៊ីមែល សារទូរសព្ទ និងសារ Telegram ដំណើរការពិតតែនៅកន្លែងដែលទំព័រមិនហៅវាថាជាការសាកល្បង ឬការក្លែងធ្វើ។"] },
     { title: "ការបញ្ចប់", text: ["អ្នកអាចលុបគណនីរបស់អ្នកបានគ្រប់ពេល។ គ្រឹះស្ថានអាចឈប់ប្រើបានគ្រប់ពេល បន្ទាប់ពីបាននាំចេញកំណត់ត្រារបស់ខ្លួន។", "បើលក្ខខណ្ឌទាំងនេះផ្លាស់ប្ដូរ កាលបរិច្ឆេទខាងក្រោមក៏ផ្លាស់ប្ដូរ ហើយម្ចាស់គ្រឹះស្ថាននឹងត្រូវបានប្រាប់មុនពេលវាមានប្រសិទ្ធភាព។"] },
   ],
 };

@@ -7,8 +7,9 @@ import { canKeepSecrets } from "../auth/secret-box";
 import { isDemoSite } from "../demo-site";
 import { filesOutside } from "../files";
 import type { UserRow } from "./accounts";
+import { botSettings, telegramWanted } from "./telegram";
 
-export const LIVE_CHECKS = ["demo", "demoData", "address", "secretKey", "scheduler", "operators", "walls", "files", "seller", "email", "legal", "backups", "plans", "payments"] as const;
+export const LIVE_CHECKS = ["demo", "demoData", "address", "secretKey", "scheduler", "operators", "walls", "files", "seller", "email", "legal", "backups", "plans", "payments", "telegram"] as const;
 export type LiveCheckId = (typeof LIVE_CHECKS)[number];
 /** ok: checked and right. fix: checked and not right. look: only a person can tell. */
 export type LiveCheckState = "ok" | "fix" | "look";
@@ -44,6 +45,7 @@ export async function liveChecks(user: UserRow | null, legalReviewed: boolean): 
     backups: "look",
     plans: "look",
     payments: e.TAMDAN_PAYMENTS_LIVE === "1" ? "look" : "ok",
+    telegram: !telegramWanted() ? "ok" : botSettings() ? "look" : "fix",
   };
   return LIVE_CHECKS.map((id) => ({ id, state: state[id] }));
 }

@@ -40,7 +40,7 @@ export default async function MessagesPage({ params, searchParams }: { params: P
   return (
     <>
       <PageHeader title={t("messaging.title")} description={t("messaging.intro")} actions={compose} />
-      <SimulatedNote t={t} />
+      <SimulatedNote t={t} demo={ctx.institution.is_demo} />
       {list.helpNotices && (
         <Alert tone="warning" className="mb-5">
           {(["failed", "uncertain"] as const)

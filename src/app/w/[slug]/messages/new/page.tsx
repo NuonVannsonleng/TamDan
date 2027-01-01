@@ -6,6 +6,7 @@ import { can, inCampusScope, moduleEnabled } from "@/server/access/context";
 import { listSections } from "@/server/services/academics";
 import { listCampuses } from "@/server/services/campuses";
 import { EMAIL_MAX, PHONE_MAX, SUBJECT_MAX } from "@/server/services/messaging";
+import { channelsOf } from "@/server/services/messaging-core";
 import { ROLES } from "@/lib/permissions";
 import { MessagingOff, SimulatedNote } from "../parts";
 import { ComposeForm } from "./compose-form";
@@ -25,10 +26,11 @@ export default async function NewMessagePage({ params }: { params: Promise<{ slu
   return (
     <>
       <PageHeader title={t("messaging.compose.title")} description={t("messaging.compose.intro")} back={{ href: `/w/${slug}/messages`, label: t("messaging.title") }} />
-      <SimulatedNote t={t} />
+      <SimulatedNote t={t} demo={ctx.institution.is_demo} />
       <Card className="p-4 sm:p-5">
         <ComposeForm
           slug={slug}
+          offered={channelsOf(ctx.institution)}
           campuses={campuses.filter((c) => inCampusScope(ctx, "messaging.manage", c.id)).map((c) => ({ id: c.id, name: c.name }))}
           sections={sections.filter((s) => inCampusScope(ctx, "messaging.manage", s.campus_id)).map((s) => ({ id: s.id, name: s.name, detail: campuses.length > 1 ? s.campus_name : undefined }))}
           roles={[...ROLES]}

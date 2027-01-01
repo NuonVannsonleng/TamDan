@@ -32,7 +32,7 @@ export async function copyOfAccount(userId: string): Promise<{ name: string; sec
       },
       {
         title: "message_settings",
-        rows: await rows("select i.name as institution, p.email_enabled, p.message_enabled, p.message_address, p.updated_at from contact_preferences p join institutions i on i.id=p.institution_id where p.user_id=$1"),
+        rows: await rows("select i.name as institution, p.email_enabled, p.message_enabled, p.message_address, p.telegram_chat_id, p.telegram_linked_at, p.updated_at from contact_preferences p join institutions i on i.id=p.institution_id where p.user_id=$1"),
       },
       { title: "feedback", rows: await rows("select i.name as institution, f.kind, f.message, f.page, f.device, f.created_at, f.reply, f.decided_at as answered_at from feedback f join institutions i on i.id=f.institution_id where f.user_id=$1 order by f.created_at") },
       { title: "activity", rows: await rows("select a.created_at, i.name as institution, a.action from audit_events a left join institutions i on i.id=a.institution_id where a.actor_user_id=$1 order by a.created_at limit 20000") },
@@ -85,6 +85,7 @@ export async function deleteAccount(userId: string, input: { password: string; c
       "delete from user_recovery_codes where user_id=$1",
       "delete from user_two_step where user_id=$1",
       "delete from contact_verifications where user_id=$1",
+      "delete from telegram_links where user_id=$1",
       "delete from contact_consent_events where user_id=$1",
       "delete from contact_preferences where user_id=$1",
       "delete from announcement_hearts where user_id=$1",

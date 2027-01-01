@@ -1,4 +1,4 @@
-// Email and opt-in phone messages: composing, delivery results, retries, and each member's own
+// Email, opt-in phone messages and Telegram: composing, delivery results, retries, and each member's own
 // choices. The delivery engine itself is in messaging-core.ts.
 //
 // What people who manage messages may see:
@@ -21,7 +21,7 @@ import { createT, isLocale } from "@/lib/i18n";
 import { messagesFor } from "@/lib/messages";
 import { applyAudienceScope, audienceSchema, audienceUserIds, type Audience } from "./announcements";
 import { audit } from "./audit";
-import { CHANNELS, currentProvider, queueBatch, requeueDelivery, type Channel, type DeliveryStatus, type SendResult, type SkipReason } from "./messaging-core";
+import { CHANNELS, channelsOf, currentProvider, queueBatch, requeueDelivery, type Channel, type DeliveryStatus, type SendResult, type SkipReason } from "./messaging-core";
 
 export const MESSAGES_PAGE = 50;
 export const SUBJECT_MAX = 160;
@@ -42,7 +42,7 @@ function parse<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
   return r.data;
 }
 
-/** True while nothing leaves TamDan. Every messaging screen says so. */
+/** True while email and phone messages don't leave TamDan. Every messaging screen says so. */
 export const deliverySimulated = () => currentProvider().simulated;
 
 // ───────────── Composing ─────────────
@@ -64,6 +64,12 @@ const text = (max: number) =>
 const sendSchema = recipients
   .extend({ subject: text(SUBJECT_MAX), body: text(EMAIL_MAX), requestKey: z.string().min(8).max(100) })
   .refine((d) => !d.channels.includes("message") || d.body.length <= PHONE_MAX, { path: ["body"], message: "messaging.error.tooLongPhone" });
+
+/** Telegram isn't offered where this server can't use it. */
+function assertChannels(ctx: WorkspaceCtx, channels: readonly Channel[]) {
+  const can = channelsOf(ctx.institution);
+  if (channels.some((c) => !can.includes(c))) throw invalid({ channels: "messaging.telegram.unavailable" });
+}
 
 function assertSender(ctx: WorkspaceCtx) {
   assertModule(ctx, "messaging");
@@ -88,10 +94,10 @@ export interface SendPreview {
 
 /** The same rules as queueBatch() in messaging-core, counted per reason. A test keeps the two equal. */
 async function previewReach(tx: Queryable, ctx: WorkspaceCtx, userIds: string[], channels: readonly Channel[]): Promise<ChannelPreview[]> {
-  const people = await many<{ email: string; verified: boolean; email_on: boolean; message_on: boolean; message_address: string | null }>(
+  const people = await many<{ email: string; verified: boolean; email_on: boolean; message_on: boolean; message_address: string | null; telegram_chat_id: string | null }>(
     tx,
     `select lower(u.email) as email, u.email_verified_at is not null as verified, coalesce(cp.email_enabled, true) as email_on,
-            coalesce(cp.message_enabled, false) as message_on, cp.message_address
+            coalesce(cp.message_enabled, false) as message_on, cp.message_address, cp.telegram_chat_id
        from users u left join contact_preferences cp on cp.institution_id=$1 and cp.user_id=u.id where u.id = any($2::uuid[]) order by u.id`,
     [ctx.institution.id, userIds],
   );
@@ -99,9 +105,9 @@ async function previewReach(tx: Queryable, ctx: WorkspaceCtx, userIds: string[],
     const seen = new Set<string>();
     const reasons = new Map<SkipReason, number>();
     for (const p of people) {
-      const address = channel === "email" ? p.email : p.message_address;
+      const address = channel === "email" ? p.email : channel === "telegram" ? p.telegram_chat_id : p.message_address;
       const reason: SkipReason | null =
-        channel === "email" ? (!p.verified ? "email_unverified" : !p.email_on ? "email_off" : null) : !p.message_on || !p.message_address ? "message_not_opted_in" : null;
+        channel === "email" ? (!p.verified ? "email_unverified" : !p.email_on ? "email_off" : null) : channel === "telegram" ? (p.telegram_chat_id ? null : "telegram_not_connected") : !p.message_on || !p.message_address ? "message_not_opted_in" : null;
       const skip = reason ?? (seen.has(address!) ? "same_address" : null);
       if (skip) reasons.set(skip, (reasons.get(skip) ?? 0) + 1);
       else seen.add(address!);
@@ -114,6 +120,7 @@ async function previewReach(tx: Queryable, ctx: WorkspaceCtx, userIds: string[],
 export async function previewSend(ctx: WorkspaceCtx, input: unknown): Promise<SendPreview> {
   assertSender(ctx);
   const d = parse(recipients, input);
+  assertChannels(ctx, d.channels);
   return ctxTx(ctx, async (tx) => {
     const ids = await audienceUserIds(tx, await applyAudienceScope(tx, ctx, d.audience, "messaging.manage"), ctx.today);
     return { people: ids.length, channels: await previewReach(tx, ctx, ids, d.channels) };
@@ -127,6 +134,7 @@ export async function previewSend(ctx: WorkspaceCtx, input: unknown): Promise<Se
 export async function sendBroadcast(ctx: WorkspaceCtx, input: unknown): Promise<{ id: string; created: boolean }> {
   assertSender(ctx);
   const d = parse(sendSchema, input);
+  assertChannels(ctx, d.channels);
   // Notices use "notice:…", so a typed key can never collide with one.
   const key = `send:${d.requestKey}`;
   return ctxTx(ctx, async (tx) => {
@@ -288,9 +296,10 @@ export interface DeliveryRow {
   history: { outcome: "accepted" | "temporary" | "permanent" | "unknown"; reason: string | null; at: string }[];
 }
 
-/** "sokha@school.test" → "s•••@school.test"; "+85512345678" → "+855•••78". */
+/** A Telegram chat shows its last digits. "sokha@school.test" → "s•••@school.test"; "+85512345678" → "+855•••78". */
 export function maskAddress(channel: Channel, address: string | null): string | null {
   if (!address) return null;
+  if (channel === "telegram") return `•••${address.slice(-3)}`;
   if (channel === "message") return `${address.slice(0, 4)}•••${address.slice(-2)}`;
   const at = address.lastIndexOf("@");
   return `${at > 1 ? address[0] : ""}•••${address.slice(at)}`;
@@ -435,6 +444,8 @@ export interface MyPreferences {
   /** The person's own number, shown only to them. */
   phone: string | null;
   phoneConfirmed: boolean;
+  /** Since when messages also go to the person's Telegram. */
+  telegramSince: Date | null;
   /** A code was sent to `phone` and can still be entered. */
   codeWaiting: boolean;
   history: { id: string; channel: Channel; action: "opted_in" | "opted_out"; created_at: Date }[];
@@ -443,7 +454,7 @@ export interface MyPreferences {
 export async function getMyPreferences(ctx: WorkspaceCtx): Promise<MyPreferences> {
   assertModule(ctx, "messaging");
   return ctxTx(ctx, async (tx) => {
-    const p = await one<Prefs>(tx, "select email_enabled, message_enabled, message_address, message_verified_at from contact_preferences where user_id=$1", [ctx.user.id]);
+    const p = await one<Prefs & { telegram_linked_at: Date | null }>(tx, "select email_enabled, message_enabled, message_address, message_verified_at, telegram_linked_at from contact_preferences where user_id=$1", [ctx.user.id]);
     const code = await one<{ address: string; open: boolean }>(
       tx,
       `select address, (used_at is null and expires_at > now() and failed_attempts < ${CODE_TRIES}) as open from contact_verifications where user_id=$1 order by created_at desc limit 1`,
@@ -456,6 +467,7 @@ export async function getMyPreferences(ctx: WorkspaceCtx): Promise<MyPreferences
       messageEnabled: p?.message_enabled ?? false,
       phone: p?.message_address ?? null,
       phoneConfirmed: !!p?.message_verified_at,
+      telegramSince: p?.telegram_linked_at ?? null,
       codeWaiting: !!code?.open && code.address === p?.message_address,
       history: await many(tx, "select id, channel, action, created_at from contact_consent_events where user_id=$1 order by created_at desc, id limit 50", [ctx.user.id]),
     };

@@ -18,6 +18,8 @@
     "db:reset": "tsx scripts/reset.ts",
     "khmer:sheet": "tsx scripts/khmer.ts sheet",
     "khmer:apply": "tsx scripts/khmer.ts apply",
+    "telegram:setup": "tsx scripts/telegram.ts setup",
+    "telegram:check": "tsx scripts/telegram.ts check",
     "test": "node scripts/test.mjs run",
     "test:watch": "node scripts/test.mjs"
   },

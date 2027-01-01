@@ -1,16 +1,18 @@
 {
   "messaging": {
     "title": "Email & messages",
-    "intro": "Send email and phone messages, and see what arrived.",
+    "intro": "Send email, phone messages and Telegram messages, and see what arrived.",
     "moduleOff": "Email and messages are switched off for this institution",
     "moduleOffBody": "The owner can switch on the messaging module in the institution settings.",
     "simulated": {
       "title": "Simulated delivery",
-      "body": "Nothing is sent outside TamDan. Emails and phone messages go to a local test inbox only, and “sent” means the test inbox accepted them."
+      "body": "Nothing is sent outside TamDan. Emails, phone and Telegram messages go to a local test inbox only, and “sent” means the test inbox accepted them.",
+      "exceptTelegram": "Telegram messages are real and reach people. Emails and phone messages are not sent: they go to a local test inbox only."
     },
     "channel": {
       "email": "Email",
-      "message": "Phone message"
+      "message": "Phone message",
+      "telegram": "Telegram"
     },
     "kind": {
       "label": "Kind of message",
@@ -62,7 +64,9 @@
       "address_rejected": "The address was refused",
       "provider_unavailable": "The delivery service was unavailable",
       "no_response": "The delivery service didn't answer, so the message may or may not have arrived",
-      "address_changed": "The person's address changed before sending"
+      "address_changed": "The person's address changed before sending",
+      "telegram_not_connected": "Hasn't connected Telegram",
+      "telegram_blocked": "Blocked the TamDan bot in Telegram, so it was disconnected"
     },
     "compose": {
       "title": "New message",
@@ -95,7 +99,8 @@
       "confirm": "Send now",
       "confirmHint": "Messages that were sent can't be recalled.",
       "back": "Go back and edit",
-      "failed": "The preview could not be loaded. Check your connection and try again."
+      "failed": "The preview could not be loaded. Check your connection and try again.",
+      "telegramHint": "Only to people who connected Telegram themselves."
     },
     "batch": {
       "back": "Email & messages",
@@ -179,6 +184,10 @@
         "message": {
           "opted_in": "You turned phone messages on",
           "opted_out": "You turned phone messages off, or changed your number"
+        },
+        "telegram": {
+          "opted_in": "You connected Telegram",
+          "opted_out": "You disconnected Telegram"
         }
       }
     },
@@ -187,7 +196,7 @@
       "body": "{code} is your code to turn on phone messages from {institution}. It works for {minutes} minutes. Don't share it. If you didn't ask for it, ignore this message."
     },
     "error": {
-      "chooseChannel": "Choose email, phone message or both.",
+      "chooseChannel": "Choose at least one way to send.",
       "tooLong": "This text is too long.",
       "tooLongPhone": "This text is too long for a phone message. Shorten it or send it by email only.",
       "nobody": "Nobody in this audience can be reached this way. Nothing was sent.",
@@ -204,6 +213,31 @@
       "codeTooMany": "Too many wrong tries. Ask for a new code.",
       "noCode": "There is no code to confirm. Ask for a new one.",
       "codeNotSent": "The code could not be sent to this number. Check the number and try again."
+    },
+    "telegram": {
+      "intro": "Get messages in Telegram on your phone. TamDan never asks for your phone number.",
+      "connect": "Connect Telegram",
+      "open": "Open Telegram",
+      "step1": "Open Telegram with the button, or scan the code with your phone.",
+      "step2": "Press “Start” in Telegram.",
+      "step3": "Come back here. This page shows when it worked.",
+      "qr": "Code that opens Telegram",
+      "qrHint": "Telegram on another phone? Scan this code with its camera. Only you should use it.",
+      "waiting": "Waiting for Telegram. The link works for 15 minutes.",
+      "since": "Connected since {date}.",
+      "disconnect": "Disconnect",
+      "disconnectConfirm": "Stop sending you messages in Telegram?",
+      "privacy": "Messages pass through Telegram, so automatic notices never name a child, a mark or an amount. To stop, disconnect here or write /stop to the bot.",
+      "testHint": "Test mode: nothing is sent to Telegram. This button shows how it looks after connecting.",
+      "pretend": "Pretend to connect",
+      "unavailable": "Telegram isn't available for this institution.",
+      "bot": {
+        "connected": "Connected. {institution} can now send you short messages here. Open TamDan to read the details.\n\nWrite /stop to end this.",
+        "stopped": "Stopped. You get no more messages here. You can connect again in TamDan, under Notifications.",
+        "nothing": "This chat is not connected to TamDan.",
+        "help": "Hello! This bot sends short messages from your school. To connect, open TamDan, go to Notifications and press “Connect Telegram”.\n\nI can’t read or answer messages here.",
+        "expired": "This link no longer works. Open TamDan, go to Notifications and press “Connect Telegram” again."
+      }
     }
   }
 }

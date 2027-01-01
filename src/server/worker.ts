@@ -1,6 +1,7 @@
-import { deliverDue } from "./services/messaging-core";
+import { deliverAll } from "./services/messaging-core";
 import { sweepFiles } from "./files";
 import { tidyFeedback } from "./services/feedback";
+import { tidyTelegramLinks } from "./services/telegram";
 import { tidySignIns } from "./auth/tidy";
 import { runSubscriptionTicks } from "./services/subscriptions";
 import { deliverWebhooks } from "./services/webhooks-core";
@@ -20,7 +21,7 @@ export async function runDueWork({ all = false }: { all?: boolean } = {}): Promi
   w.busy = true;
   w.at = Date.now();
   try {
-    await deliverDue();
+    await deliverAll();
     await deliverWebhooks();
     await checkWaitingPayments();
     if (all || Date.now() - w.subscriptionsAt >= SUBSCRIPTIONS_EVERY_MS) {
@@ -29,6 +30,7 @@ export async function runDueWork({ all = false }: { all?: boolean } = {}): Promi
       await sweepFiles();
       await tidySignIns();
       await tidyFeedback();
+      await tidyTelegramLinks();
     }
     return true;
   } catch (e) {

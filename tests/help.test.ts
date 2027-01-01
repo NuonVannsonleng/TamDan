@@ -404,7 +404,7 @@ describe("module and texts", () => {
     const km = messagesFor("km");
     const marks = (s: string) => [...new Set(s.match(/\{\w+\}/g) ?? [])].sort().join();
     for (const k of Object.keys(en).filter((x) => /^(help|messaging)\./.test(x))) {
-      expect(km[k], k).toMatch(/[\u1780-\u17ff]|^\{/);
+      if (en[k] !== "Telegram") expect(km[k], k).toMatch(/[\u1780-\u17ff]|^\{/); // a brand name stays as it is
       expect(marks(km[k]), k).toBe(marks(en[k]));
     }
     expect(createT(en)("help.notify.created.title", { number: "HELP-1" })).toBe("Help request HELP-1 needs an answer");

@@ -33,7 +33,7 @@ Look at the current prices on the websites of Vercel and Supabase before you dec
 
    This makes a random text on your computer: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 
-   Leave these out: `TAMDAN_DEMO_SITE`, `TAMDAN_DEV_TOOLS`, `TAMDAN_DEMO_PASSWORD`, `TAMDAN_PAYMENTS_LIVE`, `TAMDAN_WEBHOOKS_LIVE`.
+   Leave these out: `TAMDAN_DEMO_SITE`, `TAMDAN_DEV_TOOLS`, `TAMDAN_DEMO_PASSWORD`, `TAMDAN_PAYMENTS_LIVE`, `TAMDAN_TELEGRAM_LIVE`, `TAMDAN_WEBHOOKS_LIVE`.
 5. **Publish.** The first build makes the tables and the private file store. Don't run `npm run db:seed` here: it loads the demo schools.
 6. **Your operator account.** Sign up on the new site, confirm your email and switch on two-step sign-in under Account. Then run this once in the SQL editor of the new Supabase project, with your address:
 
@@ -57,4 +57,24 @@ Look at the current prices on the websites of Vercel and Supabase before you dec
 
 ## Later, each with its own approval
 
-Real KHQR payments, phone messages and Telegram, webhooks. All of them are simulated until you approve and test them ([DEPLOYMENT.md](DEPLOYMENT.md), sections 3 and 6).
+Real KHQR payments, Telegram, phone messages, webhooks. All of them are simulated until you approve and test them ([DEPLOYMENT.md](DEPLOYMENT.md), sections 3 and 6).
+
+### Telegram messages
+
+People connect their own Telegram under **Notifications**. Nobody gets a message without connecting first, and the demo never sends one.
+
+1. **Make the bot.** In Telegram, write to `@BotFather`, send `/newbot` and choose a name. BotFather gives you a token. Whoever has the token can write as your bot: keep it in the password manager and never send it to anyone.
+2. **Settings.** Add these to the **real** project in Vercel, for Production only, and publish again:
+
+   | Name | Value |
+   | --- | --- |
+   | `TELEGRAM_BOT_TOKEN` | The token from BotFather |
+   | `TELEGRAM_BOT_NAME` | The bot's user name without `@` |
+   | `TELEGRAM_WEBHOOK_SECRET` | A new random text of 32 characters or more, made as above |
+   | `TAMDAN_TELEGRAM_LIVE` | `1`, which means you approve real messages |
+
+3. **Tell Telegram where the site is.** On your computer, put the first three values and `APP_URL` of the real site in a file `.env.local` of a separate copy of the project, then run `npm run telegram:setup`. It sends nothing to people. Delete the file afterwards.
+4. **Try it with yourself.** Open `/platform/ready`: the Telegram line must be fine. In your own test school, connect your phone under **Notifications** and send one message to only yourself. Then send `/stop` to the bot and look whether TamDan shows "not connected".
+5. **Send on time.** On Vercel, messages go out right after somebody does something. Only repeats after a problem wait for the scheduler, which runs once a day. With a paid plan, change the schedule in `vercel.json` on the branch `live` to `* * * * *`, so it runs every minute.
+
+To stop all Telegram messages at once, remove `TAMDAN_TELEGRAM_LIVE` and publish again. If the token leaks, send `/revoke` to BotFather, change the setting and run the setup again.

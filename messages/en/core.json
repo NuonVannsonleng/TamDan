@@ -795,7 +795,8 @@
     "noDemoAccounts": "No demo accounts yet",
     "channel": {
       "email": "Email",
-      "message": "Phone message"
+      "message": "Phone message",
+      "telegram": "Telegram"
     },
     "operatorHint": "Sees plans, invoices and counts. No access to any institution."
   },
