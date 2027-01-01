@@ -1,6 +1,7 @@
 import "server-only";
 import type { WorkspaceCtx } from "./access/context";
 import { can, moduleEnabled } from "./access/context";
+import type { TFn } from "@/lib/i18n";
 import { TEMPLATES, type ListKey } from "@/lib/templates";
 
 export type IconName =
@@ -69,6 +70,11 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+const listKey = (ctx: WorkspaceCtx, k: ListKey) => (TEMPLATES[ctx.institution.type] ?? TEMPLATES.custom).lists[k];
+const ownName = (ctx: WorkspaceCtx, k: ListKey) => ctx.institution.labels?.[k]?.trim() || undefined;
+/** What this institution calls its students or classes in the menu. */
+export const listName = (ctx: WorkspaceCtx, k: ListKey, t: TFn) => ownName(ctx, k) ?? t(listKey(ctx, k));
+
 /** Only permitted, enabled destinations appear. The server still checks every page and action. */
 export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavItem[] } {
   const base = `/w/${ctx.institution.slug}`;
@@ -76,7 +82,7 @@ export function buildNav(ctx: WorkspaceCtx): { groups: NavGroup[]; mobile: NavIt
   const isTeacher = ctx.roles.has("teacher") && m("attendance");
   const isGuardian = ctx.guardianOf.length > 0;
   const groups: NavGroup[] = [];
-  const named = (k: ListKey) => ({ labelKey: (TEMPLATES[ctx.institution.type] ?? TEMPLATES.custom).lists[k], label: ctx.institution.labels?.[k]?.trim() || undefined });
+  const named = (k: ListKey) => ({ labelKey: listKey(ctx, k), label: ownName(ctx, k) });
 
   const overview: NavItem[] = [];
   overview.push({ href: base, labelKey: "nav.home", icon: "home" });

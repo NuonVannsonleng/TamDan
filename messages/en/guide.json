@@ -1,0 +1,225 @@
+{
+  "guide": {
+    "title": "Guide",
+    "titleFor": "Guide: {role}",
+    "intro": "The things you do most often, step by step. Names in bold are the words you see on the screen.",
+    "roles": "Choose a role",
+    "open": "Open",
+    "new": "New here?",
+    "newBody": "Your guide shows the most important steps on one page.",
+    "newOpen": "Open my guide",
+    "tasks": {
+      "setup": {
+        "title": "Set up your school",
+        "s1": "Open [[nav.setup]]. It shows six steps and what is still missing.",
+        "s2": "Under [[setup.modulesTitle]], switch off what you don't need yet. You can switch it on later.",
+        "s3": "Add the school year, your first class and your people.",
+        "s4": "Press [[setup.finish]] in the last step."
+      },
+      "invite": {
+        "title": "Invite a teacher or colleague",
+        "s1": "Open [[nav.invitations]] and write the person's email address.",
+        "s2": "Choose the role. It decides what the person can see and do.",
+        "s3": "Press [[invitations.send]]. The person opens the link and creates an account."
+      },
+      "importStudents": {
+        "title": "Add many students from a list",
+        "s1": "Press [[people.import.downloadTemplate]] and fill in one student per row. Excel and Google Sheets can save the file as CSV.",
+        "s2": "Choose your file, then press [[people.import.checkRows]]. TamDan shows every row with a problem.",
+        "s3": "Press [[common.continue]] and confirm. Nothing is saved before that."
+      },
+      "addStudent": {
+        "title": "Add one student",
+        "s1": "Write the student ID and the name. Nothing else is required.",
+        "s2": "Press [[people.students.add]].",
+        "s3": "On the student's page, choose the class under [[people.enrollment.enrollTitle]] and press [[people.enrollment.enroll]]."
+      },
+      "guardian": {
+        "title": "Connect a parent or guardian",
+        "s1": "Open the student and go to [[people.guardians.title]].",
+        "s2": "Make sure that this person really is the parent or guardian. Then fill in [[people.guardians.addTitle]].",
+        "s3": "Choose what they may see and press [[people.guardians.add]].",
+        "s4": "The owner or director sends the invitation with [[people.guardians.invite]]."
+      },
+      "classes": {
+        "title": "Make a class and its timetable",
+        "s1": "Open [[list.classes]]. Create a class or open one.",
+        "s2": "Under [[academics.teachers.addTitle]], choose the teacher and press [[academics.teachers.assign]].",
+        "s3": "Under [[academics.schedule.addTitle]], choose the day and time and press [[academics.schedule.add]].",
+        "s4": "Everyone in the class now sees it under [[nav.timetable]]."
+      },
+      "news": {
+        "title": "Publish news",
+        "s1": "Open [[nav.announcements]]. Write a title and a message, and add photos if you like.",
+        "s2": "Under [[comms.ann.audience]], choose who gets it. You see how many people that is.",
+        "s3": "Press [[comms.ann.review]], read it once more, then press [[comms.ann.publish]]."
+      },
+      "today": {
+        "title": "See how the day is going",
+        "s1": "[[nav.home]] shows first what is waiting for you.",
+        "s2": "[[nav.dashboard]] shows the attendance and which registers are still missing."
+      },
+      "correct": {
+        "title": "Correct attendance",
+        "s1": "Open [[nav.registers]], choose the day and open the class.",
+        "s2": "Press [[attendance.submitted.correct]] next to the name and choose the right mark.",
+        "s3": "Write the reason and press [[attendance.submitted.saveCorrection]]. The old mark stays in the history."
+      },
+      "review": {
+        "title": "Check and publish results",
+        "s1": "Open [[nav.reviewQueue]] and choose the results of a class.",
+        "s2": "Press [[gradebook.review.approve]], or [[gradebook.review.return]] with a comment.",
+        "s3": "Press [[gradebook.review.publish]]. Only then can students and parents see them."
+      },
+      "cover": {
+        "title": "Find a substitute",
+        "s1": "Open [[nav.cover]]. It lists classes whose teacher is away.",
+        "s2": "Press [[leave.cover.arrange]], choose someone who is free and press [[leave.cover.save]]."
+      },
+      "attendance": {
+        "title": "Take attendance",
+        "s1": "On [[nav.home]], your next class is at the top. Press [[attendance.list.take]].",
+        "s2": "Press [[attendance.register.markAll]]. Then change only who is late or absent.",
+        "s3": "Press [[attendance.register.submit]], then [[attendance.register.confirmSubmit]]. Your marks are final now. Later changes need a correction."
+      },
+      "offline": {
+        "title": "Take attendance without internet",
+        "s1": "While you have internet, open [[nav.registers]] and press [[offline.card.prepare]].",
+        "s2": "In class, open TamDan on the same device and press [[offline.page.take]].",
+        "s3": "Mark everyone and press [[offline.page.finish]].",
+        "s4": "Open TamDan again when you have internet. It sends the register by itself."
+      },
+      "marks": {
+        "title": "Enter marks",
+        "s1": "Open [[nav.gradebook]] and your class. Fill in [[gradebook.assessment.new]] and press [[gradebook.assessment.create]].",
+        "s2": "Open it and write the marks. [[gradebook.entry.save]] keeps your work.",
+        "s3": "Press [[gradebook.entry.submit]]. Students see the marks after they have been checked and published."
+      },
+      "homework": {
+        "title": "Give homework",
+        "s1": "Create an assessment in [[nav.gradebook]] and tick [[gradebook.assessment.acceptsSubmissions]]. Choose the last day.",
+        "s2": "Your students send text or files. You find their work under [[nav.assignments]].",
+        "s3": "Read it there, then press [[assignments.markInGradebook]]."
+      },
+      "addEmployee": {
+        "title": "Add an employee",
+        "s1": "Write the employee ID and the name, and choose the campus and job.",
+        "s2": "Press [[people.employees.add]]. The owner or director can then invite the person to TamDan."
+      },
+      "decideLeave": {
+        "title": "Decide on leave",
+        "s1": "Open [[nav.leave]] and choose a request.",
+        "s2": "Press [[leave.detail.approve]] or [[leave.detail.decline]]. The employee sees your note.",
+        "s3": "If classes now have no teacher, they appear under [[nav.cover]]."
+      },
+      "staffSheet": {
+        "title": "Staff attendance",
+        "s1": "Open [[nav.staffAttendance]] and press [[workforce.attendance.markAll]].",
+        "s2": "Change who is late, absent or on leave. Times and notes are under [[workforce.attendance.more]].",
+        "s3": "Press [[common.save]]. For the whole month, open [[workforce.attendance.monthly]]."
+      },
+      "askLeave": {
+        "title": "Ask for leave",
+        "s1": "Open [[nav.myLeave]], choose the type and the days.",
+        "s2": "Press [[leave.form.submit]].",
+        "s3": "You get the answer in [[nav.inbox]]."
+      },
+      "trips": {
+        "title": "Bus trips",
+        "s1": "Open [[nav.trips]] and choose your trip. Press [[transport.trip.start]].",
+        "s2": "Press [[transport.trip.board]] for everyone who gets on, and [[transport.trip.getOff]] when they leave.",
+        "s3": "Press [[transport.trip.complete]] at the end."
+      },
+      "event": {
+        "title": "Plan an event",
+        "s1": "Write the title, date and place, and choose who is invited.",
+        "s2": "Press [[events.form.saveDraft]]. Nobody sees a draft.",
+        "s3": "Read it once more and press [[events.publish.action]]."
+      },
+      "bed": {
+        "title": "Give a student a bed",
+        "s1": "Choose the first and last day, then press [[dormitories.assign.showRooms]].",
+        "s2": "Choose the student and the room.",
+        "s3": "Press [[dormitories.assign.save]]."
+      },
+      "invoice": {
+        "title": "Make an invoice",
+        "s1": "Find the student and write what the invoice is for.",
+        "s2": "Press [[fees.preview.show]] and check the amount.",
+        "s3": "Press [[fees.single.issue]]. The family sees it at once."
+      },
+      "payment": {
+        "title": "Record a payment",
+        "s1": "Find the student who paid.",
+        "s2": "Write the amount and how it was paid, then press [[payments.new.review]].",
+        "s3": "Check it and press [[payments.confirm.record]].",
+        "s4": "Press [[payments.receipt.print]] if the family wants it on paper."
+      },
+      "lend": {
+        "title": "Lend a book",
+        "s1": "Under [[library.desk.lendTitle]], choose the borrower and enter or scan the code of the copy.",
+        "s2": "Press [[library.desk.check]]. You see the date when it is due. Then lend it."
+      },
+      "takeBack": {
+        "title": "Take a book back",
+        "s1": "Under [[library.desk.returnTitle]], enter or scan the code and press [[library.desk.return]].",
+        "s2": "If somebody is waiting for this book, TamDan tells you to set it aside."
+      },
+      "timetable": {
+        "title": "See the timetable",
+        "s1": "Open [[nav.timetable]]. On a phone you see today. Swipe for the other days.",
+        "s2": "Touch a class to see its room and teacher."
+      },
+      "myAttendance": {
+        "title": "See your attendance",
+        "s1": "Open [[nav.myAttendance]]. You see every day that a teacher has recorded.",
+        "s2": "If something is wrong, tell your teacher or the school office."
+      },
+      "myResults": {
+        "title": "See your results",
+        "s1": "Open [[nav.myResults]] and choose a class.",
+        "s2": "You see results after the school has published them."
+      },
+      "handIn": {
+        "title": "Hand in homework",
+        "s1": "Open [[nav.assignments]] and choose the homework.",
+        "s2": "Write your answer, or add files or photos under [[assignments.submit.files]].",
+        "s3": "Press [[assignments.submit.submit]]. Your work then appears under [[assignments.history]]."
+      },
+      "child": {
+        "title": "See how your child is doing",
+        "s1": "[[nav.home]] shows the next classes, the newest results, payments and attendance.",
+        "s2": "Open [[nav.learners]] for everything about one child.",
+        "s3": "The school decides what you can see. If something is missing, ask the school."
+      },
+      "pay": {
+        "title": "Pay the school",
+        "s1": "Open [[nav.myFees]]. You see every invoice and what is left to pay.",
+        "s2": "If your school offers it, press [[khqr.payNow]] and scan the code with your bank's app. Otherwise pay at the school.",
+        "s3": "You find the receipt on the same page."
+      },
+      "inbox": {
+        "title": "Read your messages",
+        "s1": "The bell at the top shows how many messages are new.",
+        "s2": "Touch it to open [[nav.inbox]]."
+      },
+      "account": {
+        "title": "Language, colours and password",
+        "s1": "Change the language at the top of the page. On a phone, press [[nav.more]] first.",
+        "s2": "Dark or light colours are in the same place.",
+        "s3": "To make your account safer, open [[auth.account]] and turn on [[twoStep.title]]."
+      },
+      "phone": {
+        "title": "Put TamDan on your phone",
+        "s1": "iPhone: open TamDan in Safari, press the share button, then “Add to Home Screen”.",
+        "s2": "Android: open TamDan in Chrome, press the three dots, then “Install app” or “Add to Home screen”.",
+        "s3": "TamDan now opens from its own picture, like an app."
+      },
+      "feedback": {
+        "title": "Something is unclear?",
+        "s1": "Press [[feedback.title]] in the menu and write a few words.",
+        "s2": "It goes to the TamDan team, not to your school."
+      }
+    }
+  }
+}

@@ -17,8 +17,8 @@ export function flat(tree: Tree, at = ""): [string, string][] {
   return Object.entries(tree).flatMap(([k, v]) => (typeof v === "string" ? [[at + k, v] as [string, string]] : flat(v, `${at}${k}.`)));
 }
 
-/** Names in curly brackets that the program fills in, such as {name}. */
-const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(" ");
+/** What the program fills in, such as {name} or [[common.save]]. */
+const holes = (s: string) => (s.match(/\{\w+\}|\[\[[\w.]+\]\]/g) ?? []).sort().join(" ");
 
 /** The same English words translated in more than one way: worth a look, not always wrong. */
 export function unequal(rows: Pick<SheetRow, "english" | "khmer">[]): Set<string> {
@@ -62,7 +62,7 @@ export function corrections(csv: string, files: { file: string; en: Tree; km: Tr
     const now = known.get(key);
     if (!now) problems.push(`${key}: this text no longer exists.`);
     else if (now.en !== (r[HEAD.english] ?? "").replace(/^'(?=[=+\-@])/, "")) problems.push(`${key}: the English text has changed since the sheet was made.`);
-    else if (holes(text) !== holes(now.en)) problems.push(`${key}: must contain exactly ${holes(now.en) || "no words in curly brackets"}.`);
+    else if (holes(text) !== holes(now.en)) problems.push(`${key}: must contain exactly ${holes(now.en) || "no words in brackets"}.`);
     else if (!/[\u1780-\u17ff]/.test(text) && /[\u1780-\u17ff]/.test(now.km)) problems.push(`${key}: the correction has no Khmer letters.`);
     else if (text !== now.km) changes.push({ file: key.slice(0, key.indexOf(":")), key: key.slice(key.indexOf(":") + 1), text });
   }

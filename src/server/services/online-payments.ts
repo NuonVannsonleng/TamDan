@@ -345,6 +345,7 @@ async function bankCtx(institutionId: string, payerUserId: string): Promise<Work
     user: { id: payerUserId, email: "", displayName: "KHQR", verified: true },
     institution: { ...institution, modules: { ...institution.modules, fees: true } },
     membershipId: "",
+    joinedAt: null,
     personId: "",
     grants: [],
     roles: new Set(),

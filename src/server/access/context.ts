@@ -74,6 +74,8 @@ export interface WorkspaceCtx {
   user: { id: string; email: string; displayName: string; verified: boolean };
   institution: InstitutionRow;
   membershipId: string;
+  /** Null when TamDan itself acts, such as recording a bank payment. */
+  joinedAt: Date | null;
   personId: string;
   grants: Grant[];
   roles: Set<Role>;
@@ -118,9 +120,9 @@ export async function loadWorkspaceCtx(
   if (inst.two_step_required && (await twoStepBlocks(user.id, inst.slug))) return null;
   const today = opts.today ?? todayInTz(inst.timezone);
   return tenantTx({ institutionId: inst.id, userId: user.id }, async (tx) => {
-    const m = await one<{ id: string; person_id: string }>(
+    const m = await one<{ id: string; person_id: string; created_at: Date }>(
       tx,
-      "select id, person_id from memberships where user_id=$1 and status='active'",
+      "select id, person_id, created_at from memberships where user_id=$1 and status='active'",
       [user.id],
     );
     if (!m) return null;
@@ -212,6 +214,7 @@ export async function loadWorkspaceCtx(
       user: { id: user.id, email: user.email, displayName: user.display_name, verified: !!user.email_verified_at },
       institution: inst,
       membershipId: m.id,
+      joinedAt: m.created_at,
       personId: m.person_id,
       grants,
       roles,

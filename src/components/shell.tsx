@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Bell, ChevronDown, Menu, MessageSquareHeart, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Bell, BookOpenText, ChevronDown, Menu, MessageSquareHeart, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Wordmark } from "./brand-client";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeChoice, ThemeToggle } from "./theme";
@@ -302,6 +302,10 @@ export function WorkspaceShell(p: ShellProps) {
           <NavList groups={p.groups} base={base} collapsed={collapsed} />
         </div>
         <div className="border-t border-white/10 p-2">
+          <Link href={`${base}/guide`} title={collapsed ? t("guide.title") : undefined} className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white">
+            <BookOpenText aria-hidden className="h-[18px] w-[18px] shrink-0" />
+            <span className={collapsed ? "sr-only" : "truncate"}>{t("guide.title")}</span>
+          </Link>
           <button
             type="button"
             onClick={() => setFeedback(true)}
@@ -321,17 +325,23 @@ export function WorkspaceShell(p: ShellProps) {
         </div>
         <MenuTiles groups={p.groups} base={base} onNavigate={() => setDrawer(false)} />
         <div className="mt-6 space-y-4 border-t border-line pt-4">
-          <button
-            type="button"
-            onClick={() => {
-              setDrawer(false);
-              setFeedback(true);
-            }}
-            className="flex min-h-12 w-full items-center gap-3 rounded-2xl bg-brand-50 px-4 text-left font-medium text-brand-800 active:scale-[0.99]"
-          >
-            <MessageSquareHeart aria-hidden className="h-5 w-5" />
-            {t("feedback.title")}
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href={`${base}/guide`} onClick={() => setDrawer(false)} className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-brand-50 px-4 font-medium text-brand-800 active:scale-[0.98]">
+              <BookOpenText aria-hidden className="h-5 w-5 shrink-0" />
+              {t("guide.title")}
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setDrawer(false);
+                setFeedback(true);
+              }}
+              className="flex min-h-12 items-center gap-2.5 rounded-2xl bg-brand-50 px-4 text-left font-medium text-brand-800 active:scale-[0.98]"
+            >
+              <MessageSquareHeart aria-hidden className="h-5 w-5 shrink-0" />
+              {t("feedback.title")}
+            </button>
+          </div>
           <ThemeChoice />
           <LanguageSwitcher />
         </div>

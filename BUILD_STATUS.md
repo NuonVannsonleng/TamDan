@@ -11,6 +11,17 @@ _Last updated: 2027-01-01 (pilot school: feedback)_
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
 
+## Ready for a pilot school, part 2: a guide for each role (2027-01-01)
+
+- **Guide** is in the menu of every page. It shows the 6 to 12 things a role does most often, in 2 to 4 steps each, with a button to the page. English and Khmer, and a layout for paper.
+- Who may invite people can open and print the guide of every role. Everybody else gets only their own.
+- The names of buttons in the steps come from the same texts as the buttons, so the guide can't fall behind when a button is renamed. It uses the institution's own words for students and classes.
+- Tasks of modules that are switched off are left out, and so are tasks a person can't do (leave without an employee record, trips for staff who don't drive, fees a guardian may not see).
+- For their first 14 days, people see a "New here?" card with a link to it on the home screen.
+- Files: `src/lib/guides.ts`, `messages/*/guide.json`, `src/app/w/[slug]/guide/`. Tests in `tests/guides.test.ts` (6): every name exists in both languages, every task is allowed for its role.
+- Checked on a production build in Chrome: all 11 roles, every task's page opens for that role. Phone pictures in WebKit, Khmer and dark mode looked at. All 833 tests in 69 files pass on PostgreSQL 18; on the embedded database 827 pass and 6 that need a server are skipped.
+- **Not checked:** the Khmer text by a native speaker.
+
 ## Ready for a pilot school, part 1: feedback (2027-01-01)
 
 - **Send feedback** is in the menu of every page, for every role: a problem, an idea or something good, with a short message. It also works in a read-only workspace.

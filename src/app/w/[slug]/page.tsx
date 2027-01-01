@@ -1,6 +1,6 @@
 // Home: one screen for every role. First what waits for this person (spec 5F, section 6), then the news.
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, CircleSlash, ClipboardCheck, Newspaper, UserRound, UserRoundCheck, UserRoundX, XCircle } from "lucide-react";
+import { BookOpenText, CalendarDays, CheckCircle2, CircleSlash, ClipboardCheck, Newspaper, UserRound, UserRoundCheck, UserRoundX, XCircle } from "lucide-react";
 import { Card, CardHeader, EmptyState, LinkButton, buttonClass, cx } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
 import { getLocale, getT } from "@/server/i18n";
@@ -15,7 +15,7 @@ import { listEvents } from "@/server/services/events";
 import { attendanceTrend, todos } from "@/server/services/home";
 import { COVER_GRACE_DAYS, myCoverSessions } from "@/server/services/cover";
 import { leaveNotices } from "@/server/services/leave";
-import { addDays, hhmm, nowTimeInTz, startOfWeek } from "@/lib/dates";
+import { addDays, hhmm, nowTimeInTz, startOfWeek, todayInTz } from "@/lib/dates";
 import { timeAgo } from "@/lib/ago";
 import { RegisterBadge } from "./attendance/badges";
 import { fmtWeekdayDate } from "./attendance/format";
@@ -29,6 +29,8 @@ import { LearnerOverview } from "./learner-overview";
 
 const NOTICES = 3;
 const EVENTS = 3;
+/** How long the home screen points new people to their guide. */
+const NEW_DAYS = 14;
 
 export async function generateMetadata() {
   return { title: (await getT())("nav.home") };
@@ -118,6 +120,17 @@ export default async function TodayPage({ params }: { params: Promise<{ slug: st
               </div>
               <LinkButton href={`${base}/setup`}>{t("setup.bannerAction")}</LinkButton>
             </div>
+          )}
+
+          {setup === null && ctx.joinedAt && addDays(todayInTz(tz, ctx.joinedAt), NEW_DAYS) >= today && (
+            <Link href={`${base}/guide`} className="flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4 active:scale-[0.99]">
+              <BookOpenText aria-hidden className="h-6 w-6 shrink-0 text-brand-800" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-ink">{t("guide.new")}</span>
+                <span className="block text-sm text-ink-muted">{t("guide.newBody")}</span>
+                <span className="mt-1 block font-medium text-brand-800 underline">{t("guide.newOpen")}</span>
+              </span>
+            </Link>
           )}
 
           {next && <NextClass s={next} now={now} base={base} t={t} />}
