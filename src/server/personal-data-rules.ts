@@ -44,6 +44,8 @@ export const RULES: Rule[] = [
   { table: "inbox_items", where: USER, erase: true, show: { message: "(select title from announcements a where a.id=t.announcement_id and a.kind='announcement')" } },
   { table: "message_attempts", where: "t.delivery_id in (select id from message_deliveries where user_id=$2 and institution_id=$3)", erase: true, skip: true },
   { table: "message_deliveries", where: USER, erase: true, show: { subject: "(select subject from message_batches b where b.id=t.batch_id)" } },
+  // Written to TamDan, not to the school: the school's copy must not show it.
+  { table: "feedback", where: USER, erase: true, skip: true },
   // Families
   { table: "guardian_links", where: "(t.student_person_id=$1 or t.guardian_person_id=$1)", erase: true, show: { guardian: "(select display_name from people p where p.id=t.guardian_person_id)", learner: "(select display_name from people p where p.id=t.student_person_id)" } },
   // Admission: names, contacts and a personal statement

@@ -1,0 +1,57 @@
+{
+  "feedback": {
+    "title": "Send feedback",
+    "intro": "Something confusing, broken or missing in TamDan? Tell us. Short is fine.",
+    "kind": "What is it?",
+    "kinds": {
+      "problem": "A problem",
+      "idea": "An idea",
+      "praise": "Something good"
+    },
+    "message": "Your message",
+    "messageHint": "Please don't write names, grades or other details about students.",
+    "who": "This goes to the TamDan team, not to your school. We see your school, your role, this page and the kind of device, but not your name.",
+    "send": "Send feedback",
+    "thanks": "Thank you!",
+    "thanksBody": "We read every message. If we answer, you will find it in your inbox.",
+    "mine": "Your feedback",
+    "none": "You haven't sent any feedback yet.",
+    "status": {
+      "open": "Sent",
+      "answered": "Answered",
+      "closed": "Read"
+    },
+    "answerFrom": "Answer from TamDan, {date}",
+    "notice": {
+      "title": "TamDan answered your feedback",
+      "body": "Open it to read the answer."
+    },
+    "error": {
+      "kind": "Choose what it is.",
+      "message": "Write a few words.",
+      "closed": "Somebody has already dealt with this message."
+    },
+    "op": {
+      "tab": "Feedback",
+      "intro": "What people write about TamDan. You see their school and role, not their name.",
+      "filter": {
+        "open": "Waiting",
+        "problem": "Problems",
+        "idea": "Ideas",
+        "praise": "Good words",
+        "all": "All"
+      },
+      "none": "Nothing here.",
+      "answer": "Your answer",
+      "answerHint": "The person reads it in TamDan, in the language you write.",
+      "send": "Send answer",
+      "sent": "Answer sent.",
+      "close": "Mark as read, without an answer",
+      "yourAnswer": "Your answer",
+      "language": {
+        "en": "uses English",
+        "km": "uses Khmer"
+      }
+    }
+  }
+}

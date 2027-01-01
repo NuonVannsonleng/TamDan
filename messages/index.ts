@@ -61,9 +61,11 @@ import kmPrivacy from "./km/privacy.json";
 import enHome from "./en/home.json";
 import kmHome from "./km/home.json";
 import enVerification from "./en/verification.json";
+import enFeedback from "./en/feedback.json";
+import kmFeedback from "./km/feedback.json";
 import enTwoStep from "./en/two-step.json";
 import kmVerification from "./km/verification.json";
 import kmTwoStep from "./km/two-step.json";
 
-export const en = [enCore, enPeople, enAcademics, enAttendance, enComms, enReports, enGradebook, enAssignments, enProgression, enRegistration, enAdmissions, enLeave, enWorkforce, enFees, enPayments, enLibrary, enInventory, enTransport, enDormitories, enEvents, enCertificates, enHelp, enMessaging, enSubscription, enIntegrations, enOffline, enWelcome, enKhqr, enPrivacy, enHome, enVerification, enTwoStep];
-export const km = [kmCore, kmPeople, kmAcademics, kmAttendance, kmComms, kmReports, kmGradebook, kmAssignments, kmProgression, kmRegistration, kmAdmissions, kmLeave, kmWorkforce, kmFees, kmPayments, kmLibrary, kmInventory, kmTransport, kmDormitories, kmEvents, kmCertificates, kmHelp, kmMessaging, kmSubscription, kmIntegrations, kmOffline, kmWelcome, kmKhqr, kmPrivacy, kmHome, kmVerification, kmTwoStep];
+export const en = [enCore, enPeople, enAcademics, enAttendance, enComms, enReports, enGradebook, enAssignments, enProgression, enRegistration, enAdmissions, enLeave, enWorkforce, enFees, enPayments, enLibrary, enInventory, enTransport, enDormitories, enEvents, enCertificates, enHelp, enMessaging, enSubscription, enIntegrations, enOffline, enWelcome, enKhqr, enPrivacy, enHome, enVerification, enTwoStep, enFeedback];
+export const km = [kmCore, kmPeople, kmAcademics, kmAttendance, kmComms, kmReports, kmGradebook, kmAssignments, kmProgression, kmRegistration, kmAdmissions, kmLeave, kmWorkforce, kmFees, kmPayments, kmLibrary, kmInventory, kmTransport, kmDormitories, kmEvents, kmCertificates, kmHelp, kmMessaging, kmSubscription, kmIntegrations, kmOffline, kmWelcome, kmKhqr, kmPrivacy, kmHome, kmVerification, kmTwoStep, kmFeedback];

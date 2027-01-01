@@ -34,6 +34,7 @@ export async function copyOfAccount(userId: string): Promise<{ name: string; sec
         title: "message_settings",
         rows: await rows("select i.name as institution, p.email_enabled, p.message_enabled, p.message_address, p.updated_at from contact_preferences p join institutions i on i.id=p.institution_id where p.user_id=$1"),
       },
+      { title: "feedback", rows: await rows("select i.name as institution, f.kind, f.message, f.page, f.device, f.created_at, f.reply, f.decided_at as answered_at from feedback f join institutions i on i.id=f.institution_id where f.user_id=$1 order by f.created_at") },
       { title: "activity", rows: await rows("select a.created_at, i.name as institution, a.action from audit_events a left join institutions i on i.id=a.institution_id where a.actor_user_id=$1 order by a.created_at limit 20000") },
     ];
     await audit(tx, null, "account.data_downloaded", "user", userId, {}, userId);
@@ -88,6 +89,7 @@ export async function deleteAccount(userId: string, input: { password: string; c
       "delete from contact_preferences where user_id=$1",
       "delete from announcement_hearts where user_id=$1",
       "delete from inbox_items where user_id=$1",
+      "delete from feedback where user_id=$1",
       "delete from message_attempts where delivery_id in (select id from message_deliveries where user_id=$1)",
       "delete from message_deliveries where user_id=$1",
       // An application that was never sent belongs to the person alone.

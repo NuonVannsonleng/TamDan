@@ -1,5 +1,6 @@
 import { deliverDue } from "./services/messaging-core";
 import { sweepFiles } from "./files";
+import { tidyFeedback } from "./services/feedback";
 import { tidySignIns } from "./auth/tidy";
 import { runSubscriptionTicks } from "./services/subscriptions";
 import { deliverWebhooks } from "./services/webhooks-core";
@@ -27,6 +28,7 @@ export async function runDueWork({ all = false }: { all?: boolean } = {}): Promi
       await runSubscriptionTicks();
       await sweepFiles();
       await tidySignIns();
+      await tidyFeedback();
     }
     return true;
   } catch (e) {

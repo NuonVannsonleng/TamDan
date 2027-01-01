@@ -9,6 +9,7 @@ const TABS = [
   ["/platform/invoices", "platform.tab.invoices"],
   ["/platform/plans", "platform.tab.plans"],
   ["/platform/verification", "verification.tab"],
+  ["/platform/feedback", "feedback.op.tab"],
   ["/platform/settings", "platform.tab.settings"],
   ["/platform/ready", "platform.tab.ready"],
 ] as const;

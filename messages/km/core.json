@@ -747,6 +747,8 @@
       "transport_vehicle_restored": "បានស្តារយានយន្ត",
       "transport_vehicle_seats": "បានប្តូរចំនួនកៅអី",
       "verification_declined": "សំណើសុំសញ្ញាធីកពណ៌ខៀវត្រូវបានបដិសេធ",
+      "feedback_answered": "បានឆ្លើយមតិយោបល់",
+      "feedback_closed": "បានសម្គាល់មតិយោបល់ថាបានអាន",
       "verification_removed": "TamDan បានដកសញ្ញាធីកពណ៌ខៀវចេញ",
       "verification_requested": "បានស្នើសុំសញ្ញាធីកពណ៌ខៀវ",
       "verification_verified": "ស្ថាប័នត្រូវបានផ្ទៀងផ្ទាត់ដោយ TamDan",

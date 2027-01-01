@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/i18n";
 
 /** The date of the lawyer's review, such as "2027-03-01". Null shows "Draft" on both pages. */
 export const LEGAL_REVIEWED_ON: string | null = null;
-export const LEGAL_UPDATED_ON = "2026-12-31";
+export const LEGAL_UPDATED_ON = "2027-01-01";
 
 export interface Part {
   title: string;
@@ -30,9 +30,10 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
         "What a school may add: names, birth dates, contact details, emergency contacts, family links, classes, attendance, homework, results, invoices and payments, staff contracts, leave and pay, and records of the library, transport, dormitories, events and help requests. Each school uses only a part of this.",
         "A log of important actions: who did what and when, so that mistakes and misuse can be found.",
         "Your network address, for about a day, to stop people from guessing passwords.",
+        "Feedback you send to TamDan: your message, your institution and role, the kind of page and the kind of device.",
       ],
     },
-    { title: "Who can see it", text: ["People at the school, each only what their role needs. Another school can't see it.", "Guardians see a learner only after the school has confirmed the link, and only the parts the school allows.", "Help requests on a confidential topic are shown only to the people who answer that topic, not to the school's owner.", "The operator of TamDan sees the names, plans and invoices of institutions, and a registration document while it is being checked. The people who run the servers can technically reach the database. They may do so only to repair, protect or restore it."] },
+    { title: "Who can see it", text: ["People at the school, each only what their role needs. Another school can't see it.", "Guardians see a learner only after the school has confirmed the link, and only the parts the school allows.", "Help requests on a confidential topic are shown only to the people who answer that topic, not to the school's owner.", "The operator of TamDan sees the names, plans and invoices of institutions, and a registration document while it is being checked. In feedback the operator sees the institution and the role, not the name; the school can't see it. The people who run the servers can technically reach the database. They may do so only to repair, protect or restore it."] },
     {
       title: "Where it is",
       text: [
@@ -44,7 +45,7 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
       title: "Cookies and this device",
       text: ["td_session keeps you signed in, for up to 30 days.", "td_second_step is used during two-step sign-in, for 10 minutes.", "td_locale and td_theme remember your language and colours, for a year.", "The browser remembers which menus are open. If a teacher prepares a class for work without a connection, today's list is kept on that device, encrypted, until it is sent or the day ends."],
     },
-    { title: "How long", text: ["TamDan doesn't delete school records by itself. The school decides how long it keeps them.", "Sign-ins that have ended are removed after about 30 days. The log of important actions stays with the school's records. Backups keep a copy until the operator deletes them."] },
+    { title: "How long", text: ["TamDan doesn't delete school records by itself. The school decides how long it keeps them.", "Sign-ins that have ended are removed after about 30 days. The log of important actions stays with the school's records. Feedback is deleted a year after it was answered or read. Backups keep a copy until the operator deletes them."] },
     { title: "Your choices", text: ["See or correct: open your profile, or ask your school.", "Get a copy: your account data under Account. For school records, the owner of the school can make a copy for you.", "Erase: delete your account under Account. The school can erase a person who has left. Issued invoices, receipts, payroll and certificates stay as they are, and backups keep a copy until they are deleted."] },
     { title: "Children", text: ["Schools add children's records. A child's account needs an invitation from the school. Parents and guardians can ask the school what is kept."] },
   ],
@@ -58,9 +59,10 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
         "អ្វីដែលសាលាអាចបន្ថែម៖ ឈ្មោះ ថ្ងៃខែឆ្នាំកំណើត ព័ត៌មានទំនាក់ទំនង អ្នកទាក់ទងពេលមានអាសន្ន ទំនាក់ទំនងគ្រួសារ ថ្នាក់រៀន វត្តមាន កិច្ចការ លទ្ធផល វិក្កយបត្រ និងការបង់ប្រាក់ កិច្ចសន្យា ច្បាប់ឈប់សម្រាក និងប្រាក់ខែបុគ្គលិក ព្រមទាំងកំណត់ត្រាបណ្ណាល័យ ការដឹកជញ្ជូន អន្តេវាសិកដ្ឋាន ព្រឹត្តិការណ៍ និងសំណើជំនួយ។ សាលានីមួយៗប្រើតែផ្នែកខ្លះប៉ុណ្ណោះ។",
         "កំណត់ហេតុនៃសកម្មភាពសំខាន់ៗ៖ អ្នកណាធ្វើអ្វី និងពេលណា ដើម្បីរកឃើញកំហុស និងការប្រើខុស។",
         "អាសយដ្ឋានបណ្ដាញរបស់អ្នក ប្រហែលមួយថ្ងៃ ដើម្បីការពារការទាយពាក្យសម្ងាត់។",
+        "មតិយោបល់ដែលអ្នកផ្ញើទៅ TamDan៖ សាររបស់អ្នក គ្រឹះស្ថាន និងតួនាទីរបស់អ្នក ប្រភេទទំព័រ និងប្រភេទឧបករណ៍។",
       ],
     },
-    { title: "អ្នកណាអាចមើលបាន", text: ["មនុស្សនៅសាលា ម្នាក់ៗមើលបានតែអ្វីដែលតួនាទីរបស់គេត្រូវការ។ សាលាផ្សេងមិនអាចមើលបានទេ។", "អាណាព្យាបាលមើលឃើញសិស្សបាន លុះត្រាតែសាលាបានបញ្ជាក់ទំនាក់ទំនង ហើយមើលបានតែផ្នែកដែលសាលាអនុញ្ញាត។", "សំណើជំនួយលើប្រធានបទសម្ងាត់ បង្ហាញតែចំពោះអ្នកដែលឆ្លើយប្រធានបទនោះ មិនបង្ហាញម្ចាស់សាលាទេ។", "អ្នកដំណើរការ TamDan មើលឃើញឈ្មោះ គម្រោង និងវិក្កយបត្ររបស់គ្រឹះស្ថាន ព្រមទាំងឯកសារចុះបញ្ជីនៅពេលកំពុងពិនិត្យ។ អ្នកថែទាំម៉ាស៊ីនមេអាចចូលដល់មូលដ្ឋានទិន្នន័យតាមបច្ចេកទេស។ ពួកគេអាចធ្វើដូច្នេះបានតែដើម្បីជួសជុល ការពារ ឬស្ដារវាឡើងវិញប៉ុណ្ណោះ។"] },
+    { title: "អ្នកណាអាចមើលបាន", text: ["មនុស្សនៅសាលា ម្នាក់ៗមើលបានតែអ្វីដែលតួនាទីរបស់គេត្រូវការ។ សាលាផ្សេងមិនអាចមើលបានទេ។", "អាណាព្យាបាលមើលឃើញសិស្សបាន លុះត្រាតែសាលាបានបញ្ជាក់ទំនាក់ទំនង ហើយមើលបានតែផ្នែកដែលសាលាអនុញ្ញាត។", "សំណើជំនួយលើប្រធានបទសម្ងាត់ បង្ហាញតែចំពោះអ្នកដែលឆ្លើយប្រធានបទនោះ មិនបង្ហាញម្ចាស់សាលាទេ។", "អ្នកដំណើរការ TamDan មើលឃើញឈ្មោះ គម្រោង និងវិក្កយបត្ររបស់គ្រឹះស្ថាន ព្រមទាំងឯកសារចុះបញ្ជីនៅពេលកំពុងពិនិត្យ។ ក្នុងមតិយោបល់ អ្នកដំណើរការឃើញគ្រឹះស្ថាន និងតួនាទី មិនឃើញឈ្មោះទេ ហើយសាលាមិនអាចមើលមតិយោបល់នោះបានទេ។ អ្នកថែទាំម៉ាស៊ីនមេអាចចូលដល់មូលដ្ឋានទិន្នន័យតាមបច្ចេកទេស។ ពួកគេអាចធ្វើដូច្នេះបានតែដើម្បីជួសជុល ការពារ ឬស្ដារវាឡើងវិញប៉ុណ្ណោះ។"] },
     {
       title: "ទិន្នន័យនៅទីណា",
       text: [
@@ -69,7 +71,7 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
       ],
     },
     { title: "ខូគី និងឧបករណ៍នេះ", text: ["td_session រក្សាការចូលរបស់អ្នក រហូតដល់ 30 ថ្ងៃ។", "td_second_step ប្រើពេលចូលពីរជំហាន រយៈពេល 10 នាទី។", "td_locale និង td_theme ចងចាំភាសា និងពណ៌របស់អ្នក រយៈពេលមួយឆ្នាំ។", "កម្មវិធីរុករកចងចាំថាម៉ឺនុយណាបើក។ បើគ្រូរៀបចំថ្នាក់សម្រាប់ធ្វើការដោយគ្មានអ៊ីនធឺណិត បញ្ជីថ្ងៃនេះត្រូវបានរក្សាទុកលើឧបករណ៍នោះដោយអ៊ិនគ្រីប រហូតដល់បានផ្ញើ ឬចប់ថ្ងៃ។"] },
-    { title: "រយៈពេលប៉ុន្មាន", text: ["TamDan មិនលុបកំណត់ត្រាសាលាដោយខ្លួនឯងទេ។ សាលាសម្រេចថារក្សាទុករយៈពេលប៉ុន្មាន។", "ការចូលដែលបានបញ្ចប់ ត្រូវបានលុបក្រោយប្រហែល 30 ថ្ងៃ។ កំណត់ហេតុនៃសកម្មភាពសំខាន់ៗនៅជាមួយកំណត់ត្រារបស់សាលា។ ការបម្រុងទុករក្សាច្បាប់ចម្លងរហូតដល់អ្នកដំណើរការលុបវា។"] },
+    { title: "រយៈពេលប៉ុន្មាន", text: ["TamDan មិនលុបកំណត់ត្រាសាលាដោយខ្លួនឯងទេ។ សាលាសម្រេចថារក្សាទុករយៈពេលប៉ុន្មាន។", "ការចូលដែលបានបញ្ចប់ ត្រូវបានលុបក្រោយប្រហែល 30 ថ្ងៃ។ កំណត់ហេតុនៃសកម្មភាពសំខាន់ៗនៅជាមួយកំណត់ត្រារបស់សាលា។ មតិយោបល់ត្រូវបានលុបមួយឆ្នាំក្រោយពេលបានឆ្លើយ ឬបានអាន។ ការបម្រុងទុករក្សាច្បាប់ចម្លងរហូតដល់អ្នកដំណើរការលុបវា។"] },
     { title: "ជម្រើសរបស់អ្នក", text: ["មើល ឬកែ៖ បើកប្រវត្តិរូបរបស់អ្នក ឬសួរសាលារបស់អ្នក។", "យកច្បាប់ចម្លង៖ ទិន្នន័យគណនីរបស់អ្នកនៅក្នុងផ្នែកគណនី។ សម្រាប់កំណត់ត្រាសាលា ម្ចាស់សាលាអាចធ្វើច្បាប់ចម្លងជូនអ្នក។", "លុប៖ លុបគណនីរបស់អ្នកក្នុងផ្នែកគណនី។ សាលាអាចលុបបុគ្គលដែលបានចាកចេញ។ វិក្កយបត្រ បង្កាន់ដៃ បញ្ជីប្រាក់ខែ និងវិញ្ញាបនបត្រដែលបានចេញ នៅដដែល ហើយការបម្រុងទុកនៅមានច្បាប់ចម្លងរហូតដល់ត្រូវបានលុប។"] },
     { title: "កុមារ", text: ["សាលាបន្ថែមកំណត់ត្រារបស់កុមារ។ គណនីរបស់កុមារត្រូវការការអញ្ជើញពីសាលា។ ឪពុកម្ដាយ និងអាណាព្យាបាលអាចសួរសាលាថាមានអ្វីត្រូវបានរក្សាទុក។"] },
   ],

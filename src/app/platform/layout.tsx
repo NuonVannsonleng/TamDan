@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/server/auth/session";
 import { getT } from "@/server/i18n";
 import { operatorNeedsTwoStep } from "@/server/access/operator";
 import { openCustomRequests } from "@/server/services/platform-billing";
+import { countOpenFeedback } from "@/server/services/feedback";
 import { countOpenVerifications } from "@/server/services/verification";
 import { PlatformTabs } from "./tabs";
 
@@ -16,12 +17,12 @@ export default async function PlatformLayout({ children }: { children: React.Rea
   if (!user?.is_platform_operator) notFound();
   if (operatorNeedsTwoStep(user)) redirect("/account/two-step?why=platform&next=/platform");
   const t = await getT();
-  const [plans, verifications] = await Promise.all([openCustomRequests(user), countOpenVerifications(user)]);
+  const [plans, verifications, feedback] = await Promise.all([openCustomRequests(user), countOpenVerifications(user), countOpenFeedback(user)]);
   return (
     <PublicShell wide>
       <div className="no-print mb-6">
         <p className="text-sm font-medium text-ink-muted">{t("platform.title")}</p>
-        <PlatformTabs waiting={{ "/platform/plans": plans.length, "/platform/verification": verifications }} />
+        <PlatformTabs waiting={{ "/platform/plans": plans.length, "/platform/verification": verifications, "/platform/feedback": feedback }} />
       </div>
       {children}
     </PublicShell>

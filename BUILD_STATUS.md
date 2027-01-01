@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2027-01-01 (polish: Firefox and WebKit)_
+_Last updated: 2027-01-01 (pilot school: feedback)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,15 @@ _Last updated: 2027-01-01 (polish: Firefox and WebKit)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Ready for a pilot school, part 1: feedback (2027-01-01)
+
+- **Send feedback** is in the menu of every page, for every role: a problem, an idea or something good, with a short message. It also works in a read-only workspace.
+- It goes to the platform operator (`/platform/feedback`), who can answer or mark it as read. The operator sees the institution, the roles, the kind of page and the kind of device, not the name. Ids of records are cut out of the page address.
+- The school can't read it: workspace code has no database right on the table, and the school's audit log doesn't mention it. The person gets a notice in the inbox and reads the answer under "Your feedback".
+- It is part of a person's own data copy, goes with a deleted account, and is removed a year after it was dealt with. The privacy page says so in both languages. Ten messages per hour and person.
+- Migration 0018, `src/server/services/feedback.ts`, tests in `tests/feedback.test.ts` (10).
+- Checked on a production build: sent from a phone in WebKit, opened from both menus in Chrome, answered by the operator, and read by the sender. All 827 tests in 68 files pass on PostgreSQL 18; on the embedded database 821 pass and 6 that need a server are skipped.
 
 ## Polish, part 4: Firefox and WebKit (2027-01-01)
 

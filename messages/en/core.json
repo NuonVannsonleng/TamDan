@@ -743,6 +743,8 @@
       "transport_vehicle_restored": "Vehicle restored",
       "transport_vehicle_seats": "Number of seats changed",
       "verification_declined": "Request for the blue tick declined",
+      "feedback_answered": "Feedback answered",
+      "feedback_closed": "Feedback marked as read",
       "verification_removed": "Blue tick removed by TamDan",
       "verification_requested": "Blue tick requested",
       "verification_verified": "Institution verified by TamDan",

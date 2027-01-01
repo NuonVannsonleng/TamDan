@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Bell, ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Bell, ChevronDown, Menu, MessageSquareHeart, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Wordmark } from "./brand-client";
 import { LanguageSwitcher } from "./language-switcher";
 import { ThemeChoice, ThemeToggle } from "./theme";
@@ -12,6 +12,7 @@ import { usePresence } from "./use-presence";
 import { PlanBanner, PlanLock, type PlanLockState } from "./plan-lock";
 import { NavMotion } from "./nav-motion";
 import { Sheet } from "./sheet";
+import { FeedbackSheet } from "./feedback";
 import { InstitutionBadge, type SchoolView } from "./institution";
 import { Tick, VerifiedButton } from "./verified";
 import { Avatar, cx } from "./ui";
@@ -231,6 +232,7 @@ export function WorkspaceShell(p: ShellProps) {
   const [toggled, setToggled] = useState(false); // only a press animates the sidebar, not a page load
   const menuShown = usePresence(menu, 110);
   const [search, setSearch] = useState(false);
+  const [feedback, setFeedback] = useState(false);
   const { canSearch } = p;
   useEffect(() => {
     if (!canSearch) return;
@@ -299,6 +301,17 @@ export function WorkspaceShell(p: ShellProps) {
         <div className="flex-1 overflow-y-auto px-2 py-4 [scrollbar-color:rgb(255_255_255/0.25)_transparent] [scrollbar-width:thin]">
           <NavList groups={p.groups} base={base} collapsed={collapsed} />
         </div>
+        <div className="border-t border-white/10 p-2">
+          <button
+            type="button"
+            onClick={() => setFeedback(true)}
+            title={collapsed ? t("feedback.title") : undefined}
+            className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-white/80 hover:bg-white/10 hover:text-white"
+          >
+            <MessageSquareHeart aria-hidden className="h-[18px] w-[18px] shrink-0" />
+            <span className={collapsed ? "sr-only" : "truncate"}>{t("feedback.title")}</span>
+          </button>
+        </div>
       </aside>
 
       {/* Phones: everything else, opened with "More" */}
@@ -308,12 +321,25 @@ export function WorkspaceShell(p: ShellProps) {
         </div>
         <MenuTiles groups={p.groups} base={base} onNavigate={() => setDrawer(false)} />
         <div className="mt-6 space-y-4 border-t border-line pt-4">
+          <button
+            type="button"
+            onClick={() => {
+              setDrawer(false);
+              setFeedback(true);
+            }}
+            className="flex min-h-12 w-full items-center gap-3 rounded-2xl bg-brand-50 px-4 text-left font-medium text-brand-800 active:scale-[0.99]"
+          >
+            <MessageSquareHeart aria-hidden className="h-5 w-5" />
+            {t("feedback.title")}
+          </button>
           <ThemeChoice />
           <LanguageSwitcher />
         </div>
       </Sheet>
 
       {p.canSearch && <QuickSearch open={search} onClose={() => setSearch(false)} slug={p.institution.slug} groups={p.groups} suggested={p.mobile} />}
+
+      <FeedbackSheet open={feedback} onClose={() => setFeedback(false)} slug={p.institution.slug} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
@@ -386,6 +412,17 @@ export function WorkspaceShell(p: ShellProps) {
                     <a role="menuitem" href="/home" className="block rounded-md px-3 py-2 text-sm hover:bg-surface-2">
                       {t("workspaces.title")}
                     </a>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMenu(false);
+                        setFeedback(true);
+                      }}
+                      className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-2"
+                    >
+                      {t("feedback.title")}
+                    </button>
                     <div className="my-1 border-y border-line px-3 py-2">
                       <ThemeChoice menu />
                     </div>

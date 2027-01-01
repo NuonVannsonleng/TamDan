@@ -16,6 +16,7 @@ import {
   savePlatformSettings,
   voidInvoice,
 } from "@/server/services/platform-billing";
+import { answerFeedback, closeFeedback } from "@/server/services/feedback";
 import { declineVerification, removeVerification, verifyInstitution } from "@/server/services/verification";
 
 // The services check that the caller is a platform operator.
@@ -95,4 +96,12 @@ export async function declineVerificationAction(fd: FormData) {
 
 export async function removeVerificationAction(fd: FormData) {
   return run(async () => removeVerification(await getCurrentUser(), { id: fd.get("id"), reason: fd.get("reason") }));
+}
+
+export async function answerFeedbackAction(fd: FormData) {
+  return run(async () => answerFeedback(await getCurrentUser(), { id: fd.get("id"), reply: fd.get("reply") }));
+}
+
+export async function closeFeedbackAction(fd: FormData) {
+  return run(async () => closeFeedback(await getCurrentUser(), fd.get("id")));
 }
