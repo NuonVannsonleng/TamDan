@@ -7,7 +7,7 @@ import { systemQuery } from "@/server/db";
 import { loadWorkspaceCtx, type WorkspaceCtx } from "@/server/access/context";
 import * as online from "@/server/services/online-payments";
 import type { CheckResult, PaymentChecker } from "@/server/services/khqr-provider";
-import { providerFor } from "@/server/services/khqr-provider";
+import { askBakong, checkerFor, providerFor, tokenEnds } from "@/server/services/khqr-provider";
 import { getReceipt, openInvoices, paymentsCsv, recordPayment, reversePayment } from "@/server/services/payments";
 import { issueSingle, previewSingle } from "@/server/services/fees";
 
@@ -234,20 +234,76 @@ describe("who can do what", () => {
     await expectCode(recordPayment(await as("sunrise.finance"), { personId: learner, currency: "USD", amount: "44.00", method: "khqr", receivedOn: TODAY, payerName: "", reference: "x", note: "", allocations: [{ invoiceId: inv.id, amount: "44.00" }], requestKey: randomUUID() }), "validation");
   });
 
-  it("real schools get real codes only with approval and credentials, and never test codes in production", () => {
+  const real = { is_demo: false, slug: "real-school" };
+  const demo = { is_demo: true, slug: S };
+  const live = (over: Record<string, string> = {}) => {
+    for (const [k, v] of Object.entries({ TAMDAN_PAYMENTS_LIVE: "1", TAMDAN_PAYMENTS_SCHOOLS: "other, Real-School", BAKONG_API_URL: "https://bank.example", BAKONG_API_TOKEN: "t", ...over })) vi.stubEnv(k, v);
+  };
+
+  it("real schools get real codes only with approval, credentials and a place on the list, and never test codes in production", () => {
     vi.stubEnv("NODE_ENV", "production");
-    expect(providerFor(false)).toBeNull();
-    expect(providerFor(true)).toBe("simulated");
     vi.stubEnv("TAMDAN_DEV_TOOLS", "1");
-    expect(providerFor(false)).toBeNull();
-    vi.stubEnv("TAMDAN_PAYMENTS_LIVE", "1");
-    expect(providerFor(false)).toBeNull();
-    vi.stubEnv("BAKONG_API_URL", "https://bank.example");
-    vi.stubEnv("BAKONG_API_TOKEN", "t");
-    expect(providerFor(false)).toBe("bakong");
-    expect(providerFor(true)).toBe("simulated");
-    vi.stubEnv("BAKONG_API_URL", "http://bank.example");
-    expect(providerFor(false)).toBeNull();
+    expect([providerFor(real), providerFor(demo)]).toEqual([null, "simulated"]);
+    live();
+    expect([providerFor(real), providerFor({ is_demo: false, slug: "third" }), providerFor(demo)]).toEqual(["bakong", null, "simulated"]);
+    live({ TAMDAN_PAYMENTS_SCHOOLS: "*" });
+    expect([providerFor({ is_demo: false, slug: "third" }), providerFor({ is_demo: true, slug: "third" })]).toEqual(["bakong", "simulated"]);
+    // Each of these alone is enough to have no real codes at all.
+    for (const missing of <Record<string, string>[]>[{ TAMDAN_PAYMENTS_LIVE: "" }, { TAMDAN_PAYMENTS_SCHOOLS: "" }, { BAKONG_API_URL: "http://bank.example" }, { BAKONG_API_TOKEN: "" }, { TAMDAN_PAYMENTS_MAX: "1" }, { TAMDAN_PAYMENTS_MAX: "USD:-1" }, { TAMDAN_PAYMENTS_MAX: "USD:1,THB:5" }]) {
+      live({ TAMDAN_PAYMENTS_MAX: "", ...missing });
+      expect(providerFor(real), JSON.stringify(missing)).toBeNull();
+    }
+  });
+
+  it("keeps the first real payments small, and still asks about codes of a school taken off the list", async () => {
+    const inv = await invoice("50");
+    await systemQuery("update institutions set is_demo=false where slug=$1", [S]);
+    try {
+      live({ TAMDAN_PAYMENTS_SCHOOLS: S, TAMDAN_PAYMENTS_MAX: "USD:1" });
+      const guardian = await as("sunrise.guardian");
+      expect(await online.payable(guardian, learner)).toMatchObject({ mode: "live", max: { USD: 100 } });
+      await expectCode(start(guardian, inv.id, "1.01"), "validation");
+      const id = await start(guardian, inv.id, "1.00");
+      expect(await row(id)).toMatchObject({ provider: "bakong", account: settings.account, amount_minor: 100 });
+      await expectCode(online.pretendToPay(guardian, id), "forbidden");
+      live({ TAMDAN_PAYMENTS_SCHOOLS: "other" });
+      await expectCode(start(guardian, inv.id, "1.00"), "forbidden");
+      expect(checkerFor("bakong")?.name).toBe("bakong");
+      live({ TAMDAN_PAYMENTS_LIVE: "" });
+      expect(checkerFor("bakong")).toBeNull();
+      // A currency without a limit can't be paid while there are limits.
+      live({ TAMDAN_PAYMENTS_SCHOOLS: S, TAMDAN_PAYMENTS_MAX: "KHR:4000" });
+      expect((await online.payable(guardian, learner)).invoices.filter((i) => i.currency === "USD")).toEqual([]);
+      await expectCode(start(guardian, inv.id, "0.50"), "validation");
+    } finally {
+      await systemQuery("update institutions set is_demo=true where slug=$1", [S]);
+    }
+  });
+
+  it("the connection can be tried without a payment, and the answer says what is wrong", async () => {
+    const answer = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as never;
+    expect(await askBakong()).toBe("missing");
+    live({ TAMDAN_PAYMENTS_LIVE: "", BAKONG_API_TOKEN: "secret-token" });
+    const calls: [string, RequestInit][] = [];
+    expect(await askBakong((async (u: string, i: RequestInit) => (calls.push([u, i]), new Response(JSON.stringify({ responseCode: 1, errorCode: 1, data: null })))) as never)).toBe("ok");
+    // Only a made-up code goes out.
+    expect([calls[0][0], Object.keys(JSON.parse(calls[0][1].body as string))]).toEqual(["https://bank.example/v1/check_transaction_by_md5", ["md5"]]);
+    expect(await askBakong(answer(401, {}))).toBe("token");
+    expect(await askBakong(answer(200, { responseCode: 1, errorCode: 6 }))).toBe("token");
+    expect(await askBakong(answer(429, {}))).toBe("too_many");
+    expect(await askBakong(answer(403, {}))).toBe("token");
+    expect(await askBakong(answer(200, "<html>"))).toBe("answer");
+    expect(await askBakong((async () => Promise.reject(new Error("secret-token"))) as never)).toBe("unreachable");
+  });
+
+  it("reads from the token when it ends", () => {
+    const jwt = (p: object) => `a.${Buffer.from(JSON.stringify(p)).toString("base64url")}.c`;
+    live({ BAKONG_API_TOKEN: jwt({ exp: 1_800_000_000 }) });
+    expect(tokenEnds()?.toISOString()).toBe("2027-01-15T08:00:00.000Z");
+    for (const bad of ["t", "a.b.c", jwt({}), jwt({ exp: "x" })]) {
+      live({ BAKONG_API_TOKEN: bad });
+      expect(tokenEnds()).toBeNull();
+    }
   });
 
   it("offers nothing until the owner has turned it on", async () => {

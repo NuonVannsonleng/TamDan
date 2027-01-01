@@ -16,6 +16,7 @@ import {
   savePlatformSettings,
   voidInvoice,
 } from "@/server/services/platform-billing";
+import { tryBakong } from "@/server/services/live-check";
 import { answerFeedback, closeFeedback } from "@/server/services/feedback";
 import { declineVerification, removeVerification, verifyInstitution } from "@/server/services/verification";
 
@@ -25,6 +26,11 @@ export async function setStatusAction(fd: FormData) {
     const status = fd.get("status") === "suspended" ? "suspended" : "active";
     return setInstitutionStatus(await getCurrentUser(), String(fd.get("id")), status);
   });
+}
+
+/** Asks Bakong about a code that doesn't exist, to see whether the connection works. */
+export async function tryBakongAction() {
+  return run(async () => tryBakong(await getCurrentUser()));
 }
 
 export async function savePlanAction(fd: FormData) {

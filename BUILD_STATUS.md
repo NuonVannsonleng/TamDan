@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2027-01-01 (automatic notices)_
+_Last updated: 2027-01-01 (ready for a first small KHQR payment)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,20 @@ _Last updated: 2027-01-01 (automatic notices)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Real payments and messages, part 3: a safe first KHQR payment (2027-01-01)
+
+**No real payment has been made, and none is possible** until the owner sets everything below on the real site. Demo schools stay in test mode, even then.
+
+- **Three locks:** the owner's switch (`TAMDAN_PAYMENTS_LIVE`), Bakong's address and token, and a list of schools (`TAMDAN_PAYMENTS_SCHOOLS`, empty means none). With `TAMDAN_PAYMENTS_MAX` one payment can't be larger than, for example, 1 dollar. A limit that can't be read stops all real codes.
+- **Test the connection** in `/platform/ready`: asks Bakong about a payment that doesn't exist. Works while payments are off, moves no money. The card shows the schools, the limit, and when the token ends, with a warning 14 days before.
+- A school taken off the list gets no new codes, but TamDan still asks about the ones that are out.
+- **Steps for the owner:** [docs/GO_LIVE.md](docs/GO_LIVE.md#the-first-real-khqr-payment). **Questions for an accountant:** [docs/ACCOUNTANT.md](docs/ACCOUNTANT.md).
+- Found while checking: an amount above the limit gave no clear message on the payment page. Such amounts are no longer offered.
+- Tests: 3 new ones in `tests/online-payments.test.ts`, more in `tests/go-live.test.ts`. All 873 tests in 72 files pass on PostgreSQL 18. On the embedded database 867 pass and 6 that need a server are skipped.
+- Checked on a production build with a made-up bank address: the card in Chrome and in Khmer on a phone, "didn't answer", the limit, and a code for 1 dollar that has no "Pretend to pay" button.
+- **Not checked:** anything with the real Bakong: its address, whether it accepts a server in Singapore, how long a token works, its limits. Tax and invoice rules are open too.
+- **Next steps, all for the owner:** access to Bakong, a Telegram bot, the real site, and an accountant.
 
 ## Real payments and messages, part 2: automatic notices (2027-01-01)
 

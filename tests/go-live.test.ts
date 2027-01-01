@@ -7,7 +7,7 @@ import { LEGAL } from "@/app/(public)/legal-text";
 import { tidySignIns } from "@/server/auth/tidy";
 import { rateLimit } from "@/server/auth/rate-limit";
 import { createSession, userForSessionToken, type UserRow } from "@/server/services/accounts";
-import { liveChecks, type LiveCheckId } from "@/server/services/live-check";
+import { liveChecks, paymentOverview, tryBakong, type LiveCheckId } from "@/server/services/live-check";
 import { operatorContact } from "@/server/services/subscriptions";
 import en from "../messages/en/subscription.json";
 
@@ -72,6 +72,8 @@ describe("ready for real schools?", () => {
   it("is for operators only", async () => {
     expect(await codeOf(liveChecks(owner, false))).toBe(await codeOf(liveChecks(null, false)));
     expect(await codeOf(liveChecks(owner, false))).toBeTruthy();
+    expect(() => paymentOverview(owner)).toThrow();
+    expect(await codeOf(tryBakong(owner))).toBe(await codeOf(liveChecks(owner, false)));
   });
 
   it("finds what is missing, and accepts it when it is there", async () => {
@@ -87,7 +89,17 @@ describe("ready for real schools?", () => {
     vi.stubEnv("TAMDAN_PAYMENTS_LIVE", "1");
     await systemQuery("insert into user_two_step (user_id, secret, confirmed_at) values ($1,'x',now())", [operator.id]);
     await systemQuery("update platform_settings set seller_name='Example Ltd', seller_details='1 Example Street'");
-    expect(await states(true)).toMatchObject({ demo: "ok", address: "ok", secretKey: "ok", scheduler: "ok", operators: "ok", files: "ok", seller: "ok", legal: "ok", email: "fix", payments: "look" });
+    expect(await states(true)).toMatchObject({ demo: "ok", address: "ok", secretKey: "ok", scheduler: "ok", operators: "ok", files: "ok", seller: "ok", legal: "ok", email: "fix", payments: "fix" });
+    // Real payments are switched on, so everything they need must be there.
+    for (const [k, v] of Object.entries({ BAKONG_API_URL: "https://bank.example", BAKONG_API_TOKEN: "t", TAMDAN_PAYMENTS_SCHOOLS: "school" })) vi.stubEnv(k, v);
+    expect(await states(true)).toMatchObject({ payments: "look" });
+    const ends = (days: number) => vi.stubEnv("BAKONG_API_TOKEN", `a.${Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + days * 86_400 })).toString("base64url")}.c`);
+    for (const [days, problem] of [[30, null], [10, "tokenEnds"], [-1, "tokenEnded"]] as const) {
+      ends(days);
+      expect(paymentOverview(operator).problem).toBe(problem);
+      expect(JSON.stringify(paymentOverview(operator))).not.toContain(process.env.BAKONG_API_TOKEN);
+    }
+    expect(await states(true)).toMatchObject({ payments: "fix" });
     expect(await operatorContact()).toEqual({ name: "Example Ltd", details: "1 Example Street" });
   });
 

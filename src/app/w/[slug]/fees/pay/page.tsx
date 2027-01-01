@@ -29,7 +29,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const learners = await feeLearners(ctx);
   const learner = learners.find((l) => l.person_id === firstParam(sp.learner)) ?? learners[0];
   const back = { href: `/w/${slug}/fees${learner ? `?learner=${learner.person_id}` : ""}`, label: t("nav.myFees") };
-  const { mode, invoices } = learner ? await payable(ctx, learner.person_id) : { mode: "off" as const, invoices: [] };
+  const { mode, invoices, max } = learner ? await payable(ctx, learner.person_id) : { mode: "off" as const, invoices: [], max: undefined };
   if (!learner || mode === "off")
     return (
       <>
@@ -39,6 +39,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
     );
   const chosen = invoices.find((i) => i.id === firstParam(sp.invoice)) ?? (invoices.length === 1 ? invoices[0] : null);
   const locale = intlLocale(await getLocale());
+  const limit = chosen ? max?.[chosen.currency] : undefined;
+  const fits = (minor: number) => limit === undefined || minor <= limit;
   return (
     <div className="mx-auto max-w-xl">
       <PageHeader back={back} title={t("khqr.pay.title")} description={`${learner.display_name}, ${learner.student_number}`} />
@@ -79,6 +81,11 @@ export default async function PayPage({ params, searchParams }: { params: Promis
       ) : (
         <Card>
           <CardHeader title={chosen.description} description={chosen.number} />
+          {limit !== undefined && (
+            <Alert tone="info" className="mx-4 mt-4 sm:mx-5">
+              {t("khqr.pay.limit", { amount: formatMoney(limit, chosen.currency) })}
+            </Alert>
+          )}
           <AmountForm
             slug={slug}
             personId={learner.person_id}
@@ -86,8 +93,8 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             invoice={{
               id: chosen.id,
               currency: chosen.currency,
-              full: { value: minorToDecimal(chosen.balance_minor, chosen.currency), label: formatMoney(chosen.balance_minor, chosen.currency) },
-              due: chosen.due_minor === null ? null : { value: minorToDecimal(chosen.due_minor, chosen.currency), label: formatMoney(chosen.due_minor, chosen.currency), on: fmtDate(chosen.due_on!, locale) },
+              full: !fits(chosen.balance_minor) ? null : { value: minorToDecimal(chosen.balance_minor, chosen.currency), label: formatMoney(chosen.balance_minor, chosen.currency) },
+              due: chosen.due_minor === null || !fits(chosen.due_minor) ? null : { value: minorToDecimal(chosen.due_minor, chosen.currency), label: formatMoney(chosen.due_minor, chosen.currency), on: fmtDate(chosen.due_on!, locale) },
             }}
           />
         </Card>

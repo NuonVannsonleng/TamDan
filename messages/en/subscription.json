@@ -408,7 +408,7 @@
       "plans": "The hosting plans allow a business",
       "plansHow": "The free plan of Vercel is for personal use only, and the free plan of Supabase has no backups. Look at your plans there.",
       "payments": "KHQR payments are in test mode",
-      "paymentsHow": "Real payments are switched on. Make sure that you approved this and tried it with a very small payment.",
+      "paymentsHow": "Real payments are switched on. Look at the card below, and compare the first small payment with the bank statement.",
       "telegram": "Telegram messages",
       "telegramHow": "Set TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_NAME and TELEGRAM_WEBHOOK_SECRET, run npm run telegram:setup, then connect your own Telegram and send yourself one message."
     },
@@ -423,6 +423,41 @@
       "classes": "Classes so far",
       "registers": "Registers submitted",
       "feedback": "Feedback messages so far"
+    },
+    "pay": {
+      "title": "Real KHQR payments",
+      "intro": "What is set on this site. Demo schools always stay in test mode.",
+      "on": "Switched on",
+      "off": "Switched off",
+      "connection": "Connection to Bakong",
+      "set": "Set",
+      "notSet": "Not set",
+      "token": "Token works until",
+      "unknown": "Can’t be read",
+      "schools": "Schools that may take real payments",
+      "all": "All",
+      "none": "None",
+      "max": "Most per payment",
+      "noLimit": "No limit",
+      "first": "Set BAKONG_API_URL and BAKONG_API_TOKEN first. The steps are in docs/GO_LIVE.md.",
+      "tryHint": "This asks Bakong about a payment that doesn’t exist. No money moves, and you can do it while payments are switched off.",
+      "try": "Test the connection",
+      "trying": "Asking Bakong…",
+      "problem": {
+        "connection": "The address or the token of Bakong is missing, so no real payment is possible.",
+        "limit": "TAMDAN_PAYMENTS_MAX can’t be read, so no real payment is possible. Write it like USD:1,KHR:4000.",
+        "schools": "TAMDAN_PAYMENTS_SCHOOLS is empty, so no school can take real payments.",
+        "tokenEnded": "The token has ended. TamDan can’t see new payments until you renew it.",
+        "tokenEnds": "The token ends in less than 14 days. Renew it now."
+      },
+      "result": {
+        "ok": "Bakong answered. The connection works from this server.",
+        "missing": "The address or the token is missing.",
+        "unreachable": "Bakong didn’t answer this server. Ask the National Bank of Cambodia whether it accepts servers in Singapore.",
+        "token": "Bakong refused the token. Renew it, then try again.",
+        "too_many": "Bakong says there are too many questions. Wait a few minutes.",
+        "answer": "Bakong gave an answer that TamDan doesn’t understand. Don’t switch on real payments yet."
+      }
     }
   }
 }

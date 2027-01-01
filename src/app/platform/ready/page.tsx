@@ -3,7 +3,8 @@ import { Badge, Card, PageHeader } from "@/components/ui";
 import { LEGAL_REVIEWED_ON } from "@/app/(public)/legal-text";
 import { getCurrentUser } from "@/server/auth/session";
 import { getT } from "@/server/i18n";
-import { liveChecks, type LiveCheckState } from "@/server/services/live-check";
+import { PaymentsCard } from "./payments-card";
+import { liveChecks, paymentOverview, type LiveCheckState } from "@/server/services/live-check";
 
 const LOOK = {
   fix: { tone: "warn", icon: CircleAlert },
@@ -14,7 +15,8 @@ const ORDER: LiveCheckState[] = ["fix", "look", "ok"];
 
 export default async function ReadyPage() {
   const t = await getT();
-  const checks = await liveChecks(await getCurrentUser(), !!LEGAL_REVIEWED_ON);
+  const user = await getCurrentUser();
+  const checks = await liveChecks(user, !!LEGAL_REVIEWED_ON);
   const count = (s: LiveCheckState) => checks.filter((c) => c.state === s).length;
   return (
     <>
@@ -37,6 +39,7 @@ export default async function ReadyPage() {
           ))}
         </ul>
       </Card>
+      <PaymentsCard state={paymentOverview(user)} />
       <p className="mt-4 max-w-3xl text-sm text-ink-muted">{t("platform.ready.limits")}</p>
     </>
   );

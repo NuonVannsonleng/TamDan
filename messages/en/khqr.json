@@ -16,7 +16,8 @@
       "full": "The whole invoice",
       "other": "Another amount",
       "amountIn": "Amount ({currency})",
-      "makeCode": "Show the KHQR code"
+      "makeCode": "Show the KHQR code",
+      "limit": "TamDan is trying out real payments here. For now, at most {amount} per payment."
     },
     "code": {
       "label": "KHQR code to pay {amount} to {receiver}",
@@ -118,7 +119,8 @@
       "tooLong": "This text is too long.",
       "latin": "Use Latin letters and numbers only.",
       "notInReview": "Someone has already dealt with this payment.",
-      "cantRetry": "This payment can’t be recorded automatically. Check with your bank."
+      "cantRetry": "This payment can’t be recorded automatically. Check with your bank.",
+      "overLimit": "During the trial only a very small amount can be paid here."
     },
     "receiptTest": "Test payment by KHQR. No money was moved.",
     "payOther": "Or pay the institution directly.",

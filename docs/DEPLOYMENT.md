@@ -82,7 +82,7 @@ The platform console checks the settings a program can see by itself: `/platform
 **Plans and billing**
 - [ ] Review the four plans in the platform console (`/platform/plans`): Free, Starter USD 5, Growth USD 15 and Campus USD 40 a month. Answer requests for a custom plan there too.
 - [ ] Fill in your business name, address and payment instructions under `/platform/settings`. New invoices copy them.
-- [ ] KHQR payments: leave `TAMDAN_PAYMENTS_LIVE` unset until the owner approves live payments. Without a long-running process, call `checkWaitingPayments()` from the host's scheduler every minute.
+- [ ] KHQR payments: leave `TAMDAN_PAYMENTS_LIVE` unset until the owner approves live payments. Then follow [GO_LIVE.md](GO_LIVE.md#the-first-real-khqr-payment): one school, a small limit, one payment. Without a long-running process, call `checkWaitingPayments()` from the host's scheduler every minute.
 - [ ] Get local advice on what a subscription invoice must contain, including tax. TamDan's invoices have no tax lines.
 - [ ] Decide who may be a platform operator. The operator records payments and can suspend institutions.
 

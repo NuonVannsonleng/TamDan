@@ -20,7 +20,7 @@ import { rateLimit } from "../auth/rate-limit";
 import { audit } from "./audit";
 import { invoiceBalances, type InvoiceBalance } from "./finance-core";
 import { recordPaymentTx } from "./payments";
-import { checkerFor, providerFor, TEST_ACCOUNT, type CheckResult, type PaymentChecker } from "./khqr-provider";
+import { checkerFor, paymentRules, providerFor, TEST_ACCOUNT, type CheckResult, type PaymentChecker } from "./khqr-provider";
 import { isKhqrCurrency, KHQR_LIMITS, KHQR_TEXT, makeKhqr } from "@/lib/khqr";
 import { BAKONG_ACCOUNT } from "@/lib/khqr-account";
 import { parseMoney } from "@/lib/money";
@@ -60,7 +60,7 @@ async function readSettings(tx: Queryable): Promise<KhqrSettings> {
 
 /** live: real payments. test: nothing real happens. unavailable: this server has no payment connection. */
 export type KhqrMode = "live" | "test" | "unavailable";
-export const khqrMode = (ctx: WorkspaceCtx): KhqrMode => ({ bakong: "live", simulated: "test", none: "unavailable" })[providerFor(ctx.institution.is_demo) ?? "none"] as KhqrMode;
+export const khqrMode = (ctx: WorkspaceCtx): KhqrMode => ({ bakong: "live", simulated: "test", none: "unavailable" })[providerFor(ctx.institution) ?? "none"] as KhqrMode;
 
 export async function getKhqrSettings(ctx: WorkspaceCtx): Promise<KhqrSettings & { mode: KhqrMode }> {
   assertModule(ctx, "fees");
@@ -156,9 +156,10 @@ function familyAccess(ctx: WorkspaceCtx, personId: string): void {
 }
 
 /** Invoices this learner or guardian can pay here now, and how. Empty when paying here isn't possible. */
-export async function payable(ctx: WorkspaceCtx, personId: string): Promise<{ mode: KhqrMode | "off"; invoices: PayableInvoice[] }> {
+export async function payable(ctx: WorkspaceCtx, personId: string): Promise<{ mode: KhqrMode | "off"; invoices: PayableInvoice[]; max?: Partial<Record<string, number>> }> {
   assertModule(ctx, "fees");
   const mode = khqrMode(ctx);
+  const max = mode === "live" ? paymentRules().max : null;
   return ctxTx(ctx, async (tx) => {
     familyAccess(ctx, personId);
     const s = await readSettings(tx);
@@ -166,7 +167,9 @@ export async function payable(ctx: WorkspaceCtx, personId: string): Promise<{ mo
     const open = (await invoiceBalances(tx, ctx, "i.person_id=$1", [personId])).filter((i) => i.status === "issued" && i.balance_minor > 0 && isKhqrCurrency(i.currency));
     return {
       mode,
+      ...(max ? { max } : {}),
       invoices: open
+        .filter((i) => !max || max[i.currency as keyof typeof max])
         .map((i) => {
           const due = nextDue(i);
           const part = due && due.minor < i.balance_minor;
@@ -183,7 +186,7 @@ const startSchema = z.object({ personId: uuid, invoiceId: uuid, amount: z.string
 export async function startOnlinePayment(ctx: WorkspaceCtx, input: unknown, now = new Date()): Promise<{ id: string }> {
   assertModule(ctx, "fees");
   const d = parse(startSchema, input);
-  const provider = providerFor(ctx.institution.is_demo);
+  const provider = providerFor(ctx.institution);
   if (!provider) throw forbidden("khqr.error.unavailable");
   await rateLimit(`khqr:${ctx.user.id}`, 30, 600);
   try {
@@ -200,6 +203,8 @@ export async function startOnlinePayment(ctx: WorkspaceCtx, input: unknown, now 
       const amountMinor = parseMoney(d.amount, inv.currency);
       if (!amountMinor || (inv.currency === "KHR" && amountMinor % 100 !== 0)) throw invalid({ amount: "v.amount" });
       if (amountMinor > inv.balance_minor) throw invalid({ amount: "khqr.error.tooMuch" });
+      const { max } = paymentRules();
+      if (provider === "bakong" && max && amountMinor > (max[inv.currency] ?? 0)) throw invalid({ amount: "khqr.error.overLimit" });
       const open = await one<{ id: string }>(tx, "select id from online_payments where invoice_id=$1 and amount_minor=$2 and provider=$3 and status='waiting' and expires_at > $4::timestamptz + interval '1 minute' order by created_at desc limit 1", [
         inv.id,
         amountMinor,
@@ -294,7 +299,7 @@ export async function checkOnlinePayment(ctx: WorkspaceCtx, id: string): Promise
 /** Test codes only: stands in for the bank app. Real codes and real institutions on a live server never get here. */
 export async function pretendToPay(ctx: WorkspaceCtx, id: string): Promise<void> {
   const p = await getOnlinePayment(ctx, id);
-  if (!p.test || providerFor(ctx.institution.is_demo) !== "simulated") throw forbidden();
+  if (!p.test || providerFor(ctx.institution) !== "simulated") throw forbidden();
   if (p.state !== "waiting") throw conflict("khqr.error.codeEnded");
   await ctxTx(ctx, (tx) => tx.query("update online_payments set test_paid_at=now() where id=$1 and provider='simulated' and status='waiting'", [id]));
 }

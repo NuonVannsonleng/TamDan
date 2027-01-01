@@ -10,18 +10,19 @@ interface Choice {
   value: string;
   label: string;
 }
-export function AmountForm({ slug, personId, requestKey, invoice: i }: { slug: string; personId: string; requestKey: string; invoice: { id: string; currency: string; full: Choice; due: (Choice & { on: string }) | null } }) {
+/** `full` and `due` are left out when they can't be paid here in one go. */
+export function AmountForm({ slug, personId, requestKey, invoice: i }: { slug: string; personId: string; requestKey: string; invoice: { id: string; currency: string; full: Choice | null; due: (Choice & { on: string }) | null } }) {
   const t = useT();
   const [key] = useState(requestKey);
-  const [choice, setChoice] = useState(i.due ? "due" : "full");
-  const options = [...(i.due ? [{ id: "due", text: t("khqr.pay.due", { date: i.due.on }), amount: i.due.label }] : []), { id: "full", text: t("khqr.pay.full"), amount: i.full.label }, { id: "other", text: t("khqr.pay.other"), amount: "" }];
+  const [choice, setChoice] = useState(i.due ? "due" : i.full ? "full" : "other");
+  const options = [...(i.due ? [{ id: "due", text: t("khqr.pay.due", { date: i.due.on }), amount: i.due.label }] : []), ...(i.full ? [{ id: "full", text: t("khqr.pay.full"), amount: i.full.label }] : []), { id: "other", text: t("khqr.pay.other"), amount: "" }];
   return (
     <ActionForm action={startPaymentAction} redirectTo={(d) => `/w/${slug}/fees/pay/${(d as { id: string }).id}`} className="space-y-4 p-4 sm:p-5">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="personId" value={personId} />
       <input type="hidden" name="invoiceId" value={i.id} />
       <input type="hidden" name="requestKey" value={key} />
-      <input type="hidden" name="amount.full" value={i.full.value} />
+      {i.full && <input type="hidden" name="amount.full" value={i.full.value} />}
       {i.due && <input type="hidden" name="amount.due" value={i.due.value} />}
       <p aria-live="polite" className="py-3 text-center text-4xl font-bold tracking-tight tabular-nums text-heading">
         <span key={choice} className="inline-block animate-reveal">

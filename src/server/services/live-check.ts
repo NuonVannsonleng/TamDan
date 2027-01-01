@@ -7,6 +7,8 @@ import { canKeepSecrets } from "../auth/secret-box";
 import { isDemoSite } from "../demo-site";
 import { filesOutside } from "../files";
 import type { UserRow } from "./accounts";
+import { askBakong, paymentRules, tokenEnds, type PaymentRules } from "./khqr-provider";
+import { rateLimit } from "../auth/rate-limit";
 import { botSettings, telegramWanted } from "./telegram";
 
 export const LIVE_CHECKS = ["demo", "demoData", "address", "secretKey", "scheduler", "operators", "walls", "files", "seller", "email", "legal", "backups", "plans", "payments", "telegram"] as const;
@@ -28,6 +30,7 @@ export async function liveChecks(user: UserRow | null, legalReviewed: boolean): 
               where c.relnamespace='public'::regnamespace and c.relkind in ('r','p','v') and has_table_privilege(r.oid, c.oid, 'select,insert,update,delete')) as api,
             (select btrim(coalesce(seller_details,'')) <> '' from platform_settings) as seller`,
   );
+  const pay = paymentState();
   const is = (ok: boolean): LiveCheckState => (ok ? "ok" : "fix");
   const state: Record<LiveCheckId, LiveCheckState> = {
     demo: is(!isDemoSite() && !devToolsEnabled()),
@@ -44,8 +47,37 @@ export async function liveChecks(user: UserRow | null, legalReviewed: boolean): 
     legal: is(legalReviewed),
     backups: "look",
     plans: "look",
-    payments: e.TAMDAN_PAYMENTS_LIVE === "1" ? "look" : "ok",
+    payments: !pay.on ? "ok" : pay.problem ? "fix" : "look",
     telegram: !telegramWanted() ? "ok" : botSettings() ? "look" : "fix",
   };
   return LIVE_CHECKS.map((id) => ({ id, state: state[id] }));
+}
+
+/** Renewing takes a person, so the page warns early. */
+const TOKEN_WARN_DAYS = 14;
+
+export interface PaymentState extends PaymentRules {
+  tokenEnds: Date | null;
+  /** The first thing that stops real payments or soon will; null when nothing does. */
+  problem: "connection" | "limit" | "schools" | "tokenEnded" | "tokenEnds" | null;
+}
+function paymentState(now = Date.now()): PaymentState {
+  const r = paymentRules();
+  const ends = tokenEnds();
+  const left = ends ? ends.getTime() - now : Infinity;
+  const problem = !r.connected ? "connection" : left <= 0 ? "tokenEnded" : r.broken ? "limit" : r.on && !r.schools.length ? "schools" : left < TOKEN_WARN_DAYS * 86_400_000 ? "tokenEnds" : null;
+  return { ...r, tokenEnds: ends, problem };
+}
+
+/** For the card about real KHQR payments. Shows no secret. */
+export function paymentOverview(user: UserRow | null): PaymentState {
+  assertOperator(user);
+  return paymentState();
+}
+
+/** Pressed by an operator: does Bakong answer this server? No money moves. */
+export async function tryBakong(user: UserRow | null, request?: typeof fetch): Promise<{ result: Awaited<ReturnType<typeof askBakong>> }> {
+  assertOperator(user);
+  await rateLimit(`bakong-try:${user!.id}`, 10, 600);
+  return { result: await askBakong(request) };
 }

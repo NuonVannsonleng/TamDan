@@ -33,7 +33,7 @@ Look at the current prices on the websites of Vercel and Supabase before you dec
 
    This makes a random text on your computer: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 
-   Leave these out: `TAMDAN_DEMO_SITE`, `TAMDAN_DEV_TOOLS`, `TAMDAN_DEMO_PASSWORD`, `TAMDAN_PAYMENTS_LIVE`, `TAMDAN_TELEGRAM_LIVE`, `TAMDAN_WEBHOOKS_LIVE`.
+   Leave these out: `TAMDAN_DEMO_SITE`, `TAMDAN_DEV_TOOLS`, `TAMDAN_DEMO_PASSWORD`, `TAMDAN_PAYMENTS_LIVE`, `TAMDAN_PAYMENTS_SCHOOLS`, `TAMDAN_TELEGRAM_LIVE`, `TAMDAN_WEBHOOKS_LIVE`.
 5. **Publish.** The first build makes the tables and the private file store. Don't run `npm run db:seed` here: it loads the demo schools.
 6. **Your operator account.** Sign up on the new site, confirm your email and switch on two-step sign-in under Account. Then run this once in the SQL editor of the new Supabase project, with your address:
 
@@ -80,3 +80,35 @@ People connect their own Telegram under **Notifications**. Nobody gets a message
 Each school decides under **Settings → Automatic notices** whether families hear about absences, invoices and news. All three start switched off.
 
 To stop all Telegram messages at once, remove `TAMDAN_TELEGRAM_LIVE` and publish again. If the token leaks, send `/revoke` to BotFather, change the setting and run the setup again.
+
+### The first real KHQR payment
+
+Do this alone, with your own money, before any family can pay. The money goes straight from the payer's bank to the school's account. TamDan never holds it, and it can't send it back.
+
+**What nobody has checked yet.** TamDan was never tried with the real Bakong service. Ask the National Bank of Cambodia:
+
+- whether you may use the Bakong Open API for this, and on which conditions;
+- the address of the service, and whether there is a test service;
+- whether it accepts a server in Singapore;
+- how long a token works, how to renew it, and how often TamDan may ask.
+
+**Steps**
+
+1. **Connection only.** Add `BAKONG_API_URL` (starts with `https://`) and `BAKONG_API_TOKEN` to the **real** project in Vercel, for Production only, and publish. Payments stay off.
+2. Open `/platform/ready` and press **Test the connection**. It asks about a payment that doesn't exist. Go on only when it says that the connection works. The card also shows when the token ends, if the token says so.
+3. **One school, very small.** Make your own test school on the real site, and under **Finance settings** enter **your own** Bakong account. Then add:
+
+   | Name | Value |
+   | --- | --- |
+   | `TAMDAN_PAYMENTS_SCHOOLS` | The web name of your test school, the part after `/w/` |
+   | `TAMDAN_PAYMENTS_MAX` | `USD:1,KHR:4000` |
+   | `TAMDAN_PAYMENTS_LIVE` | `1`, which means you approve real payments |
+
+4. Issue an invoice of 1,000 riel to a made-up student and open it as that student. Check the **receiver's name in your bank app** before you pay. Pay once.
+5. **Compare.** The receipt in TamDan and the bank statement must show the same amount, currency, time and bank reference. Look at **Finance → KHQR payments**: nothing may wait for a decision.
+6. Try the awkward cases too: close the page right after paying, and let a code end without paying.
+7. **The first school.** Replace your test school's name with the school's, and keep the limit. The school's owner enters its account and makes one small payment as well. Raise or remove `TAMDAN_PAYMENTS_MAX` only after the school has compared its statement for a few days.
+
+**When something is wrong:** remove `TAMDAN_PAYMENTS_SCHOOLS` and publish. No new codes are made, and TamDan still asks about the ones that are out. Don't remove the token or `TAMDAN_PAYMENTS_LIVE` in the next 25 hours, or payments on their way are not recorded. Then the finance office compares the statement and records them by hand.
+
+Before schools charge real families, ask a local accountant the questions in [ACCOUNTANT.md](ACCOUNTANT.md).
