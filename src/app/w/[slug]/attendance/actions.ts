@@ -3,6 +3,7 @@
 // the attendance service re-checks the teacher assignment, roster, version and submit key.
 import { run, formObject } from "@/server/action";
 import { actionWorkspace } from "@/server/workspace";
+import { noticesSoon } from "@/server/deliver";
 import { AppError } from "@/server/errors";
 import { correctEntry, getRegister, registerState, saveDraft, submitRegister } from "@/server/services/attendance";
 
@@ -17,7 +18,12 @@ export async function saveDraftAction(slug: string, input: { sessionId: string; 
 }
 
 export async function submitRegisterAction(slug: string, input: { sessionId: string; baseVersion: number; submitKey: string; marks: MarkInput[] }) {
-  return run(async () => submitRegister(await actionWorkspace(slug), input));
+  return run(async () => {
+    const ctx = await actionWorkspace(slug);
+    const r = await submitRegister(ctx, input);
+    noticesSoon(ctx);
+    return r;
+  });
 }
 
 /** After a lost response: what does the server hold for this register? */
@@ -48,6 +54,7 @@ export async function correctEntryAction(fd: FormData) {
     if ((o.reason ?? "").trim().length < 3)
       throw new AppError("validation", "attendance.error.reasonRequired", { reason: "attendance.error.reasonRequired" });
     if (!o.newStatus) throw new AppError("validation", "error.validation", { newStatus: "v.required" });
-    return correctEntry(ctx, { entryId: o.entryId, newStatus: o.newStatus, reason: o.reason });
+    await correctEntry(ctx, { entryId: o.entryId, newStatus: o.newStatus, reason: o.reason });
+    noticesSoon(ctx);
   });
 }

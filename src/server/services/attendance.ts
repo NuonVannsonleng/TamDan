@@ -11,6 +11,7 @@ import { assertModule, can, campusScope, ctxTx, inCampusScope, type WorkspaceCtx
 import { ensureSessions } from "./academics";
 import { rosterOn } from "./students";
 import { audit } from "./audit";
+import { noticeAbsent, noticeCorrected } from "./auto-notices";
 import { coverAccess, coverAccessSql, coversOf, type SessionCover } from "./cover";
 
 export const MARKS = ["present", "late", "absent", "excused"] as const;
@@ -371,6 +372,7 @@ export async function submitRegister(ctx: WorkspaceCtx, input: unknown): Promise
       absent: sum.absent,
       excused: sum.excused,
     });
+    await noticeAbsent(tx, ctx, d.marks.filter((m) => m.status === "absent" && eligible.has(m.personId)).map((m) => m.personId), s.date);
     return { version: r!.version, submittedAt: r!.submitted_at, replay: false };
   });
 }
@@ -425,6 +427,9 @@ export async function correctEntry(ctx: WorkspaceCtx, input: unknown) {
     await tx.query("update attendance_registers set version=version+1, updated_at=now(), updated_by=$2 where session_id=$1", [e.session_id, ctx.user.id]);
     // The reason stays in the restricted correction record, not in the audit details.
     await audit(tx, ctx.institution.id, "attendance.corrected", "class_session", e.session_id, { entryId: e.id, from: e.status, to: d.newStatus });
+    // An excused absence is still an absence, so that change needs no second message.
+    if (d.newStatus === "absent") await noticeAbsent(tx, ctx, [e.person_id], s.date);
+    else if (d.newStatus !== "excused") await noticeCorrected(tx, ctx, e.person_id, s.date);
   });
 }
 

@@ -9,6 +9,7 @@ import { ROLES, type Permission } from "@/lib/permissions";
 import { createT, type Locale } from "@/lib/i18n";
 import { messagesFor } from "@/lib/messages";
 import { audit } from "./audit";
+import { noticeNews } from "./auto-notices";
 import { readPhotos, type PhotoInput } from "./feed";
 
 export async function unreadCount(ctx: WorkspaceCtx): Promise<number> {
@@ -123,6 +124,7 @@ export async function publishAnnouncement(ctx: WorkspaceCtx, input: unknown, pho
     for (const [i, p] of pictures.entries())
       await tx.query("insert into announcement_photos (institution_id, announcement_id, position, alt, width, height, data, file_key) values ($1,$2,$3,$4,$5,$6,$7,$8)", [ctx.institution.id, a!.id, i, p.alt, p.width, p.height, stored[i].data, stored[i].key]);
     await audit(tx, ctx.institution.id, "announcement.published", "announcement", a!.id, { recipients: users.length, photos: pictures.length });
+    await noticeNews(tx, ctx, users, a!.id);
     return { id: a!.id, recipients: users.length };
   }));
 }

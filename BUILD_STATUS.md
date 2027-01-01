@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2027-01-01 (real messages: Telegram)_
+_Last updated: 2027-01-01 (automatic notices)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,21 @@ _Last updated: 2027-01-01 (real messages: Telegram)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Real payments and messages, part 2: automatic notices (2027-01-01)
+
+A school can let TamDan send three short notices by itself, under Settings. **All three start switched off**, also in schools that already exist.
+
+- **Absence:** to guardians who may see attendance, after the teacher submits. Once a day per student, not for excused absences, and only for today and yesterday. If the mark is corrected and no other absence is left that day, they hear that too. The register tells the teacher that guardians will be told.
+- **New invoice:** to the student and the guardians who may see fees. A whole billing run makes one notice per person.
+- **News:** the post is in everybody's inbox already, so this adds only the message outside TamDan. Not to its author.
+- No notice names a student, a class, a mark or an amount. They always arrive in the TamDan inbox, and on email, phone or Telegram only with "Email & messages" on and the person's own choice.
+- The guides of parents, students and teachers have a new task about it.
+- Migration 0020, `src/server/services/auto-notices.ts`, `src/server/services/family.ts` (who in a family may hear about a learner, now shared with transport). Tests in `tests/auto-notices.test.ts` (12).
+- Checked on a production build: switched on in the settings, a register sent from a phone in WebKit, and the notice in the guardian's inbox in English and in Khmer dark mode. Email and Telegram went to the local test inbox only.
+- All 870 tests in 72 files pass on PostgreSQL 18 (three clean runs in a row). On the embedded database 864 pass and 6 that need a server are skipped. In the run before those three, a test process crashed once more (exit 3221226505, `tests/files.test.ts`). Its cause is still unknown.
+- The test starter now also hides Telegram settings of the host from the tests.
+- **Not checked:** delivery to a real phone or mailbox, and the Khmer text by a native speaker.
 
 ## Real payments and messages, part 1: Telegram (2027-01-01)
 

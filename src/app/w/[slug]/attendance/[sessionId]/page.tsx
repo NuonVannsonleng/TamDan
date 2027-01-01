@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Ban, CalendarClock, History } from "lucide-react";
+import { sendsNotice } from "@/server/services/auto-notices";
 import { Alert, Avatar, Card, CardHeader, ClassTile, EmptyState, PageHeader } from "@/components/ui";
 import { Ring } from "@/components/figures";
 import { getWorkspace } from "@/server/workspace";
@@ -91,15 +92,18 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
           <EmptyState icon={CalendarClock} title={t("attendance.status.notStarted")} body={t("attendance.register.future", { date: fmtDate(locale, s.date, "long") })} />
         </Card>
       ) : canEdit ? (
-        <RegisterEditor
-          slug={slug}
-          sessionId={s.id}
-          timezone={tz}
-          initialVersion={reg?.version ?? 0}
-          initialSavedAt={reg ? new Date(reg.updated_at).toISOString() : null}
-          rows={entries.map((e) => ({ personId: e.person_id, displayName: e.display_name, localName: e.local_name, studentNumber: e.student_number }))}
-          marks={Object.fromEntries(entries.map((e) => [e.person_id, { status: e.status, note: e.note }]))}
-        />
+        <>
+          {sendsNotice(ctx, "absence") && <p className="mb-3 text-sm text-ink-muted">{t("messaging.autoSettings.absenceNote")}</p>}
+          <RegisterEditor
+            slug={slug}
+            sessionId={s.id}
+            timezone={tz}
+            initialVersion={reg?.version ?? 0}
+            initialSavedAt={reg ? new Date(reg.updated_at).toISOString() : null}
+            rows={entries.map((e) => ({ personId: e.person_id, displayName: e.display_name, localName: e.local_name, studentNumber: e.student_number }))}
+            marks={Object.fromEntries(entries.map((e) => [e.person_id, { status: e.status, note: e.note }]))}
+          />
+        </>
       ) : (
         // Viewer (e.g. director) of a register that is not submitted: no draft marks, nobody counted.
         <Card>

@@ -3,6 +3,7 @@
 // recomputes every amount at confirmation.
 import { run } from "@/server/action";
 import { getT } from "@/server/i18n";
+import { noticesSoon } from "@/server/deliver";
 import { actionWorkspace } from "@/server/workspace";
 import { copyPlan, createPlan, deleteDraftPlan, findBillable, issueBatch, previewBatch, setPlanStatus, updatePlan } from "@/server/services/fees";
 import { itemRows, shareRows } from "../invoices/form-data";
@@ -49,5 +50,10 @@ export async function previewBatchAction(slug: string, planId: string, personIds
 }
 
 export async function issueBatchAction(slug: string, input: { planId: string; personIds: string[]; previewHash: string; requestKey: string }) {
-  return run(async () => issueBatch(await actionWorkspace(slug), input));
+  return run(async () => {
+    const ctx = await actionWorkspace(slug);
+    const r = await issueBatch(ctx, input);
+    noticesSoon(ctx);
+    return r;
+  });
 }

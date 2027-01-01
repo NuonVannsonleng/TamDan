@@ -2,6 +2,7 @@
 // Invoice actions. The service checks module, permission and campus again and recomputes every
 // amount; nothing calculated in the browser is trusted.
 import { run } from "@/server/action";
+import { noticesSoon } from "@/server/deliver";
 import { actionWorkspace } from "@/server/workspace";
 import { adjustInvoice, issueSingle, previewSingle, voidInvoice } from "@/server/services/fees";
 import { itemRows, shareRows } from "./form-data";
@@ -23,7 +24,12 @@ export async function previewInvoiceAction(fd: FormData) {
 }
 
 export async function issueInvoiceAction(fd: FormData) {
-  return run(async () => issueSingle(await actionWorkspace(str(fd, "slug")), singleInput(fd), { previewHash: str(fd, "previewHash"), requestKey: str(fd, "requestKey") }));
+  return run(async () => {
+    const ctx = await actionWorkspace(str(fd, "slug"));
+    const r = await issueSingle(ctx, singleInput(fd), { previewHash: str(fd, "previewHash"), requestKey: str(fd, "requestKey") });
+    noticesSoon(ctx);
+    return r;
+  });
 }
 
 export async function adjustInvoiceAction(fd: FormData) {

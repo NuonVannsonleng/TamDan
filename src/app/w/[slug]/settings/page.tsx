@@ -7,6 +7,7 @@ import { listCampuses } from "@/server/services/campuses";
 import { TEMPLATES } from "@/lib/templates";
 import { VerificationCard } from "./verification/card";
 import { TwoStepCard } from "./two-step-card";
+import { NoticesCard } from "./notices-card";
 import { GeneralSettingsForm, BrandingForm, LabelsModulesForm, CampusRow, AddCampusForm } from "./institution-forms";
 
 export const metadata = { title: "Settings" };
@@ -50,6 +51,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
             />
           </div>
         </Card>
+        <NoticesCard ctx={ctx} />
         <Card>
           <CardHeader title={t("settings.campuses")} />
           <ul className="space-y-3 p-4 sm:p-5">

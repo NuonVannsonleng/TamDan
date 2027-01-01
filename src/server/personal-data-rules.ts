@@ -56,6 +56,7 @@ export const RULES: Rule[] = [
   { table: "program_enrollments", where: PERSON },
   { table: "enrollments", where: PERSON, clear: ["end_reason"] },
   { table: "registration_events", where: PERSON, clear: ["reason"] },
+  { table: "absence_notices", where: PERSON, erase: true },
   { table: "attendance_corrections", where: child("entry_id", "attendance_entries"), dash: ["reason"] },
   { table: "attendance_entries", where: PERSON, clear: ["note"], show: { date: SESSION("cs.date"), class: SESSION("s.name") } },
   { table: "result_amendments", where: child("result_id", "assessment_results"), dash: ["reason"] },

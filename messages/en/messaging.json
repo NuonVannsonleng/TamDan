@@ -238,6 +238,38 @@
         "help": "Hello! This bot sends short messages from your school. To connect, open TamDan, go to Notifications and press “Connect Telegram”.\n\nI can’t read or answer messages here.",
         "expired": "This link no longer works. Open TamDan, go to Notifications and press “Connect Telegram” again."
       }
+    },
+    "auto": {
+      "absence": {
+        "title": "Marked absent",
+        "body": "Someone you look after was marked absent on {date}. Open TamDan to see who and in which class."
+      },
+      "corrected": {
+        "title": "Attendance corrected",
+        "body": "The absence on {date} was corrected. Open TamDan to see the details."
+      },
+      "invoice": {
+        "title": "New invoice",
+        "body": "There is a new invoice for you or someone you look after. Open TamDan to see it."
+      },
+      "news": {
+        "title": "News for you",
+        "body": "{institution} has posted news. Open TamDan to read it."
+      }
+    },
+    "autoSettings": {
+      "title": "Automatic notices",
+      "intro": "Short notices that TamDan sends by itself. They never name a student, a mark or an amount.",
+      "absence": "Absence",
+      "absenceHint": "To guardians who may see attendance, after a teacher submits the register. Once a day per student, not for excused absences. If the mark is corrected, they hear that too.",
+      "invoices": "New invoice",
+      "invoicesHint": "To the student and to guardians who may see fees.",
+      "news": "News",
+      "newsHint": "To everyone a news post is for, outside TamDan too.",
+      "channels": "Notices arrive in the TamDan inbox, and on each channel a person allows under Notifications.",
+      "inboxOnly": "Notices arrive in the TamDan inbox only. To reach people outside TamDan, turn on “Email & messages”.",
+      "absenceNote": "When you submit, the guardians of absent students are told.",
+      "newsNote": "People also get a short message that there is news."
     }
   }
 }

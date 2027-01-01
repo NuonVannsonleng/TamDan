@@ -4,6 +4,7 @@ import { getWorkspace } from "@/server/workspace";
 import { getT, getLocale } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
 import { listPublished, type PublishedAnnouncement } from "@/server/services/announcements";
+import { sendsNotice } from "@/server/services/auto-notices";
 import { listCampuses } from "@/server/services/campuses";
 import { listSections } from "@/server/services/academics";
 import { ROLES } from "@/lib/permissions";
@@ -51,7 +52,8 @@ export default async function AnnouncementsPage({ params }: { params: Promise<{ 
       <div className="space-y-5">
         <Card>
           <CardHeader title={t("comms.ann.compose")} description={t("comms.ann.composeIntro")} />
-          <div className="p-4 sm:p-5">
+          <div className="space-y-4 p-4 sm:p-5">
+            {sendsNotice(ctx, "news") && <p className="text-sm text-ink-muted">{t("messaging.autoSettings.newsNote")}</p>}
             <ComposeAnnouncement
               slug={slug}
               campuses={campuses.map((c) => ({ id: c.id, name: c.name }))}

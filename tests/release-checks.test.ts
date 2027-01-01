@@ -51,7 +51,7 @@ describe("publishing", () => {
     expect(JSON.parse(fs.readFileSync("package.json", "utf8")).scripts.check).toBe("npm run lint && npm test");
   });
   it("tests see no database address or other setting of the host", () => {
-    expect(Object.keys(process.env).filter((k) => /^(TAMDAN_(?!DB$)|VERCEL|SUPABASE|NEXT_PUBLIC_|PG|BAKONG)|CRON_SECRET|APP_URL/.test(k))).toEqual([]);
+    expect(Object.keys(process.env).filter((k) => /^(TAMDAN_(?!DB$)|VERCEL|SUPABASE|NEXT_PUBLIC_|PG|BAKONG|TELEGRAM)|CRON_SECRET|APP_URL/.test(k))).toEqual([]);
     expect([process.env.DATABASE_URL, process.env.POSTGRES_URL, process.env.TAMDAN_DB]).toEqual(["", "", "memory"]);
   });
 });

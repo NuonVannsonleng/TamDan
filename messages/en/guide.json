@@ -203,6 +203,12 @@
         "s1": "The bell at the top shows how many messages are new.",
         "s2": "Touch it to open [[nav.inbox]]."
       },
+      "notices": {
+        "title": "Get messages outside TamDan",
+        "s1": "Open [[messaging.mine.title]] in the menu.",
+        "s2": "Turn on what you want to use, such as email or Telegram.",
+        "s3": "Automatic notices only say that something is new. Open TamDan to read the details."
+      },
       "account": {
         "title": "Language, colours and password",
         "s1": "Change the language at the top of the page. On a phone, press [[nav.more]] first.",

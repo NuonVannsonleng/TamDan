@@ -4,6 +4,7 @@ import { actionWorkspace } from "@/server/workspace";
 import { createInvitation, revokeInvitation, resendInvitation } from "@/server/services/invitations";
 import { grantRole, revokeGrant, endMembership } from "@/server/services/members";
 import { transferOwnership, updateInstitutionSettings } from "@/server/services/institutions";
+import { setAutoNotices } from "@/server/services/auto-notices";
 import { setTwoStepRule } from "@/server/services/two-step";
 import { addCampus, renameCampus } from "@/server/services/campuses";
 import { LABEL_KEYS, LIST_KEYS, MODULES } from "@/lib/templates";
@@ -50,6 +51,10 @@ export async function transferOwnershipAction(fd: FormData) {
 
 export async function twoStepRuleAction(fd: FormData) {
   return run(async () => setTwoStepRule(await actionWorkspace(slugOf(fd)), fd.get("required") === "1"));
+}
+
+export async function autoNoticesAction(fd: FormData) {
+  return run(async () => setAutoNotices(await actionWorkspace(slugOf(fd)), fd.getAll("kinds").map(String)));
 }
 
 export async function updateSettingsAction(fd: FormData) {

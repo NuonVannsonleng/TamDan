@@ -14,6 +14,7 @@ import { buildInvoiceLines, minorToDecimal, parseMoney, parsePercentBp, splitByS
 import { addDays, daysBetween, isIsoDate } from "@/lib/dates";
 import { toCsv } from "@/lib/csv";
 import { audit } from "./audit";
+import { noticeInvoices } from "./auto-notices";
 import { likeTerm } from "./students";
 import { assertOpenInvoice, billingStudent, feeAccess, financeScope, insertInvoice, invoiceBalances, lockInvoices, nextDocumentNumber, type BillingStudent, type InvoiceBalance } from "./finance-core";
 
@@ -847,6 +848,7 @@ export async function issueBatch(ctx: WorkspaceCtx, input: { planId: string; per
       const lastNumber = made[made.length - 1].number;
       const skipped = preview.rows.length - made.length;
       await audit(tx, ctx.institution.id, "invoice.batch_issued", "fee_plan", plan.id, { issued: made.length, skipped, firstNumber, lastNumber });
+      await noticeInvoices(tx, ctx, rows.map((r) => r.student.person_id), made[0].id);
       return { issued: made.length, skipped, firstNumber, lastNumber, invoiceIds: made.map((m) => m.id), repeated: false };
     });
   } catch (e) {
@@ -957,6 +959,7 @@ export async function issueSingle(ctx: WorkspaceCtx, input: unknown, confirm: { 
       requestKey,
     });
     await audit(tx, ctx.institution.id, "invoice.issued", "invoice", r.id, { number: r.number, personId: d.personId });
+    await noticeInvoices(tx, ctx, [d.personId], r.id);
     return { id: r.id, number: r.number, repeated: false };
   });
 }

@@ -1,5 +1,6 @@
 "use server";
 import { run } from "@/server/action";
+import { noticesSoon } from "@/server/deliver";
 import { actionWorkspace } from "@/server/workspace";
 import { previewAudience, publishAnnouncement } from "@/server/services/announcements";
 import { MAX_PHOTOS } from "@/server/services/feed";
@@ -23,6 +24,8 @@ export async function publishAnnouncementAction(slug: string, input: { title: st
     const photos = files.getAll("photo").filter((f) => f instanceof File);
     // One more than allowed is enough to be refused; nothing else is read into memory.
     const read = await Promise.all(photos.slice(0, MAX_PHOTOS + 1).map(async (f, i) => ({ data: new Uint8Array(await f.arrayBuffer()), alt: alts[i] })));
-    return publishAnnouncement(ctx, input, read);
+    const r = await publishAnnouncement(ctx, input, read);
+    noticesSoon(ctx);
+    return r;
   });
 }

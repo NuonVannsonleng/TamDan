@@ -77,4 +77,6 @@ People connect their own Telegram under **Notifications**. Nobody gets a message
 4. **Try it with yourself.** Open `/platform/ready`: the Telegram line must be fine. In your own test school, connect your phone under **Notifications** and send one message to only yourself. Then send `/stop` to the bot and look whether TamDan shows "not connected".
 5. **Send on time.** On Vercel, messages go out right after somebody does something. Only repeats after a problem wait for the scheduler, which runs once a day. With a paid plan, change the schedule in `vercel.json` on the branch `live` to `* * * * *`, so it runs every minute.
 
+Each school decides under **Settings → Automatic notices** whether families hear about absences, invoices and news. All three start switched off.
+
 To stop all Telegram messages at once, remove `TAMDAN_TELEGRAM_LIVE` and publish again. If the token leaks, send `/revoke` to BotFather, change the setting and run the setup again.

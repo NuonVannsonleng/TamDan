@@ -1,5 +1,6 @@
 "use server";
 import { run } from "@/server/action";
+import { noticesSoon } from "@/server/deliver";
 import { AppError } from "@/server/errors";
 import { getCurrentUser } from "@/server/auth/session";
 import { actionWorkspace } from "@/server/workspace";
@@ -17,7 +18,10 @@ export async function sendOfflineAction(slug: string, input: SendInput) {
     if (!u) return { result: "signIn" };
     if (u.id !== input?.userId) return { result: "refused", reason: "account" };
     try {
-      return await sendOffline(await actionWorkspace(slug), input);
+      const ctx = await actionWorkspace(slug);
+      const r = await sendOffline(ctx, input);
+      noticesSoon(ctx);
+      return r;
     } catch (e) {
       if (e instanceof AppError && e.messageKey === "error.noAccess") return { result: "refused", reason: "workspace" };
       throw e;

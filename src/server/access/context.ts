@@ -30,6 +30,8 @@ export interface InstitutionRow {
   verified_at: Date | null;
   /** People who manage records or money need two-step sign-in here. */
   two_step_required: boolean;
+  /** Notices TamDan sends by itself (auto-notices.ts). */
+  auto_notices: string[];
 }
 
 export interface Grant {
@@ -97,7 +99,7 @@ export interface WorkspaceCtx {
 }
 
 export const INSTITUTION_COLUMNS =
-  "id, slug, name, type, country, language, timezone, currency, accent_color, logo_url, status, labels, modules, working_days, setup, setup_completed_at, is_demo, two_step_required, institution_verified_at(id) as verified_at";
+  "id, slug, name, type, country, language, timezone, currency, accent_color, logo_url, status, labels, modules, working_days, setup, setup_completed_at, is_demo, two_step_required, auto_notices, institution_verified_at(id) as verified_at";
 
 export async function findInstitutionBySlug(slug: string): Promise<InstitutionRow | null> {
   const rows = await systemQuery<InstitutionRow>(`select ${INSTITUTION_COLUMNS} from institutions where slug=$1`, [
