@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { corrections, put, sheet, type Tree } from "../src/lib/khmer-review";
 
 // What families, students and teachers read first comes first.
-const FIRST = ["welcome", "home", "core", "attendance", "comms", "assignments", "fees", "khqr", "gradebook", "privacy"];
+const FIRST = ["welcome", "home", "guide", "core", "attendance", "comms", "assignments", "fees", "khqr", "gradebook", "privacy"];
 const read = (l: string, f: string) => JSON.parse(fs.readFileSync(`messages/${l}/${f}.json`, "utf8")) as Tree;
 const names = fs.readdirSync("messages/en").map((f) => f.replace(/\.json$/, ""));
 const files = [...FIRST.filter((f) => names.includes(f)), ...names.filter((f) => !FIRST.includes(f))].map((file) => ({ file, part: file, en: read("en", file), km: read("km", file) }));
