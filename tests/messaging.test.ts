@@ -9,7 +9,7 @@ import { addCampus, listCampuses } from "@/server/services/campuses";
 import { addTopicAgent, createRequest, createTopic } from "@/server/services/help";
 import { createEmployee } from "@/server/services/employees";
 import { acceptInvitation, createInvitation } from "@/server/services/invitations";
-import { deliverDue, notifyUsers, reachSummary, simulatedProvider, type DeliveryProvider } from "@/server/services/messaging-core";
+import { deliverDue, notifyUsers, reachSummary, currentProvider, simulatedProvider, type DeliveryProvider } from "@/server/services/messaging-core";
 import * as messaging from "@/server/services/messaging";
 import { ctxFor, expectCode, freshDb, makeInstitution, makeUser } from "./helpers";
 
@@ -447,7 +447,7 @@ describe("my notifications", () => {
 
   it("is simulated, and the provider says so", () => {
     expect(simulatedProvider.simulated).toBe(true);
-    expect(messaging.deliverySimulated()).toBe(true);
+    expect(currentProvider()).toBe(simulatedProvider);
   });
 });
 

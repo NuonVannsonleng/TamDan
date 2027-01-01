@@ -1,8 +1,7 @@
 // Local authentication adapter (SIMULATED IDENTITY SERVICE).
 // Spec default is a managed identity service such as Supabase Auth. No credentials were provided,
 // so this adapter implements sign-up, email verification, sign-in, password recovery and
-// session management against the local database. Verification and reset emails go to the local
-// test inbox. Two-step sign-in is in two-step.ts. Before production, either swap this for a managed
+// session management against the local database. Emails go through auth/mail.ts. Two-step sign-in is in two-step.ts. Before production, either swap this for a managed
 // provider or have it reviewed (docs/DEPLOYMENT.md).
 import { z } from "zod";
 import { systemQuery, systemTx, one } from "../db";
@@ -175,7 +174,7 @@ export async function requestPasswordReset(emailInput: string, ip = "local") {
     "insert into auth_tokens (user_id, kind, token_hash, expires_at) values ($1,'reset_password',$2, now() + interval '1 hour')",
     [u[0].id, hashToken(token)],
   );
-  await sendMail(email, "mail.reset.subject", "mail.reset.body", appUrl(`/reset?token=${token}`));
+  await sendMail(email, "mail.reset.subject", "mail.reset.body", appUrl(`/reset?token=${token}`), { hours: 1 });
 }
 
 export async function resetPassword(token: string, newPassword: string) {

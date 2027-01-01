@@ -98,7 +98,7 @@ export async function deleteAccount(userId: string, input: { password: string; c
       "delete from applications where applicant_user_id=$1 and submitted_at is null",
     ])
       await tx.query(sql, [userId]);
-    await tx.query("delete from dev_outbox where lower(to_email)=lower($1)", [u.email]);
+    for (const box of ["dev_outbox", "mail_queue"]) await tx.query(`delete from ${box} where lower(to_email)=lower($1)`, [u.email]);
     await tx.query("update invitations set email=$2 where accepted_by=$1", [userId, `deleted-${userId}@deleted.invalid`]);
     await tx.query("update users set email=$2, display_name='Deleted account', password_hash=$3, email_verified_at=null, locked_until=null where id=$1", [
       userId,

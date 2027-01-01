@@ -400,7 +400,7 @@
     "events": "Events",
     "certificates": "Certificates",
     "help": "Help requests",
-    "messaging": "Email & opt-in messages (simulated)",
+    "messaging": "Email & messages",
     "offlineAttendance": "Offline attendance",
     "integrations": "Integrations (API, calendar, webhooks)"
   },
@@ -801,6 +801,13 @@
     "operatorHint": "Sees plans, invoices and counts. No access to any institution."
   },
   "mail": {
+    "open": "Open TamDan",
+    "orCopy": "If the button doesn't work, copy this address into your browser:",
+    "why": "You get this email because of your TamDan account or an invitation to join. TamDan never asks for your password in an email.",
+    "try": {
+      "subject": "Test email from TamDan",
+      "body": "It works: this site can send real email. Look whether this message landed in the inbox or under spam."
+    },
     "verify": {
       "subject": "Verify your TamDan account",
       "body": "Open the link to verify your email address. It expires in 2 days."
@@ -810,8 +817,8 @@
       "body": "Open the link to choose a new password. It expires in 1 hour. If you did not ask for this, ignore this message."
     },
     "invite": {
-      "subject": "You are invited to a TamDan workspace",
-      "body": "Open the link and sign in with this email address to accept. The invitation expires in 7 days."
+      "subject": "{institution} invites you to TamDan",
+      "body": "{institution} invites you to its workspace in TamDan. Open the link and sign in with this email address to accept. The invitation expires in 7 days."
     },
     "existingAccount": {
       "subject": "Sign-up attempt for your TamDan account",

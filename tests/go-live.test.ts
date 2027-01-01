@@ -20,7 +20,7 @@ beforeAll(async () => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("privacy page and terms", () => {
-  const facts = { trialDays: 30, graceDays: 14, hosted: true };
+  const facts = { trialDays: 30, graceDays: 14, hosted: true, email: true };
   it.each(["privacy", "terms"] as const)("%s says the same in both languages, part by part", (kind) => {
     const [e, k] = [LEGAL[kind].en(facts), LEGAL[kind].km(facts)];
     expect(k.map((p) => p.text.length)).toEqual(e.map((p) => p.text.length));

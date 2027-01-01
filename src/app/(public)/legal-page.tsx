@@ -3,13 +3,14 @@ import { PublicShell } from "@/components/brand";
 import { Alert } from "@/components/ui";
 import { getLocale, getT } from "@/server/i18n";
 import { intlLocale } from "@/lib/i18n";
+import { emailIsLive } from "@/server/auth/email-service";
 import { operatorContact, publicTerms } from "@/server/services/subscriptions";
 import { LEGAL, LEGAL_REVIEWED_ON, LEGAL_UPDATED_ON } from "./legal-text";
 
 /** The privacy page and the terms: the same quiet layout, made to be read on a phone and printed. */
 export async function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   const [t, locale, days, contact] = await Promise.all([getT(), getLocale(), publicTerms(), operatorContact()]);
-  const parts = LEGAL[kind][locale]({ ...days, hosted: !!process.env.VERCEL });
+  const parts = LEGAL[kind][locale]({ ...days, hosted: !!process.env.VERCEL, email: emailIsLive() });
   const other = kind === "privacy" ? "terms" : "privacy";
   const date = (d: string) => new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
   return (

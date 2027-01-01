@@ -15,7 +15,7 @@ import { z } from "zod";
 import { many, one, systemQuery, tenantTx, type Queryable } from "../db";
 import { AppError, conflict, forbidden, invalid, isUniqueViolation, notFound, zodFields } from "../errors";
 import { assertCan, assertModule, can, campusScope, ctxTx, INSTITUTION_COLUMNS, loadPlanState, moduleEnabled, moduleWritable, type InstitutionRow, type WorkspaceCtx } from "../access/context";
-import { appUrl } from "../auth/mail";
+import { appUrl, sendMail } from "../auth/mail";
 import { rateLimit } from "../auth/rate-limit";
 import { audit } from "./audit";
 import { invoiceBalances, type InvoiceBalance } from "./finance-core";
@@ -121,9 +121,7 @@ export async function saveKhqrSettings(ctx: WorkspaceCtx, input: unknown): Promi
       where g.institution_id=$1 and g.role='owner' and g.revoked_at is null and m.status='active'`,
     [ctx.institution.id],
   );
-  // SIMULATED MAIL, like src/server/auth/mail.ts.
-  for (const o of owners)
-    await systemQuery("insert into dev_outbox (to_email, subject, body, link) values ($1,'mail.khqrChanged.subject','mail.khqrChanged.body',$2)", [o.email, appUrl(`/w/${ctx.institution.slug}/finance/settings`)]);
+  for (const o of owners) await sendMail(o.email, "mail.khqrChanged.subject", "mail.khqrChanged.body", appUrl(`/w/${ctx.institution.slug}/finance/settings`));
 }
 
 // ───────────── Asking for a code ─────────────

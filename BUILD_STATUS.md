@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2027-01-01 (ready for a first small KHQR payment)_
+_Last updated: 2027-01-01 (real email is built, and off)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,22 @@ _Last updated: 2027-01-01 (ready for a first small KHQR payment)_
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## The real site, part 1: real email (2027-01-01)
+
+**No real email has been sent, and none can be** until the owner sets `TAMDAN_EMAIL_LIVE`, `RESEND_API_KEY` and `EMAIL_FROM` on the real site. The public demo and demo schools never send real email, even then. There is no real site yet.
+
+- **Emails about accounts** (confirm an address, reset a password, invitations, notices to owners) wait in the new table `mail_queue` and go out right after the page has answered. After a problem TamDan tries again for a day, and for an hour with a password link. One-time links are removed from the database once the email is sent or given up. The list is emptied after 30 days.
+- **Messages and notices of schools** use the same sender. The messaging screens say which messages are real.
+- Emails are in the reader's language, with a button, and everything people typed is shown as plain text. Invitations now name the institution.
+- **Against misuse:** the same email goes to the same address at most 5 times an hour, and one person can send 500 invitations a day.
+- **Test button** in `/platform/ready`: one email to the operator's own address. The card also counts waiting and undelivered emails.
+- The privacy page names the email service when real email is on.
+- Migration 0021, `src/server/auth/email-service.ts`, `src/server/auth/mail.ts`. **Steps for the owner:** [docs/GO_LIVE.md](docs/GO_LIVE.md#email).
+- Tests: 26 new ones in `tests/email.test.ts`. All 899 tests in 73 files pass on PostgreSQL 18. On the embedded database 893 pass and 6 that need a server are skipped.
+- Checked on a production build with a stand-in for the email service: sign-up, confirming, a password reset in Khmer on a phone in WebKit, and the test button.
+- **Not checked:** the real service, whether emails land under spam, how they look in Gmail and Outlook, and the Khmer text by a native speaker. TamDan doesn't hear about addresses that don't exist: the service's own page shows them.
+- **Next steps, all for the owner:** buy a web address, open a Resend account, choose paid plans at Vercel and Supabase, and approve the second site.
 
 ## Real payments and messages, part 3: a safe first KHQR payment (2027-01-01)
 

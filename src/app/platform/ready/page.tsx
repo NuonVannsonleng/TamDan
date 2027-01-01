@@ -3,8 +3,9 @@ import { Badge, Card, PageHeader } from "@/components/ui";
 import { LEGAL_REVIEWED_ON } from "@/app/(public)/legal-text";
 import { getCurrentUser } from "@/server/auth/session";
 import { getT } from "@/server/i18n";
+import { EmailCard } from "./email-card";
 import { PaymentsCard } from "./payments-card";
-import { liveChecks, paymentOverview, type LiveCheckState } from "@/server/services/live-check";
+import { emailOverview, liveChecks, paymentOverview, type LiveCheckState } from "@/server/services/live-check";
 
 const LOOK = {
   fix: { tone: "warn", icon: CircleAlert },
@@ -39,6 +40,7 @@ export default async function ReadyPage() {
           ))}
         </ul>
       </Card>
+      <EmailCard state={await emailOverview(user)} />
       <PaymentsCard state={paymentOverview(user)} />
       <p className="mt-4 max-w-3xl text-sm text-ink-muted">{t("platform.ready.limits")}</p>
     </>

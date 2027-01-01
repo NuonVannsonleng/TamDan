@@ -1,8 +1,12 @@
 // "Ready for real schools?" in the platform console: looks at the settings of the site it runs on.
 // It never shows a secret, only whether it is there. What a program can't see is a "look" item.
+import { randomUUID } from "node:crypto";
 import { systemQuery } from "../db";
+import { createT, type Locale } from "@/lib/i18n";
+import { messagesFor } from "@/lib/messages";
 import { assertOperator } from "../access/operator";
 import { appUrl, devToolsEnabled } from "../auth/mail";
+import { emailIsLive, emailSettings, emailWanted, liveEmailSender } from "../auth/email-service";
 import { canKeepSecrets } from "../auth/secret-box";
 import { isDemoSite } from "../demo-site";
 import { filesOutside } from "../files";
@@ -43,7 +47,7 @@ export async function liveChecks(user: UserRow | null, legalReviewed: boolean): 
     walls: is(db.open === 0 && db.api === 0),
     files: is(filesOutside()),
     seller: is(db.seller),
-    email: "fix", // sendMail() is simulated. Change this together with the real provider.
+    email: emailIsLive() ? "look" : "fix", // Only a person sees whether an email really arrives.
     legal: is(legalReviewed),
     backups: "look",
     plans: "look",
@@ -73,6 +77,34 @@ function paymentState(now = Date.now()): PaymentState {
 export function paymentOverview(user: UserRow | null): PaymentState {
   assertOperator(user);
   return paymentState();
+}
+
+export interface EmailState {
+  on: boolean;
+  /** Who the emails come from, or null when a setting is missing or wrong. */
+  from: string | null;
+  /** About accounts, in the last 7 days. */
+  waiting: number;
+  failed: number;
+}
+/** For the card about real email. Shows no key and no reader's address. */
+export async function emailOverview(user: UserRow | null): Promise<EmailState> {
+  assertOperator(user);
+  const [n] = await systemQuery<{ waiting: number; failed: number }>(
+    "select count(*) filter (where status='waiting')::int as waiting, count(*) filter (where status='failed')::int as failed from mail_queue where created_at > now() - interval '7 days'",
+  );
+  return { on: emailWanted(), from: emailSettings()?.from ?? null, ...n };
+}
+
+/** Pressed by an operator: one email to their own address, and to nobody else. */
+export async function tryEmail(user: UserRow | null, locale: Locale): Promise<{ result: "sent" | "off" | "refused" | "no_answer" }> {
+  assertOperator(user);
+  await rateLimit(`email-try:${user!.id}`, 5, 3600);
+  const sender = liveEmailSender();
+  if (!sender) return { result: "off" };
+  const t = createT(messagesFor(locale));
+  const r = await sender.send({ idempotencyKey: `try-${randomUUID()}`, attempt: 1, channel: "email", to: user!.email, subject: t("mail.try.subject"), body: `${t("mail.try.body")}\n\n${t("mail.why")}`, link: appUrl("/platform/ready"), locale });
+  return { result: r.outcome === "accepted" ? "sent" : r.outcome === "unknown" ? "no_answer" : "refused" };
 }
 
 /** Pressed by an operator: does Bakong answer this server? No money moves. */

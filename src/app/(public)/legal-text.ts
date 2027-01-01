@@ -17,6 +17,8 @@ export interface Facts {
   graceDays: number;
   /** Runs on Vercel and Supabase, as the published site does. */
   hosted: boolean;
+  /** Real email is on. */
+  email: boolean;
 }
 
 const privacy: Record<Locale, (f: Facts) => Part[]> = {
@@ -38,6 +40,7 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
       title: "Where it is",
       text: [
         f.hosted ? "The website runs at Vercel and the database is at Supabase, both in Singapore. These companies store the data for TamDan. They may also handle technical data in other countries." : "On the server of the organisation that runs this site.",
+        f.email ? "Emails to you go through the email service Resend, which then knows your address and the text and may handle them in other countries. For 30 days TamDan keeps a note that an email was sent, without its link." : "This site doesn't send real email yet.",
         "If you connect Telegram, the messages for you go through Telegram. Telegram then knows your chat with our bot and the text of each message. TamDan keeps only the number of that chat, not your phone number or your Telegram name. You can disconnect at any time.",
         "The connection is encrypted. Schools are separated from each other in the database itself.",
       ],
@@ -68,6 +71,7 @@ const privacy: Record<Locale, (f: Facts) => Part[]> = {
       title: "ទិន្នន័យនៅទីណា",
       text: [
         f.hosted ? "គេហទំព័រដំណើរការនៅ Vercel ហើយមូលដ្ឋានទិន្នន័យនៅ Supabase ទាំងពីរក្នុងប្រទេសសិង្ហបុរី។ ក្រុមហ៊ុនទាំងនេះរក្សាទុកទិន្នន័យជូន TamDan។ ពួកគេក៏អាចដំណើរការទិន្នន័យបច្ចេកទេសក្នុងប្រទេសផ្សេងដែរ។" : "នៅលើម៉ាស៊ីនមេរបស់អង្គភាពដែលដំណើរការគេហទំព័រនេះ។",
+        f.email ? "អ៊ីមែលដែលផ្ញើទៅអ្នកឆ្លងកាត់សេវាអ៊ីមែល Resend។ ពេលនោះសេវានេះដឹងអាសយដ្ឋាន និងអត្ថបទអ៊ីមែល ហើយអាចដំណើរការវានៅប្រទេសផ្សេង។ TamDan រក្សាទុកកំណត់ចំណាំថាបានផ្ញើអ៊ីមែលរយៈពេល 30 ថ្ងៃ ដោយមិនរក្សាទុកតំណក្នុងនោះទេ។" : "គេហទំព័រនេះមិនទាន់ផ្ញើអ៊ីមែលពិតប្រាកដទេ។",
         "បើអ្នកភ្ជាប់ Telegram សារសម្រាប់អ្នកឆ្លងកាត់ Telegram។ ពេលនោះ Telegram ដឹងអំពីការជជែករបស់អ្នកជាមួយបតរបស់យើង និងអត្ថបទនៃសារនីមួយៗ។ TamDan រក្សាទុកតែលេខនៃការជជែកនោះ មិនរក្សាទុកលេខទូរសព្ទ ឬឈ្មោះ Telegram របស់អ្នកទេ។ អ្នកអាចផ្ដាច់បានគ្រប់ពេល។",
         "ការតភ្ជាប់ត្រូវបានអ៊ិនគ្រីប។ សាលានីមួយៗត្រូវបានបំបែកពីគ្នានៅក្នុងមូលដ្ឋានទិន្នន័យផ្ទាល់។",
       ],

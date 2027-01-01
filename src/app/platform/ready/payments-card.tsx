@@ -5,7 +5,8 @@ import { fmtDate } from "@/app/w/[slug]/finance/payments/ui";
 import { intlLocale } from "@/lib/i18n";
 import { getLocale, getT } from "@/server/i18n";
 import type { PaymentState } from "@/server/services/live-check";
-import { TryBakong } from "./try-bakong";
+import { tryBakongAction } from "../actions";
+import { TryButton } from "./try-button";
 
 export async function PaymentsCard({ state: s }: { state: PaymentState }) {
   const t = await getT();
@@ -29,7 +30,7 @@ export async function PaymentsCard({ state: s }: { state: PaymentState }) {
       </dl>
       <div className="space-y-3 border-t border-line p-4 sm:p-5">
         {s.problem && (s.on || s.connected) && <p className="text-sm font-medium text-warn">{t(`platform.pay.problem.${s.problem}`)}</p>}
-        {s.connected ? <TryBakong /> : <p className="text-sm text-ink-muted">{t("platform.pay.first")}</p>}
+        {s.connected ? <TryButton texts="platform.pay" good="ok" action={tryBakongAction} /> : <p className="text-sm text-ink-muted">{t("platform.pay.first")}</p>}
       </div>
     </Card>
   );

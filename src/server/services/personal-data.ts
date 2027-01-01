@@ -172,7 +172,7 @@ async function eraseOne(tx: Queryable, institutionId: string, personId: string, 
   for (const word of [...before.numbers, before.display_name, before.email].filter((w): w is string => !!w && w.length > 1))
     await tx.query("update import_jobs set rows='[]', results='[]' where institution_id=$1 and status<>'previewed' and strpos(lower(rows::text), lower($2)) > 0", [institutionId, JSON.stringify(word).slice(1, -1)]);
   // Mail that was written for them and is still stored.
-  if (before.email) await tx.query("delete from dev_outbox where lower(to_email)=lower($1)", [before.email]);
+  if (before.email) for (const box of ["dev_outbox", "mail_queue"]) await tx.query(`delete from ${box} where lower(to_email)=lower($1)`, [before.email]);
 
   for (const r of RULES) {
     if (r.table === "submission_files") {

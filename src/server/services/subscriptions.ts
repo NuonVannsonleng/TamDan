@@ -15,7 +15,7 @@ import { z } from "zod";
 import { many, one, systemQuery, systemTx, type Queryable } from "../db";
 import { AppError, conflict, invalid, notFound, zodFields } from "../errors";
 import { assertCan, ctxTx, loadPlanState, type PlanState, type WorkspaceCtx } from "../access/context";
-import { appUrl } from "../auth/mail";
+import { appUrl, queueMail } from "../auth/mail";
 import { audit } from "./audit";
 import { addDays, daysBetween } from "@/lib/dates";
 import { INTERVALS, periodEnd, upgradeCharge, type BillingInterval } from "@/lib/billing";
@@ -407,9 +407,7 @@ export async function mailOwners(tx: Queryable, institutionId: string, mail: str
       where g.institution_id=$1 and g.role='owner' and g.revoked_at is null and m.status='active' and u.email_verified_at is not null`,
     [institutionId],
   );
-  // SIMULATED MAIL, like src/server/auth/mail.ts: it reaches only the local test inbox.
-  for (const o of owners)
-    await tx.query("insert into dev_outbox (to_email, subject, body, link) values ($1,$2,$3,$4)", [o.email, `${mail}.subject`, `${mail}.body`, appUrl(`/w/${slug}/${page}`)]);
+  for (const o of owners) await queueMail(tx, { to: o.email, subject: `${mail}.subject`, body: `${mail}.body`, link: appUrl(`/w/${slug}/${page}`) });
 }
 
 /** Issue a due renewal and send due reminders. Safe to repeat; never starts anything unpaid. */

@@ -16,7 +16,8 @@ import {
   savePlatformSettings,
   voidInvoice,
 } from "@/server/services/platform-billing";
-import { tryBakong } from "@/server/services/live-check";
+import { getLocale } from "@/server/i18n";
+import { tryBakong, tryEmail } from "@/server/services/live-check";
 import { answerFeedback, closeFeedback } from "@/server/services/feedback";
 import { declineVerification, removeVerification, verifyInstitution } from "@/server/services/verification";
 
@@ -31,6 +32,11 @@ export async function setStatusAction(fd: FormData) {
 /** Asks Bakong about a code that doesn't exist, to see whether the connection works. */
 export async function tryBakongAction() {
   return run(async () => tryBakong(await getCurrentUser()));
+}
+
+/** One real email to the operator who pressed the button. */
+export async function tryEmailAction() {
+  return run(async () => tryEmail(await getCurrentUser(), await getLocale()));
 }
 
 export async function savePlanAction(fd: FormData) {

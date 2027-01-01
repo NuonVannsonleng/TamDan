@@ -42,9 +42,6 @@ function parse<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
   return r.data;
 }
 
-/** True while email and phone messages don't leave TamDan. Every messaging screen says so. */
-export const deliverySimulated = () => currentProvider().simulated;
-
 // ───────────── Composing ─────────────
 
 const recipients = z.object({

@@ -7,7 +7,9 @@
     "simulated": {
       "title": "Simulated delivery",
       "body": "Nothing is sent outside TamDan. Emails, phone and Telegram messages go to a local test inbox only, and “sent” means the test inbox accepted them.",
-      "exceptTelegram": "Telegram messages are real and reach people. Emails and phone messages are not sent: they go to a local test inbox only."
+      "exceptTelegram": "Telegram messages are real and reach people. Emails and phone messages are not sent: they go to a local test inbox only.",
+      "exceptEmail": "Emails are real and reach people. Phone and Telegram messages are not sent: they go to a local test inbox only.",
+      "exceptBoth": "Emails and Telegram messages are real and reach people. Phone messages are not sent: they go to a local test inbox only."
     },
     "channel": {
       "email": "Email",

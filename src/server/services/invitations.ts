@@ -5,6 +5,7 @@ import { ROLES, canGrantRole, EMPLOYMENT_ROLES, type Role } from "@/lib/permissi
 import { assertCan, ctxTx, type WorkspaceCtx } from "../access/context";
 import { newToken, hashToken } from "../auth/password";
 import { sendMail, appUrl } from "../auth/mail";
+import { rateLimit } from "../auth/rate-limit";
 import { audit } from "./audit";
 import type { UserRow } from "./accounts";
 import { emailSchema } from "./accounts";
@@ -34,6 +35,10 @@ export interface InvitationRow {
   status: "pending" | "accepted" | "revoked" | "expired";
 }
 
+const INVITES_PER_DAY = 500;
+/** Without the signs that mail programs turn into links: anyone can name an institution. */
+const nameForMail = (name: string) => name.replace(/[^\p{L}\p{M}\p{N}\u200b'’()&-]+/gu, " ").trim().slice(0, 100);
+
 export async function createInvitation(
   ctx: WorkspaceCtx,
   input: unknown,
@@ -47,6 +52,8 @@ export async function createInvitation(
   if (!canGrantRole({ roles: ctx.grants.map((g) => ({ role: g.role, campusId: g.campusId })) }, d.role, campusId)) {
     throw new AppError("forbidden", "error.cannotGrantRole");
   }
+  // Each invitation is an email to an address that somebody typed.
+  await rateLimit(`invite:${ctx.user.id}`, INVITES_PER_DAY, 86_400);
   const token = newToken();
   const id = await ctxTx(ctx, async (tx) => {
     if (campusId && !(await one(tx, "select 1 from campuses where id=$1", [campusId]))) throw invalid({ campusId: "v.invalid" });
@@ -61,7 +68,7 @@ export async function createInvitation(
     return row!.id;
   });
   const link = appUrl(`/invite/${token}`);
-  await sendMail(d.email, "mail.invite.subject", "mail.invite.body", link);
+  await sendMail(d.email, "mail.invite.subject", "mail.invite.body", link, { params: { institution: nameForMail(ctx.institution.name) }, locale: ctx.institution.language });
   return { id, link };
 }
 

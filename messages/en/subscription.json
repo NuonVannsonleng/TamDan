@@ -400,7 +400,7 @@
       "seller": "Your business address is filled in",
       "sellerHow": "Fill in name and address under Settings. Invoices, the privacy page and the terms show them.",
       "email": "Emails are really sent",
-      "emailHow": "Email is simulated. New people can't confirm their address or reset a password, so nobody can join a real site yet. An email service has to be connected first.",
+      "emailHow": "Set RESEND_API_KEY, EMAIL_FROM and TAMDAN_EMAIL_LIVE, then send yourself a test email below. Without real email nobody can confirm an address or reset a password, so nobody can join.",
       "legal": "A lawyer has checked the privacy page and the terms",
       "legalHow": "Both pages still say Draft. After the review, put the date in legal-text.ts.",
       "backups": "Backups run every day and a restore was practised",
@@ -423,6 +423,27 @@
       "classes": "Classes so far",
       "registers": "Registers submitted",
       "feedback": "Feedback messages so far"
+    },
+    "mail": {
+      "title": "Real email",
+      "intro": "Emails to confirm an address, reset a password and invite people. The demo site and demo schools never send real email.",
+      "on": "Real email is on",
+      "off": "Simulated",
+      "from": "From",
+      "notSet": "Not set, or not in the right form",
+      "waiting": "Waiting, last 7 days",
+      "failed": "Not delivered, last 7 days",
+      "problem": "Real email is switched on, but a setting is missing or wrong. Emails wait until it is mended, for at most a day.",
+      "first": "Set RESEND_API_KEY, EMAIL_FROM and TAMDAN_EMAIL_LIVE first. The steps are in docs/GO_LIVE.md.",
+      "tryHint": "Sends one real email to your own address, and to nobody else.",
+      "try": "Send me a test email",
+      "trying": "Sending…",
+      "result": {
+        "sent": "The email service took the email. Look in your inbox, and under spam too.",
+        "off": "Real email is off, so nothing was sent.",
+        "refused": "The email service refused it. Check the key and whether your domain is verified there.",
+        "no_answer": "The email service didn't answer. Try again in a few minutes."
+      }
     },
     "pay": {
       "title": "Real KHQR payments",

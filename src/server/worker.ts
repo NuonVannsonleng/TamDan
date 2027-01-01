@@ -3,6 +3,7 @@ import { sweepFiles } from "./files";
 import { tidyFeedback } from "./services/feedback";
 import { tidyTelegramLinks } from "./services/telegram";
 import { tidySignIns } from "./auth/tidy";
+import { sendQueuedMail, tidyMail } from "./auth/mail";
 import { runSubscriptionTicks } from "./services/subscriptions";
 import { deliverWebhooks } from "./services/webhooks-core";
 import { checkWaitingPayments } from "./services/online-payments";
@@ -21,6 +22,7 @@ export async function runDueWork({ all = false }: { all?: boolean } = {}): Promi
   w.busy = true;
   w.at = Date.now();
   try {
+    await sendQueuedMail();
     await deliverAll();
     await deliverWebhooks();
     await checkWaitingPayments();
@@ -29,6 +31,7 @@ export async function runDueWork({ all = false }: { all?: boolean } = {}): Promi
       await runSubscriptionTicks();
       await sweepFiles();
       await tidySignIns();
+      await tidyMail();
       await tidyFeedback();
       await tidyTelegramLinks();
     }

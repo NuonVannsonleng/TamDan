@@ -8,7 +8,7 @@ For the owner of TamDan. The demo stays as it is. Real schools get a **second, s
 
 | What | Who | Why |
 | --- | --- | --- |
-| An email service and a web address (domain) | You buy it, a developer connects it | Email is still simulated. Without it nobody can confirm an address, so nobody can join |
+| A web address (domain) and an account at an email service | You | TamDan can send real email, but it is off until you connect the service ([Email](#email)). Without it nobody can confirm an address, so nobody can join |
 | A paid Vercel plan | You | The free plan is for personal use only |
 | A paid Supabase plan | You | The free plan has no backups and can pause |
 | A check of the [privacy page](../src/app/(public)/legal-text.ts) and the terms | A local lawyer | Both are drafts. TamDan doesn't claim to follow any country's law |
@@ -31,6 +31,8 @@ Look at the current prices on the websites of Vercel and Supabase before you dec
    | `CRON_SECRET` | Another random text of 32 characters |
    | `TAMDAN_FILES` | `supabase` |
 
+   Email needs three more: see [Email](#email) below.
+
    This makes a random text on your computer: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
 
    Leave these out: `TAMDAN_DEMO_SITE`, `TAMDAN_DEV_TOOLS`, `TAMDAN_DEMO_PASSWORD`, `TAMDAN_PAYMENTS_LIVE`, `TAMDAN_PAYMENTS_SCHOOLS`, `TAMDAN_TELEGRAM_LIVE`, `TAMDAN_WEBHOOKS_LIVE`.
@@ -41,6 +43,30 @@ Look at the current prices on the websites of Vercel and Supabase before you dec
    update users set is_platform_operator = true where email = 'you@your-domain';
    ```
 7. **Check.** Open `/platform/settings` and fill in your business name, address and payment instructions. Then open `/platform/ready` and work through every line that says "Fix this" or "Check yourself".
+
+## Email
+
+TamDan sends through [Resend](https://resend.com). Look at its prices first: when this was written, the free plan allowed 100 emails a day and 3,000 a month. That is enough for trying it out. Inviting a whole school in one day needs a paid plan.
+
+1. **Account.** Sign up at Resend yourself and switch on two-step sign-in there.
+2. **Your domain.** Add it at Resend. Resend then shows a few DNS records. Add exactly those where you bought the domain, and wait until Resend says that the domain is verified.
+3. **Key.** Make an API key that may only send email. Keep it in the password manager and never send it to anyone.
+4. **Settings.** Add these to the **real** project in Vercel, for Production only, and publish:
+
+   | Name | Value |
+   | --- | --- |
+   | `RESEND_API_KEY` | The key |
+   | `EMAIL_FROM` | `TamDan <no-reply@your-domain>` |
+   | `TAMDAN_EMAIL_LIVE` | `1`, which means you approve real emails |
+
+5. **Try it.** Sign up on the real site with your own address. After you became the operator (step 6 above), open `/platform/ready` and press **Send me a test email**. Try a Gmail address too, and look whether the email lands under spam.
+
+Good to know:
+
+- "Sent" means that Resend took the email. TamDan doesn't hear about an address that doesn't exist: look in Resend for that.
+- After a problem TamDan tries again for a day, and for an hour with a link to reset a password. On Vercel these repeats wait for the scheduler, which runs once a day. With a paid plan, change the schedule in `vercel.json` on the branch `live` to `* * * * *`, so it runs every minute.
+- The demo never sends real email, even if someone adds these settings there.
+- To stop all real email at once, remove `TAMDAN_EMAIL_LIVE` and publish again. If the key leaks, delete it at Resend first and make a new one.
 
 ## Before the first school
 

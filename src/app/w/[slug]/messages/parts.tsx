@@ -2,20 +2,19 @@
 import { Ban, CheckCircle2, Clock, FlaskConical, HelpCircle, Mail, MinusCircle, Send, ShieldOff, Smartphone, XCircle, type LucideIcon } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader, type BadgeTone } from "@/components/ui";
 import type { TFn } from "@/lib/i18n";
-import { deliverySimulated, type BatchCounts } from "@/server/services/messaging";
+import type { BatchCounts } from "@/server/services/messaging";
 import { telegramMode } from "@/server/services/telegram";
-import type { Channel, DeliveryStatus } from "@/server/services/messaging-core";
+import { emailIsReal, type Channel, type DeliveryStatus } from "@/server/services/messaging-core";
 
-/** Permanent label on every messaging screen while a provider is simulated. Says so when Telegram is real. */
+/** Permanent label on every messaging screen: phone messages are always simulated, email and Telegram until they are switched on. */
 export function SimulatedNote({ t, demo }: { t: TFn; demo: boolean }) {
-  if (!deliverySimulated()) return null;
-  const real = telegramMode(demo) === "telegram";
+  const [email, telegram] = [emailIsReal(demo), telegramMode(demo) === "telegram"];
   return (
     <div role="note" className="mb-5 flex gap-3 rounded-lg border-2 border-dashed border-warn/40 bg-warn-50 px-4 py-3 text-sm text-ink">
       <FlaskConical aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-warn" />
       <div className="min-w-0">
         <p className="font-semibold text-warn">{t("messaging.simulated.title")}</p>
-        <p>{t(real ? "messaging.simulated.exceptTelegram" : "messaging.simulated.body")}</p>
+        <p>{t(`messaging.simulated.${email && telegram ? "exceptBoth" : email ? "exceptEmail" : telegram ? "exceptTelegram" : "body"}`)}</p>
       </div>
     </div>
   );

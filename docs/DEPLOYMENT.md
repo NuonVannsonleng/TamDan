@@ -73,8 +73,8 @@ The platform console checks the settings a program can see by itself: `/platform
 **Identity and email**
 - [ ] The built-in sign-in is a local adapter. Before real users arrive, choose and approve an identity service (or keep the local adapter after a security review). Configure password reset, verification and lockout policy.
 - [ ] Every platform operator has two-step sign-in on (the console asks for it), and has stored the recovery codes away from the phone.
-- [ ] Replace the dev outbox with a real email provider **only after approval**. Check the sender domain (SPF, DKIM, DMARC).
-- [ ] Connect email and phone messages through `DeliveryProvider` in `messaging-core.ts` **only after approval**. Set `idempotent: true` only if the provider really recognises a repeated key.
+- [ ] Email: leave `TAMDAN_EMAIL_LIVE` unset until the owner approves real email. Then follow [GO_LIVE.md](GO_LIVE.md#email). It goes through Resend (`src/server/auth/email-service.ts`) and was never tried with the real service.
+- [ ] Connect phone messages through `DeliveryProvider` in `messaging-core.ts` **only after approval**. Set `idempotent: true` only if the provider really recognises a repeated key.
 - [ ] Telegram: leave `TAMDAN_TELEGRAM_LIVE` unset until the owner approves real messages. Then follow [GO_LIVE.md](GO_LIVE.md#telegram-messages). `npm run telegram:check` shows the last problem Telegram had with the site.
 - [ ] Decide who sends queued messages. A long-running server does it by itself. On serverless hosting set `TAMDAN_MESSAGE_WORKER=0` and call `deliverDue()` and `deliverWebhooks()` every minute and `runSubscriptionTicks()` at least daily from the host's scheduler. Without the last one, renewal invoices and reminders are not sent, but nobody loses access early: the state is worked out from the dates.
 - [ ] Get local advice on consent, sender registration and opt-out wording for phone messages.
@@ -151,7 +151,7 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | --- | --- | --- |
 | Khmer text is machine-drafted | Misleading or wrong wording for Khmer users | Have a native speaker review `messages/km/*` before release |
 | Local identity adapter | No social sign-in, simple lockout; two-step sign-in is built in | Approve an identity service, or do a security review of the adapter |
-| Email is simulated | Invitations and verification links must be copied by hand | Connect an approved provider; until then use "Copy invitation link" |
+| Real email is off until the owner connects Resend, and was never tried with the real service | Nobody can join a real site without it; emails may land under spam | Follow [GO_LIVE.md](GO_LIVE.md#email) and send a test to several mailboxes. Until then use "Copy invitation link" |
 | Embedded database is single-process | Not suitable for more than one server | Use PostgreSQL (`DATABASE_URL`) for any shared environment |
 | No legal or compliance review; the privacy page and the terms are drafts | Privacy obligations unknown per country | Get legal review before storing real student data |
 | Accessibility checked by automated rules and manual keyboard passes only | Some screen-reader issues may remain | Test with NVDA or VoiceOver and with a Khmer screen reader |
@@ -164,7 +164,7 @@ Migrations in `db/migrations` run in filename order and are recorded in `schema_
 | The wrong receiving account is entered | Families' money goes to someone else | Only the owner can change it, all owners get an email, and each code shows the receiver's name. Check with a small payment after every change |
 | There are no refunds in the app | A family that paid too much waits for its money | The finance office gives it back outside TamDan and reverses the payment |
 | The load test ran on one computer with synthetic data | A real start of a school day can be busier or uneven | Watch response times with the pilot school, and choose a paid plan before many schools join |
-| Email and phone messages are simulated | Institutions may believe families were told something | Every messaging screen says that nothing leaves TamDan. Connect an approved provider before relying on it |
+| Phone messages are simulated, and email until it is switched on | Institutions may believe families were told something | Every messaging screen says which messages are real. "Sent" means that the service took the message, not that somebody read it |
 | Telegram was never tried with a real bot | Messages may not arrive, or connecting may fail | Connect the owner's own phone first and send one message to one person |
 | Telegram can't recognise a repeated message | After a lost answer a message may or may not have arrived | TamDan doesn't send it again by itself. It is listed as "uncertain", and a person decides |
 | A person's Telegram is open on a shared phone | Somebody else in the family reads the message | Automatic notices name no learner, mark or amount. Ask staff to do the same in their own messages |

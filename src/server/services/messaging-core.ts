@@ -14,6 +14,7 @@ import { dbNow, many, one, systemQuery, systemTx, type Queryable } from "../db";
 import { AppError, isUniqueViolation } from "../errors";
 import { moduleWritable, type WorkspaceCtx } from "../access/context";
 import { appUrl } from "../auth/mail";
+import { emailWanted, liveEmailSender } from "../auth/email-service";
 import { createT, isLocale, type Locale } from "@/lib/i18n";
 import { messagesFor } from "@/lib/messages";
 import type { Audience } from "./announcements";
@@ -41,6 +42,8 @@ export interface OutgoingMessage {
   subject: string;
   body: string;
   link: string | null;
+  /** The reader's language. Only the designed email uses it. */
+  locale?: Locale;
 }
 /** temporary: try again later. permanent: this address or message is refused. unknown: no answer. */
 export type SendResult =
@@ -80,12 +83,15 @@ export const simulatedProvider: DeliveryProvider = {
   },
 };
 
-/** For email and phone messages. A real one needs the owner's authorization and credentials. */
+/** For phone messages, and for email while that is off. A real one needs the owner's authorization and credentials. */
 export function currentProvider(): DeliveryProvider {
   return simulatedProvider;
 }
 /** Real providers that can't recognise a repeated message. */
 const NOT_IDEMPOTENT = ["telegram"];
+
+/** True when an institution's emails really leave TamDan. */
+export const emailIsReal = (isDemo: boolean) => !isDemo && !!liveEmailSender();
 
 // ───────────── Who can be reached ─────────────
 
@@ -255,11 +261,12 @@ export interface DeliverResult {
  * from several processes at once. `now` is for tests.
  */
 export async function deliverDue(opts: { limit?: number; now?: Date; provider?: DeliveryProvider; institutionId?: string } = {}): Promise<DeliverResult> {
-  // Each row says who sends it: real Telegram, or the provider of email and phone messages. A demo
-  // institution's messages never go to Telegram, whatever the settings are.
+  // Each row says who sends it: real Telegram, real email, or the simulated provider. A demo institution's
+  // messages never leave TamDan, whatever the settings are.
   const usual = opts.provider ?? currentProvider();
   const real = opts.provider ? null : liveTelegramSender();
-  const providerOf = (name: string) => (name === "telegram" && !opts.provider ? real : usual);
+  const email = opts.provider ? null : liveEmailSender();
+  const providerOf = (name: string) => (opts.provider ? usual : name === "telegram" ? real : name === "resend" ? email : usual);
   const risky = opts.provider ? (opts.provider.idempotent ? [] : [opts.provider.name]) : NOT_IDEMPOTENT;
   const now = opts.now ?? (await dbNow());
   const out: DeliverResult = { sent: 0, retrying: 0, failed: 0, uncertain: 0, skipped: 0 };
@@ -278,13 +285,14 @@ export async function deliverDue(opts: { limit?: number; now?: Date; provider?: 
     many<Claimed>(
       tx,
       `update message_deliveries d set status='sending', started_at=null, attempts=d.attempts+1, lease_until=$1::timestamptz + make_interval(secs => ${LEASE_SECONDS}), 
-              provider=case when d.channel='telegram' and not $5::boolean and not (select is_demo from institutions where id=d.institution_id) and $6::boolean then 'telegram' else $3 end, updated_at=now()
+              provider=case when $5::boolean or (select is_demo from institutions where id=d.institution_id) then $3
+                            when d.channel='telegram' and $6::boolean then 'telegram' when d.channel='email' and $7::boolean then 'resend' else $3 end, updated_at=now()
         where d.id in (
           select id from message_deliveries
            where ((status='queued' and next_attempt_at <= $1) or (status='sending' and lease_until < $1)) and ($4::uuid is null or institution_id=$4)
            order by next_attempt_at, created_at limit $2 for update skip locked)
         returning d.id, d.institution_id, d.batch_id, d.user_id, d.channel, d.address, d.locale, d.attempts, d.provider`,
-      [now, opts.limit ?? 50, usual.name, inst, !!opts.provider, process.env.NODE_ENV === "production" || !!real],
+      [now, opts.limit ?? 50, usual.name, inst, !!opts.provider, process.env.NODE_ENV === "production" || !!real, emailWanted()],
     ),
   );
 
@@ -312,7 +320,8 @@ export async function deliverDue(opts: { limit?: number; now?: Date; provider?: 
       continue;
     }
 
-    const t = createT(messagesFor(isLocale(d.locale) ? d.locale : "en"));
+    const locale = isLocale(d.locale) ? d.locale : "en";
+    const t = createT(messagesFor(locale));
     const params = { ...b.params, institution: b.name };
     const provider = providerOf(d.provider);
     if (provider && !provider.idempotent) {
@@ -332,6 +341,7 @@ export async function deliverDue(opts: { limit?: number; now?: Date; provider?: 
           subject: b.template_key ? t(`${b.template_key}.title`, params) : b.subject!,
           body: `${b.template_key ? t(`${b.template_key}.body`, params) : b.body}\n\n${t("mail.footer", params)}`,
           link: appUrl(`/w/${b.slug}${b.link_path ?? "/notifications"}`),
+          locale,
         });
       } catch {
         // The provider's own message may hold an address, so only a code is kept.
