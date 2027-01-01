@@ -169,6 +169,17 @@ body {
   border-radius: 4px;
 }
 
+/* Lists look the same everywhere. Safari paints its own grey box over ours and hid white text on navy.
+   Outside the layers on purpose: the arrow's space must win over the padding of a field. */
+select:not([multiple], [size]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237b8ca5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 1rem;
+  padding-right: 1.75rem;
+}
+
 .skip-link {
   position: absolute;
   left: -9999px;

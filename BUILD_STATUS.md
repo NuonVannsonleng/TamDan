@@ -1,6 +1,6 @@
 # TamDan build status
 
-_Last updated: 2026-12-31 (polish: contrast, screen readers, Khmer sheet, picture guide)_
+_Last updated: 2027-01-01 (polish: Firefox and WebKit)_
 
 ## Milestones (phase 1)
 
@@ -10,6 +10,22 @@ _Last updated: 2026-12-31 (polish: contrast, screen readers, Khmer sheet, pictur
 | 2 | People and academics | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 3 | Daily operations | **Done.** Screens and services exist; checked by automated tests and partly in the browser |
 | 4 | Release verification | **Done, with skipped checks listed below.** Production build, clean install, web app install, phone layout, automated accessibility and Khmer checks completed |
+
+## Polish, part 4: Firefox and WebKit (2027-01-01)
+
+Tested with Firefox 162 and WebKit 27.2, the engine of Safari, both from Playwright on Windows. The test tools are not part of the project.
+
+- **Every screen:** 174 screens of the live demo in Firefox, WebKit and Chrome, at desktop and phone size (1,044 page views, read only). No page failed, had a script error, a broken picture, or was wider than the screen.
+- **Real use** on a production build with a copy of the demo data, in both browsers and both sizes: take and submit attendance, homework with a file, a KHQR code in test mode, news with a photo, a heart and removing it, adding and importing students, quick search by keyboard, the staff month list and its CSV. On a phone also the menu and swiping the timetable. Signing in, dark mode and changing the language were checked on the live demo at desktop size.
+- **Attendance without a connection:** prepared, server switched off, 20 learners marked, server on again, register sent. Works in both.
+- **Three problems fixed:**
+  - WebKit drew its own grey box over every list, and white text on dark blue disappeared. Lists now look the same everywhere.
+  - On a phone the timetable showed Monday's classes under today's title until the page's code had loaded. Only the right day shows now.
+  - The staff month field had no picker in Firefox and Safari on a computer. It is a list of the last 24 months now.
+- Tests: one new test for the month list (817 in 67 files). One older test looked for two letters in encrypted data and could fail by chance; it is fixed. All 817 pass on PostgreSQL 18; on the embedded database 811 pass and 6 that need a server are skipped.
+- The unexplained crash of a test process on Windows (exit 3221226505) came back once, in `tests/files.test.ts`. The same file then passed 15 times out of 15. About half of the computer's memory was free shortly after, so memory is probably not the cause.
+- **Not checked:** the real Safari on an iPhone or Mac, and real Android phones. The WebKit build for Windows shows date fields as plain text, so Safari's date picker was not seen. Also open: a screen reader, and the Khmer text by a native speaker.
+- **Next steps:** try TamDan on one iPhone and one Android phone; a Khmer reader fills in `khmer-review.csv`; then the open points in `docs/GO_LIVE.md`.
 
 ## Polish, part 3: the picture guide (2026-12-31)
 

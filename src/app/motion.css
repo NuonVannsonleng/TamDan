@@ -544,8 +544,9 @@
   .day-pager {
     scrollbar-width: none;
   }
-  .day-start {
-    scroll-initial-target: nearest;
+  /* Until the page's code has moved the row to the chosen day, only that day is there. */
+  .day-pager:not([data-placed]) > :not(.day-start) {
+    display: none;
   }
 
   .photo-viewer {

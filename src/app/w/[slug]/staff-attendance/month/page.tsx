@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { Download, UsersRound } from "lucide-react";
 import { buttonClass, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui";
 import { getWorkspace } from "@/server/workspace";
-import { getT } from "@/server/i18n";
+import { getLocale, getT } from "@/server/i18n";
 import { can, moduleEnabled } from "@/server/access/context";
 import { staffAttendanceCampuses, staffMonthSummary } from "@/server/services/staff-attendance";
-import { fieldCls, hrefWith } from "../../students/people-ui";
-import { CampusSelect, first, validMonth } from "../filters";
+import { hrefWith } from "../../students/people-ui";
+import { CampusSelect, first, MonthSelect, validMonth } from "../filters";
 import { STATUS_KEYS } from "../status";
 
 export const metadata = { title: "Staff attendance by month" };
@@ -41,12 +41,7 @@ export default async function StaffMonthPage({ params, searchParams }: { params:
         }
       />
       <form method="get" className="mb-4 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
-        <div>
-          <label htmlFor="sa-month" className="mb-1 block text-sm font-medium text-ink">
-            {t("workforce.attendance.month")}
-          </label>
-          <input id="sa-month" key={month} name="month" type="month" max={thisMonth} defaultValue={month} pattern="\d{4}-\d{2}" placeholder="2026-01" className={fieldCls} />
-        </div>
+        <MonthSelect value={month} thisMonth={thisMonth} label={t("workforce.attendance.month")} locale={await getLocale()} />
         <CampusSelect campuses={campuses} value={campus} label={t("people.field.campus")} all={t("common.all")} />
         <button type="submit" className={buttonClass("primary")}>
           {t("workforce.attendance.show")}

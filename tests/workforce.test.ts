@@ -6,6 +6,7 @@ import { systemQuery } from "@/server/db";
 import type { UserRow } from "@/server/services/accounts";
 import type { WorkspaceCtx } from "@/server/access/context";
 import { acceptInvitation, createInvitation } from "@/server/services/invitations";
+import { recentMonths } from "@/app/w/[slug]/staff-attendance/filters";
 import { createEmployee, offboardEmployee, updateHrRecord } from "@/server/services/employees";
 import { addCampus, listCampuses } from "@/server/services/campuses";
 import { getStaffSheet, saveStaffSheet, staffMonthCsv, staffMonthSummary, staffPersonMonth } from "@/server/services/staff-attendance";
@@ -679,5 +680,15 @@ describe("workforce demo seed", () => {
     }
     expect((await listContracts(ctx, { filter: "ending" })).total).toBe(1);
     expect((await staffMonthSummary(ctx, { month: T.slice(0, 7) })).rows.some((r) => r.late > 0)).toBe(true);
+  });
+});
+
+describe("the month list", () => {
+  it("offers two years, newest first, and keeps an older month that was asked for", () => {
+    const list = recentMonths("2027-01", "2026-12");
+    expect(list).toHaveLength(24);
+    expect(list.slice(0, 3)).toEqual(["2027-01", "2026-12", "2026-11"]);
+    expect(list.at(-1)).toBe("2025-02");
+    expect(recentMonths("2027-01", "2024-06").at(-1)).toBe("2024-06");
   });
 });

@@ -333,7 +333,9 @@ describe("device copy", () => {
     expect(key.extractable).toBe(false);
     await expect(crypto.subtle.exportKey("raw", key)).rejects.toThrow();
     const raw = [...mem.items].map(([n, v]) => n + (v instanceof CryptoKey ? "" : Buffer.from((v as { data: ArrayBuffer }).data).toString("latin1"))).join("|");
-    for (const secret of [...NAMES, "S-1", "Class s1", "late", "Synthetic School", "user-1", "s1"]) expect(raw).not.toContain(secret);
+    for (const secret of [...NAMES, "S-1", "Class s1", "late", "Synthetic School", "user-1"]) expect(raw).not.toContain(secret);
+    // Random bytes hold two given letters by chance now and then, so the short id is looked for in the names only.
+    expect([...mem.items.keys()].join("|")).not.toContain("s1");
     // A record can't be read under another name, or changed.
     const k = await newKey();
     const sealed = await seal(k, "a", { x: 1 });

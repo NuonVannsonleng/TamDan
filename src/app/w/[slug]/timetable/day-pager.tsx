@@ -16,6 +16,7 @@ export function DayPager({ days, start, panels, ...strip }: { days: StripDay[]; 
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
+    el.dataset.placed = "";
     const place = () => el.scrollTo({ left: at.current * el.clientWidth, behavior: "instant" });
     place();
     const size = new ResizeObserver(place);
